@@ -37,6 +37,7 @@ Thumbs.db
 
 # Configuración local de Claude Code: la de cada máquina, no la del proyecto
 .claude/settings.local.json
+.claude/worktrees/
 
 # Planes de sesión y notas propias: material de trabajo, no documentación
 # del producto. No viajan con el repositorio.
@@ -44,6 +45,10 @@ docs/plans/
 
 # Herramienta local de configuracion: no es parte del producto
 core-harness/
+
+# Variables de producción del compose (docker/.env.example sí se versiona)
+docker/.env
+docker/backups/
 
 # Next.js y artefactos de pruebas
 .next/
