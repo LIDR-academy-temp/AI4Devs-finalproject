@@ -10,12 +10,12 @@
 
 Cada entrada dice **qué rama describe** y **cómo se verificó**, y cuatro casillas que se responden con un hecho, **en blanco si no se puede confirmar leyendo el código o ejecutando algo**. No se rellenan por aproximación: el hueco es información.
 
-| Casilla | Qué se responde |
-|---|---|
-| **Daño** | Qué se rompe y quién lo nota. Un hecho, no un adjetivo |
-| **Radio** | Cuántos sitios hay que tocar a la vez, **contados y listados** con `fichero:línea`. Nunca «varios» |
-| **Reversibilidad** | Si el arreglo lo deshace un `revert` limpio, o deja rastro en datos ya guardados |
-| **Precedencia** | Si su arreglo abarata o encarece el de otro hallazgo, **cuál** |
+| Casilla            | Qué se responde                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| **Daño**           | Qué se rompe y quién lo nota. Un hecho, no un adjetivo                                             |
+| **Radio**          | Cuántos sitios hay que tocar a la vez, **contados y listados** con `fichero:línea`. Nunca «varios» |
+| **Reversibilidad** | Si el arreglo lo deshace un `revert` limpio, o deja rastro en datos ya guardados                   |
+| **Precedencia**    | Si su arreglo abarata o encarece el de otro hallazgo, **cuál**                                     |
 
 Y dos más que `scripts/verificar-docs.mjs` exige en cada entrada: **Reproducción**, un comando que lo provoque y que cualquiera pueda ejecutar, y **Qué lo vigila**, la comprobación que se pondría en rojo si volviera. Un hallazgo sin reproducción es una sospecha; uno sin vigilante vuelve solo.
 
@@ -23,11 +23,16 @@ La severidad no se escribe: es un criterio que quien escribe inventa. El orden e
 
 ## Índice
 
-| # | Hallazgo | Estado |
-|---|---|---|
-| H-01 | CI no puede ejecutar lint, tipos, pruebas ni contrato hasta que exista código | Aceptado, con fecha de cierre: Entrega 2 |
-| H-02 | El hook de formato del harness rompía toda escritura al llegar con placeholders | Resuelto · `main` 2026-09-14 |
-| H-03 | El merge de historias entre producto y fork pisaría `readme.md` en Windows | Resuelto · ADR-0012, 2026-09-14 |
+| #    | Hallazgo                                                                               | Estado                                                             |
+| ---- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| H-01 | CI no puede ejecutar lint, tipos, pruebas ni contrato hasta que exista código          | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                |
+| H-02 | El hook de formato del harness rompía toda escritura al llegar con placeholders        | Resuelto · `main` 2026-09-14                                       |
+| H-03 | El merge de historias entre producto y fork pisaría `readme.md` en Windows             | Resuelto · ADR-0012, 2026-09-14                                    |
+| H-04 | Los componentes de `components/ui/` están escritos a mano, no traídos con `shadcn add` | Deuda aceptada, con fecha de cierre: Entrega final                 |
+| H-05 | Los puertos 5432 y 5433 del host ya estaban ocupados por otros contenedores            | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                |
+| H-06 | Drizzle envuelve el error del driver y el código SQLSTATE no está en el nivel superior | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                |
+| H-07 | El rate limit se evadía rotando `x-forwarded-for`, que cualquiera escribe              | Resuelto · `fix/RGM-2-rate-limit-por-cuenta` 2026-09-14            |
+| H-08 | La lista aceptaba y documentaba un filtro `category` que no filtraba                   | Resuelto · `fix/RGM-3-filtro-categoria-y-limite-github` 2026-09-14 |
 
 ## Plantilla de entrada
 
@@ -61,9 +66,9 @@ La Entrega 1 es documentación y el repositorio no tiene `package.json`. Los job
 
 **Daño:** hasta la Entrega 2, CI solo garantiza documentación, hooks y contrato; nada del código, porque no lo hay · **Radio:** 1 sitio: `.github/workflows/verificacion.yml:20` (job `codigo`) · **Reversibilidad:** sí, el gate desaparece solo al aparecer `package.json` · **Precedencia:** ninguna
 
-**Estado:** Deuda aceptada con fecha de cierre: RGM-9 crea el `package.json` raíz y desde ese push los jobs corren.
+**Estado:** Resuelto en `feat/RGM-2-cuentas-y-sesion` el 2026-09-14: RGM-9 creó el `package.json` raíz y desde ese push corren `verificar`, `navegador` y las mutaciones de producto.
 
-**Qué lo vigila:** el resumen del job `codigo` dice explícitamente «todavía no hay package.json». Cuando exista, `scripts/recuento-pruebas.mjs` exige que `CLAUDE.md` diga el número real de pruebas, que hoy es 0.
+**Qué lo vigila:** el resumen del job `codigo` diría «todavía no hay package.json» si desapareciera. `scripts/recuento-pruebas.mjs` exige que `CLAUDE.md` diga el número real de pruebas.
 
 ## H-02 · El hook de formato del harness rompía toda escritura al llegar con placeholders
 
@@ -96,6 +101,86 @@ La plantilla de LIDR trae `readme.md` en minúsculas. El producto tiene `README.
 **Estado:** Resuelto el 2026-09-14 con [ADR-0012](adr/0012-dos-repositorios-y-subtree.md): el producto entra en el fork bajo `producto/` con `git subtree`, y la raíz del fork conserva solo los ficheros de LIDR.
 
 **Qué lo vigila:** en el fork, `ls` de la raíz antes de cada PR de entrega: solo `readme.md`, `prompts.md` y `producto/`. Es una comprobación a mano; no hay CI en el fork.
+
+## H-04 · Los componentes de `components/ui/` están escritos a mano, no traídos con `shadcn add`
+
+**Rama:** `feat/RGM-2-cuentas-y-sesion` · **Fecha:** 2026-09-14 · **Origen:** implementación de RGM-11
+
+La Definition of Done de RGM-11 pide `components/ui/` traídos con `shadcn add` y sin editar a mano. `shadcn init` sobre Next.js 16 con Tailwind 4 pide una configuración interactiva que no se ejecutó en la sesión, y para no bloquear la historia `button`, `input` y `card` se escribieron a mano con la misma API de props que shadcn genera. Son tres ficheros pequeños.
+
+**Cómo se verificó:** `ls apps/web/src/components/ui` lista `button.tsx`, `input.tsx`, `card.tsx` y no hay `components.json` en `apps/web`.
+
+**Reproducción:** `test -f apps/web/components.json; echo $?` devuelve 1.
+
+**Daño:** el detalle del repositorio (H3) necesitará `badge`, `select`, `textarea` y `dialog`, y escribirlos a mano cuesta más que traerlos · **Radio:** 3 sitios: `apps/web/src/components/ui/button.tsx`, `apps/web/src/components/ui/input.tsx`, `apps/web/src/components/ui/card.tsx` · **Reversibilidad:** sí: `shadcn init` y `shadcn add` sustituyen los tres sin tocar a quien los usa · **Precedencia:** abarata H3
+
+**Estado:** Deuda aceptada. RGM-4 (H3) se construyó con `select`, `textarea` y botones nativos estilizados en vez de traer shadcn, para no mezclar la migración de la interfaz con la historia; se cierra en la Entrega final, antes de H4.
+
+**Qué lo vigila:** la casilla de RGM-11 en `docs/backlog/RGM-2-cuentas-y-sesion.md`, que queda sin marcar hasta que exista `apps/web/components.json`.
+
+## H-05 · Los puertos 5432 y 5433 del host ya estaban ocupados por otros contenedores
+
+**Rama:** `feat/RGM-2-cuentas-y-sesion` · **Fecha:** 2026-09-14 · **Origen:** primer `docker compose up` de RGM-9
+
+`docker compose up -d postgres` con `5432:5432` falló con `Bind for 0.0.0.0:5432 failed: port is already allocated`; 5433 también estaba en uso por otro contenedor de la máquina. El harness y el maestro daban por hecho el 5432.
+
+**Cómo se verificó:** `docker ps --format '{{.Ports}}'` listó los dos puertos ocupados; con `5434:5432` el contenedor arrancó y `pg_isready` respondió.
+
+**Reproducción:** en una máquina con otro PostgreSQL en 5432, `docker compose -f docker/docker-compose.yml up -d postgres` con el puerto por defecto.
+
+**Daño:** ninguna prueba de integración arranca hasta que alguien cambie el puerto en cuatro sitios · **Radio:** 4 sitios: `docker/docker-compose.yml:16`, `.env.example:5`, `.env.test:4`, `.github/workflows/verificacion.yml:49` y `:106` (el servicio de CI publica el mismo puerto para que `.env.test` sirva sin cambios) · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/RGM-2-cuentas-y-sesion` el 2026-09-14: el compose publica 5434 y todas las URLs lo llevan.
+
+**Qué lo vigila:** `packages/db/tests/aislamiento.test.ts` pregunta a la conexión viva por su base: si la URL no llega a un PostgreSQL, la suite entera está en rojo antes de la primera prueba.
+
+## H-06 · Drizzle envuelve el error del driver y el código SQLSTATE no está en el nivel superior
+
+**Rama:** `feat/RGM-2-cuentas-y-sesion` · **Fecha:** 2026-09-14 · **Origen:** prueba «la carrera de altas la para el índice único y responde 422, no 500» en rojo
+
+`drizzle-orm` 0.45 lanza `DrizzleQueryError` con el `PostgresError` original en `cause`. El servicio de registro miraba `error.code === '23505'` en el nivel superior, nunca lo encontraba, y una alta repetida con otras mayúsculas respondía `500` en vez de `422` sobre el campo email.
+
+**Cómo se verificó:** la prueba de integración salió en rojo con `expected 500 to be 422` y el log mostró `DrizzleQueryError ... cause: PostgresError: duplicate key value violates unique constraint "users_email_lower_unique"`. Con la detección recorriendo `cause`, verde.
+
+**Reproducción:** `node scripts/mutaciones.mjs ADR-0005` reintroduce el defecto quitando la traducción.
+
+**Daño:** un usuario que se registra dos veces ve «Error interno del servidor» en vez de «Ya existe una cuenta con ese email» · **Radio:** 1 sitio: `apps/web/src/modules/auth/service.ts:74` · **Reversibilidad:** sí · **Precedencia:** el mismo patrón vale para el índice único de `user_repositories` en H2
+
+**Estado:** Resuelto en `feat/RGM-2-cuentas-y-sesion` el 2026-09-14: `isUniqueViolation` recorre `cause`.
+
+**Qué lo vigila:** entrada `ADR-0005` de `mutaciones.mjs` y la prueba de la carrera de altas en `apps/web/tests/auth.test.ts`.
+
+## H-07 · El rate limit se evadía rotando `x-forwarded-for`, que cualquiera escribe
+
+**Rama:** `main` tras el PR #4 · **Fecha:** 2026-09-14 · **Origen:** revisión adversarial 1 del PR #4 (grave, categoría Autorización)
+
+`clientAddress` leía `cf-connecting-ip` y `x-forwarded-for` sin comprobar que hubiera un proxy delante, y el límite de intentos de `/api/v1/auth/login` y `/register` usaba esa dirección como única clave. Una petición con una cabecera distinta cada vez nunca acumulaba intentos: fuerza bruta sin límite contra cualquier cuenta. La prueba del `429` pasaba porque enviaba siempre la misma cabecera.
+
+**Cómo se verificó:** prueba nueva «rotar la cabecera de dirección no da más intentos contra la misma cuenta»: en rojo con el código anterior (tres `401`), en verde con el arreglo (`401`, `401`, `429`).
+
+**Reproducción:** `git checkout 0b0cc2f -- apps/web/src/lib/http.ts apps/web/src/app/api/v1/auth/login/route.ts; pnpm vitest run auth` pone esa prueba en rojo.
+
+**Daño:** cualquier atacante externo podía probar contraseñas sin límite · **Radio:** 4 sitios: `apps/web/src/lib/http.ts:70` (`clientAddress`), `apps/web/src/app/api/v1/auth/login/route.ts:12`, `apps/web/src/app/api/v1/auth/register/route.ts:10`, `packages/shared/src/env.ts` (`TRUST_PROXY`) · **Reversibilidad:** sí · **Precedencia:** el mismo patrón se aplica a las rutas de H2 que llaman a GitHub
+
+**Estado:** Resuelto el 2026-09-14: la dirección solo se lee de las cabeceras con `TRUST_PROXY=true` (detrás de Cloudflare Tunnel), y login y registro limitan además por cuenta, que es el límite que aguanta aunque la dirección no se pueda creer.
+
+**Qué lo vigila:** `apps/web/tests/auth.test.ts` · «rotar la cabecera de dirección no da más intentos contra la misma cuenta (H-07)».
+
+## H-08 · La lista aceptaba y documentaba un filtro `category` que no filtraba
+
+**Rama:** `main` tras el PR #6 · **Fecha:** 2026-09-14 · **Origen:** revisión adversarial 1 del PR #6 (grave, categoría Contrato roto en silencio)
+
+`libraryQuerySchema` y el contrato aceptaban `category` como filtro de `GET /api/v1/repositories`, pero `listUserRepositories` no lo leía: `?category=machine-learning` respondía `200` con toda la biblioteca, indistinguible de un filtro aplicado sin coincidencias. Un comentario decía «entra con H4», y el contrato decía lo contrario.
+
+**Cómo se verificó:** prueba nueva «un filtro que no existe todavía, como category, es 422 y no se ignora»: en rojo con el esquema anterior (`200`), en verde con el arreglo (`422`).
+
+**Reproducción:** `git checkout 9bc9533 -- packages/shared/src/schemas.ts; pnpm vitest run repositories` pone esa prueba en rojo.
+
+**Daño:** quien usara el filtro documentado recibía datos sin filtrar y sin aviso · **Radio:** 3 sitios: `packages/shared/src/schemas.ts` (`libraryQuerySchema`), `docs/api/openapi.json` (parámetro `category`), `apps/web/src/modules/repositories/service.ts` (`listUserRepositories`) · **Reversibilidad:** sí · **Precedencia:** H4 añade `category` al esquema y al servicio en el mismo commit
+
+**Estado:** Resuelto el 2026-09-14: `category` sale del esquema hasta H4 y el esquema es `strict`: un parámetro desconocido es `422`, no se ignora. De paso, la revisión señaló que un límite de GitHub en las llamadas secundarias (lenguajes, README, releases) se tragaba como metadata incompleta; ahora se relanza.
+
+**Qué lo vigila:** `apps/web/tests/repositories.test.ts` · «un filtro que no existe todavía, como category, es 422 y no se ignora (H-08)»; `packages/github/tests/rest.test.ts` · «un límite en la llamada de lenguajes o README no se traga».
 
 ## Procedimiento al cambiar de rama base
 
