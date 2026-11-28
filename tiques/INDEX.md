@@ -46,3 +46,5 @@
 | [TQ-040](TQ-040-paridad-f2.md) | Distancias (ISSUE-127) y paridad formal (ISSUE-140) | hecho | plan | P1 | ISSUE-127, 140 | — | 2026-11-28 |
 | [TQ-041](TQ-041-distancias-y-paridad.md) | Pantalla Distancias + tabla de paridad firmada | hecho | feature | P1 | ISSUE-127, 140 | TQ-040 | 2026-11-28 |
 | [TQ-042](TQ-042-checkin.md) | Check-in de atletas con contadores reales | hecho | feature | P1 | ISSUE-165 | — | 2026-11-28 |
+| [TQ-043](TQ-043-ensayo-m3.md) | Ensayo M3 automatizado | abierto | plan | P1 | ISSUE-152, 146 | — | 2026-11-28 |
+| [TQ-044](TQ-044-harness-m3.md) | Comando de ensayo M3 + métricas + acta | en-curso | test | P1 | ISSUE-152, 146 | TQ-043 | 2026-11-28 |
