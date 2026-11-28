@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Models\Account;
 use App\Models\Event;
-use App\Models\Person;
+use App\Support\StationAccounts;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * ISSUE-147 (TQ-021, ADR-014) — Token de estación para el emparejamiento
@@ -40,32 +37,11 @@ final class StationToken extends Command
             return self::FAILURE;
         }
 
-        // Email y documento únicos por construcción: prefijo con el ULID del
-        // evento más aleatoriedad, porque el comando puede emitir varios
-        // tokens para el mismo evento (una cuenta por estación de meta).
-        $shortUlid = substr($ulid, 0, 8);
-        $suffix = strtolower(Str::random(6));
+        // Persona + cuenta sintéticas dedicadas y token device:marks: la
+        // emisión vive en StationAccounts, compartida con ensayo:m3.
+        $provisioned = StationAccounts::provision($event, 'estacion');
 
-        $person = Person::query()->create([
-            'document' => "STATION-{$shortUlid}-{$suffix}",
-            'first_name' => 'Estación',
-            'last_name' => Str::title($event->slug),
-            'birthdate' => '2000-01-01',
-            'gender' => 'X',
-        ]);
-
-        // active=false: la cuenta existe SOLO para portar el token. Sin rol,
-        // desactivada y con contraseña aleatoria jamás impresa, no entra al
-        // panel (RF-68 rechaza cuentas inactivas); el token de dispositivo
-        // sigue autenticando la API, que es su único propósito.
-        $account = Account::query()->create([
-            'person_id' => $person->id,
-            'email' => "station-{$shortUlid}-{$suffix}@stations.tdchronos.test",
-            'password' => Hash::make(Str::random(48)),
-            'active' => false,
-        ]);
-
-        $token = $account->createToken('estacion', ['device:marks'])->plainTextToken;
+        $token = $provisioned['token'];
 
         $this->info("Evento: {$event->name} ({$event->ulid})");
         $this->info('Endpoint del lote: '.url("/api/v1/events/{$event->ulid}/timing-marks"));

@@ -3,6 +3,13 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.36.0] - 2026-11-28
+### ✅ Pruebas
+- **Ensayo M3 automatizado** (TQ-044 · ISSUE-152/146, plan TQ-043): comando `ensayo:m3` que monta el escenario completo contra el sistema real — 300 inscritos sintéticos, 4 estaciones con tokens reales por HTTP, **corte de red de 10 minutos** con buffer y sync tardío, reenvío de lotes (idempotencia) y captura cruzada entre estaciones — y produce el **acta** en `docs/analisis/`. Corrida real **VERDE 10/10**: 0 perdidas, 0 duplicadas, dobles resueltos por MIN, conciliación 300/300, latencia POST→resultados p95 **1797 ms** (< 2 s, margen estrecho anotado). Versión `--fast` como regresión en la suite (11 s).
+### 🐛 Corregido
+- **Bug real del motor destapado por el ensayo** (INV-07): `TIMESTAMPDIFF(SECOND)` trunca y el net perdía 1000 ms cuando la fracción de milisegundos de la llegada era menor que la de la salida real (invisible con el demo, que siembra salidas con `.000`). Corregido con ajuste condicional + **prueba de regresión roja primero**.
+- Suite a **532 tests**.
+
 ## [0.35.0] - 2026-11-28
 ### 🚀 Agregado
 - **Check-in de atletas con contadores reales** (TQ-042 · ISSUE-165/052 heredada): migración reversible `checked_in_at` (probada rollback→migrate→fresh), toggle Confirmar/Desmarcar por inscripción en el tablero de salidas (hora siempre del servidor, idempotente, confirmación para desmarcar, bloqueado en evento cerrado) y KPIs **Confirmados/Finalizados sobre el TOTAL de la oleada** (RF-16 — finalizados derivados del motor: duplicadas/anuladas no suman). Ciclo real verificado vía Livewire. Con esto **el día de carrera no tiene diferidos operativos**. Suite a **530 tests** (9 nuevas).

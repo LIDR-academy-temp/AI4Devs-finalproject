@@ -124,6 +124,26 @@ it('calcula net_ms con la salida real de la oleada y los ajustes acumulados', fu
         ->and($result->status)->toBe('provisional');
 });
 
+it('calcula net_ms exacto cuando la salida real tiene fracción de milisegundo (TQ-044)', function () {
+    $event = makeEvent();
+    $race = Race::query()->create(['event_id' => $event->id, 'name' => '21K']);
+    // Salida real con ms NO nulos: en una carrera de verdad el disparo cae
+    // en cualquier milisegundo. Hallado por el ensayo M3: la descomposición
+    // TIMESTAMPDIFF(SECOND) + fracciones perdía 1000 ms cuando la llegada
+    // «pedía prestado» el segundo (fracción menor que la de la salida).
+    $wave = makeWave($race, '2026-11-23 08:00:00.640');
+    $category = Category::query()->create(['event_id' => $event->id, 'name' => 'M 30-39']);
+    $entry = addEntry($event, $race, $wave, $category, 'M', 101);
+
+    addMark($event, $entry, '2026-11-23 08:30:05.490'); // bruto 1.804.850 ms
+
+    (new RecalculateEventResults)($event->id);
+
+    $result = Result::query()->where('entry_id', $entry->id)->firstOrFail();
+
+    expect($result->net_ms)->toBe(1_804_850);
+});
+
 it('asigna posiciones RANK por carrera, género y categoría con empates', function () {
     $event = makeEvent();
     $race = Race::query()->create(['event_id' => $event->id, 'name' => '21K']);

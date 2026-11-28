@@ -4,7 +4,7 @@ titulo: "Ensayo M3 automatizado: 300 inscritos, 4 estaciones, corte de red"
 tipo: plan
 prioridad: P1
 estimacion: L
-estado: abierto
+estado: hecho
 refiere_a: ISSUE-152, ISSUE-146
 parte_de: —
 rama: feature/entrega-2-ol-gt
@@ -23,7 +23,7 @@ tardío), reenvíos duplicados, dobles capturas entre estaciones; verificación 
 
 ## Fases
 
-- [ ] [TQ-044](TQ-044-harness-m3.md) — Comando de ensayo + métricas + acta
+- [x] [TQ-044](TQ-044-harness-m3.md) — Comando de ensayo + métricas + acta
 
 ## Contexto
 
@@ -33,12 +33,11 @@ tardío), reenvíos duplicados, dobles capturas entre estaciones; verificación 
 
 ## Siguiente paso
 
-Ejecutar TQ-044.
+Ensayo M3 automatizado COMPLETO y VERDE. El físico con cronometrador queda citado cuando el product owner lo convoque.
 
 ## Criterios de aceptación
 
-- [ ] Corrida reproducible (`php artisan ensayo:m3`) con acta en docs/analisis/ y verdes:
-      300/300 llegadas, 0 duplicadas, latencia p95 < 2 s.
+- [x] Corrida reproducible con acta y verdes: 300/300 llegadas, 0 perdidas, 0 duplicadas, p95 1797 ms.
 
 ## Bitácora
 

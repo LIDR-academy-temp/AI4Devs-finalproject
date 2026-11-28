@@ -43,7 +43,11 @@ final class RecalculateEventResults
 
         // net_ms en SQL con aritmética que no desborda: TIMESTAMPDIFF(MICROSECOND)
         // desborda enteros de MySQL a partir de ~36 minutos, así que se combina
-        // la parte entera de segundos con la fracción de milisegundos.
+        // la parte entera de segundos con la fracción de milisegundos. Como
+        // TIMESTAMPDIFF(SECOND) TRUNCA, la fracción de la llegada pide prestado
+        // un segundo cuando es menor que la de la salida (una salida real cae
+        // en cualquier milisegundo): el +1000 condicional restaura el préstamo
+        // y deja el net exacto al ms (INV-07). Hallado por el ensayo M3 (TQ-044).
         $ranked = DB::select(
             <<<SQL
             WITH effective AS ({$effective->toSql()}),
@@ -57,6 +61,8 @@ final class RecalculateEventResults
                     TIMESTAMPDIFF(SECOND, w.actual_start_at, a.first_arrival) * 1000
                         + (MICROSECOND(a.first_arrival) DIV 1000)
                         - (MICROSECOND(w.actual_start_at) DIV 1000)
+                        + CASE WHEN MICROSECOND(a.first_arrival) < MICROSECOND(w.actual_start_at)
+                            THEN 1000 ELSE 0 END
                         + COALESCE(adj.total_ms, 0) AS net_ms
                 FROM entries e
                 JOIN waves w ON w.id = e.wave_id AND w.actual_start_at IS NOT NULL
