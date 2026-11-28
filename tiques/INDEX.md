@@ -43,3 +43,5 @@
 | [TQ-037](TQ-037-ajustes-y-reopen.md) | Ajustes acumulables + reopen del cierre | hecho | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
 | [TQ-038](TQ-038-recategorizacion.md) | Recategorización en bloque con previsualización | hecho | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
 | [TQ-039](TQ-039-inscripciones-equipo.md) | Inscripciones de equipo | hecho | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
+| [TQ-040](TQ-040-paridad-f2.md) | Distancias (ISSUE-127) y paridad formal (ISSUE-140) | abierto | plan | P1 | ISSUE-127, 140 | — | 2026-11-28 |
+| [TQ-041](TQ-041-distancias-y-paridad.md) | Pantalla Distancias + tabla de paridad firmada | en-curso | feature | P1 | ISSUE-127, 140 | TQ-040 | 2026-11-28 |
