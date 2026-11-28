@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.35.0] - 2026-11-28
+### 🚀 Agregado
+- **Check-in de atletas con contadores reales** (TQ-042 · ISSUE-165/052 heredada): migración reversible `checked_in_at` (probada rollback→migrate→fresh), toggle Confirmar/Desmarcar por inscripción en el tablero de salidas (hora siempre del servidor, idempotente, confirmación para desmarcar, bloqueado en evento cerrado) y KPIs **Confirmados/Finalizados sobre el TOTAL de la oleada** (RF-16 — finalizados derivados del motor: duplicadas/anuladas no suman). Ciclo real verificado vía Livewire. Con esto **el día de carrera no tiene diferidos operativos**. Suite a **530 tests** (9 nuevas).
+
 ## [0.34.0] - 2026-11-28
 ### 🚀 Agregado
 - **Pantalla Distancias y paridad formal** (TQ-041 · ISSUE-127/140, plan TQ-040): `/events/{ulid}/distances` con tarjeta por distancia (oleadas con hora mono, categorías en uso con marca de equipo, KPIs de inscritos y llegadas efectivas derivadas de `EffectiveMarks`) y edición delegada al gestor — la 14.ª pantalla, 14/14 con ruta real. **Tabla de paridad firmada** en `docs/analisis/paridad-pantallas.md`: 4 reales · 9 parciales · 1 diferida (Liga → v2), cada desviación justificada con su tique; firma pendiente de la revisión del product owner. Suite a **521 tests** (7 nuevas + mapa).

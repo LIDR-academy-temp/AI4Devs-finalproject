@@ -322,6 +322,31 @@ return [
         'start_err_not_first' => 'La oleada «:first» va antes y sigue pendiente: márcala primero.',
         'start_err_not_started' => 'La oleada «:name» no tiene salida marcada.',
         'start_err_later' => 'Hay oleadas posteriores con salida marcada: deshaz primero «:later».',
+
+        // Check-in del día de carrera (ISSUE-165/TQ-042, heredada ISSUE-052):
+        // confirmar/desmarcar por inscripción con contadores sobre el TOTAL.
+        'header_confirmed' => 'Confirmados',
+        'header_finished' => 'Finalizados',
+        'start_checkin_tip' => 'Inscripciones y check-in de la oleada',
+        'checkin_summary' => 'Inscritos :total · Confirmados :confirmed · Finalizados :finished',
+        'checkin_kpi_confirmed' => 'Confirmados',
+        'checkin_kpi_finished' => 'Finalizados',
+        'checkin_kpi_over_total' => 'de :total inscritos',
+        'checkin_search_placeholder' => 'Dorsal exacto o nombre…',
+        'checkin_search_aria' => 'Buscar inscrito por dorsal o nombre',
+        'checkin_header_state' => 'Check-in',
+        'checkin_state_confirmed' => 'Confirmado',
+        'checkin_state_pending' => 'Pendiente',
+        'checkin_none' => 'Esta oleada no tiene inscripciones.',
+        'checkin_confirm' => 'Confirmar',
+        'checkin_unconfirm' => 'Desmarcar',
+        'checkin_toast_done' => 'Check-in: dorsal :bib (:athlete) confirmado a las :time.',
+        'checkin_toast_again' => 'El dorsal :bib (:athlete) ya estaba confirmado: la marca se actualizó a las :time.',
+        'checkin_toast_undone' => 'Check-in deshecho: dorsal :bib (:athlete) vuelve a pendiente.',
+        'checkin_err_missing' => 'La inscripción ya no existe en este evento.',
+        'checkin_err_closed' => 'El evento está cerrado y su clasificación es oficial: el check-in quedó bloqueado. Reabre el evento para confirmar atletas.',
+        'checkin_err_not_confirmed' => 'El dorsal :bib no tiene check-in confirmado.',
+        'checkin_closed_note' => 'Evento cerrado: el check-in quedó bloqueado. Reabre el evento para modificarlo.',
         'marks_title' => 'Registros',
 
         // Bitácora de marcas en vivo y corrección 1/2/3 (ISSUE-134/135, TQ-014).

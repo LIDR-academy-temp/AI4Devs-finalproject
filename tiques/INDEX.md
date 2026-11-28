@@ -45,4 +45,4 @@
 | [TQ-039](TQ-039-inscripciones-equipo.md) | Inscripciones de equipo | hecho | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
 | [TQ-040](TQ-040-paridad-f2.md) | Distancias (ISSUE-127) y paridad formal (ISSUE-140) | hecho | plan | P1 | ISSUE-127, 140 | — | 2026-11-28 |
 | [TQ-041](TQ-041-distancias-y-paridad.md) | Pantalla Distancias + tabla de paridad firmada | hecho | feature | P1 | ISSUE-127, 140 | TQ-040 | 2026-11-28 |
-| [TQ-042](TQ-042-checkin.md) | Check-in de atletas con contadores reales | en-curso | feature | P1 | ISSUE-165 | — | 2026-11-28 |
+| [TQ-042](TQ-042-checkin.md) | Check-in de atletas con contadores reales | hecho | feature | P1 | ISSUE-165 | — | 2026-11-28 |

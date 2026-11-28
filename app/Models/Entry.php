@@ -23,7 +23,12 @@ final class Entry extends Model
 {
     use HasPublicUlid;
 
-    protected $fillable = ['ulid', 'event_id', 'category_id', 'race_id', 'wave_id', 'person_id', 'team_id', 'bib', 'status'];
+    protected $fillable = ['ulid', 'event_id', 'category_id', 'race_id', 'wave_id', 'person_id', 'team_id', 'bib', 'status', 'checked_in_at'];
+
+    protected function casts(): array
+    {
+        return ['checked_in_at' => 'datetime']; // ISSUE-165: hora del servidor, nullable
+    }
 
     /** @return BelongsTo<Event, $this> */
     public function event(): BelongsTo

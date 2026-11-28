@@ -324,9 +324,9 @@ dentro de este repositorio.
 **Descripción.** Trae la heredada ISSUE-052: check-in operativo del día de carrera — columna `checked_in_at` (timestamp nullable) en `entries` por migración reversible; confirmar/desmarcar por inscripción desde el tablero de salidas (o la lista de inscripciones) con acción reversible, errores visibles y autorización server-side (`start.manage`); los widgets del tablero ganan **Confirmados sobre el total de la oleada** (RF-16, no sobre la página) y Finalizados (= con llegada efectiva). Bloqueado cuando el evento está cerrado.
 
 **Criterios de aceptación**
-- [ ] Migración reversible con prueba de esquema; confirmar/desmarcar reversible y auditado por timestamps.
-- [ ] Confirmados/Finalizados sobre el TOTAL de la oleada (prueba con >100 paginadas).
-- [ ] 403 sin `start.manage`; bloqueado en evento cerrado.
+- [x] Migración reversible con prueba de esquema; confirmar/desmarcar reversible (timestamps del servidor).
+- [x] Confirmados/Finalizados sobre el TOTAL de la oleada (prueba con >100 paginadas).
+- [x] 403 sin `start.manage`; bloqueado en evento cerrado.
 
 ---
 

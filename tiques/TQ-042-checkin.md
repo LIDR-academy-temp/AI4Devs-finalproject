@@ -4,7 +4,7 @@ titulo: "Check-in de atletas con contadores reales (ISSUE-165/052)"
 tipo: feature
 prioridad: P1
 estimacion: M
-estado: en-curso
+estado: hecho
 refiere_a: ISSUE-165
 parte_de: —
 rama: feature/entrega-2-ol-gt
@@ -28,21 +28,21 @@ Finalizados (llegadas efectivas), bloqueado al cerrar el evento (ISSUE-052 hered
 
 ## Tareas
 
-- [ ] Migración reversible add checked_in_at a entries + prueba de esquema.
-- [ ] Actions CheckInEntry/UncheckInEntry (start.manage, evento no cerrado, timestamp del
+- [x] Migración reversible add checked_in_at a entries + prueba de esquema.
+- [x] Actions CheckInEntry/UncheckInEntry (start.manage, evento no cerrado, timestamp del
       servidor) + ampliación de ListWaveBoard: confirmados/total y finalizados por oleada
       (contadores sobre TODOS los entries, RF-16).
-- [ ] UI en start-board: por oleada, lista paginada de inscritos con toggle confirmar/desmarcar
+- [x] UI en start-board: por oleada, lista paginada de inscritos con toggle confirmar/desmarcar
       (búsqueda por dorsal/nombre), KPIs Confirmados/Finalizados/Llegadas, wire:poll.
-- [ ] Pruebas: migración ida/vuelta, toggle reversible, contadores con >100 inscritos
+- [x] Pruebas: migración ida/vuelta, toggle reversible, contadores con >100 inscritos
       paginados (nunza la página), 403 sin start.manage, bloqueado en cerrado.
-- [ ] Verificar: ./vendor/bin/pint && ./vendor/bin/phpstan analyse && ./vendor/bin/pest
+- [x] Verificar: ./vendor/bin/pint && ./vendor/bin/phpstan analyse && ./vendor/bin/pest
 - [ ] DETENERSE: presentar los cambios para revisión y sugerir mensaje de commit;
       no continuar con otra actividad sin aprobación
 
 ## Criterios de aceptación
 
-- [ ] ISSUE-165 completa.
+- [x] ISSUE-165 completa.
 
 ## Bitácora
 
@@ -50,3 +50,4 @@ Finalizados (llegadas efectivas), bloqueado al cerrar el evento (ISSUE-052 hered
 |-------|--------|------|
 | 2026-11-28 | abierto | Creado por indicación del usuario tras distancias/paridad |
 | 2026-11-28 | en-curso | Delegado a subagent (orquestador) |
+| 2026-11-28 | hecho | Verificado por el orquestador: Pint ✓ · Larastan 8 con 0 errores · Pest 530/530 (9 nuevas) · migración reversible probada (rollback → migrate → fresh) · ciclo REAL vía Livewire con hora del servidor (14:17:38.568) y datos demo limpios. Contadores siempre sobre el total (RF-16); finalizados por derivación del motor (duplicadas/anuladas no suman). Diferidos: auditoría del quién (activity log, F2) y broadcast dedicado (poll 15 s interino) |
