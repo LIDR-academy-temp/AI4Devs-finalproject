@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.33.1] - 2026-11-28
+### 📝 Documentación
+- **Cierre de sesión** (28/11): 66 commits sobre main en `feature/entrega-2-ol-gt` (main intacto por acuerdo; PR #1 como registro), versión final de la sesión. Estado: 512/512 tests + Playwright 6 specs, Larastan 8/Pint/audit/build verdes, 39 tiques cerrados en `tiques/INDEX.md`, 12 planes completos y ciclo de vida del evento operativo de punta a punta (configuración → inscripciones → día de carrera offline/realtime → correcciones → cierre reversible → PDF/backup/runbook). Pendientes del usuario documentados en la memoria de sesión: imagen OCI, cobertura con umbral, iconos de branding, CI nocturno.
+
 ## [0.33.0] - 2026-11-28
 ### 🚀 Agregado
 - **Inscripciones de equipo** (TQ-039 · ISSUE-164 fase final, EP-07 de punta a punta): toggle Individual/Equipo en el gestor con picker de equipos (nombre + organización, sin PII), categoría solo de las `for_teams` (auto si una, select si varias, error accionable si cero), dorsal único como fila única (verificado a nivel Action y BD) y duplicado de equipo por evento como guarda de negocio (cubre canceladas). El listado muestra el nombre del equipo con badge. Suite a **512 tests** (9 nuevas).
