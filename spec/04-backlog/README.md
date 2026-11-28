@@ -19,7 +19,7 @@
 
 | Métrica | Valor |
 |---|---|
-| Issues nuevas | **59** — ISSUE-105…163 |
+| Issues nuevas | **60** — ISSUE-105…164 |
 | Épicas nuevas | 4 — EP-24…EP-27 |
 | P0 nuevas | 21 (ver §6) |
 | Issues heredadas ajustadas por la decisión TALL | ~20 (§3) — ninguna pierde alcance de dominio |
@@ -154,6 +154,7 @@ Issues nuevas que no pertenecen a una sola pantalla (continúan la numeración I
 | ISSUE-156 | Endpoint idempotente de marcas del servidor | feature | P0 | M | `POST /api/v1/events/{e}/timing-marks`: lotes transaccionales, deduplicación por `client_mark_id`, asignación a inscripción por `(event_id, bib)`, huérfanas y respuesta por marca. **Trae al repo el primer corte de ISSUE-067 heredada** | ISSUE-157 |
 | ISSUE-157 | Migraciones del núcleo con pruebas de esquema | feature | P0 | M | Migraciones del núcleo to-be (ADR-015) con **pruebas de esquema escritas antes**: UNIQUE dorsal-evento y persona-evento, CHECK persona XOR equipo, `client_mark_id` UNIQUE, `timing_marks` append-only, FKs físicas | ISSUE-105 |
 | ISSUE-158 | Motor de resultados del servidor | feature | P0 | L | Cálculo de la clasificación en jobs del servidor (`RANK()` sobre `net_ms = llegada − salida + Σ ajustes`), resultados derivados nunca editados a mano y conciliación en vivo ↔ oficial. **Trae al repo el primer corte de ISSUE-074 heredada** | ISSUE-157 |
+| ISSUE-164 | Inscripciones completas: ajustes, recategorización y equipos | feature | P1 | L | Completa ISSUE-162 con sus diferidos: ajustes acumulables por inscripción (entry_adjustments, ya sumados por el motor), recategorización en bloque con previsualización (ISSUE-131 heredada) e inscripciones de equipo (CHECK XOR ya lo soporta); incluye reopen del cierre como medida operativa (ISSUE-077: publicación reversible) | ISSUE-162, ISSUE-158 |
 | ISSUE-163 | Cierre y publicación del evento + planillas PDF | feature | P1 | L | Cierre del evento con resultados oficiales (ISSUE-077 heredada): acción de cierre que congela el estado, produce el resultado oficial vía el motor y publica; planilla PDF por inscripción con dompdf (ISSUE-153, ADR-017); runbook de operación y backups como documento (ISSUE-101/102 heredadas) | ISSUE-160, ISSUE-158 |
 | ISSUE-162 | Inscripciones: alta con categoría automática, dorsal y listado | feature | P0 | L | Alta individual con picker de personas (ISSUE-129 heredada): carrera/oleada, categoría automática por edad y género con previsualización (CategoryRange), dorsal asignado automáticamente (ISSUE-063 minimal) y edición; listado con filtros por carrera/categoría/estado (ISSUE-128). Ajustes acumulables y recategorización en bloque llegan con su fase propia | ISSUE-161, ISSUE-160 |
 | ISSUE-161 | Directorio: gestión de personas y equipos con PII por rol | feature | P1 | L | CRUD de personas (documento único, nombre, nacimiento, género) y equipos (por organización) sustituyendo los placeholders del panel (ISSUE-055…058 heredadas). PII enmascarada para roles sin permiso (RNF-13), búsqueda y validación de servidor | ISSUE-105, ISSUE-157 |
@@ -292,6 +293,22 @@ dentro de este repositorio.
 - [ ] Cierre con guardas (sin salidas/llegadas → error accionable), estado final y resultados oficiales (prueba de conciliación).
 - [ ] PDF por inscripción sin PII sensible, con dompdf declarado en composer.
 - [ ] Runbook de operación con backups probados al menos en local.
+
+---
+
+### ISSUE-164 — Inscripciones completas: ajustes, recategorización y equipos
+
+| Tipo | Prioridad | Estimación | Labels | Depende de |
+|---|---|---|---|---|
+| feature | P1 | L | `feature`, `frontend`, `inscripciones`, `correcciones`, `rebuild` | ISSUE-162, ISSUE-158 |
+
+**Descripción.** Completa EP-07: (a) **ajustes acumulables** por inscripción (`entry_adjustments`: penalty/bonus/historical con motivo — el motor ya suma `delta_ms` en el net); (b) **recategorización en bloque con previsualización** (ISSUE-131 heredada: recalcular categorías por edad al día del evento mostrando antes/después y pidiendo confirmación); (c) **inscripciones de equipo** (persona XOR equipo del esquema: alta con equipo en lugar de persona, dorsal compartido por integrantes según regla del esquema); (d) **reopen del cierre** (ISSUE-077: la publicación es reversible con permiso y auditoría — v1 la dejó irreversible).
+
+**Criterios de aceptación**
+- [ ] Ajuste penalty/bonus visible en el net tras recálculo (prueba de conciliación).
+- [ ] Recategorización en bloque con tabla antes/después y confirmación; JAMÁS silenciosa.
+- [ ] Inscripción de equipo respeta el CHECK XOR y el UNIQUE de dorsal.
+- [ ] Reopen: evento cerrado → live con resultados de vuelta a provisional, con permiso y prueba.
 
 ---
 

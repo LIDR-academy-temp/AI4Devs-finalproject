@@ -1,0 +1,35 @@
+---
+id: TQ-036
+titulo: "Inscripciones completas: ajustes, recategorización, equipos y reopen (ISSUE-164)"
+tipo: plan
+prioridad: P1
+estimacion: XL
+estado: abierto
+refiere_a: ISSUE-164
+parte_de: —
+rama: feature/entrega-2-ol-gt
+creado: 2026-11-28
+actualizado: 2026-11-28
+---
+
+# TQ-036 — Inscripciones completas (ISSUE-164)
+
+## Fases
+
+- [ ] [TQ-037](TQ-037-ajustes-y-reopen.md) — Ajustes acumulables + reopen del cierre
+- [ ] [TQ-038](TQ-038-recategorizacion.md) — Recategorización en bloque con previsualización
+- [ ] [TQ-039](TQ-039-inscripciones-equipo.md) — Inscripciones de equipo
+
+## Siguiente paso
+
+Ejecutar TQ-037.
+
+## Criterios de aceptación
+
+- [ ] ISSUE-164 completa.
+
+## Bitácora
+
+| Fecha | Estado | Nota |
+|-------|--------|------|
+| 2026-11-28 | abierto | ISSUE-164 traída al backlog (diferidos de ISSUE-162 + reopen) |
