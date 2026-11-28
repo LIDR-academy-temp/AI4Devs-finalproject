@@ -41,3 +41,4 @@
 | [TQ-035](TQ-035-runbook.md) | Runbook de operación y backups | hecho | docs | P1 | ISSUE-163 | TQ-033 | 2026-11-28 |
 | [TQ-036](TQ-036-inscripciones-completas.md) | Inscripciones completas: ajustes, recategorización, equipos y reopen | abierto | plan | P1 | ISSUE-164 | — | 2026-11-28 |
 | [TQ-037](TQ-037-ajustes-y-reopen.md) | Ajustes acumulables + reopen del cierre | hecho | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
+| [TQ-038](TQ-038-recategorizacion.md) | Recategorización en bloque con previsualización | en-curso | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
