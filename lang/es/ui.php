@@ -173,6 +173,7 @@ return [
         'entry_no_setup_title' => 'Falta configuración del evento',
         'entry_no_setup_text' => 'El evento necesita al menos una carrera con su oleada para poder inscribir.',
         'entry_modal_subtitle' => 'La categoría se asigna sola por edad y género; el dorsal se sugiere automático.',
+        'entry_modal_subtitle_team' => 'La categoría sale de las categorías de equipo del evento; el dorsal se sugiere automático.',
         'entry_athlete' => 'Atleta',
         'entry_athlete_placeholder' => 'Busca por nombre o documento…',
         'entry_athlete_help' => 'Búsqueda parcial en el directorio; el documento sale enmascarado.',
@@ -200,6 +201,33 @@ return [
         'entry_err_race' => 'La carrera no pertenece a este evento.',
         'entry_err_wave' => 'La oleada no pertenece a la carrera seleccionada.',
         'entry_err_no_category' => 'Sin categoría para edad :age género :gender en este evento: crea la categoría o ajusta sus rangos.',
+
+        // Alta de equipo (ISSUE-164 fase final, TQ-039): el modal conmuta
+        // Individual/Equipo; picker de equipos del directorio por nombre con
+        // su organización (sin PII de integrantes), categoría SOLO de las
+        // for_teams del evento (auto con una, select con varias, error con
+        // cero) y el listado pinta el nombre del equipo con su badge.
+        'entry_mode_aria' => 'Tipo de inscripción',
+        'entry_mode_person' => 'Individual',
+        'entry_mode_team' => 'Equipo',
+        'entry_team' => 'Equipo',
+        'entry_team_placeholder' => 'Busca por nombre…',
+        'entry_team_search_aria' => 'Buscar equipo por nombre',
+        'entry_team_help' => 'Búsqueda parcial en el directorio; se muestra la organización.',
+        'entry_team_picker_none_title' => 'Sin resultados',
+        'entry_team_picker_none_text' => 'Ningún equipo coincide con la búsqueda.',
+        'entry_team_picker_change' => 'Cambiar',
+        'entry_team_badge' => 'Equipo',
+        'entry_team_category' => 'Categoría de equipo',
+        'entry_team_category_placeholder' => 'Selecciona una categoría…',
+        'entry_team_category_auto' => 'Categoría de equipo del evento:',
+        'entry_err_subject_both' => 'La inscripción es de una persona O de un equipo, no de ambos.',
+        'entry_err_subject_none' => 'Elige una persona o un equipo.',
+        'entry_err_team_missing' => 'El equipo no existe en el directorio.',
+        'entry_err_team_duplicate' => ':name ya tiene una inscripción en este evento. Si está cancelada, reactívala.',
+        'entry_err_no_team_category' => 'Este evento no tiene categorías de equipo: crea una categoría marcada «para equipos» antes de inscribir equipos.',
+        'entry_err_team_category_required' => 'El evento tiene varias categorías de equipo: elige una.',
+        'entry_err_team_category_foreign' => 'La categoría elegida no es una categoría de equipo de este evento.',
 
         // Ajustes acumulables por inscripción (ISSUE-164 fase 1, TQ-037):
         // penalty/bonus/historical con delta_ms con signo que el motor suma

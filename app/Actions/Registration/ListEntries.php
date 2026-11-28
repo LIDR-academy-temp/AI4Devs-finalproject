@@ -14,8 +14,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Listado paginado de inscripciones del evento para el gestor del panel
  * (ISSUE-162/TQ-030): filtros combinables por carrera/categoría/estado
  * (ISSUE-128) y búsqueda «q» por dorsal EXACTO (cuando lo tecleado es
- * numérico) o nombre parcial del atleta — el LIKE escapa los comodines del
- * usuario (sin enumeración desde la UI). El atleta sale por su nombre
+ * numérico), nombre parcial del atleta o nombre del equipo — el LIKE
+ * escapa los comodines del usuario (sin enumeración desde la UI). El
+ * atleta sale por su nombre
  * público (INV-06: los menores con iniciales); las filas de equipo muestran
  * el nombre del equipo. Orden natural por dorsal.
  */
@@ -47,7 +48,11 @@ final readonly class ListEntries
                 $inner->orWhereHas('person', fn (Builder $person): Builder => $person
                     ->where('first_name', 'like', '%'.$escaped.'%')
                     ->orWhere('last_name', 'like', '%'.$escaped.'%')
-                    ->orWhereRaw('CONCAT(first_name, \' \', last_name) LIKE ?', ['%'.$escaped.'%']));
+                    ->orWhereRaw('CONCAT(first_name, \' \', last_name) LIKE ?', ['%'.$escaped.'%']))
+                    // Las filas de equipo (TQ-039) también se encuentran por
+                    // el nombre del equipo — el único dato que exponen.
+                    ->orWhereHas('team', fn (Builder $team): Builder => $team
+                        ->where('name', 'like', '%'.$escaped.'%'));
             });
         }
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Livewire\Events;
 
 use App\Actions\Directory\Person\ListPersons;
+use App\Actions\Directory\Team\FindTeam;
+use App\Actions\Directory\Team\ListTeams;
 use App\Actions\Events\FindEvent;
 use App\Actions\Events\ListCategories;
 use App\Actions\Events\ListWaves;
@@ -62,6 +64,13 @@ use Livewire\WithPagination;
  * ApplyRecategorization mueve SOLO las filas que cambian, deja intactas
  * las «sin categoría» (advertencia) y dispara el recálculo afterCommit.
  * Nunca silenciosa (ISSUE-131 heredada).
+ *
+ * Alta de equipo (ISSUE-164 fase final, TQ-039): el mismo modal conmuta
+ * Individual/Equipo; el picker es de equipos del directorio (ListTeams:
+ * nombre + organización, sin PII de integrantes) y la categoría sale de
+ * las for_teams del evento — automática con una, select obligatorio con
+ * varias, aviso accionable con cero. El listado pinta el nombre del
+ * equipo con badge «Equipo» en la columna del atleta.
  */
 #[Layout('components.layouts.panel')]
 #[Title('Inscripciones')]
@@ -90,11 +99,24 @@ final class EntryManager extends Component
 
     public string $eventUlid = '';
 
+    /** Tipo de sujeto del alta (ISSUE-164 fase final, TQ-039): persona o equipo. */
+    public string $mode = 'person';
+
     /** Búsqueda del picker de personas dentro del modal. */
     public string $personQuery = '';
 
-    /** @var array{person_ulid: string, race_ulid: string, wave_ulid: string, bib: string} */
-    public array $form = ['person_ulid' => '', 'race_ulid' => '', 'wave_ulid' => '', 'bib' => ''];
+    /** Búsqueda del picker de equipos dentro del modal (TQ-039). */
+    public string $teamQuery = '';
+
+    /** @var array{person_ulid: string, team_ulid: string, category_ulid: string, race_ulid: string, wave_ulid: string, bib: string} */
+    public array $form = [
+        'person_ulid' => '',
+        'team_ulid' => '',
+        'category_ulid' => '',
+        'race_ulid' => '',
+        'wave_ulid' => '',
+        'bib' => '',
+    ];
 
     /**
      * Resumen de la persona elegida y de la categoría que se asignará.
@@ -102,6 +124,14 @@ final class EntryManager extends Component
      * @var array{name: string, document: string, age: int, gender: string, category: string|null}|null
      */
     public ?array $selected = null;
+
+    /**
+     * Resumen del equipo elegido (TQ-039): solo su nombre y el de su
+     * organización — sin PII de sus integrantes (INV-06).
+     *
+     * @var array{name: string, organization: string}|null
+     */
+    public ?array $selectedTeam = null;
 
     /**
      * Contexto de la inscripción abierta en el modal de ajustes
@@ -201,6 +231,64 @@ final class EntryManager extends Component
         $this->personQuery = '';
     }
 
+    /*
+    | Alta de equipo (ISSUE-164 fase final, TQ-039).
+    */
+
+    /**
+     * Cambia el tipo de inscripción del modal (persona ↔ equipo): suelta al
+     * sujeto elegido y su búsqueda, pero conserva carrera/oleada/dorsal —
+     * el resto del formulario es común.
+     */
+    public function changeMode(string $mode): void
+    {
+        if (! in_array($mode, ['person', 'team'], true)) {
+            return;
+        }
+
+        $this->mode = $mode;
+        $this->form['person_ulid'] = '';
+        $this->form['team_ulid'] = '';
+        $this->form['category_ulid'] = '';
+        $this->selected = null;
+        $this->selectedTeam = null;
+        $this->personQuery = '';
+        $this->teamQuery = '';
+    }
+
+    /**
+     * Elige un equipo del picker: fija su ULID y pinta el resumen sin PII
+     * (nombre + organización); la categoría de equipo se resuelve con las
+     * for_teams del evento (auto o select, TQ-039).
+     */
+    public function selectTeam(string $ulid): void
+    {
+        $team = app(FindTeam::class)($ulid);
+
+        if ($team === null) {
+            $this->dispatch('toast', type: 'error', message: __('ui.events.entry_err_team_missing'));
+
+            return;
+        }
+
+        $organization = $team->organization;
+
+        $this->form['team_ulid'] = $ulid;
+        $this->selectedTeam = [
+            'name' => $team->name,
+            'organization' => $organization !== null ? $organization->name : '—',
+        ];
+        $this->resetValidation('form.team_ulid');
+    }
+
+    /** Suelta el equipo elegido para buscar otro en el picker. */
+    public function changeTeam(): void
+    {
+        $this->form['team_ulid'] = '';
+        $this->selectedTeam = null;
+        $this->teamQuery = '';
+    }
+
     public function cancel(): void
     {
         $this->resetForm();
@@ -216,13 +304,23 @@ final class EntryManager extends Component
 
         $bib = trim($this->form['bib']);
 
+        // El sujeto depende del modo: persona O equipo, nunca ambos
+        // (CreateEntry valida la exclusión mutua igualmente).
+        $payload = [
+            'race_ulid' => $this->form['race_ulid'],
+            'wave_ulid' => $this->form['wave_ulid'],
+            'bib' => $bib === '' ? null : (int) $bib,
+        ];
+
+        if ($this->mode === 'team') {
+            $payload['team_ulid'] = $this->form['team_ulid'];
+            $payload['category_ulid'] = $this->form['category_ulid'] !== '' ? $this->form['category_ulid'] : null;
+        } else {
+            $payload['person_ulid'] = $this->form['person_ulid'];
+        }
+
         try {
-            $entry = app(CreateEntry::class)($this->eventUlid, [
-                'person_ulid' => $this->form['person_ulid'],
-                'race_ulid' => $this->form['race_ulid'],
-                'wave_ulid' => $this->form['wave_ulid'],
-                'bib' => $bib === '' ? null : (int) $bib,
-            ]);
+            $entry = app(CreateEntry::class)($this->eventUlid, $payload);
         } catch (ValidationException $e) {
             // El error del servidor viaja al campo del formulario: es la
             // única fuente de verdad.
@@ -459,8 +557,14 @@ final class EntryManager extends Component
             ]),
             'races' => $waves['races'],
             'categories' => $categories['rows'],
+            // Categorías de equipo del evento (TQ-039): la del alta en modo
+            // equipo es auto con una, select con varias y error con cero.
+            'teamCategories' => collect($categories['rows'])->where('for_teams', true)->values()->all(),
             'personResults' => trim($this->personQuery) !== ''
                 ? app(ListPersons::class)(['q' => $this->personQuery])
+                : null,
+            'teamResults' => $this->mode === 'team' && trim($this->teamQuery) !== ''
+                ? app(ListTeams::class)(['q' => $this->teamQuery])
                 : null,
             'statuses' => self::STATUSES,
             'adjustmentTypes' => self::ADJUSTMENT_TYPES,
@@ -478,9 +582,19 @@ final class EntryManager extends Component
 
     private function resetForm(): void
     {
-        $this->form = ['person_ulid' => '', 'race_ulid' => '', 'wave_ulid' => '', 'bib' => ''];
+        $this->form = [
+            'person_ulid' => '',
+            'team_ulid' => '',
+            'category_ulid' => '',
+            'race_ulid' => '',
+            'wave_ulid' => '',
+            'bib' => '',
+        ];
+        $this->mode = 'person';
         $this->personQuery = '';
+        $this->teamQuery = '';
         $this->selected = null;
+        $this->selectedTeam = null;
     }
 
     private function resetAdjustmentForm(): void

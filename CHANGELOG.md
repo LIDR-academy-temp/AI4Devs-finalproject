@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.33.0] - 2026-11-28
+### 🚀 Agregado
+- **Inscripciones de equipo** (TQ-039 · ISSUE-164 fase final, EP-07 de punta a punta): toggle Individual/Equipo en el gestor con picker de equipos (nombre + organización, sin PII), categoría solo de las `for_teams` (auto si una, select si varias, error accionable si cero), dorsal único como fila única (verificado a nivel Action y BD) y duplicado de equipo por evento como guarda de negocio (cubre canceladas). El listado muestra el nombre del equipo con badge. Suite a **512 tests** (9 nuevas).
+
 ## [0.32.0] - 2026-11-28
 ### 🚀 Agregado
 - **Recategorización en bloque con previsualización** (TQ-038 · ISSUE-164/ISSUE-131 heredada): modal con tabla antes/después por inscripción (badges «Cambia», advertencias para quienes no matchean la regla vigente — intactas siempre), confirmación con N cambios y apply transaccional que re-evalúa la regla en servidor (preview y apply comparten `PreviewRecategorization` como única fuente) y dispara el recálculo. Bloqueada en evento cerrado y sin `entries.manage`. Suite a **503 tests** (11 nuevas).

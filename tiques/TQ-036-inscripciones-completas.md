@@ -4,7 +4,7 @@ titulo: "Inscripciones completas: ajustes, recategorización, equipos y reopen (
 tipo: plan
 prioridad: P1
 estimacion: XL
-estado: abierto
+estado: hecho
 refiere_a: ISSUE-164
 parte_de: —
 rama: feature/entrega-2-ol-gt
@@ -18,15 +18,15 @@ actualizado: 2026-11-28
 
 - [x] [TQ-037](TQ-037-ajustes-y-reopen.md) — Ajustes acumulables + reopen del cierre
 - [x] [TQ-038](TQ-038-recategorizacion.md) — Recategorización en bloque con previsualización
-- [ ] [TQ-039](TQ-039-inscripciones-equipo.md) — Inscripciones de equipo
+- [x] [TQ-039](TQ-039-inscripciones-equipo.md) — Inscripciones de equipo
 
 ## Siguiente paso
 
-Ejecutar TQ-039 (inscripciones de equipo): última fase.
+Plan COMPLETO (3/3): ISSUE-164/EP-07 de punta a punta.
 
 ## Criterios de aceptación
 
-- [ ] ISSUE-164 completa.
+- [x] ISSUE-164 completa (ajustes + recategorización + equipos + reopen).
 
 ## Bitácora
 

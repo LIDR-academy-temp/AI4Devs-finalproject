@@ -148,7 +148,18 @@
                     @foreach ($entries as $entry)
                         <tr wire:key="entry-{{ $entry->ulid }}">
                             <td class="td-right mono">{{ $entry->bib }}</td>
-                            <td class="font-medium text-strong">{{ $entry->person?->publicName() ?? $entry->team?->name ?? '—' }}</td>
+                            <td class="font-medium text-strong">
+                                @if ($entry->team !== null)
+                                    {{-- Fila de equipo (TQ-039): el nombre del equipo con su
+                                         badge; sin PII de integrantes (INV-06). --}}
+                                    <span class="inline-flex flex-wrap items-center gap-2">
+                                        <span data-field="entry-team-name">{{ $entry->team->name }}</span>
+                                        <x-ui.badge variant="neutral" icon="users">{{ __('ui.events.entry_team_badge') }}</x-ui.badge>
+                                    </span>
+                                @else
+                                    {{ $entry->person?->publicName() ?? '—' }}
+                                @endif
+                            </td>
                             <td>{{ $entry->category?->name ?? '—' }}</td>
                             <td>{{ $entry->race?->name ?? '—' }}</td>
                             <td>
@@ -216,18 +227,45 @@
     <x-ui.modal
         show="entryModal"
         :title="__('ui.events.entry_new')"
-        :subtitle="__('ui.events.entry_modal_subtitle')"
+        :subtitle="$mode === 'team' ? __('ui.events.entry_modal_subtitle_team') : __('ui.events.entry_modal_subtitle')"
         size="lg"
     >
         <form wire:submit="save" id="entry-form" class="flex flex-col gap-4">
-            <x-ui.form-group
-                :label="__('ui.events.entry_athlete')"
-                for="entry-person"
-                required
-                :help="$selected === null ? __('ui.events.entry_athlete_help') : null"
-                :error="$errors->first('form.person_ulid')"
+            {{-- Tipo de inscripción (ISSUE-164 fase final, TQ-039): persona O
+                 equipo; cambiar suelta al sujeto elegido, no la carrera/oleada/dorsal. --}}
+            <div
+                class="grid grid-cols-2 gap-1 rounded-[12px] border border-neutral-200 p-1 dark:border-neutral-800"
+                role="group"
+                aria-label="{{ __('ui.events.entry_mode_aria') }}"
+                data-field="entry-mode"
             >
-                @if ($selected === null)
+                <button
+                    type="button"
+                    class="flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors {{ $mode === 'person' ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900' : 'text-muted hover:bg-neutral-100 dark:hover:bg-neutral-900' }}"
+                    wire:click="changeMode('person')"
+                >
+                    <x-ui.icon name="user" />
+                    {{ __('ui.events.entry_mode_person') }}
+                </button>
+                <button
+                    type="button"
+                    class="flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors {{ $mode === 'team' ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900' : 'text-muted hover:bg-neutral-100 dark:hover:bg-neutral-900' }}"
+                    wire:click="changeMode('team')"
+                >
+                    <x-ui.icon name="users" />
+                    {{ __('ui.events.entry_mode_team') }}
+                </button>
+            </div>
+
+            @if ($mode === 'person')
+                <x-ui.form-group
+                    :label="__('ui.events.entry_athlete')"
+                    for="entry-person"
+                    required
+                    :help="$selected === null ? __('ui.events.entry_athlete_help') : null"
+                    :error="$errors->first('form.person_ulid')"
+                >
+                    @if ($selected === null)
                     <input
                         id="entry-person"
                         type="search"
@@ -297,6 +335,96 @@
                     </div>
                 @endif
             </x-ui.form-group>
+            @else
+                {{-- Sujeto equipo (TQ-039): picker por nombre con su
+                     organización; sin PII de integrantes (INV-06). --}}
+                <x-ui.form-group
+                    :label="__('ui.events.entry_team')"
+                    for="entry-team"
+                    required
+                    :help="$selectedTeam === null ? __('ui.events.entry_team_help') : null"
+                    :error="$errors->first('form.team_ulid')"
+                >
+                    @if ($selectedTeam === null)
+                        <input
+                            id="entry-team"
+                            type="search"
+                            class="form-control"
+                            placeholder="{{ __('ui.events.entry_team_placeholder') }}"
+                            aria-label="{{ __('ui.events.entry_team_search_aria') }}"
+                            wire:model.live.debounce.400ms="teamQuery"
+                        >
+
+                        @if ($teamResults !== null)
+                            <div wire:loading.delay wire:target="teamQuery" class="flex flex-col gap-2">
+                                <div class="skeleton h-10" wire:key="team-picker-loading"></div>
+                            </div>
+
+                            <div wire:loading.remove.delay wire:target="teamQuery" class="flex flex-col gap-2">
+                                @if ($teamResults->isEmpty())
+                                    <x-ui.empty-state
+                                        icon="users"
+                                        :title="__('ui.events.entry_team_picker_none_title')"
+                                        :text="__('ui.events.entry_team_picker_none_text')"
+                                    />
+                                @else
+                                    <ul class="flex flex-col gap-2">
+                                        @foreach ($teamResults as $team)
+                                            <li wire:key="team-picker-{{ $team->ulid }}">
+                                                <button
+                                                    type="button"
+                                                    class="flex w-full flex-wrap items-center gap-2 rounded-[12px] border border-neutral-200 p-3 text-left hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"
+                                                    wire:click="selectTeam('{{ $team->ulid }}')"
+                                                >
+                                                    <span class="font-medium">{{ $team->name }}</span>
+                                                    <span class="chip">{{ $team->organization?->name ?? '—' }}</span>
+                                                </button>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </div>
+                        @endif
+                    @else
+                        <div class="flex flex-wrap items-center gap-2 rounded-[12px] border border-neutral-200 p-3 dark:border-neutral-800">
+                            <span class="font-medium text-strong">{{ $selectedTeam['name'] }}</span>
+                            <span class="chip">{{ $selectedTeam['organization'] }}</span>
+                            <span class="ml-auto">
+                                <x-ui.button variant="ghost" size="sm" icon="refresh-cw" wire:click="changeTeam">
+                                    {{ __('ui.events.entry_team_picker_change') }}
+                                </x-ui.button>
+                            </span>
+                        </div>
+                    @endif
+                </x-ui.form-group>
+
+                {{-- Categoría de equipo (TQ-039): SOLO las for_teams del
+                     evento — auto con exactamente una, select obligatorio
+                     con varias y aviso accionable con cero (un equipo no
+                     tiene edad/género que derivar). --}}
+                @if (count($teamCategories) === 0)
+                    <x-ui.alert type="warning">{{ __('ui.events.entry_err_no_team_category') }}</x-ui.alert>
+                @elseif (count($teamCategories) === 1)
+                    <div class="flex flex-wrap items-center gap-2" data-field="entry-team-category-preview">
+                        <span class="text-xs text-muted">{{ __('ui.events.entry_team_category_auto') }}</span>
+                        <x-ui.badge variant="info" icon="tag">{{ $teamCategories[0]['name'] }}</x-ui.badge>
+                    </div>
+                @else
+                    <x-ui.form-group
+                        :label="__('ui.events.entry_team_category')"
+                        for="entry-team-category"
+                        required
+                        :error="$errors->first('form.category_ulid')"
+                    >
+                        <select id="entry-team-category" class="form-control" wire:model="form.category_ulid">
+                            <option value="" disabled>{{ __('ui.events.entry_team_category_placeholder') }}</option>
+                            @foreach ($teamCategories as $teamCategory)
+                                <option value="{{ $teamCategory['ulid'] }}">{{ $teamCategory['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </x-ui.form-group>
+                @endif
+            @endif
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-ui.form-group
