@@ -19,7 +19,7 @@
 
 | Métrica | Valor |
 |---|---|
-| Issues nuevas | **61** — ISSUE-105…165 |
+| Issues nuevas | **62** — ISSUE-105…166 |
 | Épicas nuevas | 4 — EP-24…EP-27 |
 | P0 nuevas | 21 (ver §6) |
 | Issues heredadas ajustadas por la decisión TALL | ~20 (§3) — ninguna pierde alcance de dominio |
@@ -156,6 +156,7 @@ Issues nuevas que no pertenecen a una sola pantalla (continúan la numeración I
 | ISSUE-156 | Endpoint idempotente de marcas del servidor | feature | P0 | M | `POST /api/v1/events/{e}/timing-marks`: lotes transaccionales, deduplicación por `client_mark_id`, asignación a inscripción por `(event_id, bib)`, huérfanas y respuesta por marca. **Trae al repo el primer corte de ISSUE-067 heredada** | ISSUE-157 |
 | ISSUE-157 | Migraciones del núcleo con pruebas de esquema | feature | P0 | M | Migraciones del núcleo to-be (ADR-015) con **pruebas de esquema escritas antes**: UNIQUE dorsal-evento y persona-evento, CHECK persona XOR equipo, `client_mark_id` UNIQUE, `timing_marks` append-only, FKs físicas | ISSUE-105 |
 | ISSUE-158 | Motor de resultados del servidor | feature | P0 | L | Cálculo de la clasificación en jobs del servidor (`RANK()` sobre `net_ms = llegada − salida + Σ ajustes`), resultados derivados nunca editados a mano y conciliación en vivo ↔ oficial. **Trae al repo el primer corte de ISSUE-074 heredada** | ISSUE-157 |
+| ISSUE-166 | Importador de inscripciones XLSX/CSV con previsualización | feature | P1 | L | Trae la heredada ISSUE-089/090 + ISSUE-154 (F3/EP-12): carga de archivo con mapeo de columnas, previsualación fila a fila, informe por fila, ejecución transaccional por lotes y errores claros sin contraseñas; valida documento único, categoría automática y dorsal (auto o columna) con las reglas ya existentes | ISSUE-162, ISSUE-161 |
 | ISSUE-165 | Check-in de atletas con contadores reales | feature | P1 | M | Trae la heredada ISSUE-052 (F2/EP-05): columna de check-in en `entries` (timestamp), confirmar/desmarcar por inscripción desde el tablero de salidas con contadores Confirmados/Finalizados calculados sobre el TOTAL de la oleada (RF-16), bloqueado al cerrar el evento | ISSUE-160, ISSUE-162 |
 | ISSUE-164 | Inscripciones completas: ajustes, recategorización y equipos | feature | P1 | L | Completa ISSUE-162 con sus diferidos: ajustes acumulables por inscripción (entry_adjustments, ya sumados por el motor), recategorización en bloque con previsualización (ISSUE-131 heredada) e inscripciones de equipo (CHECK XOR ya lo soporta); incluye reopen del cierre como medida operativa (ISSUE-077: publicación reversible) | ISSUE-162, ISSUE-158 |
 | ISSUE-163 | Cierre y publicación del evento + planillas PDF | feature | P1 | L | Cierre del evento con resultados oficiales (ISSUE-077 heredada): acción de cierre que congela el estado, produce el resultado oficial vía el motor y publica; planilla PDF por inscripción con dompdf (ISSUE-153, ADR-017); runbook de operación y backups como documento (ISSUE-101/102 heredadas) | ISSUE-160, ISSUE-158 |
@@ -327,6 +328,21 @@ dentro de este repositorio.
 - [x] Migración reversible con prueba de esquema; confirmar/desmarcar reversible (timestamps del servidor).
 - [x] Confirmados/Finalizados sobre el TOTAL de la oleada (prueba con >100 paginadas).
 - [x] 403 sin `start.manage`; bloqueado en evento cerrado.
+
+---
+
+### ISSUE-166 — Importador de inscripciones XLSX/CSV con previsualización
+
+| Tipo | Prioridad | Estimación | Labels | Depende de |
+|---|---|---|---|---|
+| feature | P1 | L | `feature`, `frontend`, `imports`, `rebuild` | ISSUE-162, ISSUE-161 |
+
+**Descripción.** Trae las heredadas ISSUE-089/090 (motor de importación) y ISSUE-154 (UI transaccional): pantalla de carga en el panel que acepta `.xlsx`/`.csv` (lectura streaming con openspout), mapeo de columnas (documento, nombres, género, nacimiento, dorsal opcional, equipo opcional), **previsualización fila a fila con el veredicto que tendrá** (nueva persona / existente / duplicado / error con motivo), y ejecución **transaccional por lotes** reutilizando CreatePerson/CreateEntry — informe por fila al terminar. Sin contraseñas ni cuentas creadas (solo directorio + inscripción). Liga/organizadores masivos quedan fuera.
+
+**Criterios de aceptación**
+- [ ] Previsualización fiel (lo mostrado es lo que se ejecuta; nada silencioso).
+- [ ] Ejecución por lotes transaccional: un lote fallido se reporta sin romper los anteriores; informe final por fila.
+- [ ] Pruebas E2E del flujo con fixture sintético (nuevas, existentes, duplicados, errores) y 403 por rol.
 
 ---
 
