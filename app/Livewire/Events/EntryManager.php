@@ -11,11 +11,13 @@ use App\Actions\Events\ListWaves;
 use App\Actions\Registration\Adjustment\AddAdjustment;
 use App\Actions\Registration\Adjustment\DeleteAdjustment;
 use App\Actions\Registration\Adjustment\ListAdjustments;
+use App\Actions\Registration\ApplyRecategorization;
 use App\Actions\Registration\CancelEntry;
 use App\Actions\Registration\CreateEntry;
 use App\Actions\Registration\ListEntries;
 use App\Actions\Registration\NextEntryBib;
 use App\Actions\Registration\PreviewEntryCategory;
+use App\Actions\Registration\PreviewRecategorization;
 use App\Actions\Registration\ReactivateEntry;
 use App\Support\FormatDuration;
 use Illuminate\Contracts\View\View;
@@ -52,6 +54,14 @@ use Livewire\WithPagination;
  * cerrado; cada cambio dispara el job de recálculo afterCommit (mismo
  * patrón que las correcciones, INV-08). Autorización igual que el resto de
  * la gestión: ver con entries.view, mutar con entries.manage.
+ *
+ * Recategorización en bloque (ISSUE-164 fase 2, TQ-038): botón
+ * «Recategorizar» con entries.manage en evento no cerrado → modal grande
+ * con el antes/después por inscripción (PreviewRecategorization, sin
+ * mutar) y confirmación tcConfirm con el N de cambios;
+ * ApplyRecategorization mueve SOLO las filas que cambian, deja intactas
+ * las «sin categoría» (advertencia) y dispara el recálculo afterCommit.
+ * Nunca silenciosa (ISSUE-131 heredada).
  */
 #[Layout('components.layouts.panel')]
 #[Title('Inscripciones')]
@@ -107,6 +117,14 @@ final class EntryManager extends Component
     public string $adjSeconds = '';
 
     public string $adjReason = '';
+
+    /**
+     * Previsualización de la recategorización en bloque (ISSUE-164 fase 2,
+     * TQ-038): filas antes/después + resumen; SIN mutar hasta confirmar.
+     *
+     * @var array{rows: list<array<string, mixed>>, summary: array{total: int, changing: int, unmatched: int}}|null
+     */
+    public ?array $recategorization = null;
 
     public function mount(string $event): void
     {
@@ -269,6 +287,56 @@ final class EntryManager extends Component
     }
 
     /*
+    | Recategorización en bloque con previsualización (ISSUE-164 fase 2, TQ-038).
+    */
+
+    /**
+     * Abre el modal con el antes/después de recalcular la categoría de
+     * TODAS las inscripciones activas con la regla vigente (lectura, sin
+     * mutar): lo que se ve es lo que ApplyRecategorization tocará.
+     */
+    public function startRecategorization(): void
+    {
+        $this->recategorization = app(PreviewRecategorization::class)($this->eventUlid);
+        $this->dispatch('open-recategorize-modal');
+    }
+
+    /** Cierra el modal de recategorización y suelta la previsualización. */
+    public function closeRecategorization(): void
+    {
+        $this->recategorization = null;
+        $this->dispatch('close-recategorize-modal');
+    }
+
+    /**
+     * Aplica la recategorización confirmada: mueve SOLO las filas que
+     * cambian, dispara el recálculo y refresca el listado (el render que
+     * sigue al toast ya pinta las categorías nuevas).
+     */
+    public function applyRecategorization(): void
+    {
+        // La UI oculta el botón sin permiso; el servidor autoriza igual.
+        $this->authorize('entries.manage');
+
+        try {
+            $count = app(ApplyRecategorization::class)($this->eventUlid);
+        } catch (ValidationException $e) {
+            $this->dispatch(
+                'toast',
+                type: 'error',
+                title: __('ui.events.entry_toast_failed'),
+                message: (string) collect($e->errors())->flatten()->first(),
+            );
+
+            return;
+        }
+
+        $this->recategorization = null;
+        $this->dispatch('close-recategorize-modal');
+        $this->dispatch('toast', type: 'success', message: trans_choice('ui.events.recategorize_toast_applied', $count, ['count' => $count]));
+    }
+
+    /*
     | Ajustes de tiempo por inscripción (ISSUE-164 fase 1, TQ-037).
     */
 
@@ -376,9 +444,13 @@ final class EntryManager extends Component
     {
         $waves = app(ListWaves::class)($this->eventUlid);
         $categories = app(ListCategories::class)($this->eventUlid);
+        $event = app(FindEvent::class)($this->eventUlid);
 
         return view('livewire.events.entry-manager', [
             'eventName' => $waves['name'],
+            // La recategorización (como el alta) solo opera con el evento
+            // abierto: con la clasificación oficial no se tocan categorías.
+            'eventClosed' => $event !== null && $event->status === 'closed',
             'entries' => app(ListEntries::class)($this->eventUlid, [
                 'q' => $this->q,
                 'race' => $this->race,

@@ -13,15 +13,30 @@
 
 <div
     class="flex flex-col gap-4"
-    x-data="{ entryModal: false, adjustmentModal: false }"
+    x-data="{ entryModal: false, adjustmentModal: false, recategorizeModal: false }"
     @open-entry-modal.window="entryModal = true"
     @close-entry-modal.window="entryModal = false"
     @open-adjustment-modal.window="adjustmentModal = true"
     @close-adjustment-modal.window="adjustmentModal = false"
+    @open-recategorize-modal.window="recategorizeModal = true"
+    @close-recategorize-modal.window="recategorizeModal = false"
 >
     <x-ui.page-header :title="__('ui.events.entries_title')" :subtitle="$eventName">
         <x-slot:actions>
             @can('entries.manage')
+                {{-- Recategorización en bloque (ISSUE-164 fase 2, TQ-038):
+                     solo con el evento abierto; el servidor revalida igual. --}}
+                @if (! $eventClosed)
+                    <x-ui.button
+                        variant="outline"
+                        icon="refresh-cw"
+                        wire:click="startRecategorization"
+                        wire:loading.attr="disabled"
+                        wire:target="startRecategorization"
+                    >
+                        {{ __('ui.events.recategorize_btn') }}
+                    </x-ui.button>
+                @endif
                 <x-ui.button variant="primary" icon="user-plus" wire:click="startCreate">
                     {{ __('ui.events.entry_new') }}
                 </x-ui.button>
@@ -455,6 +470,102 @@
                     <x-ui.button variant="primary" icon="plus" type="submit" form="adjustment-form" wire:loading.attr="disabled" wire:target="saveAdjustment">
                         <span wire:loading.remove wire:target="saveAdjustment">{{ __('ui.events.adjust_new_section') }}</span>
                         <span wire:loading wire:target="saveAdjustment" class="spinner" aria-hidden="true"></span>
+                    </x-ui.button>
+                @endif
+            </x-slot:footer>
+        @endif
+    </x-ui.modal>
+
+    {{-- Recategorización en bloque (ISSUE-164 fase 2, TQ-038): antes/después
+         por inscripción con badge de cambio, advertencias «sin categoría» y
+         confirmación tcConfirm con el N exacto. Nada se muta hasta aplicar. --}}
+    <x-ui.modal
+        show="recategorizeModal"
+        :title="__('ui.events.recategorize_modal_title')"
+        :subtitle="__('ui.events.recategorize_modal_subtitle')"
+        size="lg"
+    >
+        @if ($recategorization !== null)
+            @php($summary = $recategorization['summary'])
+            @php($changingRows = collect($recategorization['rows'])->filter(fn (array $row): bool => $row['changes']))
+            @php($unmatchedRows = collect($recategorization['rows'])->filter(fn (array $row): bool => $row['target'] === null))
+            <div class="flex flex-col gap-4" data-field="recategorize-preview">
+                {{-- Resumen: total activas, cuántas cambian y cuántas sin match. --}}
+                <div class="flex flex-wrap items-center gap-2" data-field="recategorize-summary">
+                    <span class="chip">{{ trans_choice('ui.events.recategorize_summary_total', $summary['total'], ['count' => $summary['total']]) }}</span>
+                    <x-ui.badge variant="info" icon="refresh-cw">
+                        {{ trans_choice('ui.events.recategorize_summary_changing', $summary['changing'], ['count' => $summary['changing']]) }}
+                    </x-ui.badge>
+                    @if ($summary['unmatched'] > 0)
+                        <x-ui.badge variant="warning" icon="triangle-alert">
+                            {{ trans_choice('ui.events.recategorize_summary_unmatched', $summary['unmatched'], ['count' => $summary['unmatched']]) }}
+                        </x-ui.badge>
+                    @endif
+                </div>
+
+                @if ($summary['changing'] === 0)
+                    <x-ui.empty-state
+                        icon="check-circle-2"
+                        :title="__('ui.events.recategorize_none_title')"
+                        :text="__('ui.events.recategorize_none_text')"
+                    />
+                @else
+                    <div class="max-h-80 overflow-y-auto">
+                        <x-ui.table :headers="[
+                            ['label' => __('ui.events.header_bib'), 'align' => 'right', 'class' => 'mono'],
+                            ['label' => __('ui.events.header_athlete')],
+                            ['label' => __('ui.events.recategorize_header_current')],
+                            ['label' => __('ui.events.recategorize_header_target')],
+                        ]" :hover="false">
+                            @foreach ($changingRows as $row)
+                                <tr wire:key="recategorize-{{ $row['ulid'] }}">
+                                    <td class="td-right mono">{{ $row['bib'] }}</td>
+                                    <td class="font-medium text-strong">{{ $row['athlete'] ?? '—' }}</td>
+                                    <td>{{ $row['current'] ?? '—' }}</td>
+                                    <td>
+                                        <span class="inline-flex flex-wrap items-center gap-2">
+                                            <span class="font-medium">{{ $row['target'] }}</span>
+                                            <x-ui.badge variant="warning">{{ __('ui.events.recategorize_badge_change') }}</x-ui.badge>
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </x-ui.table>
+                    </div>
+                @endif
+
+                @if ($unmatchedRows->isNotEmpty())
+                    <x-ui.alert type="warning" :title="__('ui.events.recategorize_unmatched_title')">
+                        <p>{{ __('ui.events.recategorize_unmatched_text') }}</p>
+                        <ul class="mt-2 flex flex-col gap-1 text-sm">
+                            @foreach ($unmatchedRows as $row)
+                                <li wire:key="recategorize-unmatched-{{ $row['ulid'] }}" class="flex flex-wrap items-center gap-2">
+                                    <span class="mono">#{{ $row['bib'] }}</span>
+                                    <span class="font-medium">{{ $row['athlete'] ?? '—' }}</span>
+                                    <span class="text-muted">· {{ $row['current'] ?? '—' }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </x-ui.alert>
+                @endif
+            </div>
+
+            <x-slot:footer>
+                <x-ui.button variant="ghost" icon="x" wire:click="closeRecategorization">{{ __('ui.events.cancel') }}</x-ui.button>
+                @if ($summary['changing'] > 0)
+                    <x-ui.button
+                        variant="primary"
+                        icon="check"
+                        x-data
+                        wire:loading.attr="disabled"
+                        wire:target="applyRecategorization"
+                        @click="tcConfirm({
+                            title: @js(__('ui.events.recategorize_confirm_title')),
+                            message: @js(trans_choice('ui.events.recategorize_confirm', $summary['changing'], ['count' => $summary['changing']])),
+                        }).then((ok) => ok && $wire.applyRecategorization())"
+                    >
+                        <span wire:loading.remove wire:target="applyRecategorization">{{ __('ui.events.recategorize_apply') }}</span>
+                        <span wire:loading wire:target="applyRecategorization" class="spinner" aria-hidden="true"></span>
                     </x-ui.button>
                 @endif
             </x-slot:footer>

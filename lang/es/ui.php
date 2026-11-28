@@ -240,6 +240,30 @@ return [
         'adjust_err_seconds_range' => 'El ajuste no puede superar 24 horas.',
         'adjust_err_reason' => 'El motivo es obligatorio (máximo 255 caracteres).',
 
+        // Recategorización en bloque con previsualización (ISSUE-164 fase 2,
+        // TQ-038): recalcula la categoría de las inscripciones activas con la
+        // regla vigente (edad al día del evento + género) mostrando el
+        // antes/después y exigiendo confirmación; jamás silenciosa (ISSUE-131).
+        'recategorize_btn' => 'Recategorizar',
+        'recategorize_modal_title' => 'Recategorizar inscripciones',
+        'recategorize_modal_subtitle' => 'Se recalcula la categoría de cada inscripción activa con la regla vigente (edad al día del evento + género). Nada cambia hasta confirmar.',
+        'recategorize_header_current' => 'Actual',
+        'recategorize_header_target' => 'Nueva',
+        'recategorize_badge_change' => 'Cambia',
+        'recategorize_summary_total' => ':count inscripción activa|:count inscripciones activas',
+        'recategorize_summary_changing' => ':count cambiará de categoría|:count cambiarán de categoría',
+        'recategorize_summary_unmatched' => ':count sin categoría con la regla vigente|:count sin categoría con la regla vigente',
+        'recategorize_none_title' => 'Nada que recategorizar',
+        'recategorize_none_text' => 'Todas las inscripciones activas ya coinciden con la regla vigente.',
+        'recategorize_unmatched_title' => 'Sin categoría con la regla vigente',
+        'recategorize_unmatched_text' => 'Estas inscripciones no se tocarán: ninguna categoría del evento cubre su edad y género. Ajusta los rangos o crea la categoría que falta.',
+        'recategorize_confirm_title' => 'Recategorizar inscripciones',
+        'recategorize_confirm' => 'Se recategorizará :count inscripción. La clasificación se recalcula al terminar.|Se recategorizarán :count inscripciones. La clasificación se recalcula al terminar.',
+        'recategorize_apply' => 'Aplicar recategorización',
+        'recategorize_toast_applied' => 'Recategorización aplicada: :count inscripción actualizada. La clasificación se recalcula en instantes.|Recategorización aplicada: :count inscripciones actualizadas. La clasificación se recalcula en instantes.',
+        'recategorize_err_closed' => 'El evento está cerrado y su clasificación es oficial: no admite recategorización. Reabre el evento para modificarla.',
+        'recategorize_err_nothing' => 'No hay nada que recategorizar: todas las inscripciones activas ya coinciden con la regla vigente.',
+
         // Tablero de salidas (ISSUE-132/133, TQ-013): reloj oficial y salida real.
         'start_clock_title' => 'Hora oficial',
         'start_clock_text' => 'Reloj del servidor; se resincroniza cada 60 s.',
