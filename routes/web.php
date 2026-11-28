@@ -93,6 +93,11 @@ Route::get('/events/{event}/categories', CategoryManager::class)->name('events.c
     ->middleware(['auth', 'permission:events.manage']);
 Route::get('/events/{event}/waves', WaveManager::class)->name('events.waves')
     ->middleware(['auth', 'permission:events.manage']);
+// Mapa de distancias del evento (ISSUE-127, TQ-041): pantalla de LECTURA
+// con events.view — la distancia vive en el nombre de la carrera (TQ-025),
+// así que su edición sigue delegada al gestor de eventos (?edit).
+Volt::route('/events/{event}/distances', 'events.distance-board')->name('events.distances')
+    ->middleware(['auth', 'permission:events.view']);
 
 // Planilla PDF por inscripción (ISSUE-163, TQ-034, ADR-017): descarga
 // directa por <a href> desde el listado (sin JS), con el ULID público de

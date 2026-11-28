@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.34.0] - 2026-11-28
+### 🚀 Agregado
+- **Pantalla Distancias y paridad formal** (TQ-041 · ISSUE-127/140, plan TQ-040): `/events/{ulid}/distances` con tarjeta por distancia (oleadas con hora mono, categorías en uso con marca de equipo, KPIs de inscritos y llegadas efectivas derivadas de `EffectiveMarks`) y edición delegada al gestor — la 14.ª pantalla, 14/14 con ruta real. **Tabla de paridad firmada** en `docs/analisis/paridad-pantallas.md`: 4 reales · 9 parciales · 1 diferida (Liga → v2), cada desviación justificada con su tique; firma pendiente de la revisión del product owner. Suite a **521 tests** (7 nuevas + mapa).
+
 ## [0.33.1] - 2026-11-28
 ### 📝 Documentación
 - **Cierre de sesión** (28/11): 66 commits sobre main en `feature/entrega-2-ol-gt` (main intacto por acuerdo; PR #1 como registro), versión final de la sesión. Estado: 512/512 tests + Playwright 6 specs, Larastan 8/Pint/audit/build verdes, 39 tiques cerrados en `tiques/INDEX.md`, 12 planes completos y ciclo de vida del evento operativo de punta a punta (configuración → inscripciones → día de carrera offline/realtime → correcciones → cierre reversible → PDF/backup/runbook). Pendientes del usuario documentados en la memoria de sesión: imagen OCI, cobertura con umbral, iconos de branding, CI nocturno.

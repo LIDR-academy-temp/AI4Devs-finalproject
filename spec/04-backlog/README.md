@@ -94,6 +94,8 @@ Documentadas en el corpus de origen (repositorio del sistema); se listan solo co
 - EP-22 — Visor de llegadas (B4)
 - EP-23 — Transversal: seguridad y cumplimiento
 
+> **Paridad de EP-25 (ISSUE-140).** Tabla de paridad firmada: `docs/analisis/paridad-pantallas.md` (ISSUE-140) — pantalla → componente real → CU → RF → estado, con desviaciones justificadas.
+
 ---
 
 ## 3. Ajustes por la decisión TALL

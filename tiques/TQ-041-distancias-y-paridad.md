@@ -4,7 +4,7 @@ titulo: "Pantalla Distancias + tabla de paridad firmada"
 tipo: feature
 prioridad: P1
 estimacion: M
-estado: en-curso
+estado: hecho
 refiere_a: ISSUE-127, ISSUE-140
 parte_de: TQ-040
 rama: feature/entrega-2-ol-gt
@@ -29,20 +29,20 @@ desviaciones justificadas, viviendo en docs/analisis/ y referenciada desde la sp
 
 ## Tareas
 
-- [ ] Action ListEventDistances + Volt real en events.distances (nueva ruta, events.view):
+- [x] Action ListEventDistances + Volt real en events.distances (nueva ruta, events.view):
       por distancia: nombre, oleadas (horas), categorías aplicables, inscritos/llegadas.
-- [ ] docs/analisis/paridad-pantallas.md: tabla de las 14 pantallas con componente, CU, RF,
+- [x] docs/analisis/paridad-pantallas.md: tabla de las 14 pantallas con componente, CU, RF,
       estado (real/parcial/diferida) y desviaciones; referencia cruzada desde spec/04-backlog
       EP-25 (nota en README del backlog apuntando al documento).
-- [ ] Pruebas: render por rol, contenido por distancia, ruta en el mapa (RouteMapTest).
-- [ ] Verificar: ./vendor/bin/pint && ./vendor/bin/phpstan analyse && ./vendor/bin/pest
+- [x] Pruebas: render por rol, contenido por distancia, ruta en el mapa (RouteMapTest).
+- [x] Verificar: ./vendor/bin/pint && ./vendor/bin/phpstan analyse && ./vendor/bin/pest
 - [ ] DETENERSE: presentar los cambios para revisión y sugerir mensaje de commit;
       no continuar con otra actividad sin aprobación
 
 ## Criterios de aceptación
 
-- [ ] ISSUE-127: pantalla de distancias real y enlazada desde el hub.
-- [ ] ISSUE-140: paridad documentada y firmada con desviaciones justificadas.
+- [x] ISSUE-127: pantalla de distancias real y enlazada desde el hub.
+- [x] ISSUE-140: paridad documentada y firmada con desviaciones justificadas.
 
 ## Bitácora
 
@@ -50,3 +50,4 @@ desviaciones justificadas, viviendo en docs/analisis/ y referenciada desde la sp
 |-------|--------|------|
 | 2026-11-28 | abierto | Creado como fase del plan TQ-040 |
 | 2026-11-28 | en-curso | Delegado a subagent (orquestador) |
+| 2026-11-28 | hecho | Verificado por el orquestador: Pint ✓ · Larastan 8 con 0 errores · Pest 521/521 (7 nuevas + mapa) · render real verificado. Paridad firmada: 4 reales, 9 parciales, 1 diferida (Liga v2) — 14/14 con ruta real y desviaciones citando su tique. Decisiones: categorías aplicables = en uso (sin relación carrera-categoría en el esquema); llegadas por derivación única de EffectiveMarks; edición delegada al gestor (distancia vive en el nombre) |

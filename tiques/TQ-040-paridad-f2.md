@@ -4,7 +4,7 @@ titulo: "Distancias (ISSUE-127) y paridad formal de las 14 pantallas (ISSUE-140)
 tipo: plan
 prioridad: P1
 estimacion: M
-estado: abierto
+estado: hecho
 refiere_a: ISSUE-127, ISSUE-140
 parte_de: —
 rama: feature/entrega-2-ol-gt
@@ -16,15 +16,15 @@ actualizado: 2026-11-28
 
 ## Fases
 
-- [ ] [TQ-041](TQ-041-distancias-y-paridad.md) — Pantalla Distancias + tabla de paridad firmada
+- [x] [TQ-041](TQ-041-distancias-y-paridad.md) — Pantalla Distancias + tabla de paridad firmada
 
 ## Siguiente paso
 
-Ejecutar TQ-041; después el check-in (ISSUE-165) como tique propio.
+Plan COMPLETO. Siguiente: check-in ISSUE-165 (TQ-042).
 
 ## Criterios de aceptación
 
-- [ ] ISSUE-127 y ISSUE-140 cerradas en su versión de sesión.
+- [x] ISSUE-127 y ISSUE-140 cerradas en su versión de sesión (firma de paridad pendiente de la revisión del product owner).
 
 ## Bitácora
 

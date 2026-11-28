@@ -279,5 +279,19 @@ new #[Layout('components.layouts.panel')] #[Title('Evento')] class extends Compo
                 </div>
             </div>
         @endcan
+
+        {{-- Distancias (ISSUE-127, TQ-041): mapa de lectura de las carreras
+             del evento; la edición de las carreras sigue en el gestor. El
+             hub entero exige events.view — mismo permiso de la pantalla. --}}
+        <div class="card">
+            <div class="card-body flex flex-col gap-3">
+                <span class="kpi-icon"><x-ui.icon name="route" /></span>
+                <div>
+                    <p class="card-title">{{ __('ui.events.op_distances') }}</p>
+                    <p class="text-sm text-muted">{{ __('ui.events.op_distances_text') }}</p>
+                </div>
+                <x-ui.button variant="secondary" icon="arrow-right" href="{{ route('events.distances', $event) }}">{{ __('ui.events.open_section') }}</x-ui.button>
+            </div>
+        </div>
     </div>
 </div>

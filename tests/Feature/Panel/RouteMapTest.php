@@ -37,6 +37,7 @@ function routeMapNames(): array
         'events.results',
         'events.categories',
         'events.waves',
+        'events.distances',
         'directory.organizations',
         'directory.persons',
         'directory.teams',
@@ -75,7 +76,7 @@ it('cada nombre del mapa de rutas existe', function (string $name) {
 it('redirige al login a los invitados en todas las rutas del mapa', function (string $name) {
     $event = routeMapEvent();
 
-    $byEvent = in_array($name, ['events.show', 'events.entries', 'events.start', 'events.marks', 'events.arrivals', 'events.results', 'events.categories', 'events.waves'], true);
+    $byEvent = in_array($name, ['events.show', 'events.entries', 'events.start', 'events.marks', 'events.arrivals', 'events.results', 'events.categories', 'events.waves', 'events.distances'], true);
     $url = $byEvent ? route($name, $event) : route($name);
 
     $this->get($url)->assertRedirect(route('login'));

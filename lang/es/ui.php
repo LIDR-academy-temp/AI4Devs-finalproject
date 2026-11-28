@@ -135,6 +135,8 @@ return [
         'op_marks_text' => 'Bitácora de marcas y correcciones.',
         'op_results' => 'Clasificación',
         'op_results_text' => 'Resultados del evento.',
+        'op_distances' => 'Distancias',
+        'op_distances_text' => 'Mapa de carreras con sus oleadas y categorías.',
         'open_section' => 'Abrir',
         'coming_soon' => 'Llega con su pantalla completa en EP-25',
         'entries_title' => 'Inscripciones',
@@ -485,6 +487,19 @@ return [
         'wave_reprogram_empty' => 'La carrera no tiene oleadas que reprogramar.',
         'wave_reprogram_toast' => ':count oleadas reprogramadas.',
         'wave_reprogram_failed' => 'No se pudo reprogramar',
+
+        // Pantalla de distancias (ISSUE-127, TQ-041): mapa de LECTURA de las
+        // carreras del evento — oleadas con hora, categorías en uso y KPIs de
+        // inscritos/llegadas; la edición de carreras vive en el gestor (TQ-025).
+        'distances_title' => 'Distancias',
+        'distances_text' => 'carreras del evento con sus oleadas y categorías',
+        'dist_edit' => 'Editar evento',
+        'dist_empty_title' => 'Este evento no tiene carreras',
+        'dist_empty_text' => 'Añade carreras (distancias) desde el editor del evento.',
+        'dist_waves_label' => 'Oleadas',
+        'dist_no_waves' => 'Sin oleadas programadas para esta carrera.',
+        'dist_categories_label' => 'Categorías',
+        'dist_no_categories' => 'Aún sin categoría en uso en esta carrera.',
 
         // Captura de llegadas en vivo (ISSUE-130, TQ-012): pantalla de meta.
         'op_arrivals' => 'Captura de llegadas',
