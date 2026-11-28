@@ -40,4 +40,4 @@
 | [TQ-034](TQ-034-cierre-y-pdf.md) | Cierre/publicación del evento + planilla PDF | hecho | feature | P1 | ISSUE-163 | TQ-033 | 2026-11-28 |
 | [TQ-035](TQ-035-runbook.md) | Runbook de operación y backups | hecho | docs | P1 | ISSUE-163 | TQ-033 | 2026-11-28 |
 | [TQ-036](TQ-036-inscripciones-completas.md) | Inscripciones completas: ajustes, recategorización, equipos y reopen | abierto | plan | P1 | ISSUE-164 | — | 2026-11-28 |
-| [TQ-037](TQ-037-ajustes-y-reopen.md) | Ajustes acumulables + reopen del cierre | en-curso | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
+| [TQ-037](TQ-037-ajustes-y-reopen.md) | Ajustes acumulables + reopen del cierre | hecho | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |

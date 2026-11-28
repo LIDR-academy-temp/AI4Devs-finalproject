@@ -16,13 +16,13 @@ actualizado: 2026-11-28
 
 ## Fases
 
-- [ ] [TQ-037](TQ-037-ajustes-y-reopen.md) — Ajustes acumulables + reopen del cierre
+- [x] [TQ-037](TQ-037-ajustes-y-reopen.md) — Ajustes acumulables + reopen del cierre
 - [ ] [TQ-038](TQ-038-recategorizacion.md) — Recategorización en bloque con previsualización
 - [ ] [TQ-039](TQ-039-inscripciones-equipo.md) — Inscripciones de equipo
 
 ## Siguiente paso
 
-Ejecutar TQ-037.
+Ejecutar TQ-038 (recategorización en bloque).
 
 ## Criterios de aceptación
 

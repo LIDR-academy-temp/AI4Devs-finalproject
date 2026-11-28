@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.31.0] - 2026-11-28
+### 🚀 Agregado
+- **Ajustes acumulables y reapertura del cierre** (TQ-037 · ISSUE-164 fase 1): modal de ajustes por inscripción (penalty/bonus/historical con motivo, delta en segundos ±1 decimal → ms, historial con badges y borrado confirmado; bloqueado en evento cerrado) que el motor refleja exactamente en el net (conciliación ±30000 ms probada); y **`ReopenEvent`** — cerrado → live con resultados de vuelta a provisional, permiso `results.publish`, `event.reopened` dual sin PII y botón en el hub con confirmación de consecuencias (runbook §3 actualizado: el cierre ya es reversible). Suite a **492 tests** (34 nuevas).
+
 ## [0.30.0] - 2026-11-28
 ### 🚀 Agregado
 - **Runbook de operación y backups** (TQ-035 · ISSUE-163, cierra los 8 pasos de la noche): comando `ops:backup` (mysqldump vía Process seguro — contraseña en `MYSQL_PWD`, jamás en argv; `--single-transaction`, gzip, borrado de parciales) con backup **real verificado en local** (28 tablas) y prueba automatizada con skip documentado; `docs/procesos/runbook-operacion.md` con arranque, día de carrera en orden operativo con URLs/permisos, cierre (irreversible v1), backups/restauración y emergencias (Reverb caído → sondeo 15 s, cola → Horizon, reversa).

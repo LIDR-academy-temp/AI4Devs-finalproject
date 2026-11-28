@@ -201,6 +201,45 @@ return [
         'entry_err_wave' => 'La oleada no pertenece a la carrera seleccionada.',
         'entry_err_no_category' => 'Sin categoría para edad :age género :gender en este evento: crea la categoría o ajusta sus rangos.',
 
+        // Ajustes acumulables por inscripción (ISSUE-164 fase 1, TQ-037):
+        // penalty/bonus/historical con delta_ms con signo que el motor suma
+        // al net. El esquema no registra autoría: el historial muestra tipo,
+        // delta, motivo y cuándo.
+        'adjust_tip' => 'Ajustes de tiempo',
+        'adjust_modal_title' => 'Ajustes de tiempo',
+        'adjust_modal_subtitle' => 'Penales, bonos y tiempos históricos que el motor suma al net de esta inscripción.',
+        'adjust_header_type' => 'Tipo',
+        'adjust_header_delta' => 'Delta',
+        'adjust_header_reason' => 'Motivo',
+        'adjust_header_when' => 'Cuándo',
+        'adjust_none_title' => 'Sin ajustes',
+        'adjust_none_text' => 'Esta inscripción no tiene ajustes de tiempo registrados.',
+        'adjust_total' => 'Suma aplicada al net',
+        'adjust_type_penalty' => 'Penal',
+        'adjust_type_bonus' => 'Bono',
+        'adjust_type_historical' => 'Histórico',
+        'adjust_new_section' => 'Añadir ajuste',
+        'adjust_type' => 'Tipo',
+        'adjust_type_placeholder' => 'Selecciona el tipo…',
+        'adjust_seconds' => 'Segundos (con signo)',
+        'adjust_seconds_help' => 'Positivo penaliza, negativo bonifica; hasta un decimal (p. ej. 30 o -10.5).',
+        'adjust_seconds_placeholder' => '30',
+        'adjust_reason' => 'Motivo',
+        'adjust_reason_placeholder' => 'Describe por qué aplicas este ajuste…',
+        'adjust_reason_help' => 'Obligatorio; queda registrado junto al ajuste.',
+        'adjust_delete_confirm' => '¿Eliminar el ajuste :delta («:reason»)? La fila se borra y el net se recalcula.',
+        'adjust_delete_tip' => 'Eliminar ajuste',
+        'adjust_toast_added' => 'Ajuste aplicado: :delta. El net se recalcula en instantes.',
+        'adjust_toast_deleted' => 'Ajuste eliminado: :delta. El net se recalcula en instantes.',
+        'adjust_toast_failed' => 'No se pudo completar',
+        'adjust_err_missing' => 'La inscripción ya no existe en este evento.',
+        'adjust_err_not_found' => 'El ajuste ya no existe en esta inscripción.',
+        'adjust_err_closed' => 'El evento está cerrado y su clasificación es oficial: no admite ajustes. Reabre el evento para modificarlos.',
+        'adjust_err_type' => 'El tipo de ajuste no es válido.',
+        'adjust_err_seconds' => 'Indica los segundos con signo y hasta un decimal (p. ej. 30 o -10.5); no puede ser cero.',
+        'adjust_err_seconds_range' => 'El ajuste no puede superar 24 horas.',
+        'adjust_err_reason' => 'El motivo es obligatorio (máximo 255 caracteres).',
+
         // Tablero de salidas (ISSUE-132/133, TQ-013): reloj oficial y salida real.
         'start_clock_title' => 'Hora oficial',
         'start_clock_text' => 'Reloj del servidor; se resincroniza cada 60 s.',
@@ -436,6 +475,14 @@ return [
         'close_err_no_waves' => 'El evento no tiene oleadas configuradas: configura sus carreras y oleadas antes de cerrar.',
         'close_err_wave_pending' => 'La oleada «:name» sigue pendiente: marca su salida real antes de cerrar.',
         'close_err_no_arrivals' => 'El evento no tiene llegadas registradas: captura al menos una antes de cerrar.',
+
+        // Reapertura del cierre (ISSUE-164 fase 1, TQ-037): mismo permiso que
+        // cerrar (results.publish); la clasificación vuelve a provisional.
+        'reopen_btn' => 'Reabrir evento',
+        'reopen_confirm_title' => 'Reabrir evento',
+        'reopen_confirm' => '¿Reabrir «:name»? La clasificación volverá a provisional (la pantalla pública dejará de mostrarla como oficial), el evento quedará operable de nuevo y podrá volverse a cerrar cuando corrijas.',
+        'reopen_toast' => 'Evento reabierto: clasificación provisional (:count resultados).',
+        'reopen_err_not_closed' => 'Solo un evento cerrado puede reabrirse (está en estado :status).',
         'entry_planilla_tip' => 'Descargar planilla PDF',
 
         // Origen de una marca (timing_marks.source, ISSUE-156).

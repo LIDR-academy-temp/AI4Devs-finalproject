@@ -13,9 +13,11 @@
 
 <div
     class="flex flex-col gap-4"
-    x-data="{ entryModal: false }"
+    x-data="{ entryModal: false, adjustmentModal: false }"
     @open-entry-modal.window="entryModal = true"
     @close-entry-modal.window="entryModal = false"
+    @open-adjustment-modal.window="adjustmentModal = true"
+    @close-adjustment-modal.window="adjustmentModal = false"
 >
     <x-ui.page-header :title="__('ui.events.entries_title')" :subtitle="$eventName">
         <x-slot:actions>
@@ -151,6 +153,17 @@
                                             icon="file-text"
                                             :tip="__('ui.events.entry_planilla_tip')"
                                             :href="route('entries.planilla', $entry->ulid)"
+                                        />
+                                        {{-- Ajustes de tiempo (ISSUE-164 fase 1, TQ-037):
+                                             abre el modal con el historial; alta/borrado
+                                             quedan dentro, gated por entries.manage y
+                                             bloqueados si el evento cerró. --}}
+                                        <x-ui.icon-button
+                                            icon="scale"
+                                            :tip="__('ui.events.adjust_tip')"
+                                            wire:click="openAdjustments('{{ $entry->ulid }}')"
+                                            wire:loading.attr="disabled"
+                                            wire:target="openAdjustments"
                                         />
                                     @endcan
                                     @can('entries.manage')
@@ -327,5 +340,124 @@
                 <span wire:loading wire:target="save" class="spinner" aria-hidden="true"></span>
             </x-ui.button>
         </x-slot:footer>
+    </x-ui.modal>
+
+    {{-- Ajustes de tiempo de la inscripción (ISSUE-164 fase 1, TQ-037):
+         historial acumulable (tipo badge, delta mono, motivo, cuándo) +
+         alta y borrado físico SOLO en evento no cerrado; cada cambio
+         dispara el recálculo del net. --}}
+    <x-ui.modal
+        show="adjustmentModal"
+        :title="__('ui.events.adjust_modal_title')"
+        :subtitle="__('ui.events.adjust_modal_subtitle')"
+        size="lg"
+    >
+        @if ($adjustment !== null)
+            @php($canAdjust = auth()->user()?->can('entries.manage') && ! $adjustment['closed'])
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                    <span class="mono text-base font-semibold">#{{ $adjustment['bib'] }}</span>
+                    <span class="font-medium text-strong">{{ $adjustment['athlete'] ?? '—' }}</span>
+                    <span class="ml-auto flex items-center gap-2">
+                        <span class="text-xs text-muted">{{ __('ui.events.adjust_total') }}</span>
+                        <span class="mono text-base font-semibold">{{ $adjustment['total'] }}</span>
+                    </span>
+                </div>
+
+                @if ($adjustment['closed'])
+                    <x-ui.alert type="warning">{{ __('ui.events.adjust_err_closed') }}</x-ui.alert>
+                @endif
+
+                @if (count($adjustment['adjustments']) === 0)
+                    <x-ui.empty-state
+                        icon="scale"
+                        :title="__('ui.events.adjust_none_title')"
+                        :text="__('ui.events.adjust_none_text')"
+                    />
+                @else
+                    <ul class="flex flex-col gap-3">
+                        @foreach ($adjustment['adjustments'] as $item)
+                            <li
+                                class="flex flex-col gap-1 rounded-[12px] border border-neutral-200 p-3 dark:border-neutral-800"
+                                wire:key="adjustment-{{ $item['ulid'] }}"
+                            >
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <x-ui.badge :variant="$adjustmentVariants[$item['type']] ?? 'neutral'">
+                                        {{ __('ui.events.adjust_type_'.$item['type']) }}
+                                    </x-ui.badge>
+                                    <span class="mono text-sm font-semibold">{{ $item['delta'] }}</span>
+                                    <span class="ml-auto mono text-xs text-muted">{{ $item['when'] }}</span>
+                                    @if ($canAdjust)
+                                        <x-ui.icon-button
+                                            icon="trash-2"
+                                            :tip="__('ui.events.adjust_delete_tip')"
+                                            color="danger"
+                                            wire:click="removeAdjustment('{{ $item['ulid'] }}')"
+                                            wire:confirm="{{ __('ui.events.adjust_delete_confirm', ['delta' => $item['delta'], 'reason' => $item['reason']]) }}"
+                                            wire:loading.attr="disabled"
+                                            wire:target="removeAdjustment"
+                                        />
+                                    @endif
+                                </div>
+                                <p class="text-sm">{{ $item['reason'] }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if ($canAdjust)
+                    <form wire:submit="saveAdjustment" id="adjustment-form" class="flex flex-col gap-4 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+                        <p class="font-medium text-strong">{{ __('ui.events.adjust_new_section') }}</p>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <x-ui.form-group :label="__('ui.events.adjust_type')" for="adjustment-type" required>
+                                <select id="adjustment-type" class="form-control" wire:model="adjType">
+                                    @foreach ($adjustmentTypes as $typeOption)
+                                        <option value="{{ $typeOption }}">{{ __('ui.events.adjust_type_'.$typeOption) }}</option>
+                                    @endforeach
+                                </select>
+                            </x-ui.form-group>
+
+                            <x-ui.form-group
+                                :label="__('ui.events.adjust_seconds')"
+                                for="adjustment-seconds"
+                                required
+                                :help="__('ui.events.adjust_seconds_help')"
+                            >
+                                <input
+                                    id="adjustment-seconds"
+                                    type="number"
+                                    step="0.1"
+                                    class="form-control mono"
+                                    placeholder="{{ __('ui.events.adjust_seconds_placeholder') }}"
+                                    wire:model="adjSeconds"
+                                >
+                            </x-ui.form-group>
+                        </div>
+
+                        <x-ui.form-group :label="__('ui.events.adjust_reason')" for="adjustment-reason" required :help="__('ui.events.adjust_reason_help')">
+                            <textarea
+                                id="adjustment-reason"
+                                class="form-control"
+                                rows="3"
+                                maxlength="255"
+                                placeholder="{{ __('ui.events.adjust_reason_placeholder') }}"
+                                wire:model="adjReason"
+                            ></textarea>
+                        </x-ui.form-group>
+                    </form>
+                @endif
+            </div>
+
+            <x-slot:footer>
+                <x-ui.button variant="ghost" icon="x" wire:click="closeAdjustments">{{ __('ui.events.cancel') }}</x-ui.button>
+                @if ($canAdjust)
+                    <x-ui.button variant="primary" icon="plus" type="submit" form="adjustment-form" wire:loading.attr="disabled" wire:target="saveAdjustment">
+                        <span wire:loading.remove wire:target="saveAdjustment">{{ __('ui.events.adjust_new_section') }}</span>
+                        <span wire:loading wire:target="saveAdjustment" class="spinner" aria-hidden="true"></span>
+                    </x-ui.button>
+                @endif
+            </x-slot:footer>
+        @endif
     </x-ui.modal>
 </div>

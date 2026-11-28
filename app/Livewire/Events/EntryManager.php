@@ -8,12 +8,16 @@ use App\Actions\Directory\Person\ListPersons;
 use App\Actions\Events\FindEvent;
 use App\Actions\Events\ListCategories;
 use App\Actions\Events\ListWaves;
+use App\Actions\Registration\Adjustment\AddAdjustment;
+use App\Actions\Registration\Adjustment\DeleteAdjustment;
+use App\Actions\Registration\Adjustment\ListAdjustments;
 use App\Actions\Registration\CancelEntry;
 use App\Actions\Registration\CreateEntry;
 use App\Actions\Registration\ListEntries;
 use App\Actions\Registration\NextEntryBib;
 use App\Actions\Registration\PreviewEntryCategory;
 use App\Actions\Registration\ReactivateEntry;
+use App\Support\FormatDuration;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Validation\ValidationException;
@@ -40,6 +44,14 @@ use Livewire\WithPagination;
  * Autorización: la ruta exige `entries.view` (ISSUE-159) y cada acción que
  * muta comprueba `entries.manage` — la UI oculta el botón, el servidor
  * siempre autoriza (ADR-011).
+ *
+ * Ajustes de tiempo por inscripción (ISSUE-164 fase 1, TQ-037): cada fila
+ * abre su modal «Ajustes» (icon-button scale) con el historial acumulable
+ * que el motor suma al net (penalty/bonus/historical con delta_ms con
+ * signo y motivo obligatorio). Alta y borrado físico SOLO en evento no
+ * cerrado; cada cambio dispara el job de recálculo afterCommit (mismo
+ * patrón que las correcciones, INV-08). Autorización igual que el resto de
+ * la gestión: ver con entries.view, mutar con entries.manage.
  */
 #[Layout('components.layouts.panel')]
 #[Title('Inscripciones')]
@@ -50,6 +62,9 @@ final class EntryManager extends Component
 
     /** Estados del filtro: los del esquema 000003 (default registered). */
     private const STATUSES = ['registered', 'cancelled'];
+
+    /** Tipos de ajuste del esquema (entry_adjustments.type, migración 000003). */
+    private const ADJUSTMENT_TYPES = ['penalty', 'bonus', 'historical'];
 
     #[Url(as: 'q', except: '')]
     public string $q = '';
@@ -77,6 +92,21 @@ final class EntryManager extends Component
      * @var array{name: string, document: string, age: int, gender: string, category: string|null}|null
      */
     public ?array $selected = null;
+
+    /**
+     * Contexto de la inscripción abierta en el modal de ajustes
+     * (ListAdjustments): ficha, historial y suma aplicada al net.
+     *
+     * @var array<string, mixed>|null
+     */
+    public ?array $adjustment = null;
+
+    public string $adjType = 'penalty';
+
+    /** Segundos con signo y hasta un decimal; la Action los convierte a ms. */
+    public string $adjSeconds = '';
+
+    public string $adjReason = '';
 
     public function mount(string $event): void
     {
@@ -238,6 +268,110 @@ final class EntryManager extends Component
         ]));
     }
 
+    /*
+    | Ajustes de tiempo por inscripción (ISSUE-164 fase 1, TQ-037).
+    */
+
+    /** Abre el modal de ajustes de una fila con su historial (ListAdjustments). */
+    public function openAdjustments(string $ulid): void
+    {
+        $context = app(ListAdjustments::class)($this->eventUlid, $ulid);
+
+        if ($context === null) {
+            $this->dispatch('toast', type: 'error', message: __('ui.events.adjust_err_missing'));
+
+            return;
+        }
+
+        $this->adjustment = $context;
+        $this->resetAdjustmentForm();
+        $this->resetValidation();
+        $this->dispatch('open-adjustment-modal');
+    }
+
+    /** Cierra el modal de ajustes y suelta su contexto. */
+    public function closeAdjustments(): void
+    {
+        $this->adjustment = null;
+        $this->resetAdjustmentForm();
+        $this->resetValidation();
+        $this->dispatch('close-adjustment-modal');
+    }
+
+    /**
+     * Añade un ajuste acumulable: la Action valida (tipo, segundos con
+     * signo, motivo), rechaza en evento cerrado y dispara el recálculo.
+     */
+    public function saveAdjustment(): void
+    {
+        $this->authorize('entries.manage');
+
+        if ($this->adjustment === null) {
+            $this->dispatch('toast', type: 'error', message: __('ui.events.adjust_err_missing'));
+
+            return;
+        }
+
+        try {
+            $adjustment = app(AddAdjustment::class)(
+                $this->eventUlid,
+                (string) $this->adjustment['ulid'],
+                $this->adjType,
+                $this->adjSeconds,
+                $this->adjReason,
+            );
+        } catch (ValidationException $e) {
+            $this->dispatch(
+                'toast',
+                type: 'error',
+                title: __('ui.events.adjust_toast_failed'),
+                message: (string) collect($e->errors())->flatten()->first(),
+            );
+
+            return;
+        }
+
+        // Refresca el historial del modal con el ajuste recién creado.
+        $this->adjustment = app(ListAdjustments::class)($this->eventUlid, (string) $this->adjustment['ulid']);
+        $this->resetAdjustmentForm();
+        $this->resetValidation();
+
+        $this->dispatch('toast', type: 'success', message: __('ui.events.adjust_toast_added', [
+            'delta' => $this->delta((int) $adjustment->delta_ms),
+        ]));
+    }
+
+    /** Borra FÍSICAMENTE un ajuste del historial y dispara el recálculo. */
+    public function removeAdjustment(string $adjustmentUlid): void
+    {
+        $this->authorize('entries.manage');
+
+        if ($this->adjustment === null) {
+            $this->dispatch('toast', type: 'error', message: __('ui.events.adjust_err_missing'));
+
+            return;
+        }
+
+        try {
+            $deleted = app(DeleteAdjustment::class)($this->eventUlid, (string) $this->adjustment['ulid'], $adjustmentUlid);
+        } catch (ValidationException $e) {
+            $this->dispatch(
+                'toast',
+                type: 'error',
+                title: __('ui.events.adjust_toast_failed'),
+                message: (string) collect($e->errors())->flatten()->first(),
+            );
+
+            return;
+        }
+
+        $this->adjustment = app(ListAdjustments::class)($this->eventUlid, (string) $this->adjustment['ulid']);
+
+        $this->dispatch('toast', type: 'success', message: __('ui.events.adjust_toast_deleted', [
+            'delta' => $this->delta((int) $deleted->delta_ms),
+        ]));
+    }
+
     public function render(): View
     {
         $waves = app(ListWaves::class)($this->eventUlid);
@@ -257,6 +391,8 @@ final class EntryManager extends Component
                 ? app(ListPersons::class)(['q' => $this->personQuery])
                 : null,
             'statuses' => self::STATUSES,
+            'adjustmentTypes' => self::ADJUSTMENT_TYPES,
+            'adjustmentVariants' => ['penalty' => 'danger', 'bonus' => 'success', 'historical' => 'info'],
             'headers' => [
                 ['label' => __('ui.events.header_bib'), 'align' => 'right', 'class' => 'mono'],
                 ['label' => __('ui.events.header_athlete')],
@@ -273,6 +409,21 @@ final class EntryManager extends Component
         $this->form = ['person_ulid' => '', 'race_ulid' => '', 'wave_ulid' => '', 'bib' => ''];
         $this->personQuery = '';
         $this->selected = null;
+    }
+
+    private function resetAdjustmentForm(): void
+    {
+        $this->adjType = 'penalty';
+        $this->adjSeconds = '';
+        $this->adjReason = '';
+    }
+
+    /** Delta con signo explícito y décimas para los toasts (mono en pantalla). */
+    private function delta(int $ms): string
+    {
+        $text = FormatDuration::fromMs($ms, true);
+
+        return $ms > 0 ? '+'.$text : $text;
     }
 
     /**

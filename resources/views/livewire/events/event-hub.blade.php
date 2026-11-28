@@ -3,6 +3,7 @@
 use App\Actions\Events\CloseEvent;
 use App\Actions\Events\GetEventHub;
 use App\Actions\Events\PreviewCloseEvent;
+use App\Actions\Events\ReopenEvent;
 use App\Models\Event;
 use App\Support\Ui\EventStatus;
 use Illuminate\Support\Facades\Gate;
@@ -25,6 +26,12 @@ use Livewire\Volt\Component;
 | publica). La confirmación consulta PreviewCloseEvent para pintar las
 | guardas incumplidas ANTES de ejecutar; el servidor revalida igual en
 | CloseEvent — la UI informa, el servidor autoriza.
+|
+| ISSUE-164 fase 1 (TQ-037) — Reversibilidad: botón «Reabrir evento» SOLO
+| en estado cerrado y con el MISMO results.publish del cierre. La
+| confirmación explicita las consecuencias (resultados vuelven a
+| provisional y la pública deja de mostrar OFICIAL); ReopenEvent revalida
+| en el servidor y emite event.reopened dual tras el commit.
 */
 
 new #[Layout('components.layouts.panel')] #[Title('Evento')] class extends Component
@@ -71,6 +78,31 @@ new #[Layout('components.layouts.panel')] #[Title('Evento')] class extends Compo
         $this->event->refresh();
 
         $this->dispatch('toast', type: 'success', message: __('ui.events.close_toast', [
+            'count' => $result['results'],
+        ]));
+    }
+
+    /**
+     * Ejecuta la reapertura del cierre (ISSUE-164 fase 1, TQ-037): estado
+     * closed → live, recálculo provisional síncrono y event.reopened dual.
+     * Mismo permiso que cerrar: la UI oculta; el servidor autoriza.
+     */
+    public function reopen(): void
+    {
+        Gate::authorize('results.publish');
+
+        try {
+            $result = app(ReopenEvent::class)($this->event);
+        } catch (ValidationException $exception) {
+            $this->dispatch('toast', type: 'danger', message: (string) collect($exception->errors())->flatten()->first());
+
+            return;
+        }
+
+        // El badge/KPI de estado viven del modelo: rehidrata la reapertura.
+        $this->event->refresh();
+
+        $this->dispatch('toast', type: 'success', message: __('ui.events.reopen_toast', [
             'count' => $result['results'],
         ]));
     }
@@ -123,6 +155,26 @@ new #[Layout('components.layouts.panel')] #[Title('Evento')] class extends Compo
                             }).then((ok) => ok && $wire.close());
                         })"
                     >{{ __('ui.events.close_btn') }}</x-ui.button>
+                @endif
+
+                {{-- Reapertura (ISSUE-164 fase 1, TQ-037): SOLO cuando está
+                     cerrado y con el mismo results.publish del cierre. La
+                     confirmación explicita las consecuencias: los resultados
+                     vuelven a provisional y la pública deja de mostrar
+                     OFICIAL; el evento queda operable y puede volverse a
+                     cerrar. --}}
+                @if ($event->status === 'closed')
+                    <x-ui.button
+                        variant="secondary"
+                        icon="unlock"
+                        x-data
+                        wire:loading.attr="disabled"
+                        wire:target="reopen"
+                        @click="tcConfirm({
+                            title: @js(__('ui.events.reopen_confirm_title')),
+                            message: @js(__('ui.events.reopen_confirm', ['name' => $event->name])),
+                        }).then((ok) => ok && $wire.reopen())"
+                    >{{ __('ui.events.reopen_btn') }}</x-ui.button>
                 @endif
             @endcan
         </x-slot:actions>

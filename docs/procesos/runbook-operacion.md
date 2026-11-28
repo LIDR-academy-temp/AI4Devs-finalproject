@@ -45,13 +45,14 @@ El evento vive en el path por su ULID público (`{ulid}`, 26 caracteres — ADR-
 
 Recomendado: `/e/{slug}` proyectada (modo kiosco) y el result-board operativo en la pantalla del operador.
 
-## 3. Cierre y publicación del evento
+## 3. Cierre, publicación y reapertura del evento
 
 Botón **Cerrar** en el hub del evento (`/events/{ulid}`), visible solo con `results.publish` (organizer y superadmin, matriz ISSUE-159).
 
 - **Guardas** (las evalúa `PreviewCloseEvent`, única fuente; `CloseEvent` las revalida en el servidor y rechaza con el primer blocker): evento no cerrado ya, estado `live`/`finished`, con oleadas, toda oleada con salida real y al menos una marca de llegada. La confirmación de la pantalla muestra exactamente los blockers que faltan.
 - Al confirmar: estado → `closed` y recálculo **síncrono y transaccional** de la clasificación `official` (INV-07); se emite `event.closed` en los canales ops y público — la pantalla pública pasa a modo **OFICIAL** (el sondeo de 15 s también lo recoge, RF-76).
-- **IRREVERSIBLE en v1**: no existe «reabrir» un evento cerrado. Verificar llegadas pendientes, estación sincronizada y correcciones ANTES de cerrar; después solo queda la restauración de backup (§4/§5).
+- **Reversibilidad — «Reabrir evento»** (ISSUE-164 fase 1, TQ-037): el MISMO hub muestra el botón **solo cuando el evento está cerrado** y con el mismo `results.publish`. La confirmación explicita las consecuencias; al confirmar, `ReopenEvent` pasa el estado `closed → live` en una transacción que recalcula **síncrono** la clasificación de vuelta a `provisional` y emite `event.reopened` en ops y público — la pública deja de mostrar OFICIAL al instante. Tras reabrir, el evento queda operable (captura, correcciones y ajustes por inscripción vuelven a admitirse) y puede volver a cerrarse cuando la corrección termine; el ciclo cerrar→reabrir→cerrar es seguro.
+- Aun reversible, conviene verificar llegadas pendientes, estación sincronizada y correcciones ANTES de cerrar: la reapertura degrada a provisional todo lo publicado (avisar si la pantalla está proyectada) y queda registrada solo por el cambio de estado — no hay bitácora de quién reabrió en v1.
 
 ## 4. Backups
 
@@ -76,11 +77,11 @@ gunzip -c storage/app/backups/tdchronos-<bd>-<fecha>.sql.gz | mysql --host=127.0
 
 - **Reverb caído** — el sistema sigue: la pantalla pública y el result-board degradan al sondeo de 15 s (RF-76, degradación O1); la captura (estación y arrivals) y la persistencia no dependen del websocket (se persiste antes de emitir, ADR-013). Levantarlo de nuevo: `php artisan reverb:start`. Al reconectar, el resync por brecha (EP-26) repone los eventos perdidos del gap.
 - **Cola atascada** — revisar el panel de Horizon (`/horizon`, pestaña *Failed*): las emisiones de broadcast van en cola `broadcast` con `afterCommit`. Reintentar lo fallido: `php artisan queue:retry all`; reiniciar el worker: `php artisan horizon:terminate` (el supervisor lo relanza) o reiniciar `php artisan dev`. Mientras la cola no corre, el vivo simplemente degrada a sondeo — nada se pierde.
-- **Reversa básica** — restaurar el último backup de §4 (`gunzip -c … | mysql … tdchronos`) tras hacer un backup fresco del estado actual. Es la única vía en v1 para deshacer un cierre o una corrupción de datos: el estado `closed` no se revierte por UI.
+- **Reversa básica** — para deshacer un cierre basta hoy el botón **Reabrir evento** del hub (§3, TQ-037). Para corrupción de datos o deshaces más profundos: restaurar el último backup de §4 (`gunzip -c … | mysql … tdchronos`) tras hacer un backup fresco del estado actual.
 
 ## Referencias rápidas
 
-- Cierre: `tiques/TQ-033`/`TQ-034`, `app/Actions/Events/CloseEvent.php` y `PreviewCloseEvent.php` (ISSUE-163).
+- Cierre: `tiques/TQ-033`/`TQ-034`, `app/Actions/Events/CloseEvent.php` y `PreviewCloseEvent.php` (ISSUE-163). Reapertura y ajustes por inscripción: `tiques/TQ-037`, `app/Actions/Events/ReopenEvent.php` y `app/Actions/Registration/Adjustment/` (ISSUE-164 fase 1).
 - Estación offline y token: `tiques/TQ-021`/`TQ-022`, ADR-014, ISSUE-147/149/150.
 - Tiempo real y canales: ADR-013, `routes/channels.php` (`event.{ulid}.public` sin PII / `event.{ulid}.ops` privado).
 - Backups: `app/Console/Commands/OpsBackup.php` y `tests/Feature/Ops/OpsBackupTest.php` (TQ-035).
