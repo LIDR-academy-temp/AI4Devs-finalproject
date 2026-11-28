@@ -42,3 +42,4 @@
 | [TQ-036](TQ-036-inscripciones-completas.md) | Inscripciones completas: ajustes, recategorización, equipos y reopen | abierto | plan | P1 | ISSUE-164 | — | 2026-11-28 |
 | [TQ-037](TQ-037-ajustes-y-reopen.md) | Ajustes acumulables + reopen del cierre | hecho | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
 | [TQ-038](TQ-038-recategorizacion.md) | Recategorización en bloque con previsualización | hecho | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
+| [TQ-039](TQ-039-inscripciones-equipo.md) | Inscripciones de equipo | en-curso | feature | P1 | ISSUE-164 | TQ-036 | 2026-11-28 |
