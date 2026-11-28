@@ -48,5 +48,5 @@
 | [TQ-042](TQ-042-checkin.md) | Check-in de atletas con contadores reales | hecho | feature | P1 | ISSUE-165 | — | 2026-11-28 |
 | [TQ-043](TQ-043-ensayo-m3.md) | Ensayo M3 automatizado | hecho | plan | P1 | ISSUE-152, 146 | — | 2026-11-28 |
 | [TQ-044](TQ-044-harness-m3.md) | Comando de ensayo M3 + métricas + acta | hecho | test | P1 | ISSUE-152, 146 | TQ-043 | 2026-11-28 |
-| [TQ-045](TQ-045-importador.md) | Importador de inscripciones XLSX/CSV (ISSUE-166) | abierto | plan | P1 | ISSUE-166 | — | 2026-11-28 |
-| [TQ-046](TQ-046-importador-ui.md) | Carga, previsualización fiel y ejecución por lotes | en-curso | feature | P1 | ISSUE-166 | TQ-045 | 2026-11-28 |
+| [TQ-045](TQ-045-importador.md) | Importador de inscripciones XLSX/CSV (ISSUE-166) | hecho | plan | P1 | ISSUE-166 | — | 2026-11-28 |
+| [TQ-046](TQ-046-importador-ui.md) | Carga, previsualización fiel y ejecución por lotes | hecho | feature | P1 | ISSUE-166 | TQ-045 | 2026-11-28 |

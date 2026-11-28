@@ -4,7 +4,7 @@ titulo: "Carga, previsualización fiel y ejecución por lotes"
 tipo: feature
 prioridad: P1
 estimacion: L
-estado: en-curso
+estado: hecho
 refiere_a: ISSUE-166
 parte_de: TQ-045
 rama: feature/entrega-2-ol-gt
@@ -30,21 +30,21 @@ lotes transaccionales reutilizando las Actions existentes y reportar el resultad
 
 ## Tareas
 
-- [ ] Acción de análisis: leer archivo, mapear columnas (autodetección por encabezados
+- [x] Acción de análisis: leer archivo, mapear columnas (autodetección por encabezados
       es/nl), devolver filas con veredicto SIN ejecutar; archivo queda referenciado por token.
-- [ ] UI (Volt/clase según convención): pasos carga → mapeo → previsualización paginada con
+- [x] UI (Volt/clase según convención): pasos carga → mapeo → previsualización paginada con
       badges de veredicto → ejecución con progreso → informe final (ok/error por fila).
-- [ ] Ejecución: lotes de 50 transaccionales; lote fallido reportado sin romper anteriores;
+- [x] Ejecución: lotes de 50 transaccionales; lote fallido reportado sin romper anteriores;
       dorsal auto continúa la secuencia; resumen con contadores.
-- [ ] Pruebas: fixture sintético (nuevas/existentes/duplicados/errores de formato), límites,
+- [x] Pruebas: fixture sintético (nuevas/existentes/duplicados/errores de formato), límites,
       403, sin archivos residuales; E2E del flujo por Livewire.
-- [ ] Verificar: ./vendor/bin/pint && ./vendor/bin/phpstan analyse && ./vendor/bin/pest
+- [x] Verificar: ./vendor/bin/pint && ./vendor/bin/phpstan analyse && ./vendor/bin/pest
 - [ ] DETENERSE: presentar los cambios para revisión y sugerir mensaje de commit;
       no continuar con otra actividad sin aprobación
 
 ## Criterios de aceptación
 
-- [ ] ISSUE-166 completa: previsualización fiel y lotes transaccionales probados.
+- [x] ISSUE-166 completa: previsualización fiel y lotes transaccionales probados.
 
 ## Bitácora
 
@@ -52,3 +52,4 @@ lotes transaccionales reutilizando las Actions existentes y reportar el resultad
 |-------|--------|------|
 | 2026-11-28 | abierto | Creado como fase del plan TQ-045 |
 | 2026-11-28 | en-curso | Delegado a subagent (orquestador) |
+| 2026-11-28 | hecho | Verificado por el orquestador: Pint ✓ · Larastan 8 con 0 errores · Pest 546/546 (14 nuevas) · audit limpio · storage sin residuos · humo 302. Semántica de lote robusta: transacción por lote + savepoint por fila (validación deshace SOLO la fila); TOCTOU de dorsal probado; previsualización usa las MISMAS reglas (rules() públicas); PII solo enmascarada en estado Livewire y archivo releído del disco; personas nuevas exigen directory.write (organizer solo existentes). Diferidos: CSV descargable de errores, equipos masivos, progreso por lote en requests separadas |

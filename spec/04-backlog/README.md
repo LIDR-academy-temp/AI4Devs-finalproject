@@ -340,9 +340,9 @@ dentro de este repositorio.
 **Descripción.** Trae las heredadas ISSUE-089/090 (motor de importación) y ISSUE-154 (UI transaccional): pantalla de carga en el panel que acepta `.xlsx`/`.csv` (lectura streaming con openspout), mapeo de columnas (documento, nombres, género, nacimiento, dorsal opcional, equipo opcional), **previsualización fila a fila con el veredicto que tendrá** (nueva persona / existente / duplicado / error con motivo), y ejecución **transaccional por lotes** reutilizando CreatePerson/CreateEntry — informe por fila al terminar. Sin contraseñas ni cuentas creadas (solo directorio + inscripción). Liga/organizadores masivos quedan fuera.
 
 **Criterios de aceptación**
-- [ ] Previsualización fiel (lo mostrado es lo que se ejecuta; nada silencioso).
-- [ ] Ejecución por lotes transaccional: un lote fallido se reporta sin romper los anteriores; informe final por fila.
-- [ ] Pruebas E2E del flujo con fixture sintético (nuevas, existentes, duplicados, errores) y 403 por rol.
+- [x] Previsualización fiel (lo mostrado es lo que se ejecuta; nada silencioso).
+- [x] Ejecución por lotes transaccional: un lote fallido se reporta sin romper los anteriores; informe final por fila.
+- [x] Pruebas E2E del flujo con fixture sintético (nuevas, existentes, duplicados, errores) y 403 por rol.
 
 ---
 

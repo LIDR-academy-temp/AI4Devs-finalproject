@@ -30,6 +30,18 @@ return [
         'athlete' => 'ui.roles.athlete',
     ],
 
+    // Límites de la importación de inscripciones (ISSUE-166, TQ-046): el
+    // archivo vive en storage/app/import (ignorado por git) y se borra al
+    // terminar; max_kb es el techo del validador de subida y max_rows el
+    // tope de filas de datos por archivo. batch_size agrupa las filas por
+    // transacción y page_size pagina la previsualización.
+    'imports' => [
+        'max_kb' => 2048,
+        'max_rows' => 5000,
+        'batch_size' => 50,
+        'page_size' => 25,
+    ],
+
     // Grupos del menú lateral. `permission` null = cualquier autenticado.
     // `route` debe existir para que la entrada se pinte (sin rutas fantasma).
     // `event` true = ruta por evento (ISSUE-115): enlaza con el ULID activo

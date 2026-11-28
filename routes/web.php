@@ -8,6 +8,7 @@ use App\Livewire\Directory\ManageOrganizations;
 use App\Livewire\Directory\PersonManager;
 use App\Livewire\Directory\TeamManager;
 use App\Livewire\Events\CategoryManager;
+use App\Livewire\Events\EntryImport;
 use App\Livewire\Events\EntryManager;
 use App\Livewire\Events\EventList;
 use App\Livewire\Events\WaveManager;
@@ -75,6 +76,13 @@ Volt::route('/events/{event}', 'events.event-hub')->name('events.show')
 // cada acción con entries.manage.
 Route::get('/events/{event}/entries', EntryManager::class)->name('events.entries')
     ->middleware(['auth', 'permission:entries.view']);
+// Importación de inscripciones (ISSUE-166, TQ-046): pantalla por pasos —
+// carga, mapeo, previsualización fiel del veredicto por fila y ejecución en
+// lotes transaccionales que reutiliza CreatePerson + CreateEntry. La ruta
+// exige entries.manage; crear personas NUEVAS exige además la habilidad
+// directory.write dentro de la propia ejecución.
+Route::get('/events/{event}/entries/import', EntryImport::class)->name('events.entries.import')
+    ->middleware(['auth', 'permission:entries.manage']);
 Volt::route('/events/{event}/start', 'events.start-board')->name('events.start')
     ->middleware(['auth', 'permission:start.manage']);
 Volt::route('/events/{event}/marks', 'events.mark-log')->name('events.marks')

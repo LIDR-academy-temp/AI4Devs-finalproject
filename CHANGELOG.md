@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.37.0] - 2026-11-28
+### 🚀 Agregado
+- **Importador de inscripciones XLSX/CSV** (TQ-046 · ISSUE-166/154 heredadas, F3 arrancada): `/events/{ulid}/entries/import` con openspout (streaming), mapeo autodetectado por sinónimos, **previsualización fiel por fila** (veredictos nueva/existente/duplicado/error con el mensaje exacto de las reglas vivas — `rules()` compartidas con las Actions), dorsal propuesto materializado con detección de choques y TOCTOU, y ejecución **por lotes transaccionales con savepoint por fila** (la validación deshace solo su fila; informe final por fila). PII disciplinada: estado Livewire solo con documentos enmascarados, archivo con token borrado siempre, personas nuevas exigen `directory.write`. Suite a **546 tests** (14 nuevas). DEFERs: CSV de errores descargable, equipos masivos, progreso por lotes en requests separadas.
+
 ## [0.36.0] - 2026-11-28
 ### ✅ Pruebas
 - **Ensayo M3 automatizado** (TQ-044 · ISSUE-152/146, plan TQ-043): comando `ensayo:m3` que monta el escenario completo contra el sistema real — 300 inscritos sintéticos, 4 estaciones con tokens reales por HTTP, **corte de red de 10 minutos** con buffer y sync tardío, reenvío de lotes (idempotencia) y captura cruzada entre estaciones — y produce el **acta** en `docs/analisis/`. Corrida real **VERDE 10/10**: 0 perdidas, 0 duplicadas, dobles resueltos por MIN, conciliación 300/300, latencia POST→resultados p95 **1797 ms** (< 2 s, margen estrecho anotado). Versión `--fast` como regresión en la suite (11 s).

@@ -37,6 +37,15 @@
                         {{ __('ui.events.recategorize_btn') }}
                     </x-ui.button>
                 @endif
+                {{-- Importación masiva (ISSUE-166, TQ-046): pantalla por pasos
+                     con previsualización fiel y lotes transaccionales. --}}
+                <x-ui.button
+                    variant="outline"
+                    icon="upload"
+                    :href="route('events.entries.import', $eventUlid)"
+                >
+                    {{ __('ui.events.import_link') }}
+                </x-ui.button>
                 <x-ui.button variant="primary" icon="user-plus" wire:click="startCreate">
                     {{ __('ui.events.entry_new') }}
                 </x-ui.button>

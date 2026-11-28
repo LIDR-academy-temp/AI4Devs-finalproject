@@ -4,7 +4,7 @@ titulo: "Importador de inscripciones XLSX/CSV (F3 · ISSUE-166)"
 tipo: plan
 prioridad: P1
 estimacion: L
-estado: abierto
+estado: hecho
 refiere_a: ISSUE-166
 parte_de: —
 rama: feature/entrega-2-ol-gt
@@ -16,15 +16,15 @@ actualizado: 2026-11-28
 
 ## Fases
 
-- [ ] [TQ-046](TQ-046-importador-ui.md) — Carga, previsualización fiel y ejecución por lotes
+- [x] [TQ-046](TQ-046-importador-ui.md) — Carga, previsualización fiel y ejecución por lotes
 
 ## Siguiente paso
 
-Ejecutar TQ-046.
+Plan COMPLETO: ISSUE-166 cerrada. F3 sigue con exportaciones/observabilidad cuando se convoque.
 
 ## Criterios de aceptación
 
-- [ ] ISSUE-166 completa (liga/organizadores fuera).
+- [x] ISSUE-166 completa (liga/organizadores fuera).
 
 ## Bitácora
 
