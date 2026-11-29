@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.39.1] - 2026-11-29
+### 📝 Documentación
+- **`tiques/` regresa al repo de código** (reversión de la mudanza de 0.37.1, TQ-047): la raíz del workspace donde se movió resultó **temporal** — por decisión del usuario la carpeta vuelve a su ubicación original dentro del repo, con los tiques nuevos **TQ-048..050** (exportaciones CSV/XLSX, plan completo) y el índice al día. Referencias vueltas a `tiques/` en el mapa del repo, agente orquestador, skill `tiques-gestionar`, plantilla y runbook; el `README.md` del registro recupera sus rutas relativas originales. El repo base destrackea la carpeta en su propio commit.
+
 ## [0.39.0] - 2026-11-29
 ### 🚀 Agregado
 - **Exportación de la clasificación CSV/XLSX** (TQ-050 · ISSUE-079/RF-67, plan TQ-048 — la pieza que TQ-015 dejó diferida): botones CSV/Excel en el ranking del panel con los filtros de carrera/categoría vigentes, saliendo de `ListEventClassification::allRows()` — el tablero y la exportación comparten la MISMA query (refactor: `board()` extraído; INV-07: cero cálculo, netos y posiciones tal como los escribió el motor). Columnas público-seguras FIJAS (posición, dorsal, nombre público INV-06, club, carrera, categoría, pos. categoría, neto, diferencia) — sin PII en ninguna variante (RNF-13) — y registro en `exports` con kind `results` (RNF-16). Suite a **561 tests** (6 nuevas).

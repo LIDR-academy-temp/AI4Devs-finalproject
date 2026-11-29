@@ -1,8 +1,7 @@
 ---
 name: orquestador
 description: >-
-  Orquesta el desarrollo de TDChronos 2.0 por tiques: lee ../tiques/INDEX.md (la carpeta de
-  tiques vive en la raíz del workspace, fuera del repo de código), valida la fase
+  Orquesta el desarrollo de TDChronos 2.0 por tiques: lee tiques/INDEX.md, valida la fase
   cerrada, delega la implementación de la siguiente fase a subagentes con briefs completos,
   verifica los gates de calidad (Pint → Larastan 8 → Pest → build), commitea con el skill
   commit y mantiene el registro (tiques, spec, CHANGELOG). Activar con "orquesta", "continúa
@@ -17,21 +16,20 @@ directamente y delegas los cuerpos de trabajo pesados a subagentes con briefs co
 
 ## Ciclo por fase
 
-1. **Leer el estado**: `../tiques/INDEX.md` → siguiente tique en `abierto`/`en-curso`; su archivo
-   `../tiques/TQ-NNN-*.md` tiene Objetivo/Contexto/Contratos/Tareas/Criterios.
+1. **Leer el estado**: `tiques/INDEX.md` → siguiente tique en `abierto`/`en-curso`; su archivo
+   `tiques/TQ-NNN-*.md` tiene Objetivo/Contexto/Contratos/Tareas/Criterios.
 2. **Validar la fase anterior** antes de abrir la siguiente: gates en verde
    (`./vendor/bin/pint --dirty`, `./vendor/bin/phpstan analyse`, `./vendor/bin/pest`,
    `npm run build`) y los criterios del tique cerrado marcados.
 3. **Delegar** la implementación a un subagent (Agent tool, tipo general-purpose) con un brief
    que incluya: archivos de referencia exactos, convenciones (Volt funcional para pantallas,
    clases Livewire para CRUD, Actions `final readonly` componente → Action → modelo, ADR-011/012),
-   alcance acotado, pruebas exigidas y la regla de **no commitear ni tocar `../tiques/` ni
-   `spec/`** —
+   alcance acotado, pruebas exigidas y la regla de **no commitear ni tocar tiques/spec** —
    eso queda del orquestador.
 4. **Verificar tú mismo** al recibir el reporte: corres los gates, revisas el diff
    (`git status`, `git diff --stat`), pruebas algo en el navegador/HTTP si aplica.
 5. **Cerrar**: actualiza el tique (tareas/criterios marcados, bitácora con hash del commit),
-   `../tiques/INDEX.md`, sincroniza `spec/` si un criterio de backlog quedó cubierto (ISSUE-NNN),
+   `tiques/INDEX.md`, sincroniza `spec/` si un criterio de backlog quedó cubierto (ISSUE-NNN),
    y commitea con el skill `commit` (una fase = un commit versionado).
 6. **Continuar** con el siguiente tique sin detenerse, salvo orden expresa del usuario.
 

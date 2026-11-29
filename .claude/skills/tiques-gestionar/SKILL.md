@@ -2,29 +2,27 @@
 name: tiques-gestionar
 description: >-
   Registro y control del trabajo de desarrollo de TDChronos 2.0 mediante tiques (issues locales
-  en archivo, carpeta ../tiques/, en la raíz del workspace de documentación y control): crea un
-  tique por actividad con la plantilla única, los actualiza durante la implementación (tareas,
-  estado, bitácora), los cierra al terminar y mantiene el índice ../tiques/INDEX.md sincronizado.
-  Activar con "crear tique", "nuevo tique", "abrir tique",
+  en archivo, carpeta tiques/): crea un tique por actividad con la plantilla única, los actualiza
+  durante la implementación (tareas, estado, bitácora), los cierra al terminar y mantiene el
+  índice tiques/INDEX.md sincronizado. Activar con "crear tique", "nuevo tique", "abrir tique",
   "actualizar tique", "cerrar tique", "estado de los tiques" o antes de empezar cualquier
   actividad de desarrollo que no tenga tique.
 allowed-tools: Read, Grep, Glob, Write, Edit
 ---
 
-# Gestión de tiques (../tiques/) — TDChronos 2.0
+# Gestión de tiques (tiques/) — TDChronos 2.0
 
 Cada actividad de desarrollo se registra como un **tique**: un issue local en archivo que nace
 antes de trabajar, se actualiza durante el trabajo y queda como historial al cerrarse. Como este
-repositorio no crea issues en el forge, los tiques son la trazabilidad del desarrollo. La carpeta
-`../tiques/` vive fuera del repo de código, en la raíz del workspace (documentación y control).
+repositorio no crea issues en el forge, los tiques son la trazabilidad del desarrollo.
 
 ## Mapa del sistema
 
 | Pieza | Ruta |
 |---|---|
-| Tiques (instancias) | `../tiques/TQ-NNN-<slug>.md` |
-| Índice de control | `../tiques/INDEX.md` |
-| Guía del sistema | `../tiques/README.md` |
+| Tiques (instancias) | `tiques/TQ-NNN-<slug>.md` |
+| Índice de control | `tiques/INDEX.md` |
+| Guía del sistema | `tiques/README.md` |
 | Plantilla canónica | `references/plantilla-tique.md` (dentro de este skill) |
 
 ## Reglas duras
@@ -39,7 +37,7 @@ repositorio no crea issues en el forge, los tiques son la trazabilidad del desar
    las que no apliquen se dejan con "—" o "Sin cambios".
 4. **Sin autoría ni marcas ajenas**: sin metadatos de autor/modelo/herramienta, sin URL externas,
    sin nombres o mascotas de otros proyectos; en español; sin PII ni secretos.
-5. **El índice manda**: `../tiques/INDEX.md` refleja siempre el estado real; se actualiza en la
+5. **El índice manda**: `tiques/INDEX.md` refleja siempre el estado real; se actualiza en la
    misma edición que el tique.
 6. **Estado honesto**: las casillas se marcan solo cuando la tarea está hecha y verificada.
 
@@ -50,7 +48,7 @@ motivo en la bitácora).
 
 ## Crear un tique
 
-1. Lee `references/plantilla-tique.md` y `../tiques/INDEX.md` (para determinar el siguiente id
+1. Lee `references/plantilla-tique.md` y `tiques/INDEX.md` (para determinar el siguiente id
    libre y evitar duplicar una actividad ya registrada).
 2. **Tique simple** (una actividad concreta): redacta y crea el archivo directamente; informa al
    usuario con un resumen de una línea.
@@ -63,7 +61,7 @@ motivo en la bitácora).
    propia fase o al inicio de la primera que las necesite.
    Cada fase es un tique hijo con `parte_de` al plan; el plan lista sus fases como casillas y
    mantiene la sección "Siguiente paso".
-4. Guarda como `../tiques/TQ-NNN-<slug-kebab>.md`, añade la fila al índice y registra "Creado" en
+4. Guarda como `tiques/TQ-NNN-<slug-kebab>.md`, añade la fila al índice y registra "Creado" en
    la bitácora del tique.
 
 ## Actualizar durante el trabajo
