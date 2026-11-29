@@ -204,9 +204,9 @@
                 @forelse ($races as $index => $race)
                     <x-ui.form-group
                         for="race-name-{{ $index }}"
-                        :error="$errors->first('races.'.$index.'.name')"
+                        :error="$errors->first('races.'.$index.'.name').$errors->first('races')"
                     >
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="mono text-muted" aria-hidden="true">{{ $index + 1 }}</span>
                             <input
                                 id="race-name-{{ $index }}"
@@ -217,6 +217,27 @@
                                 aria-label="{{ __('ui.events.race_name') }}"
                                 autocomplete="off"
                                 wire:model="races.{{ $index }}.name"
+                            >
+                            {{-- Bloque de dorsales opcional de la carrera (RF-29,
+                                 TQ-055): vacío = secuencia global del evento. --}}
+                            <input
+                                type="number"
+                                class="form-control w-24"
+                                min="1"
+                                max="99999"
+                                placeholder="{{ __('ui.events.race_bib_from') }}"
+                                aria-label="{{ __('ui.events.race_bib_from') }}"
+                                wire:model="races.{{ $index }}.bib_from"
+                            >
+                            <span class="text-muted" aria-hidden="true">–</span>
+                            <input
+                                type="number"
+                                class="form-control w-24"
+                                min="1"
+                                max="99999"
+                                placeholder="{{ __('ui.events.race_bib_to') }}"
+                                aria-label="{{ __('ui.events.race_bib_to') }}"
+                                wire:model="races.{{ $index }}.bib_to"
                             >
                             <x-ui.icon-button
                                 icon="x"

@@ -44,7 +44,7 @@ final class EventList extends Component
     private const SORTABLE = ['name', 'date'];
 
     /** Estado inicial por defecto del formulario de carrera nueva. */
-    private const NEW_RACE = ['id' => null, 'name' => ''];
+    private const NEW_RACE = ['id' => null, 'name' => '', 'bib_from' => '', 'bib_to' => ''];
 
     #[Url(as: 'q', except: '')]
     public string $q = '';
@@ -58,7 +58,7 @@ final class EventList extends Component
     /** @var array{name: string, slug: string, date: string, status: string} */
     public array $form = ['name' => '', 'slug' => '', 'date' => '', 'status' => ''];
 
-    /** @var list<array{id: string|null, name: string}> */
+    /** @var list<array{id: string|null, name: string, bib_from?: string, bib_to?: string}> */
     public array $races = [];
 
     public ?string $editingUlid = null;
@@ -107,7 +107,14 @@ final class EventList extends Component
 
         $races = [];
         foreach ($event->races as $race) {
-            $races[] = ['id' => (string) $race->id, 'name' => $race->name];
+            $range = $race->bibRange;
+            $races[] = [
+                'id' => (string) $race->id,
+                'name' => $race->name,
+                // Bloque de dorsales opcional (RF-29, TQ-055): vacío = secuencia global.
+                'bib_from' => $range !== null ? (string) $range->bib_from : '',
+                'bib_to' => $range !== null ? (string) $range->bib_to : '',
+            ];
         }
         $this->races = $races;
 
@@ -161,7 +168,16 @@ final class EventList extends Component
             'slug' => $this->form['slug'],
             'date' => $this->form['date'],
             'races' => array_map(
-                static fn (array $race): array => ['id' => $race['id'], 'name' => $race['name']],
+                static fn (array $race): array => [
+                    'id' => $race['id'],
+                    'name' => $race['name'],
+                    'bib_from' => trim((string) ($race['bib_from'] ?? '')) !== ''
+                        ? (int) trim((string) ($race['bib_from'] ?? ''))
+                        : null,
+                    'bib_to' => trim((string) ($race['bib_to'] ?? '')) !== ''
+                        ? (int) trim((string) ($race['bib_to'] ?? ''))
+                        : null,
+                ],
                 $this->races,
             ),
         ];

@@ -81,7 +81,7 @@ final readonly class CreateEntry
         }
 
         [$race, $wave] = $this->raceAndWave($event, $validated);
-        $bib = $this->bib($event, $validated['bib'] ?? null);
+        $bib = $this->bib($event, $race, $validated['bib'] ?? null);
 
         return $teamUlid !== ''
             ? $this->teamEntry($event, $teamUlid, trim((string) ($validated['category_ulid'] ?? '')), [$race, $wave], $bib)
@@ -247,8 +247,12 @@ final readonly class CreateEntry
         return [$race, $wave];
     }
 
-    /** Dorsal: el pedido si viene libre; sin valor → siguiente libre. */
-    private function bib(Event $event, ?int $requested): int
+    /**
+     * Dorsal: el pedido si viene libre; sin valor → siguiente libre — ahora
+     * con el RANGO de la carrera (RF-29, TQ-055): NextEntryBib salta al
+     * bloque cuando la carrera lo tiene y agotado lo rechaza.
+     */
+    private function bib(Event $event, Race $race, ?int $requested): int
     {
         if ($requested !== null && Entry::query()->where('event_id', $event->id)->where('bib', $requested)->exists()) {
             throw ValidationException::withMessages([
@@ -256,7 +260,7 @@ final readonly class CreateEntry
             ]);
         }
 
-        return $requested ?? (int) $event->entries()->max('bib') + 1;
+        return $requested ?? app(NextEntryBib::class)($event->ulid, $race->ulid);
     }
 
     /**

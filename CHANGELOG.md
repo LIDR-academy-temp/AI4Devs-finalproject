@@ -3,6 +3,11 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.42.0] - 2026-11-29
+### 🚀 Agregado
+- **Bloques de dorsales por carrera** (TQ-055 · RF-29/ISSUE-063 heredadas, plan TQ-054): migración reversible `bib_ranges` (UN rango por carrera, CHECK desde ≤ hasta) editable en el gestor de eventos — dos campos por carrera, vacío = secuencia global. `NextEntryBib` calcula el siguiente libre DENTRO del bloque saltando las ocupadas del evento (INV-03) y el agotado se rechaza con mensaje accionable; alcanza al alta (`CreateEntry`), a la sugerencia del gestor (re-sugiere al cambiar de carrera salvo edición manual) y al importador (la Action de análisis recibe la carrera, que la pantalla ya exigía). ### 🐛 Corregido
+- **Bug preexistente en `UpdateEvent`**: `validate()` descarta subclaves sin regla, así que el `id` de carrera nunca sobrevivía y la edición recreaba las carreras con ids nuevos (invisible sin oleadas; con ellas, error falso de «retira las oleadas primero»). Regla `races.*.id` añadida para que sobreviva. Suite a **578 tests** (8 nuevas).
+
 ## [0.41.0] - 2026-11-29
 ### 🚀 Agregado
 - **Panel de operación y health checks** (TQ-053 · RNF-24, plan TQ-051): `/events/{ulid}/ops` (results.view, entrada «Operación» del menú) con métricas REALES derivadas del sistema — marcas de la última hora y de 24 h, edad de la última llegada (el pulso del cronometraje), recálculo pendiente (inscripciones con marca sin fila en `results`) y profundidad de cola — y health checks **best-effort** de BD, Redis y Reverb (TCP 0,5 s): un servicio caído se pinta en rojo, nunca tumba el panel. Sondeo suave de 30 s + refresco manual; cero cálculo en pantalla (`GetOpsMetrics`/`GetSystemHealth`). Ajuste: las actas residuales del ensayo en `storage/app/ensayo-tests` quedan ignoradas (las barrió un `git add -A` descuidado). Suite a **570 tests** (5 nuevas).

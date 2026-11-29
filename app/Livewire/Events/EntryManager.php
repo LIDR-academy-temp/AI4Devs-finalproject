@@ -149,6 +149,12 @@ final class EntryManager extends Component
     public string $adjReason = '';
 
     /**
+     * El dorsal del alta fue editado a mano (RF-29, TQ-055): cambiar de
+     * carrera NO vuelve a sugerir mientras esto esté en true.
+     */
+    public bool $bibTouched = false;
+
+    /**
      * Previsualización de la recategorización en bloque (ISSUE-164 fase 2,
      * TQ-038): filas antes/después + resumen; SIN mutar hasta confirmar.
      *
@@ -170,7 +176,9 @@ final class EntryManager extends Component
     /**
      * Hook genérico de actualización: los filtros devuelven al primer bloque
      * de resultados y cambiar la carrera del alta reencierra la oleada (la
-     * oleada debe pertenecer a la carrera elegida).
+     * oleada debe pertenecer a la carrera elegida) y vuelve a sugerir el
+     * dorsal del RANGO de esa carrera — salvo que el operador lo haya
+     * editado a mano (RF-29, TQ-055).
      */
     public function updated(string $name): void
     {
@@ -180,8 +188,23 @@ final class EntryManager extends Component
             return;
         }
 
+        if ($name === 'form.bib') {
+            $this->bibTouched = true;
+
+            return;
+        }
+
         if ($name === 'form.race_ulid') {
             $this->form['wave_ulid'] = '';
+
+            if (! $this->bibTouched && $this->form['race_ulid'] !== '') {
+                try {
+                    $this->form['bib'] = (string) app(NextEntryBib::class)($this->eventUlid, $this->form['race_ulid']);
+                } catch (ValidationException $e) {
+                    $this->form['bib'] = '';
+                    $this->dispatch('toast', type: 'error', message: (string) collect($e->errors())->flatten()->first());
+                }
+            }
         }
     }
 
@@ -595,6 +618,7 @@ final class EntryManager extends Component
         $this->teamQuery = '';
         $this->selected = null;
         $this->selectedTeam = null;
+        $this->bibTouched = false;
     }
 
     private function resetAdjustmentForm(): void

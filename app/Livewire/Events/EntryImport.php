@@ -216,7 +216,7 @@ final class EntryImport extends Component
         }
 
         try {
-            $analysis = app(AnalyzeImportFile::class)($this->eventUlid, $this->path(), $this->mapping);
+            $analysis = app(AnalyzeImportFile::class)($this->eventUlid, $this->race, $this->path(), $this->mapping);
         } catch (ValidationException $e) {
             // Límites del archivo (sin filas / demasiadas): vuelta a la carga
             // y archivo borrado — sin residuos.

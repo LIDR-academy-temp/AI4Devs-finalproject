@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Events;
 
+use App\Models\BibRange;
 use App\Models\Event;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -26,7 +27,11 @@ final readonly class CreateEvent
      */
     private const RACE_RULES = [
         'races' => ['nullable', 'array'],
+        'races.*.id' => ['nullable'],
         'races.*.name' => ['required', 'string', 'max:50', 'distinct'],
+        // Bloque de dorsales por carrera (RF-29, TQ-055): ambos o ninguno.
+        'races.*.bib_from' => ['nullable', 'integer', 'min:1', 'max:99999', 'required_with:races.*.bib_to'],
+        'races.*.bib_to' => ['nullable', 'integer', 'min:1', 'max:99999', 'required_with:races.*.bib_from'],
     ];
 
     /**
@@ -59,8 +64,16 @@ final readonly class CreateEvent
                 'timezone' => $validated['timezone'] ?? 'America/Caracas',
             ]);
 
-            foreach ($this->raceNames($validated) as $raceName) {
-                $event->races()->create(['name' => $raceName]);
+            foreach ($this->raceRows($validated) as $row) {
+                $race = $event->races()->create(['name' => $row['name']]);
+
+                if ($row['bib_from'] !== null && $row['bib_to'] !== null) {
+                    BibRange::query()->create([
+                        'race_id' => $race->id,
+                        'bib_from' => $row['bib_from'],
+                        'bib_to' => $row['bib_to'],
+                    ]);
+                }
             }
 
             return $event;
@@ -68,20 +81,35 @@ final readonly class CreateEvent
     }
 
     /**
-     * Nombres de carrera normalizados (trim) y sin filas vacías.
+     * Filas de carrera normalizadas (trim, sin filas vacías) con su bloque
+     * de dorsales opcional (RF-29, TQ-055): ambos o ninguno y desde <= hasta.
      *
      * @param  array<string, mixed>  $validated
-     * @return list<string>
+     * @return list<array{name: string, bib_from: int|null, bib_to: int|null}>
      */
-    private function raceNames(array $validated): array
+    private function raceRows(array $validated): array
     {
-        $names = [];
+        $rows = [];
         foreach (array_is_list($validated['races'] ?? null) ? $validated['races'] : [] as $race) {
-            if (is_array($race)) {
-                $names[] = trim((string) ($race['name'] ?? ''));
+            if (! is_array($race) || trim((string) ($race['name'] ?? '')) === '') {
+                continue;
+            }
+
+            $rows[] = [
+                'name' => trim((string) $race['name']),
+                'bib_from' => isset($race['bib_from']) && is_scalar($race['bib_from']) ? (int) $race['bib_from'] : null,
+                'bib_to' => isset($race['bib_to']) && is_scalar($race['bib_to']) ? (int) $race['bib_to'] : null,
+            ];
+        }
+
+        foreach ($rows as $row) {
+            if ($row['bib_from'] !== null && $row['bib_to'] !== null && $row['bib_from'] > $row['bib_to']) {
+                throw ValidationException::withMessages([
+                    'races' => __('ui.events.race_err_bib_order', ['race' => $row['name']]),
+                ]);
             }
         }
 
-        return $names;
+        return $rows;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Imports;
 
 use App\Actions\Directory\Person\CreatePerson;
+use App\Models\BibRange;
 use App\Models\Entry;
 use App\Models\Event;
 use App\Models\Person;
@@ -58,7 +59,7 @@ final readonly class AnalyzeImportFile
      *
      * @throws ValidationException límites del archivo (sin filas / demasiadas filas)
      */
-    public function __invoke(string $eventUlid, string $path, array $mapping): array
+    public function __invoke(string $eventUlid, string $raceUlid, string $path, array $mapping): array
     {
         $maxRows = (int) config('tc-ui.imports.max_rows', 5000);
 
@@ -106,8 +107,13 @@ final readonly class AnalyzeImportFile
             $taken[(int) $bib] = true;
         }
 
-        // Siguiente libre de la secuencia, como NextEntryBib.
-        $next = (int) $event->entries()->max('bib') + 1;
+        // Siguiente libre de la secuencia, como NextEntryBib — o el primer
+        // libre del RANGO de la carrera cuando lo tiene (RF-29, TQ-055): la
+        // importación es por carrera, así que el bloque aplica a todo el
+        // archivo y el agotado se reporta por fila.
+        $range = BibRange::query()->whereRelation('race', 'ulid', $raceUlid)->first();
+        $raceName = $range !== null ? (string) $range->race->name : '';
+        $next = $range !== null ? (int) $range->bib_from : (int) $event->entries()->max('bib') + 1;
 
         $rows = [];
         /** @var array{new: int, existing: int, duplicate: int, error: int, valid: int} $counts */
@@ -191,9 +197,18 @@ final readonly class AnalyzeImportFile
                         $next++;
                     }
 
-                    $row['bib'] = $next;
-                    $row['bib_auto'] = true;
-                    $taken[$next] = true;
+                    if ($range !== null && $next > (int) $range->bib_to) {
+                        $verdict = null;
+                        $reason = (string) __('ui.events.entry_err_bib_range', [
+                            'race' => $raceName,
+                            'from' => (int) $range->bib_from,
+                            'to' => (int) $range->bib_to,
+                        ]);
+                    } else {
+                        $row['bib'] = $next;
+                        $row['bib_auto'] = true;
+                        $taken[$next] = true;
+                    }
                 } elseif (self::firstError(['bib' => $claimed], self::BIB_RULES) !== null) {
                     $verdict = null;
                     $reason = self::firstError(['bib' => $claimed], self::BIB_RULES);
