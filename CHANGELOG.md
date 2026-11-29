@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.37.1] - 2026-11-29
+### 📝 Documentación
+- **Mudanza del registro de tiques a la raíz del workspace** (TQ-047): la carpeta `tiques/` (48 archivos: TQ-001…046 + índice) sale del repo de código y pasa a la raíz del workspace — la base es documentación y control y este repo queda exclusivamente de código (espeja el patrón vnet base/código). Referencias actualizadas a `../tiques/` en CLAUDE.md, agente orquestador, skill `tiques-gestionar` (descripción, mapa y flujos), plantilla del tique y runbook de operación; `tiques/README.md` ahora apunta a plantilla/skill/spec vía `../AI4Devs-finalproject/`. Quedan intactas las entradas históricas del CHANGELOG y las bitácoras de los tiques cerrados (registro con hashes).
+
 ## [0.37.0] - 2026-11-28
 ### 🚀 Agregado
 - **Importador de inscripciones XLSX/CSV** (TQ-046 · ISSUE-166/154 heredadas, F3 arrancada): `/events/{ulid}/entries/import` con openspout (streaming), mapeo autodetectado por sinónimos, **previsualización fiel por fila** (veredictos nueva/existente/duplicado/error con el mensaje exacto de las reglas vivas — `rules()` compartidas con las Actions), dorsal propuesto materializado con detección de choques y TOCTOU, y ejecución **por lotes transaccionales con savepoint por fila** (la validación deshace solo su fila; informe final por fila). PII disciplinada: estado Livewire solo con documentos enmascarados, archivo con token borrado siempre, personas nuevas exigen `directory.write`. Suite a **546 tests** (14 nuevas). DEFERs: CSV de errores descargable, equipos masivos, progreso por lotes en requests separadas.

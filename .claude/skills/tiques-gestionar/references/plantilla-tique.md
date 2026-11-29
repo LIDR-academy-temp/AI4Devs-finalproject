@@ -1,6 +1,6 @@
 # Plantilla canónica de tique
 
-> Copia este contenido en `tiques/TQ-NNN-<slug>.md` y sustituye los marcadores `{…}`.
+> Copia este contenido en `../tiques/TQ-NNN-<slug>.md` y sustituye los marcadores `{…}`.
 > Ninguna sección se elimina: la que no aplique queda con "—" o "Sin cambios".
 
 ---

@@ -1,6 +1,6 @@
 # Runbook de operación — TDChronos 2.0
 
-> TQ-035 · ISSUE-163 (fase final). Operación del sistema el día a día y el día de carrera: arranque del entorno, captura, cierre/publicación, backups y emergencias. Escrito para el operador del cronometraje; el contrato completo vive en `spec/` (SRS §5, ADR-012/013/014/015) y las pantallas en `tiques/` (TQ-012/021/030/033/034).
+> TQ-035 · ISSUE-163 (fase final). Operación del sistema el día a día y el día de carrera: arranque del entorno, captura, cierre/publicación, backups y emergencias. Escrito para el operador del cronometraje; el contrato completo vive en `spec/` (SRS §5, ADR-012/013/014/015) y las pantallas en `../tiques/` (TQ-012/021/030/033/034).
 
 ## 1. Arranque del entorno
 
@@ -81,7 +81,7 @@ gunzip -c storage/app/backups/tdchronos-<bd>-<fecha>.sql.gz | mysql --host=127.0
 
 ## Referencias rápidas
 
-- Cierre: `tiques/TQ-033`/`TQ-034`, `app/Actions/Events/CloseEvent.php` y `PreviewCloseEvent.php` (ISSUE-163). Reapertura y ajustes por inscripción: `tiques/TQ-037`, `app/Actions/Events/ReopenEvent.php` y `app/Actions/Registration/Adjustment/` (ISSUE-164 fase 1).
-- Estación offline y token: `tiques/TQ-021`/`TQ-022`, ADR-014, ISSUE-147/149/150.
+- Cierre: `../tiques/TQ-033`/`TQ-034`, `app/Actions/Events/CloseEvent.php` y `PreviewCloseEvent.php` (ISSUE-163). Reapertura y ajustes por inscripción: `../tiques/TQ-037`, `app/Actions/Events/ReopenEvent.php` y `app/Actions/Registration/Adjustment/` (ISSUE-164 fase 1).
+- Estación offline y token: `../tiques/TQ-021`/`TQ-022`, ADR-014, ISSUE-147/149/150.
 - Tiempo real y canales: ADR-013, `routes/channels.php` (`event.{ulid}.public` sin PII / `event.{ulid}.ops` privado).
 - Backups: `app/Console/Commands/OpsBackup.php` y `tests/Feature/Ops/OpsBackupTest.php` (TQ-035).
