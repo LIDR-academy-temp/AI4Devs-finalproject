@@ -54,3 +54,6 @@
 | [TQ-048](TQ-048-exportaciones-csv-xlsx.md) | Exportaciones CSV/XLSX de inscritos y resultados | hecho | plan | P1 | ISSUE-079, 066 (heredadas), ISSUE-128 | — | 2026-11-29 |
 | [TQ-049](TQ-049-exportar-inscritos.md) | Exportación de inscritos (CSV/XLSX) desde el gestor | hecho | feature | P1 | ISSUE-079, 066 (heredadas), ISSUE-128 | TQ-048 | 2026-11-29 |
 | [TQ-050](TQ-050-exportar-resultados.md) | Exportación de resultados (clasificación) CSV/XLSX sin PII | hecho | feature | P1 | ISSUE-079 (heredada), ISSUE-128 | TQ-048 | 2026-11-29 |
+| [TQ-051](TQ-051-observabilidad-operacion.md) | Observabilidad de operación (logs JSON + métricas/health) | en-curso | plan | P1 | ISSUE-099, 100, 103 (heredadas), RNF-24 | — | 2026-11-29 |
+| [TQ-052](TQ-052-logs-json.md) | Logs estructurados JSON con contexto de request | hecho | feature | P1 | ISSUE-099 (heredada), RNF-24 | TQ-051 | 2026-11-29 |
+| [TQ-053](TQ-053-metricas-health.md) | Métricas de operación y health checks | abierto | feature | P1 | RNF-24, ISSUE-100/103 (heredadas) | TQ-051 | 2026-11-29 |

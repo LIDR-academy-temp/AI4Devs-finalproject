@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.40.0] - 2026-11-29
+### 🚀 Agregado
+- **Logs estructurados JSON** (TQ-052 · ISSUE-099 heredada/RNF-24, plan TQ-051): canales `app` y `errors` (daily JSON, archivos y retenciones separadas) con `Monolog\JsonFormatter` y un procesador que inyecta el **contexto técnico de cada petición** — request_id, método, ruta, ULID del evento y cuenta por id interno — en el `extra` de cada línea; lo fija el middleware `BindLogContext` en panel y API (la estación también correlaciona). Sin PII jamás (prueba negativa incluida). El importador interrumpido pasa a `import.aborted` estructurado en el canal `errors`; `.env.example` al día (`LOG_STACK=app`, `LOG_APP_DAYS`/`LOG_ERROR_DAYS`). Suite a **565 tests** (4 nuevas).
+
 ## [0.39.1] - 2026-11-29
 ### 📝 Documentación
 - **`tiques/` regresa al repo de código** (reversión de la mudanza de 0.37.1, TQ-047): la raíz del workspace donde se movió resultó **temporal** — por decisión del usuario la carpeta vuelve a su ubicación original dentro del repo, con los tiques nuevos **TQ-048..050** (exportaciones CSV/XLSX, plan completo) y el índice al día. Referencias vueltas a `tiques/` en el mapa del repo, agente orquestador, skill `tiques-gestionar`, plantilla y runbook; el `README.md` del registro recupera sus rutas relativas originales. El repo base destrackea la carpeta en su propio commit.

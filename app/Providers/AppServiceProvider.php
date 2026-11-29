@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Account;
+use App\Support\LogContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +18,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Contexto de petición para los logs JSON (ISSUE-099, TQ-052): un
+        // singleton por request que el middleware llena y el procesador lee.
+        $this->app->singleton(LogContext::class);
     }
 
     /**

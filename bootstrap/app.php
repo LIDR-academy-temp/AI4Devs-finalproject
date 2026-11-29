@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BindLogContext;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -29,6 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
+
+        // Contexto técnico de la petición para los logs JSON (ISSUE-099,
+        // TQ-052): panel y API (estación) por igual.
+        $middleware->web(append: [BindLogContext::class]);
+        $middleware->api(append: [BindLogContext::class]);
 
         // Invitados van al login; los ya autenticados vuelven a la consola.
         $middleware->redirectGuestsTo(fn () => route('login'));

@@ -108,8 +108,12 @@ final readonly class RunImportBatch
                 // Infraestructura: el lote entero se deshizo (rollback de la
                 // transacción). Se aborta sin reintentar y las filas que
                 // quedaron por correr se reportan como no ejecutadas. El
-                // log via sin PII (solo la clase de la falla).
-                Log::error('Importación de inscripciones interrumpida: '.get_class($e));
+                // log va estructurado al canal errors y SIN PII (solo la
+                // clase de la falla y el evento).
+                Log::channel('errors')->error('import.aborted', [
+                    'reason' => $e::class,
+                    'event_ulid' => $eventUlid,
+                ]);
 
                 $report['aborted'] = true;
                 $report['message'] = (string) __('ui.events.import_err_aborted');

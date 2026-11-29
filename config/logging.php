@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\RequestContextProcessor;
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -54,8 +56,32 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => explode(',', (string) env('LOG_STACK', 'app')),
             'ignore_exceptions' => false,
+        ],
+
+        // Canal de aplicación (ISSUE-099/RNF-24, TQ-052): una línea = un
+        // evento JSON parseable, con el contexto técnico de la petición en
+        // `extra` (request_id, método, ruta, evento, cuenta) — sin PII.
+        'app' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/app.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => env('LOG_APP_DAYS', 14),
+            'formatter' => JsonFormatter::class,
+            'processors' => [RequestContextProcessor::class],
+        ],
+
+        // Errores de operación (importaciones interrumpidas, etc.): mismo
+        // formato JSON y contexto, archivo y retención propios para que el
+        // diagnóstico del día de carrera no dependa del ruido del canal app.
+        'errors' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/errors.log'),
+            'level' => 'error',
+            'days' => env('LOG_ERROR_DAYS', 30),
+            'formatter' => JsonFormatter::class,
+            'processors' => [RequestContextProcessor::class],
         ],
 
         'single' => [
