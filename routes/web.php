@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Registration\EntrySheetPdfController;
 use App\Http\Controllers\Registration\ExportEntriesController;
+use App\Http\Controllers\Results\ExportResultsController;
 use App\Livewire\Directory\ManageOrganizations;
 use App\Livewire\Directory\PersonManager;
 use App\Livewire\Directory\TeamManager;
@@ -100,6 +101,12 @@ Volt::route('/events/{event}/marks', 'events.mark-log')->name('events.marks')
 Volt::route('/events/{event}/arrivals', 'events.arrival-capture')->name('events.arrivals')
     ->middleware(['auth', 'permission:marks.manage']);
 Volt::route('/events/{event}/results', 'events.result-board')->name('events.results')
+    ->middleware(['auth', 'permission:results.view']);
+// Exportación de la clasificación (ISSUE-079/RF-67, TQ-050 — la pieza que
+// TQ-015 dejó diferida): enlaces directos desde el ranking con el formato y
+// los filtros de carrera/categoría vigentes; columnas público-seguras SIN
+// PII en ninguna variante y registro en exports (RNF-16).
+Route::get('/events/{event}/results/export', ExportResultsController::class)->name('events.results.export')
     ->middleware(['auth', 'permission:results.view']);
 // Configuración del evento (ISSUE-160 fase 2, TQ-026): editores de
 // categorías y oleadas + reprogramación en bloque (ISSUE-050) — dejan de

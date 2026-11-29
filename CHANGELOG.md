@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.39.0] - 2026-11-29
+### 🚀 Agregado
+- **Exportación de la clasificación CSV/XLSX** (TQ-050 · ISSUE-079/RF-67, plan TQ-048 — la pieza que TQ-015 dejó diferida): botones CSV/Excel en el ranking del panel con los filtros de carrera/categoría vigentes, saliendo de `ListEventClassification::allRows()` — el tablero y la exportación comparten la MISMA query (refactor: `board()` extraído; INV-07: cero cálculo, netos y posiciones tal como los escribió el motor). Columnas público-seguras FIJAS (posición, dorsal, nombre público INV-06, club, carrera, categoría, pos. categoría, neto, diferencia) — sin PII en ninguna variante (RNF-13) — y registro en `exports` con kind `results` (RNF-16). Suite a **561 tests** (6 nuevas).
+
 ## [0.38.0] - 2026-11-29
 ### 🚀 Agregado
 - **Exportación de inscritos CSV/XLSX desde el gestor** (TQ-049 · ISSUE-079/RF-67 y 066 heredadas, plan TQ-048, criterio pendiente de ISSUE-128): botón «Exportar» con modal de formato y columnas — formulario GET puro que lleva los filtros vigentes (sin JS, como la planilla PDF) — y descarga en streaming con openspout (CSV con BOM para Excel y XLSX real, por lotes de 500 filas). **Fuente única**: `ListEntries::builder()` compartida entre el listado paginado y la exportación — lo que se ve es lo que se exporta. **PII disciplinada** (RNF-13): documento y nacimiento solo con la habilidad `directory.write` (admin/superadmin) — pedirlos sin ella es un 422 y el modal ni los ofrece; los nombres viajan públicos siempre (INV-06: menores con iniciales). **Registro de exportaciones** (RNF-16): migración reversible `exports` (quién, evento, filtros, columnas, nº de filas, IP; el contenido jamás se guarda) y TODA exportación deja fila. Ajuste colateral: el rollback de `CheckInTest` pasa a `--path` (existen ya migraciones posteriores a la suya). Suite a **555 tests** (9 nuevas).

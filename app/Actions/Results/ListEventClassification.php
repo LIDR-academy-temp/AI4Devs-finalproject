@@ -11,6 +11,7 @@ use App\Models\Race;
 use App\Models\Result;
 use App\Support\FormatDuration;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -60,6 +61,57 @@ final readonly class ListEventClassification
 
         // Primer neto de cada carrera del evento, SIN filtros: la diferencia
         // siempre se mide contra el líder real de la carrera.
+        $rows = $this->board($event, $raceModel, $categoryModel)
+            ->paginate(self::PER_PAGE)
+            ->through(fn (object $row): array => $this->row((array) $row));
+
+        return [
+            'rows' => $rows,
+            'counters' => [
+                'arrived' => $arrived,
+                'pending' => max(0, $total - $arrived),
+                'total' => $total,
+            ],
+            'status' => in_array($event->status, ['finished', 'closed'], true) ? 'official' : 'provisional',
+            'races' => array_values($races->map(fn (Race $item): array => ['ulid' => $item->ulid, 'name' => $item->name])->all()),
+            'categories' => array_values($categories->map(fn (Category $item): array => ['ulid' => $item->ulid, 'name' => $item->name])->all()),
+        ];
+    }
+
+    /**
+     * TODAS las filas mapeadas, sin paginar (TQ-050): la exportación de la
+     * clasificación sale de la MISMA fuente que el tablero — mismos joins,
+     * mismos filtros por ULID (uno desconocido se ignora) y mismo orden.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function allRows(Event $event, string $race = '', string $category = ''): array
+    {
+        /** @var Collection<int, Race> $races */
+        $races = $event->races()->orderBy('id')->get();
+
+        /** @var Collection<int, Category> $categories */
+        $categories = $event->categories()->orderBy('id')->get();
+
+        $raceModel = $race !== '' ? $races->firstWhere('ulid', $race) : null;
+        $categoryModel = $category !== '' ? $categories->firstWhere('ulid', $category) : null;
+
+        return array_values($this->board($event, $raceModel, $categoryModel)
+            ->get()
+            ->map(fn (object $row): array => $this->row((array) $row))
+            ->all());
+    }
+
+    /**
+     * Query del tablero: results (escritas por el motor, INV-07) joined con
+     * entries/races/categories/persons/teams y el líder neto de cada carrera
+     * para la diferencia — orden carrera → posición general → neto → dorsal.
+     *
+     * @param  Race|null  $raceModel  filtro por carrera (null = todas).
+     * @param  Category|null  $categoryModel  filtro por categoría (null = todas).
+     */
+    private function board(Event $event, ?Race $raceModel, ?Category $categoryModel): Builder
+    {
         $leaders = DB::query()
             ->from('results AS r2')
             ->join('entries AS e2', 'e2.id', '=', 'r2.entry_id')
@@ -86,7 +138,7 @@ final readonly class ListEventClassification
             $board->where('e.category_id', $categoryModel->id);
         }
 
-        $rows = $board
+        return $board
             ->addSelect('r.net_ms')
             ->addSelect('r.rank_general')
             ->addSelect('r.rank_gender')
@@ -104,21 +156,7 @@ final readonly class ListEventClassification
             ->orderBy('e.race_id')
             ->orderBy('r.rank_general')
             ->orderBy('r.net_ms')
-            ->orderBy('e.bib')
-            ->paginate(self::PER_PAGE)
-            ->through(fn (object $row): array => $this->row((array) $row));
-
-        return [
-            'rows' => $rows,
-            'counters' => [
-                'arrived' => $arrived,
-                'pending' => max(0, $total - $arrived),
-                'total' => $total,
-            ],
-            'status' => in_array($event->status, ['finished', 'closed'], true) ? 'official' : 'provisional',
-            'races' => array_values($races->map(fn (Race $item): array => ['ulid' => $item->ulid, 'name' => $item->name])->all()),
-            'categories' => array_values($categories->map(fn (Category $item): array => ['ulid' => $item->ulid, 'name' => $item->name])->all()),
-        ];
+            ->orderBy('e.bib');
     }
 
     /**

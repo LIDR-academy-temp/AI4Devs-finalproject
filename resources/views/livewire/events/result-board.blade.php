@@ -106,6 +106,24 @@ new #[Layout('components.layouts.panel')] #[Title('Clasificación')] class exten
             <x-ui.badge :variant="$status === 'official' ? 'success' : 'warning'" dot>
                 {{ $status === 'official' ? __('ui.events.results_status_official') : __('ui.events.results_status_provisional') }}
             </x-ui.badge>
+            {{-- Exportación de la clasificación (ISSUE-079/RF-67, TQ-050): la
+                 pieza diferida de TQ-015. Columnas público-seguras — sin PII
+                 en ninguna variante — con los filtros vigentes; enlaces
+                 directos, sin JS (como la planilla PDF). --}}
+            <x-ui.button
+                variant="outline"
+                icon="download"
+                :href="route('events.results.export', ['event' => $event->ulid, 'format' => 'csv', 'race' => $race, 'category' => $category])"
+            >
+                {{ __('ui.events.export_results_csv') }}
+            </x-ui.button>
+            <x-ui.button
+                variant="outline"
+                icon="download"
+                :href="route('events.results.export', ['event' => $event->ulid, 'format' => 'xlsx', 'race' => $race, 'category' => $category])"
+            >
+                {{ __('ui.events.export_results_xlsx') }}
+            </x-ui.button>
             <x-ui.button variant="ghost" icon="eye" href="{{ route('public.event', $event->slug) }}">
                 {{ __('ui.panel.view_public') }}
             </x-ui.button>
