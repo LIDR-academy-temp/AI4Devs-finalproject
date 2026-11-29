@@ -137,6 +137,25 @@ jobs:
         run: python3 tests/base/prueba-validacion-usuario-rol.py
       - name: El modo de los candados, con dos sesiones de verdad (HU-02.1)
         run: python3 tests/base/prueba-candados-concurrencia.py
+      # Los datos de arranque los aplica la herramienta al levantar la base, en
+      # el paso de arriba: aquí se comprueba que quedaron completos y que sus
+      # cuentas de verdad entran. Esa última parte no la puede hacer el fichero
+      # de datos, que no puede llamar al servicio de autenticación.
+      - name: Los datos de arranque están completos y sus cuentas entran (H-3)
+        run: python3 tests/base/prueba-datos-de-arranque.py
+      # La premisa de la compuerta de autorización: que una persona pueda leer
+      # SUS roles con su propia sesión, y solo los suyos. La prueba unitaria usa
+      # un cliente falso, así que comprueba el filtro del código, no que la base
+      # lo deje pasar; si la regla lo bloqueara, la compuerta negaría permisos a
+      # todo el mundo con las unitarias en verde.
+      - name: Una persona lee sus propios roles, y solo los suyos (HU-02.2)
+        run: python3 tests/base/prueba-autorizacion.py
+      # El modelo del no reportado y de los parámetros, con sus reglas por rol:
+      # el consultor no ve ningún no reportado, tampoco los suyos, y solo la
+      # dirección ve los parámetros. Las nueve celdas de «Cambia: nadie» de
+      # estas dos tablas exigen `permission denied`, no cualquier error.
+      - name: El modelo del no reportado y sus reglas por rol (HU-07.1)
+        run: python3 tests/base/prueba-no-reportado.py
       # La única prueba que pasa por el cliente oficial del servicio: cookies
       # reales, entrar, cerrar y reutilizar. Antes solo corría en local, así
       # que un cambio en ese cableado podía romperse con la CI en verde.

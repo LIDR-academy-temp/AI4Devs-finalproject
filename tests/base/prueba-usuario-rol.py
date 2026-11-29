@@ -27,10 +27,10 @@ que se crea de verdad son las cuentas del servicio de autenticación —la base
 exige que el correo del usuario sea el de su cuenta—, y se quitan al terminar.
 
 Lo que NO prueba, y por qué:
-  - `parametro` y `no_reportado` no existen todavía: los crea HU-07.1 (tramo 6)
-    y sus reglas por rol van con ellas, por la Definition of Done de
-    Migración/DB. Las filas de esas dos tablas de «Reglas por rol en la base»
-    quedan sin caso hasta ese ticket; con ellas, el escenario «el consultor y
+  - `parametro` y `no_reportado`, que las crea HU-07.1 (tramo 6) con sus reglas
+    por rol en la misma migración, por la Definition of Done de Migración/DB.
+    Sus filas de «Reglas por rol en la base» se prueban en
+    tests/base/prueba-no-reportado.py, y con ellas el escenario «el consultor y
     el reporte» y la parte de `parametro` del escenario «un consultor y los
     datos de sus compañeros».
   - `usuario` y `organizacion` en su parte «la propia» ya las prueba
@@ -58,9 +58,16 @@ from base_local import psql, psql_ok  # noqa: E402
 from api_local import contenido, crear_cuenta, entrar, quitar_cuenta  # noqa: E402
 
 # Dos zonas de los extremos del mundo: una por delante del servidor (UTC) y
-# otra por detrás. A cualquier hora, exactamente una de las dos está en una
-# fecha distinta de la del servidor, y es la que discrimina si el disparador
-# cuenta el día en la zona del cliente o en la del servidor.
+# otra por detrás. A cualquier hora, AL MENOS UNA de las dos está en una fecha
+# distinta de la del servidor, y es la que discrimina si el disparador cuenta el
+# día en la zona del cliente o en la del servidor. Ninguna sola bastaría: cada
+# una coincide con el servidor parte del día.
+#
+# CORREGIDO EN LA RONDA 1 DEL TRAMO 6: decía «exactamente una», y es falso.
+# Medido sobre los 1.440 minutos del día, en 1.380 difiere exactamente una y
+# entre las 10:00 y las 10:59 UTC difieren LAS DOS. El hallazgo lo señaló sobre
+# tests/base/prueba-no-reportado.py (hallazgo 7 de la corrida 1, 6 de la
+# corrida 2); aquí estaba la misma frase, y la caza el paso 2 del control G6.
 ADELANTE = "Pacific/Kiritimati"  # UTC+14
 ATRAS = "Pacific/Niue"           # UTC-11
 

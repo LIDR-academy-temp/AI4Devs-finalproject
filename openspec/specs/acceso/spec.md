@@ -73,6 +73,41 @@ llegó a comprobar nada. Lo que se distingue es el estado del sistema, no el de 
 el mensaje único sigue en pie (`tests/unit/sesion.test.ts`, N38 y N38b). **Límite que queda
 (D-77, riesgo aceptado):** el tiempo de respuesta no es el mismo en todos los casos.
 
+*Corregido en el tramo 6 (29/11/2026) · D-112:* `entrar` recibe un **reloj** y lo lee **con el pase
+ya emitido**. Antes tomaba la hora al llamar, y el servicio tarda en emitir el pase y le anota el
+**segundo entero** en que lo emitió (GoTrue v2.192.0, `internal/models/sessions.go:390`,
+`claim.UpdatedAt.Unix()`, que trunca; leído el 29/11/2026). Así que cuando la entrada cruzaba un
+salto de segundo, el pase nacía «en el futuro» para la comparación y la tercera condición de «Sesión
+vigente» lo rechazaba por su regla sin tolerancia: **una persona con credenciales correctas veía el
+mensaje único**. Observado: 3 corridas rojas de 22 de la suite de integración. Estimado: la
+probabilidad es la de que un salto de segundo caiga en el intervalo llamada→emisión, cuya mediana se
+midió en 82,5 ms sobre 360 entradas de la base local, lo que da unas pocas centésimas; el dato crudo
+de esa medición no está versionado y con el defecto corregido no se puede repetir.
+
+Lo prueban dos casos, y los dos se vieron fallar antes de aceptarlos: **P21**, que toca el reloj del
+sistema en vez de inyectar la hora, porque lo que hay que probar es el orden; y **N39**, que exige
+que tomar la hora ahí **no haya comprado tolerancia** —sin él, una tolerancia de una hora metida
+solo en la entrada pasaba la suite completa (revisión interna del paso 7 de G6)—. La regla sin
+tolerancia **no se tocó**: un momento de entrada realmente futuro sigue venciendo la sesión, en este
+camino por N39 y en el de «Sesión vigente» por N32.
+
+**Límite declarado, y no es un «siempre»:** el sello del pase lo pone el reloj del proceso del
+servicio de autenticación (`internal/models/amr.go:31`, `currentTime := time.Now()`, v2.192.0,
+leído el 29/11/2026) y la hora que se compara, el de este servidor. Leer el reloj después del pase
+cierra el desorden **dentro de un mismo reloj**; el desfase **entre** los dos relojes no lo cierra,
+y es lo que la regla sin tolerancia rechaza a propósito. Contra un servicio remoto ese desfase pasa
+a ser el término dominante y por ahí el camino sigue abierto. **Segundo límite:** la versión del
+servicio no la fija este repositorio —la elige la herramienta `supabase`—, así que v2.192.0 es la
+versión **observada** en el contenedor el 29/11/2026, no una versión fijada: una actualización de la
+herramienta puede cambiarla sin que nada lo delate.
+
+#### Scenario: la entrada cruza un salto de segundo
+- **DADO** una persona con credenciales correctas y cuenta activa, cuya entrada empieza en un
+  segundo y cuyo pase emite el servicio ya en el siguiente
+- **CUANDO** entra
+- **ENTONCES** queda con sesión: la hora con la que se compara se toma con el pase ya emitido, así
+  que el pase no puede nacer en el futuro respecto a ella
+
 #### Scenario: credenciales correctas y cuenta activa
 - **DADO** un usuario activo
 - **CUANDO** entra con su correo y su contraseña
@@ -166,7 +201,8 @@ condiciones de una sesión vigente:
    varios, vale el más antiguo, por la misma razón; y si alguno de ellos no se puede leer, tampoco
    hay momento de entrada: no se sabría cuál es el más antiguo (D-105). Un momento posterior a la
    hora de la petición tampoco da vigencia, sin tolerancia de desfase: un reloj adelantado la
-   alargaría tanto como el adelanto. Un día son 24 horas: el plazo no depende de la zona horaria ni
+   alargaría tanto como el adelanto. En la entrada, esa hora se toma **con el pase ya emitido**, no
+   al empezar, para que el propio tiempo de emisión no lo haga nacer en el futuro (D-112). Un día son 24 horas: el plazo no depende de la zona horaria ni
    de los cambios de horario (D-104).
 
 Si falla cualquiera, la sesión se cierra en el servicio y la petición se trata como sin sesión.
@@ -666,7 +702,7 @@ El sistema DEBE limitar en la base, además de por organización, qué filas ve 
 | `asignacion` | Las que tiene como consultor · las que supervisa · todas las de su organización si es dirección | Nadie |
 | `aviso_inicio` | Los de las asignaciones que puede ver | Nadie lo inserta directamente, tampoco el consultor dueño: lo crea la operación de registro de la base, llamada con su sesión, después de aplicar la regla (especificación `aviso-inicio`). Nadie edita ni quita |
 | `parametro` | Los de su organización, si es dirección | Nadie |
-| `no_reportado` | Los de las asignaciones que supervisa · todos los de su organización si es dirección. **El consultor no los ve, tampoco los suyos** | Nadie; los crea el sistema |
+| `no_reportado` | Los de las asignaciones que supervisa **quien tiene el rol supervisor** · todos los de su organización si es dirección. **El consultor no los ve, tampoco los suyos** | Nadie; los crea el sistema |
 | `organizacion` | La propia | Nadie |
 
 *Construido en HU-01.2 (25/11/2026):* las filas «la propia» de `usuario` y de `organizacion`, que
@@ -688,10 +724,17 @@ responden sí o no sobre quien consulta, no devuelven filas, y las reglas las ne
 los privilegios de su dueño la regla de `usuario_rol` se preguntaría por `usuario_rol` y no
 terminaría nunca. Agregarlas es el cambio que D-74 pide revisar en su ticket.
 
-**Las dos filas que faltan:** `parametro` y `no_reportado` no existen todavía —los crea HU-07.1— y
-sus reglas por rol van con ellas, por la Definition of Done de Migración/DB. Con ellas llegan el
-escenario «el consultor y el reporte» y la parte de `parametro` del escenario «un consultor y los
-datos de sus compañeros», que hoy no tienen caso.
+*Construido en HU-07.1 (29/11/2026):* las dos filas que faltaban, `parametro` y `no_reportado`, con
+sus dos reglas permisivas de solo lectura, en la misma migración que crea las tablas, por la
+Definition of Done de Migración/DB (migración `20261129011200_no_reportado`;
+`tests/base/prueba-no-reportado.py`, 62 casos). Con ellas llegan el escenario **«el consultor y el
+reporte»** y la parte de `parametro` del escenario **«un consultor y los datos de sus compañeros»**,
+que hasta hoy no tenían caso, y la parte de no reportados de los escenarios «un supervisor frente a
+los supervisados de otro», «la dirección ve su organización» y «supervisor con asignación propia»,
+que antes solo se podía comprobar sobre avisos y asignaciones. La regla de `no_reportado` **no usa
+`puedo_ver_asignacion`**: esa función diría sí también al consultor, y aquí el consultor no ve
+nada; la condición pregunta por el supervisor de la asignación, escrita en la propia regla, así que
+la lista cerrada de funciones con los privilegios de su dueño no crece.
 
 «Nadie» quiere decir ninguna persona con su sesión. La **ejecución recurrente** usa la credencial
 del sistema, que no pasa por estas reglas y vive solo en el servidor. Los **datos de arranque** no la
@@ -715,6 +758,13 @@ usan: los escribe el rol con el que corren las migraciones (D-109).
 >
 > **Qué queda por hacer:** H-3, en el tramo 6, carga los roles de arranque con el rol de las
 > migraciones. Esta decisión tenía que tomarse **antes** de construirlo, y por eso se tomó hoy.
+>
+> *Construido en H-3 (29/11/2026):* `supabase/seed.sql`, que la herramienta aplica al levantar la
+> base y en cada `supabase db reset` **con el rol de las migraciones** (`postgres`), declarado en
+> `supabase/config.toml`, `[db.seed]`. La decisión no quedó solo escrita: el caso **N5** de
+> `tests/base/prueba-datos-de-arranque.py` comprueba que la credencial del sistema **no** puede
+> escribir un rol, y su control **P6** que el rol de las migraciones sí — que es exactamente la
+> razón por la que esta decisión existe.
 **Esa credencial tampoco puede insertar avisos:** la base no le da el permiso (especificación
 `aviso-inicio`, Datos). **El registro del aviso no la usa:** es una operación de la base que se llama con la sesión de la
 persona, y que deduce el consultor y la organización de esa sesión (especificación `aviso-inicio`).
@@ -776,6 +826,68 @@ Origen: HU-02.CA-2, CA-5, CA-7, CA-8, CA-9; D-67.
 datos, desactivar y cambiar un parámetro no existen; la regla queda escrita y se prueba cuando
 cada operación se construya.
 
+*Construido en HU-02.2 (29/11/2026):* `lib/autorizacion/permisos.ts` es ese único lugar. **Su
+decisión es pura** —no importa nada de Next, no abre conexiones y todo lo que decide es función de
+sus argumentos—, así que se prueba entera sin levantar nada (`tests/unit/autorizacion.test.ts`); el
+fichero sí tiene una frontera de E/S, `misRoles`, que lee los roles por el cliente que se le pasa y
+puede fallar por la base. La compuerta que usa la decisión es `lib/autorizacion/exigir.ts`, y
+convierte en lo que la persona ve **dos de las tres respuestas**: sin sesión, al desvío de siempre;
+y **dato ajeno, `notFound()`**, que es la misma página que un dato inexistente —D-67 cumplido por el
+marco y no por un texto parecido—. **La tercera, sin permiso, todavía no:** se lanza un error que
+corta antes de cualquier cambio, y el mensaje en español **no llega a la persona** — lo convierte en
+respuesta HU-02.3, que el recorte v4 dejó fuera (ver el límite de abajo). La respuesta del dato ajeno
+**se reutiliza** del módulo de separación (`NO_EXISTE`), para que sea una en todo el sistema y no
+dos parecidas. **Los roles se leen solo si la decisión los necesita** (`necesitaRoles`): una
+operación de «cualquiera» rol no paga esa consulta ni hereda su modo de falla
+(`tests/unit/compuerta.test.ts`).
+
+*Corregido en la ronda 1 de la revisión del tramo 6 (29/11/2026), y escrito aquí porque lo que
+decía antes afirmaba más de lo que el código sostiene:*
+
+- **Decía que `permisos.ts` es «puro —no importa nada de Next ni toca la base—».** `misRoles` vive
+  ahí y lee la base por el cliente inyectado: la decisión es pura, el fichero no del todo (hallazgo
+  6 de la corrida 1).
+- **Decía que la operación no permitida «responde con mensaje en español y 403».** Lanzar
+  `ErrorSinPermiso` no hace que el marco responda 403 **ni que el mensaje llegue a la persona**:
+  `codigo` es el código que la decisión lleva, el error sale como un fallo no controlado del
+  servidor, y convertirlo en respuesta es HU-02.3, que el recorte v4 dejó fuera. Hallazgo 1 de la
+  corrida 1 y 2 de la corrida 2, en las dos.
+
+  **⛔ ESCENARIO «OPERACIÓN NO PERMITIDA»: NO CUMPLIDO TODAVÍA, y se declara así en vez de darse por
+  cumplido.** El escenario pide dos cosas —«**ENTONCES ve el mensaje de falta de permiso** y no se
+  crea nada»— y hoy **solo la segunda** está garantizada: se corta antes de cualquier cambio. La
+  primera la construye **HU-02.3** (HU-02.CA-11, fuera del recorte v4) y **no hay ticket de esta
+  entrega que la haga verdad**. *La primera versión de esta respuesta citaba el escenario por su
+  segunda mitad y lo declaraba cumplido: lo cazó la revisión interna del paso 7 el 29/11/2026, y era
+  exactamente el defecto que esta misma ronda estaba castigando — afirmar más de lo que el código
+  sostiene.* Atenuante, no excusa: **el camino no se alcanza en esta entrega**, porque ninguna
+  operación construida se rechaza por rol; la primera con regla de rol es registrar el aviso, en
+  HU-06.3 (tramo 8). Quien tome HU-06.3 sin HU-02.3 deja el escenario incumplido y visible.
+- **La batería que recorre el código solo mira `app/`,** y ese alcance no estaba declarado: una
+  acción del servidor expuesta desde otro sitio no tendría fila y la batería seguiría en verde. Se
+  declara, y además se vigila: el caso **N15** falla si aparece un módulo de acciones del servidor
+  fuera de `app/`. Las celdas de HU-02.4 no cerrarían ese hueco por sí solas —una operación que
+  nadie descubre no genera celda—; lo que de verdad respalda es que **las reglas de la base cortan
+  igual**, y esas no dependen de descubrir la acción. Hallazgo 2 de la corrida 1 y 3 de la corrida 2.
+
+**El orden de las dos preguntas es parte de la regla:** primero el rol, después el dato. La
+respuesta del rol no depende del dato, así que darla primero no revela nada de él; al revés, a quien
+su rol no le permite la operación se le contestaría «no existe» o «no tienes permiso» según si el
+dato está ahí, que es justo lo que D-67 evita. Lo fija el caso **P3**, y es el único que lo fija: al
+invertir el orden en una copia mutada del módulo, los demás casos siguieron en verde.
+
+**Nada se permite por omisión:** una operación que no está en el catálogo no se decide, se detiene
+con mensaje nuestro (caso N5). La regla de registrar el aviso —solo el consultor, y solo sobre lo
+propio— ya está escrita y probada aunque la operación no exista hasta HU-06.3: es lo que pide el
+límite de arriba.
+
+**Costo declarado, y su salida:** en una página del grupo con sesión se lee la sesión **dos veces**
+—una el layout del grupo, que es la compuerta por construcción, y otra la compuerta de
+autorización—, más una lectura de los roles. Son dos llamadas al servicio por página, no una (D-76
+valida la sesión en cada petición). No se quita la compuerta del layout para ahorrarla, porque es la
+que impide que una página nueva se olvide de la sesión. La salida es memorizar la lectura por
+petición, y va a la lista de versiones futuras (D-48).
+
 #### Scenario: dato ajeno dentro de la organización
 - **CUANDO** un consultor pide por su identificador el aviso de otro consultor de su organización
 - **ENTONCES** la respuesta es la misma que la de un identificador que no existe
@@ -828,8 +940,49 @@ antes de cerrar la entrega o como ticket propio, y mientras tanto es un riesgo a
 está cubierto para las seis tablas es el privilegio: la validación 1 a 1 comprueba que
 `authenticated` solo tenga `SELECT` sobre las cinco tablas con reglas y que `anon` no tenga nada, y
 las nueve celdas de `usuario_rol` se rechazan con «permission denied», no por una regla — así se ve
-que «Cambia: nadie» se cumple por privilegio. La parte de **operaciones** de este requisito (una
-fila por ruta y por acción del servidor) es de HU-02.2, en el tramo 6.
+que «Cambia: nadie» se cumple por privilegio.
+
+*Construida en HU-02.2 (29/11/2026) la parte de **operaciones** de este requisito:* el catálogo de
+`lib/autorizacion/permisos.ts` tiene una fila por ruta y por acción del servidor, y
+`tests/unit/autorizacion.test.ts` **recorre `app/` en las dos direcciones**: una ruta o una acción
+sin fila hace fallar la batería y la nombra (casos P9 y N10), y una fila que quedó nombrando algo
+que ya no está también (caso P10, el cruce inverso). El caso **N11** comprueba que toda operación
+construida pase por el lugar de autorización, y las **dos excepciones** del requisito —la entrada y
+la ejecución recurrente— están en el catálogo por nombre. El control **P11** exige que las
+operaciones que no pasan por ahí sean **exactamente las de una lista enumerada**
+(`FUERA_DE_LA_AUTORIZACION`), y que entre ellas estén nombradas las dos excepciones. Las operaciones
+salen de recorrer el código, como pide el requisito, no del lugar de autorización.
+
+*Corregido en la ronda 1 del tramo 6:* P11 solo pedía «al menos dos», así que una **tercera**
+operación podía declararse con `excepcion: "la entrada"` y `porLaAutorizacion: false`, saltarse la
+compuerta y dejar la batería entera en verde —N11 la excluye por tener excepción y P6 solo mira que
+el nombre de la excepción sea uno de los dos—. Eso rompía «Hay dos excepciones y no hay más».
+Hallazgo 3 de la corrida 1. Enumerar en vez de contar es el mismo criterio de las nueve celdas por
+tabla.
+
+**Límite declarado de ese recorrido:** son búsquedas en el texto, no un análisis del código, y
+**solo recorren `app/`**. No ven una acción escrita como constante con función flecha, ni una ruta
+paralela o interceptada —formas que esta entrega no usa—, y la comprobación de «pasa por la
+autorización» corta el trozo de cada función por el siguiente `export`, así que una función envuelta
+en otra no se separaría. Cada límite tiene su control en la prueba, y el del directorio tiene el
+caso **N15**, que falla si aparece un módulo de acciones del servidor fuera de `app/`.
+
+*Corregido en la ronda 1 del tramo 6:* el alcance `app/` no estaba declarado, y aquí decía que «lo
+que cierra el hueco de verdad es la parte de celdas de esta misma matriz, en HU-02.4». Eso afirma
+más de lo que las celdas hacen: **una operación que nadie descubre no genera ninguna celda**, así
+que las celdas no pueden cerrar el hueco del descubrimiento. Lo que respalda ese hueco son **las
+reglas por rol de la base cuando la acción actúa con la sesión de la persona**, que es como actúan
+todas las construidas: ahí la regla corta sin necesidad de descubrir la acción. Y lo vigila N15.
+Hallazgo 2 de la corrida 1 y 3 de la corrida 2, en las dos.
+
+**Y lo que ese respaldo NO cubre, dicho porque la primera redacción de esta corrección lo callaba:**
+frente a la **credencial del sistema** las reglas de fila no respaldan nada, porque ese rol lleva
+`rolbypassrls` y se las salta por definición. Una acción no descubierta que la usara no la cortaría
+ninguna regla. Hoy no puede ocurrir por otra razón —la aplicación rechaza al arrancar una clave
+secreta puesta en el cliente—, que es un hecho del arranque y no de las reglas, y la única operación
+prevista con esa credencial es la ejecución recurrente, que está en el catálogo como excepción. *Lo
+cazó la revisión interna del paso 7 el 29/11/2026, midiendo `rolbypassrls` en el motor: era la misma
+familia que esta ronda estaba castigando.*
 
 #### Scenario: operación sin fila
 - **CUANDO** existe una ruta o acción del servidor sin fila en la matriz, o que no pasa por el lugar de autorización
@@ -851,12 +1004,15 @@ fila por ruta y por acción del servidor) es de HU-02.2, en el tramo 6.
 | Desactivación | El estado activo lo comprueba el sistema —en «Sesión vigente» y en las reglas de la base—, no el bloqueo del servicio | El bloqueo del servicio no corta el pase ya emitido (prueba P4) |
 | Sesión por cookie | La sesión viaja en una cookie que gestiona el cliente oficial del servicio para el servidor; no hay pase en cabecera | El único cliente es la aplicación web |
 | Identidad ante la base | Cada petición consulta la base con el pase de la persona que la hace, a través del cliente oficial del servicio. El sistema no mantiene conexiones propias a las que les ponga la identidad a mano | Así no hay identidad que pueda quedar heredada de una petición a otra |
+| Cuándo se toma la hora al entrar (tramo 6, 29/11/2026) · D-112 | `entrar` recibe un **reloj** (`() => Date`) y lo lee **después** de que el servicio emite el pase, no al llamar | El servicio tarda en emitir el pase y le anota el segundo entero en que lo emitió (GoTrue v2.192.0, `internal/models/sessions.go:390`, `.Unix()` trunca; leído el 29/11/2026). Una hora tomada antes es anterior al pase, así que al cruzar un salto de segundo el pase nacía «en el futuro» y la condición del plazo lo rechazaba: credenciales correctas y mensaje único, en 3 de 22 corridas de la suite de integración. Con el reloj leído después, el desorden **dentro de un mismo reloj** se cierra; el desfase entre el reloj del servicio y el de este servidor no, y ese límite queda declarado en el requisito. Un instante inyectado no servía: dejaría a las pruebas tomando el tiempo antes del pase y a producción después, y ninguna prueba con tiempo inyectado volvería a ver este fallo (casos P21 y N39) |
 | Qué clave del servicio se acepta (HU-01.3, corregido el 27/11/2026) | Solo la que se **reconoce** como pública: el pase cuyo rol es `anon`, o la que empieza por `sb_publishable_`. La del sistema —el pase `service_role` o la que empieza por `sb_secret_`— se rechaza por su nombre, y una clave que no se puede identificar también. Lo comprueba `instrumentation.ts` al arrancar el servidor, antes de atender a nadie, y además `lib/sesion/entorno.ts` en cada petición | Los dos errores no cuestan igual: una clave pública legítima de un formato futuro que se rechace detiene el arranque con un mensaje que dice qué se esperaba, y se ve enseguida; una clave secreta de un formato futuro que se acepte viaja al navegador y omite las reglas de la base, y eso no se ve nunca. Por esa asimetría la lista cerrada va del lado de lo aceptado. Antes solo se rechazaba el pase `service_role`, así que una `sb_secret_` —que según la documentación del servicio, consultada el 27/11/2026, omite las reglas igual que `service_role`— pasaba como pública (revisión del tramo 5, ronda 1) |
 
 ## Riesgos aceptados
 
 | Riesgo | Decisión | Qué lo cubre mientras tanto |
 |---|---|---|
+| Un desfase entre el reloj del servicio de autenticación y el de este servidor puede hacer que el pase nazca «en el futuro» al entrar, y la regla sin tolerancia lo rechaza: credenciales correctas y mensaje único | D-112 | Leer el reloj con el pase ya emitido cierra el término que domina contra la base local; contra un servicio remoto queda el desfase, acotado por la sincronización horaria de las dos máquinas. El caso **H-4** del tramo 8 lo mide contra el servicio gestionado, que es donde importa; si aparece, la salida sería una tolerancia explícita del tamaño del desfase admitido, declarada como tal y no como un «siempre» |
+| La versión del servicio de autenticación no la fija este repositorio: la elige la herramienta `supabase`, así que las afirmaciones ancladas a GoTrue v2.192.0 pueden caducar sin que nada lo delate | D-112 | Hoy nada: la versión es la **observada** en el contenedor el 29/11/2026. Lo que lo cubriría es una comprobación que lea la etiqueta de la imagen y falle si no es la declarada, propuesta como característica futura. Mientras tanto, toda afirmación sobre esa dependencia cita versión, archivo y línea, de modo que se puede volver a comprobar a mano |
 | El servicio limita los intentos de entrada por dirección IP y no por cuenta (E-4) | D-72 | El límite por IP que el servicio declara en su documentación (comprobación documental de HU-01.6). **No se ha probado:** la prueba local no lo cubrió. H-4 lo comprueba en el servicio gestionado, y comprueba también **qué dirección ve el servicio**: la entrada la llama el servidor (E-3), y si el servicio ve la del servidor, el límite es uno solo para todos y alguien podría agotarlo y bloquear la entrada de todos |
 | El tiempo de respuesta de la entrada delata si un correo tiene cuenta (E-8) | D-77 | El mismo límite por IP, con la misma salvedad: documentado, no probado; H-4 lo comprueba |
 | Lo comprobado del servicio lo fue en una instancia local, no en la gestionada | HU-01.6 | El despliegue (H-4) repite contra el servicio gestionado las pruebas P1, P2 y P5 de HU-01.6 |
