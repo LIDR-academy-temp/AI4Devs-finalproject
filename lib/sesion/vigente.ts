@@ -27,13 +27,16 @@
 //   - Un cierre que el servicio rechaza o no contesta no se declara hecho
 //     (hallazgo A); el corte automático sí sigue adelante, y su límite está en
 //     cortar().
-//   - Las pantallas y el desvío a la entrada de toda página sin sesión son de
-//     HU-01.3.
+//   - Las pantallas y el desvío a la entrada de toda página sin sesión los
+//     construyó HU-01.3: lib/sesion/desvio.ts (la primera capa, por cookie),
+//     lib/sesion/pagina.ts (las tres condiciones, antes de mostrar nada) y
+//     app/(dentro)/ con app/entrar/.
 import { leerMiUsuario, type ClienteDeDatos, type Filtrable, type Identidad, type UnaFila } from "@/lib/datos/separacion";
 import {
   MENSAJE_UNICO,
   NO_SE_CERRO,
   ORIGEN_RECHAZADO,
+  SERVICIO_NO_DISPONIBLE,
   dentroDelPlazo,
   momentoDeEntrada,
   vieneDelPropioSitio,
@@ -127,7 +130,8 @@ export async function sesionVigente<Q extends Filtrable<Q> & UnaFila>(
 export type ResultadoDeEntrar =
   | { estado: "dentro"; identidad: Identidad }
   | { estado: "rechazada"; codigo: 401; mensaje: typeof MENSAJE_UNICO }
-  | typeof ORIGEN_RECHAZADO;
+  | typeof ORIGEN_RECHAZADO
+  | typeof SERVICIO_NO_DISPONIBLE;
 
 const NO_ENTRA = { estado: "rechazada", codigo: 401, mensaje: MENSAJE_UNICO } as const;
 
@@ -138,9 +142,11 @@ const NO_ENTRA = { estado: "rechazada", codigo: 401, mensaje: MENSAJE_UNICO } as
  * estado, o con uno de 500 en adelante, no se da por rechazada la entrada:
  * ante la duda no se toca la sesión que el navegador ya tenía.
  *
- * Límite declarado: quien recibe el mensaje único no distingue un rechazo de
- * una falla del servicio. Lo exige el mensaje único (HU-01.CA-3, D-59), y
- * decirlo aparte queda para la pantalla de entrada (HU-01.3).
+ * Desde HU-01.3 los dos casos se distinguen: un rechazo lleva el mensaje
+ * único, y una falla del servicio lleva SERVICIO_NO_DISPONIBLE, cuyo texto no
+ * habla de la cuenta y por eso no rompe el mensaje único (HU-01.CA-3, D-59).
+ * Sigue en pie el límite de D-77: el tiempo de respuesta no es el mismo en
+ * todos los casos.
  */
 function rechazoDeCredenciales(error: unknown): boolean {
   const estado = (error as { status?: unknown } | null)?.status;
@@ -171,8 +177,14 @@ export async function entrar<Q extends Filtrable<Q> & UnaFila>(
     // del tramo 4). Pero solo cuando el servicio rechazó las credenciales: si
     // lo que falló es el servicio mismo, cortar sacaría de su sesión a quien
     // ya estaba dentro (revisión interna de esa ronda).
-    if (!error || rechazoDeCredenciales(error)) await cortar(cliente);
-    return NO_ENTRA;
+    if (!error || rechazoDeCredenciales(error)) {
+      await cortar(cliente);
+      return NO_ENTRA;
+    }
+    // El servicio no contestó, o contestó con una falla suya: no es un
+    // rechazo de esas credenciales, y desde HU-01.3 se dice aparte, con un
+    // texto que no habla de la cuenta y por eso no rompe el mensaje único.
+    return SERVICIO_NO_DISPONIBLE;
   }
   let identidad: Identidad | null;
   try {
@@ -206,11 +218,17 @@ export async function entrar<Q extends Filtrable<Q> & UnaFila>(
  * copia podría usarlo. Mientras el usuario esté activo y dentro del plazo, las
  * tres condiciones de «Sesión vigente» lo darían por bueno.
  */
+/** Lo que puede pasar al cerrar: quedó cerrada, no se pudo, o el origen no vale. */
+export type ResultadoDeCerrar =
+  | { estado: "cerrada" }
+  | typeof NO_SE_CERRO
+  | typeof ORIGEN_RECHAZADO;
+
 export async function cerrar<Q extends Filtrable<Q> & UnaFila>(
   cliente: ClienteDeSesion<Q>,
   origen: string | null | undefined,
   direccionPublica: string,
-): Promise<{ estado: "cerrada" } | typeof NO_SE_CERRO | typeof ORIGEN_RECHAZADO> {
+): Promise<ResultadoDeCerrar> {
   if (!vieneDelPropioSitio(origen, direccionPublica)) return ORIGEN_RECHAZADO;
   try {
     const { error } = await cliente.auth.signOut({ scope: "local" });
