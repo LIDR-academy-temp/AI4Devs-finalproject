@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.38.0] - 2026-11-29
+### 🚀 Agregado
+- **Exportación de inscritos CSV/XLSX desde el gestor** (TQ-049 · ISSUE-079/RF-67 y 066 heredadas, plan TQ-048, criterio pendiente de ISSUE-128): botón «Exportar» con modal de formato y columnas — formulario GET puro que lleva los filtros vigentes (sin JS, como la planilla PDF) — y descarga en streaming con openspout (CSV con BOM para Excel y XLSX real, por lotes de 500 filas). **Fuente única**: `ListEntries::builder()` compartida entre el listado paginado y la exportación — lo que se ve es lo que se exporta. **PII disciplinada** (RNF-13): documento y nacimiento solo con la habilidad `directory.write` (admin/superadmin) — pedirlos sin ella es un 422 y el modal ni los ofrece; los nombres viajan públicos siempre (INV-06: menores con iniciales). **Registro de exportaciones** (RNF-16): migración reversible `exports` (quién, evento, filtros, columnas, nº de filas, IP; el contenido jamás se guarda) y TODA exportación deja fila. Ajuste colateral: el rollback de `CheckInTest` pasa a `--path` (existen ya migraciones posteriores a la suya). Suite a **555 tests** (9 nuevas).
+
 ## [0.37.1] - 2026-11-29
 ### 📝 Documentación
 - **Mudanza del registro de tiques a la raíz del workspace** (TQ-047): la carpeta `tiques/` (48 archivos: TQ-001…046 + índice) sale del repo de código y pasa a la raíz del workspace — la base es documentación y control y este repo queda exclusivamente de código (espeja el patrón vnet base/código). Referencias actualizadas a `../tiques/` en CLAUDE.md, agente orquestador, skill `tiques-gestionar` (descripción, mapa y flujos), plantilla del tique y runbook de operación; `tiques/README.md` ahora apunta a plantilla/skill/spec vía `../AI4Devs-finalproject/`. Quedan intactas las entradas históricas del CHANGELOG y las bitácoras de los tiques cerrados (registro con hashes).

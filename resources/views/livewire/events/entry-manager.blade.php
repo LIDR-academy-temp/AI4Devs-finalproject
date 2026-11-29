@@ -13,7 +13,7 @@
 
 <div
     class="flex flex-col gap-4"
-    x-data="{ entryModal: false, adjustmentModal: false, recategorizeModal: false }"
+    x-data="{ entryModal: false, adjustmentModal: false, recategorizeModal: false, exportModal: false }"
     @open-entry-modal.window="entryModal = true"
     @close-entry-modal.window="entryModal = false"
     @open-adjustment-modal.window="adjustmentModal = true"
@@ -23,6 +23,16 @@
 >
     <x-ui.page-header :title="__('ui.events.entries_title')" :subtitle="$eventName">
         <x-slot:actions>
+            {{-- Exportación de inscritos (ISSUE-079/RF-67, TQ-049): visible
+                 para todo entries.view; el modal es un formulario GET puro
+                 con los filtros vigentes y las columnas elegibles. --}}
+            <x-ui.button
+                variant="outline"
+                icon="download"
+                @click="exportModal = true"
+            >
+                {{ __('ui.events.export_btn') }}
+            </x-ui.button>
             @can('entries.manage')
                 {{-- Recategorización en bloque (ISSUE-164 fase 2, TQ-038):
                      solo con el evento abierto; el servidor revalida igual. --}}
@@ -707,5 +717,68 @@
                 @endif
             </x-slot:footer>
         @endif
+    </x-ui.modal>
+
+    {{-- Exportación de inscritos (ISSUE-079/RF-67, TQ-049): formulario GET
+         puro, sin estado Livewire — los filtros vigentes viajan ocultos, el
+         navegador recibe la descarga y la página no se recarga. La PII solo
+         se ofrece (y el servidor solo la autoriza) con directory.write. --}}
+    <x-ui.modal
+        show="exportModal"
+        :title="__('ui.events.export_modal_title')"
+        :subtitle="__('ui.events.export_modal_subtitle')"
+    >
+        <form id="export-form" method="GET" action="{{ route('events.entries.export', $eventUlid) }}" class="flex flex-col gap-4" data-field="export-form">
+            <input type="hidden" name="q" value="{{ $q }}">
+            <input type="hidden" name="race" value="{{ $race }}">
+            <input type="hidden" name="category" value="{{ $category }}">
+            <input type="hidden" name="status" value="{{ $status }}">
+
+            <fieldset class="flex flex-col gap-2">
+                <legend class="text-sm font-medium text-strong">{{ __('ui.events.export_format') }}</legend>
+                <label class="flex items-center gap-2">
+                    <input type="radio" name="format" value="csv" checked>
+                    <span>{{ __('ui.events.export_format_csv') }}</span>
+                </label>
+                <label class="flex items-center gap-2">
+                    <input type="radio" name="format" value="xlsx">
+                    <span>{{ __('ui.events.export_format_xlsx') }}</span>
+                </label>
+            </fieldset>
+
+            <fieldset class="flex flex-col gap-2">
+                <legend class="text-sm font-medium text-strong">{{ __('ui.events.export_columns') }}</legend>
+                <div class="grid grid-cols-2 gap-2">
+                    @foreach (['bib', 'athlete', 'category', 'race', 'status', 'checked_in'] as $column)
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="columns[]" value="{{ $column }}" checked>
+                            <span>{{ __('ui.events.export_col_'.$column) }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+
+            @can('directory.write')
+                <fieldset class="flex flex-col gap-2">
+                    <legend class="text-sm font-medium text-strong">{{ __('ui.events.export_col_document') }} · {{ __('ui.events.export_col_birthdate') }}</legend>
+                    <div class="grid grid-cols-2 gap-2">
+                        @foreach (['document', 'birthdate'] as $column)
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" name="columns[]" value="{{ $column }}">
+                                <span>{{ __('ui.events.export_col_'.$column) }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <p class="text-sm text-muted">{{ __('ui.events.export_pii_hint') }}</p>
+                </fieldset>
+            @endcan
+        </form>
+
+        <x-slot:footer>
+            <x-ui.button variant="ghost" icon="x" @click="exportModal = false">{{ __('ui.events.cancel') }}</x-ui.button>
+            <x-ui.button variant="primary" icon="download" type="submit" form="export-form">
+                {{ __('ui.events.export_submit') }}
+            </x-ui.button>
+        </x-slot:footer>
     </x-ui.modal>
 </div>

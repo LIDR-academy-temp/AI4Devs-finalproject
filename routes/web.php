@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Registration\EntrySheetPdfController;
+use App\Http\Controllers\Registration\ExportEntriesController;
 use App\Livewire\Directory\ManageOrganizations;
 use App\Livewire\Directory\PersonManager;
 use App\Livewire\Directory\TeamManager;
@@ -83,6 +84,13 @@ Route::get('/events/{event}/entries', EntryManager::class)->name('events.entries
 // directory.write dentro de la propia ejecución.
 Route::get('/events/{event}/entries/import', EntryImport::class)->name('events.entries.import')
     ->middleware(['auth', 'permission:entries.manage']);
+// Exportación de inscritos (ISSUE-079/RF-67, TQ-049): descarga directa por
+// formulario GET desde el gestor (sin JS, como la planilla PDF): los filtros
+// vigentes viajan en el query string, las columnas PII (documento,
+// nacimiento) exigen además la habilidad directory.write — el controlador las
+// rechaza en validación — y toda exportación queda registrada (RNF-16).
+Route::get('/events/{event}/entries/export', ExportEntriesController::class)->name('events.entries.export')
+    ->middleware(['auth', 'permission:entries.view']);
 Volt::route('/events/{event}/start', 'events.start-board')->name('events.start')
     ->middleware(['auth', 'permission:start.manage']);
 Volt::route('/events/{event}/marks', 'events.mark-log')->name('events.marks')

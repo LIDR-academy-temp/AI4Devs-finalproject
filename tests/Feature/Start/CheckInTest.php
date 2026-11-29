@@ -187,7 +187,9 @@ it('tiene checked_in_at timestamp nullable justo tras status', function () {
 });
 
 it('la migración del check-in es reversible: down elimina la columna', function () {
-    $this->artisan('migrate:rollback', ['--step' => 1])->assertExitCode(0);
+    // --path (no --step): la reversa apunta a ESTA migración aunque existan
+    // otras posteriores (p. ej. exports, TQ-049).
+    $this->artisan('migrate:rollback', ['--path' => 'database/migrations/2026_11_28_000001_add_checked_in_at_to_entries.php'])->assertExitCode(0);
 
     expect(checkinColumnExists())->toBeFalse();
 

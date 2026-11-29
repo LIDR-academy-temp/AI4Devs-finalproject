@@ -30,6 +30,24 @@ final readonly class ListEntries
      */
     public function __invoke(string $eventUlid, array $filters = [], ?int $perPage = null): LengthAwarePaginator
     {
+        /** @var LengthAwarePaginator<int, Entry> $entries */
+        $entries = $this->builder($eventUlid, $filters)
+            ->orderBy('bib')
+            ->paginate($perPage ?? self::PER_PAGE);
+
+        return $entries;
+    }
+
+    /**
+     * Query filtrada del evento — fuente única (TQ-049): el listado paginado
+     * y la exportación de inscritos construyen EL MISMO conjunto con estos
+     * mismos filtros, sin duplicar reglas.
+     *
+     * @param  array{race?: string, category?: string, status?: string, q?: string}  $filters
+     * @return HasMany<Entry, Event>
+     */
+    public function builder(string $eventUlid, array $filters = []): HasMany
+    {
         $event = Event::query()->where('ulid', $eventUlid)->firstOrFail();
 
         $q = trim((string) ($filters['q'] ?? ''));
@@ -74,10 +92,7 @@ final readonly class ListEntries
             $query->where('status', $status);
         }
 
-        /** @var LengthAwarePaginator<int, Entry> $entries */
-        $entries = $query->orderBy('bib')->paginate($perPage ?? self::PER_PAGE);
-
-        return $entries;
+        return $query;
     }
 
     /**
