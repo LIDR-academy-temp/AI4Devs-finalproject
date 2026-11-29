@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.43.0] - 2026-11-29
+### 🚀 Agregado
+- **Detección y fusión de personas duplicadas** (TQ-056 · RF-24/ISSUE-059 heredadas, plan TQ-054): pantalla «Duplicados» del directorio (directory.view) con los pares candidatos — mismo documento (señal fuerte) o mismo nombre y nacimiento (señal suave: homónimos posibles) — documento enmascarado (RNF-13) y canónica = quien arrastra más inscripciones. La fusión (`directory.write` + confirmación explícita que advierte que la cuenta de la duplicada se elimina) es transaccional: reasigna inscripciones (los resultados siguen a su entry), descarta memberships redundantes (UNIQUE a salvo), rechaza ANTES de tocar nada el conflicto de ambas inscritas en el mismo evento (INV-04) con el evento nombrado, y deja auditoría en `person_merges` (RNF-16): actor, canónica y snapshot de la duplicada — la fila desaparece, la evidencia queda. Suite a **588 tests** (10 nuevas).
+
 ## [0.42.0] - 2026-11-29
 ### 🚀 Agregado
 - **Bloques de dorsales por carrera** (TQ-055 · RF-29/ISSUE-063 heredadas, plan TQ-054): migración reversible `bib_ranges` (UN rango por carrera, CHECK desde ≤ hasta) editable en el gestor de eventos — dos campos por carrera, vacío = secuencia global. `NextEntryBib` calcula el siguiente libre DENTRO del bloque saltando las ocupadas del evento (INV-03) y el agotado se rechaza con mensaje accionable; alcanza al alta (`CreateEntry`), a la sugerencia del gestor (re-sugiere al cambiar de carrera salvo edición manual) y al importador (la Action de análisis recibe la carrera, que la pantalla ya exigía). ### 🐛 Corregido

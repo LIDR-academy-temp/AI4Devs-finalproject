@@ -4,7 +4,7 @@ titulo: Detección y fusión auditada de personas duplicadas (RF-24)
 tipo: feature
 prioridad: P1
 estimacion: L
-estado: abierto
+estado: hecho
 refiere_a: ISSUE-059 (RF-24) — heredada
 parte_de: TQ-054
 rama: feature/entrega-2-ol-gt
@@ -42,24 +42,25 @@ mensaje accionable y TODO registro en una tabla de auditoría (RNF-16).
 
 ## Tareas
 
-- [ ] Prueba roja: candidatos, fusión, conflicto, auditoría, permisos, reversibilidad.
-- [ ] Migración + modelo + Actions + pantalla + ruta.
-- [ ] Verificar: ./vendor/bin/pint && ./vendor/bin/phpstan analyse && ./vendor/bin/pest
-- [ ] DETENERSE: presentar los cambios para revisión y sugerir mensaje de commit;
+- [x] Prueba roja: candidatos, fusión, conflicto, auditoría, permisos, reversibilidad.
+- [x] Migración + modelo + Actions + pantalla + ruta.
+- [x] Verificar: ./vendor/bin/pint && ./vendor/bin/phpstan analyse && ./vendor/bin/pest
+- [x] DETENERSE: presentar los cambios para revisión y sugerir mensaje de commit;
       no continuar con otra actividad sin aprobación
 
 ## Criterios de aceptación
 
-- [ ] Los candidatos salen por documento y por nombre+nacimiento (prueba).
-- [ ] La fusión reasigna inscripciones y respeta resultados (prueba).
-- [ ] Conflicto (ambas inscritas en el mismo evento) → ValidationException con
+- [x] Los candidatos salen por documento y por nombre+nacimiento (prueba).
+- [x] La fusión reasigna inscripciones y respeta resultados (prueba).
+- [x] Conflicto (ambas inscritas en el mismo evento) → ValidationException con
       el evento nombrado y NADA persistido (prueba).
-- [ ] Auditoría: fila en `person_merges` con actor, canónica y snapshot (prueba).
-- [ ] Fusionar exige `directory.write`; ver exige `directory.view` (pruebas).
-- [ ] Migración reversible probada.
+- [x] Auditoría: fila en `person_merges` con actor, canónica y snapshot (prueba).
+- [x] Fusionar exige `directory.write`; ver exige `directory.view` (pruebas).
+- [x] Migración reversible probada.
 
 ## Bitácora
 
 | Fecha | Estado | Nota |
 |-------|--------|------|
 | 2026-11-29 | abierto | Creado como fase 2 de TQ-054; arranca al cerrar TQ-055. |
+| 2026-11-29 | hecho | Roja primero (10 pruebas) → verde. Decisiones: (1) la señal por nombre+nacimiento SIEMPRE pasa por tcConfirm (homónimos posibles); la de documento también (misma confirmación); (2) el conflicto se comprueba ANTES de la transacción: ambas inscritas en el mismo evento romperían el UNIQUE (event_id, person_id) — mensaje con el evento nombrado, nada persistido; (3) la cuenta de acceso de la duplicada muere con ella (cascade del esquema): advertido en el badge y el texto de confirmación (la transferencia de cuentas queda DEFER); (4) auditoría con SNAPSHOT de la duplicada (documento y nombre en texto): la fila desaparece, la evidencia queda; (5) el actor se resuelve dentro de la Action (auth) porque la regla Pest Arch prohíbe `App\Models` en Livewire; (6) memberships: la fila redundante contra la canónica se descarta antes de reasignar (UNIQUE (team_id, person_id) a salvo). Bugs propios cazados por las pruebas: la deduplicación de pares debe acumularse contra el mapa global (un par documento+nombre contaba dos veces) y la iteración de duplicadas debe hacerse sobre la colección ORDENADA. Verificación: Pint ✔, Larastan 0 ✔, Pest **588/588** (10 nuevas). |

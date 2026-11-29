@@ -4,7 +4,7 @@ titulo: Dorsales automáticos por rango y duplicados de persona
 tipo: plan
 prioridad: P1
 estimacion: L
-estado: en-curso
+estado: hecho
 refiere_a: ISSUE-063 (RF-29), ISSUE-059 (RF-24) — heredadas
 parte_de: —
 rama: feature/entrega-2-ol-gt
@@ -31,12 +31,12 @@ siguiente libre dentro del rango) y el directorio detecta y fusiona personas dup
 ## Fases
 
 - [x] [TQ-055](TQ-055-rangos-dorsales.md) — Rangos de dorsal por carrera (RF-29)
-- [ ] [TQ-056](TQ-056-duplicados.md) — Detección y fusión auditada de duplicados (RF-24)
+- [x] [TQ-056](TQ-056-duplicados.md) — Detección y fusión auditada de duplicados (RF-24)
 
 ## Siguiente paso
 
-Ejecutar TQ-056 (fase 2): candidatos + fusión transaccional auditada + pantalla del
-directorio, con TDD y gates antes del commit.
+Plan completo (0.42.0 y 0.43.0). Siguientes de F3 según backlog: branding (ISSUE-053,
+pendiente de los assets del usuario), agregación WS (ISSUE-088) — o ensayo físico M3.
 
 ## Bitácora
 
@@ -45,3 +45,4 @@ directorio, con TDD y gates antes del commit.
 | 2026-11-29 | abierto | Creado: rebanada elegida por el usuario entre las F3 restantes. |
 | 2026-11-29 | en-curso | Arranca TQ-055. |
 | 2026-11-29 | en-curso | TQ-055 cerrado: 578/578 + bug preexistente del id de carrera corregido. Arranca TQ-056. |
+| 2026-11-29 | hecho | TQ-056 cerrado: 588/588. Plan completo: rangos de dorsal + duplicados con fusión auditada; además del bug del id de carrera, la rebanada destapó y corrigió la disciplina del dedupe/orden en los pares. |

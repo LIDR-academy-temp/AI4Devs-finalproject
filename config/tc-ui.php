@@ -59,6 +59,7 @@ return [
             'items' => [
                 ['label' => 'ui.nav.events', 'route' => 'events.index', 'permission' => 'events.view', 'icon' => 'calendar-days'],
                 ['label' => 'ui.nav.persons', 'route' => 'directory.persons', 'permission' => 'directory.view', 'icon' => 'users'],
+                ['label' => 'ui.nav.duplicates', 'route' => 'directory.duplicates', 'permission' => 'directory.view', 'icon' => 'copy'],
                 ['label' => 'ui.nav.organizations', 'route' => 'directory.organizations', 'permission' => 'directory.view', 'icon' => 'building-2'],
                 ['label' => 'ui.nav.teams', 'route' => 'directory.teams', 'permission' => 'directory.view', 'icon' => 'users-round'],
                 ['label' => 'ui.nav.championships', 'route' => 'championships.index', 'permission' => 'championships.view', 'icon' => 'trophy'],

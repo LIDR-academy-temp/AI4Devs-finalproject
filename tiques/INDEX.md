@@ -57,6 +57,6 @@
 | [TQ-051](TQ-051-observabilidad-operacion.md) | Observabilidad de operación (logs JSON + métricas/health) | hecho | plan | P1 | ISSUE-099, 100, 103 (heredadas), RNF-24 | — | 2026-11-29 |
 | [TQ-052](TQ-052-logs-json.md) | Logs estructurados JSON con contexto de request | hecho | feature | P1 | ISSUE-099 (heredada), RNF-24 | TQ-051 | 2026-11-29 |
 | [TQ-053](TQ-053-metricas-health.md) | Métricas de operación y health checks | hecho | feature | P1 | RNF-24, ISSUE-100/103 (heredadas) | TQ-051 | 2026-11-29 |
-| [TQ-054](TQ-054-dominio-dorsales-duplicados.md) | Dorsales automáticos por rango y duplicados de persona | en-curso | plan | P1 | ISSUE-063 (RF-29), ISSUE-059 (RF-24) — heredadas | — | 2026-11-29 |
+| [TQ-054](TQ-054-dominio-dorsales-duplicados.md) | Dorsales automáticos por rango y duplicados de persona | hecho | plan | P1 | ISSUE-063 (RF-29), ISSUE-059 (RF-24) — heredadas | — | 2026-11-29 |
 | [TQ-055](TQ-055-rangos-dorsales.md) | Rangos de dorsal por carrera (RF-29) | hecho | feature | P1 | ISSUE-063 (RF-29) — heredada | TQ-054 | 2026-11-29 |
-| [TQ-056](TQ-056-duplicados.md) | Detección y fusión auditada de personas duplicadas (RF-24) | abierto | feature | P1 | ISSUE-059 (RF-24) — heredada | TQ-054 | 2026-11-29 |
+| [TQ-056](TQ-056-duplicados.md) | Detección y fusión auditada de personas duplicadas (RF-24) | hecho | feature | P1 | ISSUE-059 (RF-24) — heredada | TQ-054 | 2026-11-29 |

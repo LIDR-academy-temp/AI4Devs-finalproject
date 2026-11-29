@@ -54,6 +54,7 @@ return [
         'championships' => 'Liga',
         'operation' => 'Operación',
         'entries' => 'Inscripciones',
+        'duplicates' => 'Duplicados',
         'ops' => 'Operación',
         'start' => 'Salidas',
         'marks' => 'Registros',
@@ -737,6 +738,23 @@ return [
 
     // Directorio: personas, organizaciones (CRUD demo), equipos y liga.
     'directory' => [
+        'dup_title' => 'Personas duplicadas',
+        'dup_subtitle' => 'Candidatas por mismo documento o mismo nombre y nacimiento; la fusión pasa las inscripciones a la canónica y queda registrada.',
+        'dup_reason_document' => 'Mismo documento',
+        'dup_reason_name' => 'Mismo nombre y nacimiento',
+        'dup_keeps' => 'Conserva',
+        'dup_merges' => 'Se fusiona aquí',
+        'dup_entries' => ':count inscripción|:count inscripciones',
+        'dup_has_account' => 'Tiene cuenta de acceso: se elimina al fusionar',
+        'dup_merge' => 'Fusionar',
+        'dup_confirm_title' => 'Fusionar personas',
+        'dup_confirm' => '¿Fusionar a «:duplicate» en «:canonical»? Sus inscripciones pasan a la canónica, su cuenta de acceso (si tiene) se elimina y la fusión queda registrada.',
+        'dup_toast_merged' => 'Fusión aplicada: :name',
+        'dup_none_title' => 'Sin duplicados',
+        'dup_none_text' => 'Ningún par de personas comparte documento o nombre y nacimiento.',
+        'merge_toast_failed' => 'No se pudo fusionar',
+        'merge_err_same' => 'Una persona no puede fusionarse consigo misma.',
+        'merge_err_conflict' => 'Ambas personas están inscritas en «:event»: la fusión duplicaría la inscripción. Cancela una de las dos primero.',
         'persons' => [
             'title' => 'Personas',
             'subtitle' => 'Directorio de personas; el documento sale enmascarado y la cuenta de acceso se gestiona aparte (persona ≠ cuenta).',

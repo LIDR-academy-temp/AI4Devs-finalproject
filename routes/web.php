@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Registration\EntrySheetPdfController;
 use App\Http\Controllers\Registration\ExportEntriesController;
 use App\Http\Controllers\Results\ExportResultsController;
+use App\Livewire\Directory\DuplicatePersons;
 use App\Livewire\Directory\ManageOrganizations;
 use App\Livewire\Directory\PersonManager;
 use App\Livewire\Directory\TeamManager;
@@ -140,6 +141,12 @@ Route::get('/entries/{entry}/planilla', EntrySheetPdfController::class)->name('e
 // proyecto), mismo nombre de ruta y mismo permiso de lectura; la escritura
 // la autoriza cada acción con la habilidad directory.write.
 Route::get('/directory/persons', PersonManager::class)->name('directory.persons')
+    ->middleware(['auth', 'permission:directory.view']);
+// Duplicados del directorio (RF-24, TQ-056): pantalla de lectura con los
+// pares candidatos (documento enmascarado); fusionar exige además la
+// habilidad directory.write y confirmación explícita — la fusión deja
+// auditoría (person_merges, RNF-16).
+Route::get('/directory/duplicates', DuplicatePersons::class)->name('directory.duplicates')
     ->middleware(['auth', 'permission:directory.view']);
 Route::get('/directory/teams', TeamManager::class)->name('directory.teams')
     ->middleware(['auth', 'permission:directory.view']);
