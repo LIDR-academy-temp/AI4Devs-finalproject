@@ -3,6 +3,10 @@
 Todos los cambios notables de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/); versionado SemVer.
 
+## [0.41.0] - 2026-11-29
+### 🚀 Agregado
+- **Panel de operación y health checks** (TQ-053 · RNF-24, plan TQ-051): `/events/{ulid}/ops` (results.view, entrada «Operación» del menú) con métricas REALES derivadas del sistema — marcas de la última hora y de 24 h, edad de la última llegada (el pulso del cronometraje), recálculo pendiente (inscripciones con marca sin fila en `results`) y profundidad de cola — y health checks **best-effort** de BD, Redis y Reverb (TCP 0,5 s): un servicio caído se pinta en rojo, nunca tumba el panel. Sondeo suave de 30 s + refresco manual; cero cálculo en pantalla (`GetOpsMetrics`/`GetSystemHealth`). Ajuste: las actas residuales del ensayo en `storage/app/ensayo-tests` quedan ignoradas (las barrió un `git add -A` descuidado). Suite a **570 tests** (5 nuevas).
+
 ## [0.40.0] - 2026-11-29
 ### 🚀 Agregado
 - **Logs estructurados JSON** (TQ-052 · ISSUE-099 heredada/RNF-24, plan TQ-051): canales `app` y `errors` (daily JSON, archivos y retenciones separadas) con `Monolog\JsonFormatter` y un procesador que inyecta el **contexto técnico de cada petición** — request_id, método, ruta, ULID del evento y cuenta por id interno — en el `extra` de cada línea; lo fija el middleware `BindLogContext` en panel y API (la estación también correlaciona). Sin PII jamás (prueba negativa incluida). El importador interrumpido pasa a `import.aborted` estructurado en el canal `errors`; `.env.example` al día (`LOG_STACK=app`, `LOG_APP_DAYS`/`LOG_ERROR_DAYS`). Suite a **565 tests** (4 nuevas).

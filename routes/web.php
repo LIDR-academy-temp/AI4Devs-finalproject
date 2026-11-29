@@ -108,6 +108,10 @@ Volt::route('/events/{event}/results', 'events.result-board')->name('events.resu
 // PII en ninguna variante y registro en exports (RNF-16).
 Route::get('/events/{event}/results/export', ExportResultsController::class)->name('events.results.export')
     ->middleware(['auth', 'permission:results.view']);
+// Panel de operación del evento (RNF-24, TQ-053): métricas del cronometraje
+// y health checks (BD/Redis/Reverb) para el operador del día de carrera.
+Volt::route('/events/{event}/ops', 'events.ops-dashboard')->name('events.ops')
+    ->middleware(['auth', 'permission:results.view']);
 // Configuración del evento (ISSUE-160 fase 2, TQ-026): editores de
 // categorías y oleadas + reprogramación en bloque (ISSUE-050) — dejan de
 // ser placeholders Volt; CRUD con acciones = clase Livewire (convención

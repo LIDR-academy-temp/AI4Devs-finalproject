@@ -68,6 +68,7 @@ return [
             'label' => 'ui.nav.operation',
             'items' => [
                 ['label' => 'ui.nav.entries', 'route' => 'events.entries', 'permission' => 'entries.view', 'icon' => 'clipboard-list', 'event' => true],
+                ['label' => 'ui.nav.ops', 'route' => 'events.ops', 'permission' => 'results.view', 'icon' => 'activity', 'event' => true],
                 ['label' => 'ui.nav.start', 'route' => 'events.start', 'permission' => 'start.manage', 'icon' => 'flag', 'event' => true],
                 ['label' => 'ui.nav.marks', 'route' => 'events.marks', 'permission' => 'marks.view', 'icon' => 'timer', 'event' => true],
                 ['label' => 'ui.nav.results', 'route' => 'events.results', 'permission' => 'results.view', 'icon' => 'medal', 'event' => true],

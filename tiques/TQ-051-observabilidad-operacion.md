@@ -4,7 +4,7 @@ titulo: Observabilidad de operación (logs JSON + métricas/health)
 tipo: plan
 prioridad: P1
 estimacion: L
-estado: en-curso
+estado: hecho
 refiere_a: ISSUE-099, ISSUE-100, ISSUE-103 (heredadas), RNF-24
 parte_de: —
 rama: feature/entrega-2-ol-gt
@@ -33,13 +33,14 @@ checks (RNF-24) — el núcleo del hito M5 de F3.
 
 ## Fases
 
-- [ ] [TQ-052](TQ-052-logs-json.md) — Logs estructurados JSON con contexto de request (ISSUE-099)
-- [ ] [TQ-053](TQ-053-metricas-health.md) — Métricas de operación y health checks (RNF-24)
+- [x] [TQ-052](TQ-052-logs-json.md) — Logs estructurados JSON con contexto de request (ISSUE-099)
+- [x] [TQ-053](TQ-053-metricas-health.md) — Métricas de operación y health checks (RNF-24)
 
 ## Siguiente paso
 
-Ejecutar TQ-052 (fase 1): canales `app`/`errors` JSON + procesador de contexto + middleware,
-con TDD y gates antes del commit.
+Plan completo (0.40.0 y 0.41.0). Siguientes de F3 según backlog: branding (ISSUE-053,
+pendiente de los assets del usuario), duplicados (ISSUE-059), dorsales automáticos
+(ISSUE-063), agregación WS (ISSUE-088).
 
 ## Bitácora
 
@@ -47,3 +48,4 @@ con TDD y gates antes del commit.
 |-------|--------|------|
 | 2026-11-29 | abierto | Creado: corte elegido por el usuario (observabilidad) entre las 3 opciones de F3. |
 | 2026-11-29 | en-curso | Arranca TQ-052. |
+| 2026-11-29 | hecho | TQ-052 (565/565, `f007c8b` 0.40.0) y TQ-053 (570/570) cerrados: RNF-24 operativo — logs JSON correlacionados + panel de operación con health. |
