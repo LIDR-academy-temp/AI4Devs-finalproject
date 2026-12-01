@@ -53,13 +53,17 @@ dicen «admite nulo».
 `organizacion` que crea el margen y el intervalo de arranque, el disparador que conserva el no
 reportado y las dos reglas por rol de la especificación `acceso`, todo en la misma migración
 (`20261129011200_no_reportado`), con su validación 1 a 1 de 28 filas y
-`tests/base/prueba-no-reportado.py`, 62 casos. La fecha de `vigente_desde` se calcula **en el
+`tests/base/prueba-no-reportado.py`, **70 casos** *(decía 62: el número quedó viejo cuando la propia
+ronda 1 del tramo 6 sumó casos, y la revisión interna del tramo 7 lo cazó el 30/11/2026. Importa más
+que un número suelto, porque este documento manda sobre el readme cuando difieren)*. La fecha de
+`vigente_desde` se calcula **en el
 motor**, con sus tipos (`now() AT TIME ZONE <zona>` y `::date`), no en el lenguaje anfitrión: es el
 control F4 del charter, y el caso que lo fija compara dos organizaciones en zonas de los extremos
 del mundo, porque a cualquier hora exactamente una de las dos está en otra fecha que el servidor.
 **Lo que este ticket NO construye, y está declarado:** cuál es el parámetro *vigente* —el de la
 `vigente_desde` más reciente que no pasa de hoy— es el cálculo de HU-07.2; y `minutos_retraso` no
 lleva CHECK porque la especificación no lo pide y quien calcula ese número es ese mismo ticket.
+*Las dos cosas se construyeron en HU-07.2 el 30/11/2026, en `lib/no-reportado/regla.ts`.*
 
 ## Requisitos
 
@@ -107,6 +111,25 @@ es el riesgo ya aceptado en D-48 y D-58.
 - **CUANDO** corre una ejecución
 - **ENTONCES** esa organización no se clasifica, las demás sí, y la respuesta y el registro de la ejecución dicen, con un mensaje propio, qué organización se saltó y qué parámetro le falta
 
+*Construido en HU-07.2 (30/11/2026):* `parametroVigente` y `hoyDeLaOrganizacion` en
+`lib/no-reportado/regla.ts`, con sus casos en `tests/unit/no-reportado.test.ts`. La fecha de hoy
+sale de la zona de la organización y no del servidor, y el caso que lo fija corre a las 19:30 de
+Panamá, cuando en UTC ya es el día siguiente: con la fecha del servidor regiría el parámetro de
+mañana. **Lo que falta un parámetro NO lanza, a propósito:** devuelve un resultado con su mensaje,
+porque el escenario de arriba exige que las demás organizaciones sí se clasifiquen, y lanzar
+pondría el radio del fallo en toda la llamada en vez de en una organización (control F4). Una
+`vigente_desde` imposible sí lanza —es un dato que la base no puede producir, la columna es
+`date`—, **y desde el 30/11/2026 lanza de verdad**: hasta entonces `diaBienEscrito` comprobaba solo
+la **forma**, así que `2026-02-31` pasaba y el 1 de marzo, frente a `2026-02-28`, la comparación de
+texto hacía **ganar a la fecha que no existe**; esta frase era falsa y la cazó el hallazgo 2 (ALTO)
+de la ronda 1 de Thibaut sobre el tramo 7. Hoy el calendario se comprueba con aritmética —días por
+mes y regla bisiesta, sin `Date`, que repara en silencio— y el caso **N22** de
+`tests/unit/no-reportado.test.ts` es ese escenario exacto, visto fallar primero. Su radio es la
+organización que la trae **si quien ejecuta la aísla**, como le exige el
+escenario «una organización falla» de «Ejecución recurrente»; desde esta función no se ve si lo
+hizo, y por eso queda dicho. El escenario «organización nueva» no lo cumple este código sino el
+disparador de HU-07.1, y se prueba en `tests/base/prueba-no-reportado.py`.
+
 ### Requirement: Clasificación de no reportados
 
 El sistema DEBE crear, en cada ejecución y para cada asignación, un no reportado cuando en el
@@ -119,6 +142,35 @@ instante de la ejecución se cumplen todas estas condiciones, evaluadas en el d�
 4. No hay ya un no reportado de esa asignación para ese día.
 
 **Qué día se evalúa.** Solo el día en curso de la asignación.
+
+**Cuando NO se reporta, el sistema DEBE decir por qué, con uno de estos seis motivos y en este
+orden** (D-115, 30/11/2026):
+
+| # | Motivo | Cuándo | De qué condición sale |
+|---|---|---|---|
+| 1 | `todavia-no-empieza` | El día evaluado es anterior al inicio de la asignación | Condición 1, vigencia |
+| 2 | `ya-termino` | El día evaluado es posterior a su fin | Condición 1, vigencia |
+| 3 | `no-es-dia-laborable` | El día no es uno de sus días laborables | Condición 1, días |
+| 4 | `ya-reportado` | Ya hay un no reportado de esa asignación para ese día | Condición 4 |
+| 5 | `ya-aviso` | Hay aviso de esa asignación para ese día | Condición 3 |
+| 6 | `margen-no-vencido` | El instante de la ejecución no es posterior al vencimiento | Condición 2 |
+
+**El orden es parte de la regla, no del código.** Una asignación puede cumplir varias a la vez —un
+sábado fuera de vigencia cae en 2 y en 3—, y el motivo que se registra es el **primero** de la
+lista. Va de lo más estructural a lo más circunstancial: primero lo que dice que esa asignación no
+tenía nada que hacer ese día, después lo que dice que ya está resuelto, y al final lo que dice que
+todavía es pronto. Así el mismo estado produce siempre el mismo motivo, y quien lea el registro
+puede razonar hacia atrás sin conocer el código.
+
+**Fundamento.** Hasta el 30/11/2026 estos seis valores y su orden vivían solo en el tipo
+`MotivoDeNoReportar` del código, y la cabecera que los justificaba citaba **D-107**, que es una
+decisión del requisito «Motivo cuando no hay botón» de la capability `aviso-inicio` — otra
+capability y otro motivo. Es decir: comportamiento probado que ninguna especificación gobernaba, y
+el día que HU-07.3 o HU-08 decidieran otro orden no habría dónde mirar quién tiene razón. Lo
+destapó el hallazgo **C1** de la revisión interna del tramo 7, que verificó cero apariciones en
+`openspec/`. La alternativa considerada era la contraria —que el módulo no devolviera motivo, solo
+si entra o no—, y se descartó porque hay que quitar cuatro casos probados y dejar sin explicación
+el registro de la ejecución, que es justo lo que hace auditable el proceso.
 
 **Riesgo aceptado (D-79):** una asignación cuyo margen vence pasada su medianoche —inicio a las
 23:30 con margen de 60 minutos— no se reporta, porque cuando vence ya es otro día. No hay turnos
@@ -175,6 +227,40 @@ Ejemplo de todos los escenarios: inicio a las 08:00, margen de 60 minutos, inter
 - **DADO** una asignación que empieza mañana, o que terminó ayer
 - **CUANDO** corre una ejecución hoy
 - **ENTONCES** no se crea no reportado
+
+*Construido en HU-07.2 (30/11/2026):* `clasificarAsignacion` en `lib/no-reportado/regla.ts`, con
+sus casos en `tests/unit/no-reportado.test.ts`. Los seis escenarios de arriba están, y además el
+primer segundo después del vencimiento, los minutos sin fracción, los dos bordes de la vigencia
+—el primer día y el último sí se reportan— y la fila cuya fecha es el día del cliente cuando en el
+servidor ya es otro día.
+
+**La condición 2 y los minutos no se escriben aquí: son el mismo cálculo que «puntual o llegada
+tardía» de `aviso-inicio` y se toman de allí.** Es el mismo umbral de D-68 visto por sus dos
+caras, y un solo lugar decide dónde está. Por lo mismo, la condición 1 usa las piezas de
+`lib/aviso/regla.ts` —el día en una zona, la vigencia, el día laborable, la fecha comprobada antes
+de compararla como texto—, que se exportaron en este ticket para no tener la aritmética de fechas
+en dos sitios. **El módulo de HU-06.2 sí cambió de comportamiento al hacerlo, y se declara**
+*(corregido el 30/11/2026 por el hallazgo 8 de la ronda 1 de Thibaut: aquí decía que no cambió, y
+daba como prueba sus 58 casos en verde)*: `partesEnZona` comprueba el instante antes de
+formatearlo, así que un `Date` inválido se detiene nombrando el instante en vez de informarse como
+«la zona no existe». Los 58 casos siguieron en verde porque ninguno cubría esa entrada, de modo que
+ese verde no probaba equivalencia. La regresión es el caso **N28** de `tests/unit/aviso.test.ts`,
+que fue el caso **59** de esa suite; desde este lado la cubre N21. *(La suite está hoy en **65**:
+cuatro posteriores a N28 son los del calendario —P28, N29, N30 y N31— y dos, el piso del año
+—N32 y P29—. El «59» que esta frase decía como total describía el estado intermedio entre los dos
+primeros cambios; corregido el 30/11/2026 por el hallazgo del conteo de la ronda 2 de Thibaut.)*
+
+**Límite declarado:** la excepción al instante único —la condición 3 se comprueba con lo que hay
+en la base al tomar el candado, no en el instante de la llamada— **no se puede cumplir ni
+incumplir desde aquí**: esta regla recibe los avisos como lista ya leída y no sabe cuándo se
+leyeron. Quien ejecuta (HU-07.3) tiene que leerlos dentro de la transacción de esa asignación. Lo
+mismo con «cada asignación en su propia transacción» y con el candado compartido: esta regla
+clasifica una asignación y nada más. Lo que esos límites cubren es parte de HU-07.3 y de la
+concurrencia de HU-07.6, no de este ticket.
+
+**Rojo primero, medido 1 a 1:** las 41 pruebas pasaron a la primera, así que se rompieron quince
+controles del producto, uno por uno, declarando antes qué casos debían ponerse en rojo. Los quince
+se cazaron. La tabla y las dos cosas que la medición enseñó están en la cabecera de la suite.
 
 ### Requirement: Un no reportado por asignación y día
 
@@ -486,4 +572,5 @@ haber sido reportado».
 | El margen que vence pasada la medianoche no se reporta | D-79 | Los datos de esta entrega no tienen turnos nocturnos |
 | El intervalo no tiene tope: uno largo puede dejar sin detectar el no reportado de un día (requisito «Ejecución recurrente») | D-58 (RA-8) | El intervalo de esta entrega es 5 y no existe la operación para cambiarlo (HU-11) |
 | Que el correo se entregue o se lea no lo garantiza el producto | RA-3 | La comprobación a mano del despliegue (H-4) |
+| La **siembra** de las pruebas con datos usa `current_date` —la fecha del servidor, en UTC— en fechas de arranque, avisos y vigencias, mientras el producto cuenta el día por la zona de la organización o del cliente (hallazgo B10, 30/11/2026) | Riesgo aceptado en el tramo 7 | Medido una a una el 30/11/2026: ninguna siembra que **alcance** una comparación con zona está cerca del borde — las de `fin` son nulas, de −10 días o ya escritas en la zona del cliente, y donde las dos fechas podrían chocar el motor corta antes por la restricción de valor (comprobado en PostgreSQL 17.6). Lo que cierra la puerta hacia adelante, **y solo donde se puso**, es el `motivo` de `rechaza()`: un caso que pasara por la razón equivocada sale en rojo y la nombra. **Alcance real, contado el 30/11/2026:** `motivo` tiene valor por omisión `""`, así que no es obligatorio; de las 24 llamadas a `rechaza()` de `tests/base/prueba-no-reportado.py`, **6 lo pasan** —las de parámetros, que son las que B10 tocaba— y `rechaza_por_privilegio()` exige `permission denied` por construcción, que es su motivo; **las demás siguen aceptando cualquier rechazo**. Exigir `motivo` en la firma y separar los pocos casos que de verdad deban aceptar cualquier error es deuda abierta, y va en **H-5** con el resto de la deuda del tramo 5. La otra deuda es escribir toda siembra en la zona que el producto usa, y se salda cuando se toquen esos ficheros |
 | Aviso que llega junto con la ejecución (HU-07.CA-20): la prueba de concurrencia no se escribe en esta entrega | D-73 | La regla sí está: aviso y clasificación toman el mismo candado sobre la asignación, y la clasificación comprueba el aviso después de tomarlo. Lo que falta es la prueba que lo demuestre |

@@ -585,8 +585,9 @@ de sesión, con un pase que dice otro rol ni pasado el fin que el servicio le fi
 pase entre dos consultas de la misma transacción; y sí con un fin futuro (casos P4, P6 y N23 a N27 y
 N32). La hora que mira es la del inicio de cada consulta: una consulta que empezó antes del fin
 conserva su respuesta hasta terminar (riesgo aceptado, D-102; caso P7). El ticket H-4 del
-recorte v4 no pide repetir estos casos en el servicio gestionado: se agregan a su criterio con los
-tickets v5 (D-99), y sin eso no se abre el pull request del tramo 8 (D-101). La regla se apoya en `es_mi_organizacion`, que hasta el tramo 3 respondía siempre
+recorte v5 no pedía repetir estos casos en el servicio gestionado; **los tickets v5 (30/11/2026) ya
+los piden, uno a uno, en H-4.5** —P1, N1, P2, P4, P6, N23 a N27 y N32, once casos—, que es lo que la
+puerta del tramo 8 exige (D-99, D-101). La regla se apoya en `es_mi_organizacion`, que hasta el tramo 3 respondía siempre
 «no» (D-100). Desde HU-01.1 (25/11/2026) responde «sí» solo para la organización de un usuario
 activo, con la sesión del pase abierta y sin pasar `sesion_dias` desde que entró con contraseña
 (`tests/base/prueba-usuario.py`, casos P4 a P6 y N10 a N20); a una cuenta sin usuario le sigue
@@ -631,6 +632,40 @@ Origen: HU-03.CA-1, HU-03.CA-2, HU-03.CA-3.
 como se pide (restrictiva, para toda orden y todo rol, con la función de organización al leer y al
 escribir), no que se comporte bien. Que no deje pasar datos lo prueban los escenarios con dos
 organizaciones.
+
+*Cerrado en HU-03.3 (30/11/2026):* esos escenarios son
+`tests/base/prueba-separacion-datos.py`, con dato en las dos organizaciones y **la lista de tablas
+leída del catálogo**, con la misma regla de exclusión que la comprobación de estructura: una tabla
+de negocio nueva entra sola en el recorrido. Por cada tabla y **por los dos lados** —la dirección de
+A mirando B y la de B mirando A— van dos casos: ve al menos una fila propia y ninguna de la otra
+organización. El positivo es parte del control y no un adorno: una tabla vacía, un pase sin permiso
+de lectura o un filtro mal escrito dan cero igual que una regla que funciona, así que el caso **P2**
+falla nombrando la tabla que no tenga dato sembrado en las dos. El mirador es la dirección porque es
+el único rol que ve las ocho tablas de su organización: si el rol más amplio no cruza, ninguno cruza;
+lo que cada rol ve dentro de su organización lo prueban las reglas por rol. El control de que lo que
+corta sea la regla y no el vacío va **en dos pasos, y por tabla** —**P3b** y **P3c**, dentro de una
+transacción que se deshace—: primero se **abren las permisivas manteniendo la restrictiva**, y la
+fila ajena tiene que seguir **oculta**, que es la medición que señala a la restrictiva; después se
+quita **además** la restrictiva, y la fila tiene que **aparecer**, lo que prueba a la vez que la
+capa permisiva estaba abierta en el paso anterior. **P3a** comprueba antes que toda tabla tenga una
+restrictiva que quitar, para que ningún paso pase por vacío.
+
+*Corregido el 30/11/2026 por el hallazgo 3 —ALTO— de la ronda 1 de Thibaut sobre el tramo 7.* Aquí
+se decía que P3 lo conseguía «quitada la restrictiva», y el código ya no hacía eso: quitaba **todas**
+las reglas con el predicado de organización —la restrictiva y, en `organizacion`, también la
+permisiva— y añadía una permisiva abierta, de modo que medía el efecto **conjunto** y no que la
+restrictiva fuera la causa. El verde falso que quedaba, y que ahora se caza: una restrictiva en
+`USING (true)` con su permisiva propia filtrando pasaba el control. **Medido el 30/11/2026** sobre la
+base local, montando ese escenario exacto: el control viejo —que hoy es el paso 2— quedó en **verde**
+y el paso 1 nuevo **falló**, mientras los casos normales seguían en verde; restaurada la regla, la
+batería volvió a 71 de 71. Los escenarios «usuario
+desactivado con pase vigente» y «pase de una sesión cerrada» se miran con datos en **todas** las
+tablas, y en los dos no se ve **ninguna** fila, tampoco las propias. **Lo que esa prueba no cubre,
+declarado:** la parte «ni cambia nada» de estos escenarios, porque en esta entrega el privilegio
+corta toda escritura antes de mirar filas —un intento sobre una fila ajena y uno sobre una propia
+fallan igual, con `permission denied`—, así que el caso no distinguiría organizaciones; eso lo
+prueban las 72 celdas de la matriz de HU-02.4, y cuando una tabla admita escritura su ticket agrega
+el caso de cruce al cambiar.
 
 #### Scenario: consulta directa a la base
 - **DADO** dos organizaciones con datos
@@ -677,7 +712,27 @@ Origen: HU-03.CA-1, HU-03.CA-3, HU-03.CA-4, D-59.
 por `fetch` directo a la API de la base, ni un `from` sacado del cliente o llamado con `.call`
 (límite declarado en el módulo). Las operaciones que se llaman como función, como el registro del
 aviso, entran a este módulo con su ticket (HU-06.3). **Límite declarado:** se prueba con un cliente falso; con la base
-real y dos organizaciones lo prueba HU-03.3. La identidad de quien pregunta la entrega «Sesión
+real y dos organizaciones lo prueba HU-03.3.
+
+*Cerrado en HU-03.3 (30/11/2026), y con una precisión que hay que leer:*
+`tests/integration/separacion.test.ts` corre las mismas funciones contra la base local, con una
+sesión de verdad y filas de dos organizaciones, recorriendo la constante `TABLAS` que el propio
+módulo exporta —así, si el módulo añade una tabla, entra sola **en el recorrido**; la siembra se
+escribe a mano, de modo que la primera tabla nueva entra sin dato y pone en rojo el caso de su
+pareja, que es ruidoso a propósito pero no es cobertura automática (acotado el 30/11/2026 por el
+hallazgo C10 de la revisión interna del tramo 7)—. Por cada tabla comprueba que llegan
+filas propias y que ninguna de las que llegan es de la otra organización, y que una fila ajena
+pedida por su identificador responde **exactamente** lo mismo que una que no existe, en código y en
+mensaje. **Medido al construirlo:** con el filtro de organización del módulo quitado por completo,
+esa suite **sigue en verde**, porque la regla de la base tapa el defecto; también sigue verde con la
+clave de servicio en lugar de la anónima, porque el rol lo fija el pase del `Authorization` y no la
+apikey. Es decir que **no prueba que el código filtre**: eso lo prueba `tests/unit/separacion.test.ts`
+con el cliente falso, que con esa misma rotura pone cuatro casos en rojo, y la regla de la base por
+sí sola la prueba `tests/base/prueba-separacion-datos.py` con su control en dos pasos, P3b y P3c. Lo que la suite de
+integración aporta, y ninguna de las otras dos, es el resultado de punta a punta con el cableado
+real —entrar con el cliente oficial, las cookies, la identidad que sale de la sesión y el pase de
+verdad contra la base—: es la única que corre las dos capas juntas, así que es la que puede cazar un
+defecto que aparezca en la unión y no en ninguna de las partes. La identidad de quien pregunta la entrega «Sesión
 vigente» (HU-01.2), que la obtiene con `leerMiUsuario`: la única lectura del módulo que no sale
 filtrada por organización, porque es la que la produce; la regla restrictiva de la base sigue
 cortando.
@@ -835,7 +890,7 @@ convierte en lo que la persona ve **dos de las tres respuestas**: sin sesión, a
 y **dato ajeno, `notFound()`**, que es la misma página que un dato inexistente —D-67 cumplido por el
 marco y no por un texto parecido—. **La tercera, sin permiso, todavía no:** se lanza un error que
 corta antes de cualquier cambio, y el mensaje en español **no llega a la persona** — lo convierte en
-respuesta HU-02.3, que el recorte v4 dejó fuera (ver el límite de abajo). La respuesta del dato ajeno
+respuesta HU-02.3, que el recorte v5 dejó fuera (ver el límite de abajo). La respuesta del dato ajeno
 **se reutiliza** del módulo de separación (`NO_EXISTE`), para que sea una en todo el sistema y no
 dos parecidas. **Los roles se leen solo si la decisión los necesita** (`necesitaRoles`): una
 operación de «cualquiera» rol no paga esa consulta ni hereda su modo de falla
@@ -850,13 +905,13 @@ decía antes afirmaba más de lo que el código sostiene:*
 - **Decía que la operación no permitida «responde con mensaje en español y 403».** Lanzar
   `ErrorSinPermiso` no hace que el marco responda 403 **ni que el mensaje llegue a la persona**:
   `codigo` es el código que la decisión lleva, el error sale como un fallo no controlado del
-  servidor, y convertirlo en respuesta es HU-02.3, que el recorte v4 dejó fuera. Hallazgo 1 de la
+  servidor, y convertirlo en respuesta es HU-02.3, que el recorte v5 dejó fuera. Hallazgo 1 de la
   corrida 1 y 2 de la corrida 2, en las dos.
 
   **⛔ ESCENARIO «OPERACIÓN NO PERMITIDA»: NO CUMPLIDO TODAVÍA, y se declara así en vez de darse por
   cumplido.** El escenario pide dos cosas —«**ENTONCES ve el mensaje de falta de permiso** y no se
   crea nada»— y hoy **solo la segunda** está garantizada: se corta antes de cualquier cambio. La
-  primera la construye **HU-02.3** (HU-02.CA-11, fuera del recorte v4) y **no hay ticket de esta
+  primera la construye **HU-02.3** (HU-02.CA-11, fuera del recorte v5) y **no hay ticket de esta
   entrega que la haga verdad**. *La primera versión de esta respuesta citaba el escenario por su
   segunda mitad y lo declaraba cumplido: lo cazó la revisión interna del paso 7 el 29/11/2026, y era
   exactamente el defecto que esta misma ronda estaba castigando — afirmar más de lo que el código
@@ -932,15 +987,98 @@ operaciones por cada uno de los tres roles) **enumeradas**, no elegidas a ojo, y
 `tests/base/prueba-usuario-rol.py` hace fallar la batería nombrando la celda que falte. Las tres
 celdas que había antes —N10, N11 y N12— se conservan porque las cita la respuesta de la ronda.
 
-**Lo que falta, declarado:** las otras cinco tablas de negocio (`organizacion`, `usuario`,
+~~**Lo que falta, declarado:** las otras cinco tablas de negocio (`organizacion`, `usuario`,
 `cliente`, `asignacion`, `aviso_inicio`) **no** tienen sus nueve celdas cada una; tienen una muestra
 que nació en los tramos 2 a 4, y no hay comprobación de completitud para ellas. Son 45 celdas, y
 completarlas no lo pidió ningún ticket de este tramo: queda a decisión de la Dirección si entra
-antes de cerrar la entrega o como ticket propio, y mientras tanto es un riesgo aceptado. Lo que sí
-está cubierto para las seis tablas es el privilegio: la validación 1 a 1 comprueba que
-`authenticated` solo tenga `SELECT` sobre las cinco tablas con reglas y que `anon` no tenga nada, y
-las nueve celdas de `usuario_rol` se rechazan con «permission denied», no por una regla — así se ve
-que «Cambia: nadie» se cumple por privilegio.
+antes de cerrar la entrega o como ticket propio, y mientras tanto es un riesgo aceptado.~~
+**RESUELTO en HU-02.4 (29/11/2026): ya no faltan las celdas de ESCRITURA.** Se conserva tachado, no
+se borra. *Acotado el 30/11/2026 por el hallazgo **B11** de la revisión interna del tramo 7: decía
+«ya no faltan» a secas, y lo completado son las celdas de escritura —insertar, editar y quitar—, que
+es lo que la matriz recorre. La mitad **«ver»** de este requisito no la cierra esta batería y no
+tiene mecanismo de completitud propio: lo que la cubre hoy es `tests/base/prueba-separacion-datos.py`
+—por cada tabla de negocio del catálogo y por los dos lados, ve lo propio y no lo ajeno, con su
+control en las ocho tablas— más las pruebas por tabla de cada tramo, y ninguna de las dos enumera
+«ver × cada rol × cada tabla» como la matriz enumera la escritura. **Queda declarado como lo que
+falta**, en el mismo lugar y con la misma forma que tenía lo anterior: no lo pidió ningún ticket de
+este tramo, y es decisión de la Dirección si entra antes de cerrar la entrega o como ticket propio.*
+Lo que sí
+estaba cubierto para las seis tablas desde entonces es el privilegio: la validación 1 a 1 comprueba
+que `authenticated` solo tenga `SELECT` sobre las cinco tablas con reglas y que `anon` no tenga
+nada, y las nueve celdas de `usuario_rol` se rechazan con «permission denied», no por una regla —
+así se ve que «Cambia: nadie» se cumple por privilegio.
+
+*Completada en HU-02.4 (29/11/2026) la parte de **tablas** de este requisito, después de corregir
+el hallazgo 4 como exige D-108:* `tests/base/prueba-matriz-permisos.py` intenta las **nueve celdas
+de escritura de cada tabla de negocio** —tres operaciones por cada uno de los tres roles de
+persona— y exige que el rechazo diga «permission denied», no cualquier error. Son **72 celdas sobre
+las ocho tablas**, las 45 que faltaban incluidas. **La lista de tablas la da el catálogo**, con la
+misma regla de exclusión que la comprobación de estructura y no una lista escrita en la prueba, que
+es lo que este requisito pide: una tabla de negocio nueva entra sola en la matriz, y el caso **P2**
+la nombra si aparece o desaparece sin declararse. **Cada sentencia pide un solo privilegio** —
+`default values` para insertar, `where false` para editar y quitar—: el motor comprueba el
+privilegio antes de mirar filas, y eso es lo que permite que no dependan de la forma de cada tabla,
+pero un `permission denied` no dice **cuál** de dos privilegios faltó, así que una sentencia que
+pidiera dos dejaría pasar la celda con el de escritura abierto. El caso **P1** clava las dos listas
+literales del requisito —si alguien quita una operación, la batería se pone roja en vez de encoger
+los dos lados de la resta, que era el hallazgo 4—, el caso **P4** comprueba que las **24
+sentencias** midan algo —con el privilegio abierto dentro de una transacción que se deshace, la
+celda deja de decir que la cortó el privilegio— y el caso **P5** vuelve a medir que P4 no dejó
+ninguno abierto.
+
+*Corregido el 30/11/2026 por los hallazgos **B2** y **B4** de la revisión interna del tramo 7.* La
+sentencia de insertar era `insert into t select * from t where false`, que necesita INSERT **y**
+SELECT: medido sobre `public.cliente` con INSERT concedido y SELECT revocado, la celda seguía en
+verde. Y P4 afirmaba que con el privilegio abierto la orden «pasa», cosa que solo era cierta porque
+aquella sentencia no insertaba ninguna fila; con la corregida la corta la **regla**, que es un
+rechazo legítimo. Lo que el control necesita no es que la orden pase, sino que la celda se ponga
+roja, y eso es lo que afirma ahora, sobre las 24 sentencias y con el mismo pase que ponen las
+celdas. Con el privilegio cerrado —el estado de hoy— las dos sentencias dan lo mismo: las 72 celdas
+no se movieron.
+
+**Límite declarado de esa matriz:** los tres roles de persona comparten el mismo rol de la base,
+`authenticated`, así que las nueve celdas de una tabla son la misma comprobación de privilegio
+repetida tres veces. Se hacen igual porque lo que vigilan es que nadie abra ese privilegio más
+adelante, a los tres a la vez o a uno solo, que es la única palanca que este requisito les
+reconoce.
+
+**El rol de la aplicación no viaja en el pase**, y conviene decirlo porque es lo que hizo falsa la
+versión anterior de este límite: lo lee `public.tengo_rol(text)` de la tabla `public.usuario_rol`
+por `auth.uid()` —migración `supabase/migrations/20261127140000_usuario_rol.sql`, líneas 131 a 142,
+leída el 30/11/2026—, y el pase solo trae `role: "authenticated"`, que es el rol de la **base**.
+
+**Y LOS TRES ROLES DE LA APLICACIÓN SÍ SE EJERCITAN** *(30/11/2026, hallazgo de la matriz de la
+ronda 2 de Thibaut sobre el tramo 7)*. Hasta esa ronda las tres cuentas de
+`tests/base/prueba-matriz-permisos.py` **no** se insertaban en `public.usuario` ni en
+`public.usuario_rol`, así que ninguna tenía rol de aplicación y los tres nombres que rotulan cada
+caso —`…direccion.insertar` y sus pares— nombraban un rol que el caso no establecía: las 72 celdas
+no ejercitaban «con cada uno de los tres roles» como pide la letra de este requisito. La ronda 1
+**reconoció** esa ausencia aquí y en la cabecera de la batería, y **reconocerla no la cerraba**: un
+requisito no se cumple con una nota que dice que no se cumple. Hoy la batería crea una organización,
+mete a las tres personas en `public.usuario` y le da a cada una su fila de `public.usuario_rol`, y el
+caso **P6** lo comprueba **antes** de medir una sola celda —con el pase de cada persona, a través de
+`public.tengo_rol`, y en sus dos caras: que cada una tenga el suyo y no tenga los otros dos—. Visto
+fallar primero sin el alta de roles: las tres daban `f, f, f`. Las 72 etiquetas corresponden ahora al
+estado probado.
+
+*Lo que queda en pie es el límite del párrafo de arriba, y solo ese:* los tres roles comparten el
+rol de la base, así que las nueve celdas de una tabla siguen midiendo el mismo privilegio tres
+veces. Eso no es un hueco —es la palanca que el requisito les reconoce—; lo que cambió es que el
+estado medido es el que el nombre dice.
+
+*Corregido el 30/11/2026 por el hallazgo 7 de la ronda 1 de Thibaut sobre el tramo 7.* La versión
+anterior de este límite lo justificaba con que «el rol de la aplicación viaja en el pase, no en la
+conexión», y eso es falso. El hallazgo **B6** de la revisión interna del tramo 7 ya lo había
+corregido en la cabecera de `tests/base/prueba-matriz-permisos.py` (`7acbb1e`), pero la corrección
+no llegó a esta especificación, que es la que gobierna: la afirmación falsa siguió viva aquí cinco
+commits más. Dar por cubierto un requisito con una razón equivocada era el defecto de fondo —la
+razón era la que sostenía que no hacía falta más—, y una corrección que solo alcanza al código deja
+en pie justo la pieza que un lector consulta primero.
+
+*Y la capa que faltaba, vista por la ronda 2:* esa corrección arregló **la razón** y dejó **el
+hueco**. Escribir bien por qué algo no está cubierto es necesario y no es cubrirlo; con el hueco
+declarado en dos sitios, el encargo de la ronda 2 lo dio por cerrado. **Las dos rondas tienen la
+misma forma: tratar la descripción del defecto como si fuera su corrección.**
 
 *Construida en HU-02.2 (29/11/2026) la parte de **operaciones** de este requisito:* el catálogo de
 `lib/autorizacion/permisos.ts` tiene una fila por ruta y por acción del servidor, y

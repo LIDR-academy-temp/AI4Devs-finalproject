@@ -46,7 +46,9 @@ Lo que NO prueba, y por qué:
     vigente** como cálculo —el valor cuya `vigente_desde` es la más reciente que
     no pasa de hoy— también. Aquí se prueba el modelo que esa regla necesita: el
     disparador que crea los dos parámetros de arranque, las restricciones de las
-    dos tablas y quién ve qué.
+    dos tablas y quién ve qué. HU-07.2 se construyó el 30/11/2026 en
+    `lib/no-reportado/regla.ts`, con sus casos en
+    `tests/unit/no-reportado.test.ts`: lo de aquí sigue siendo lo de aquí.
   - **`minutos_retraso` no lleva CHECK:** la especificación no lo pide y quien
     lo calcula es HU-07.2. Queda declarado, no olvidado.
   - La **ejecución recurrente** y su credencial son HU-07.3. De la credencial
@@ -239,12 +241,36 @@ class Escenario:
         """Intenta un cambio como `quien` (None = el rol de las migraciones, dueño de la tabla)."""
         return psql(f"begin;\n{self.setup(**kw)}\n{self.piel(quien)}\n{sentencias}\nrollback;\n")
 
-    def rechaza(self, sentencias: str, quien=None, **kw):
-        """¿La base dio error? Devuelve (sí o no, el mensaje o lo que pasó)."""
+    def rechaza(self, sentencias: str, quien=None, motivo: str = "", **kw):
+        """¿La base dio error, y por el motivo que el caso quiere probar?
+
+        `motivo` es un trozo del mensaje del motor —el nombre de la
+        restricción, normalmente—. Sin él, un rechazo CUALQUIERA cuenta como
+        bueno, y entonces el caso puede pasar por la razón equivocada: es el
+        hallazgo 4 del tramo 5, que en este fichero seguía abierto.
+
+        **Lo que NO es la razón, medido.** Al corregir el hallazgo B10 escribí
+        que los casos de parámetros podían estar pasando por la UNIQUE en vez
+        de por su restricción, porque siembran `vigente_desde` con
+        `current_date` —la fecha del SERVIDOR— mientras el disparador la pone
+        con el «hoy» de la ORGANIZACIÓN, y el escenario tiene una zona UTC+14.
+        Es falso, y lo midió el propio motor: insertada una fila que viola a
+        la vez la restricción de valor y la UNIQUE, PostgreSQL 17.6 reporta la
+        restricción (comprobado el 30/11/2026 en la base local). La
+        restricción se evalúa al formar la fila; el índice, después. Así que
+        esos casos no estaban pasando por la razón equivocada.
+
+        El motivo se pone igual, y por la razón de siempre: una afirmación que
+        el caso hace —«lo rechaza ESTA restricción»— tiene que ser la que se
+        comprueba, no una que se deduzca del orden en que el motor evalúa.
+        """
         r = self.intentar(sentencias, quien, **kw)
-        if r.returncode != 0:
-            return True, primera(r.stderr)
-        return False, "la base aceptó la orden"
+        if r.returncode == 0:
+            return False, "la base aceptó la orden"
+        detalle = primera(r.stderr)
+        if motivo and motivo not in detalle:
+            return False, f"rechazado, pero NO por «{motivo}»: {detalle}"
+        return True, detalle
 
     def rechaza_por_privilegio(self, sentencias: str, quien: str, **kw):
         """Como rechaza(), pero EXIGE «permission denied»: que lo corte el privilegio.
@@ -353,19 +379,23 @@ def main() -> int:  # noqa: C901 — una prueba con datos es larga por naturalez
                leido == esperado, leido)
 
         ok, detalle = e.rechaza("insert into public.parametro (organizacion_id, clave, valor, vigente_desde) "
-                                f"values ('{e.org['a']}', 'margen_horas', 2, current_date);")
+                                f"values ('{e.org['a']}', 'margen_horas', 2, current_date);",
+                                motivo="parametro_clave_check")
         p.caso("N1 una clave distinta de las dos del sistema se rechaza", ok, detalle)
 
         ok, detalle = e.rechaza("insert into public.parametro (organizacion_id, clave, valor, vigente_desde) "
-                                f"values ('{e.org['a']}', 'margen_minutos', 0, current_date + 1);")
+                                f"values ('{e.org['a']}', 'margen_minutos', 0, current_date + 1);",
+                                motivo="parametro_margen_check")
         p.caso("N2 un margen de 0 minutos se rechaza (tiene que ser mayor que 0)", ok, detalle)
 
         ok, detalle = e.rechaza("insert into public.parametro (organizacion_id, clave, valor, vigente_desde) "
-                                f"values ('{e.org['a']}', 'intervalo_minutos', 7, current_date + 1);")
+                                f"values ('{e.org['a']}', 'intervalo_minutos', 7, current_date + 1);",
+                                motivo="parametro_intervalo_check")
         p.caso("N3 un intervalo de 7 minutos se rechaza (tiene que ser múltiplo de 5)", ok, detalle)
 
         ok, detalle = e.rechaza("insert into public.parametro (organizacion_id, clave, valor, vigente_desde) "
-                                f"values ('{e.org['a']}', 'intervalo_minutos', 0, current_date + 1);")
+                                f"values ('{e.org['a']}', 'intervalo_minutos', 0, current_date + 1);",
+                                motivo="parametro_intervalo_check")
         p.caso("N4 un intervalo de 0 minutos se rechaza (tiene que ser de 5 o más)", ok, detalle)
 
         # El control de N3 y N4: el CHECK no rechaza TODO intervalo.
@@ -374,8 +404,26 @@ def main() -> int:  # noqa: C901 — una prueba con datos es larga por naturalez
         p.caso("P4 control de N3 y N4: un intervalo de 10 minutos se acepta",
                r.returncode == 0, "aceptado" if r.returncode == 0 else primera(r.stderr))
 
+        # LA FECHA DE LA ORGANIZACIÓN, NO LA DEL SERVIDOR.
+        #
+        # El parámetro con el que este caso quiere chocar lo sembró el disparador
+        # `crear_parametros_de_organizacion`, que pone
+        # `vigente_desde = (now() AT TIME ZONE NEW.zona_horaria)::date` — el «hoy»
+        # de la organización. Con `current_date` (la fecha del SERVIDOR, en UTC)
+        # las dos fechas coinciden solo parte del día: desde la medianoche UTC y
+        # hasta que la organización cruza la suya, el insert lleva el día
+        # siguiente, NO choca con la UNIQUE y el caso se pone rojo sin que haya
+        # ningún defecto. La CI corre en UTC, así que cualquier verificación
+        # entre las 00:00 y las 05:00 UTC lo veía rojo.
+        #
+        # La zona se LEE de la fila de la organización en vez de escribirla a
+        # mano: así el caso vale para cualquier zona que tenga el escenario, y no
+        # hay una segunda copia del dato que se desactualice.
         ok, detalle = e.rechaza("insert into public.parametro (organizacion_id, clave, valor, vigente_desde) "
-                                f"values ('{e.org['a']}', 'margen_minutos', 30, current_date);")
+                                "select o.id, 'margen_minutos', 30, "
+                                "(now() at time zone o.zona_horaria)::date "
+                                f"from public.organizacion o where o.id = '{e.org['a']}';",
+                                motivo="parametro_organizacion_id_clave_vigente_desde_key")
         p.caso("N5 la misma organización, clave y fecha de vigencia dos veces se rechaza", ok, detalle)
 
         # El control de N5: lo que la UNIQUE corta es la fecha repetida, no el
@@ -386,7 +434,8 @@ def main() -> int:  # noqa: C901 — una prueba con datos es larga por naturalez
                r.returncode == 0, "aceptado" if r.returncode == 0 else primera(r.stderr))
 
         ok, detalle = e.rechaza("insert into public.parametro (organizacion_id, clave, valor, vigente_desde) "
-                                f"values ('{uuid.uuid4()}', 'margen_minutos', 60, current_date);")
+                                f"values ('{uuid.uuid4()}', 'margen_minutos', 60, current_date);",
+                                motivo="parametro_organizacion_fkey")
         p.caso("N6 un parámetro de una organización que no existe se rechaza", ok, detalle)
 
         # 'infinity' es un valor del tipo `date`, no un día del calendario: con
@@ -452,7 +501,8 @@ def main() -> int:  # noqa: C901 — una prueba con datos es larga por naturalez
         p.caso("N10 un no reportado sin minutos_retraso se rechaza", ok, detalle)
 
         # Los infinitos del tipo, en las tres columnas de fecha e instante. Con
-        # un `detectado_en` infinito el límite de 24 horas de HU-07.2 no se puede
+        # un `detectado_en` infinito el límite de 24 horas del requisito «Correo
+        # agrupado al supervisor» (HU-07.4) no se puede
         # calcular y la fila no cae en ninguna clasificación temporal; con un
         # `notificado_en` infinito la marca diría que el correo se aceptó en un
         # instante que no existe. Control F4 (el tipo no construye el valor
@@ -650,9 +700,20 @@ def main() -> int:  # noqa: C901 — una prueba con datos es larga por naturalez
         # supervisa (a1 y a3), no solo a1: el candado de HU-02.1 no deja quitar
         # el rol mientras quede una sin terminar, y terminar solo una lo hacía
         # fallar por el candado y no por la regla que este caso mide.
+        #
+        # Y «terminada» la mide el disparador contra la zona del CLIENTE
+        # (`a.fin >= (now() AT TIME ZONE c.zona_horaria)::date`), no contra la
+        # del servidor. Con `current_date - 1` el ayer del servidor es el HOY del
+        # cliente desde la medianoche UTC, así que la asignación seguía sin
+        # terminar, el candado de HU-02.1 cortaba el paso y el caso se ponía rojo
+        # por el candado y no por la regla que mide. La fecha se calcula por fila
+        # con la zona de su propio cliente: exacta para cada asignación, sin
+        # suponer que todas comparten zona.
         def como_ex_supervisor(quitarle_el_rol: bool) -> str:
-            pasos = [f"update public.asignacion set fin = current_date - 1 "
-                     f"where supervisor_id = '{g['sup1']['id']}';",
+            pasos = [f"update public.asignacion a "
+                     f"set fin = (now() at time zone c.zona_horaria)::date - 1 "
+                     f"from public.cliente c "
+                     f"where c.id = a.cliente_id and a.supervisor_id = '{g['sup1']['id']}';",
                      "insert into public.usuario_rol (usuario_id, organizacion_id, rol) values "
                      f"('{g['sup1']['id']}', '{e.org['a']}', 'consultor');"]
             if quitarle_el_rol:

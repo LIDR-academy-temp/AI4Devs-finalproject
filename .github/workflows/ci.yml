@@ -30,6 +30,8 @@ jobs:
         run: python3 tests/harness/prueba-instalar-guardarrailes.py
       - name: El verificador de referencias detecta lo que debe (D-91)
         run: python3 tests/harness/prueba-verificar-referencias.py
+      - name: El control de las guardias de integración detecta lo que debe
+        run: python3 tests/harness/prueba-comprobar-guardias.py
       - name: Toda referencia del repositorio resuelve y ninguna copia cambió (D-91)
         env:
           EVENTO: ${{ github.event_name }}
@@ -156,14 +158,66 @@ jobs:
       # estas dos tablas exigen `permission denied`, no cualquier error.
       - name: El modelo del no reportado y sus reglas por rol (HU-07.1)
         run: python3 tests/base/prueba-no-reportado.py
-      # La única prueba que pasa por el cliente oficial del servicio: cookies
-      # reales, entrar, cerrar y reutilizar. Antes solo corría en local, así
+      # La matriz completa: las nueve celdas de escritura de CADA tabla de
+      # negocio, con la lista de tablas leída del catálogo y no escrita a mano,
+      # así que una tabla nueva entra sola y la batería falla si le faltan sus
+      # celdas (HU-02.4, D-108). El caso P4 comprueba que las 24 sentencias
+      # miden algo: con el privilegio abierto, la celda DEJA DE DECIR que la
+      # cortó el privilegio; y P5 vuelve a medir que no quedó ninguno abierto.
+      - name: La matriz de permisos de todas las tablas de negocio (HU-02.4)
+        run: python3 tests/base/prueba-matriz-permisos.py
+      # Que la regla por organización no deje VER filas ajenas, que es lo que
+      # la comprobación de estructura no puede probar: por cada tabla del
+      # catálogo y por los dos lados, ve las propias y ninguna de la otra
+      # organización. El positivo va al lado del cero a propósito, y P2 falla
+      # nombrando la tabla que no tenga dato sembrado en las dos (HU-03.3).
+      - name: La separación por organización, con datos en las dos (HU-03.3)
+        run: python3 tests/base/prueba-separacion-datos.py
+      # Las pruebas que pasan por el cliente oficial del servicio: cookies
+      # reales, entrar, cerrar y reutilizar (HU-01.2), y la separación de punta
+      # a punta con el cableado real (HU-03.3). Antes solo corrían en local, así
       # que un cambio en ese cableado podía romperse con la CI en verde.
-      - name: La sesión con el cliente oficial y la base local (HU-01.2)
+      - name: Las suites de integración con el cliente oficial (HU-01.2, HU-03.3)
         env:
           CT_BASE_LOCAL: "1"
-          # Aquí la suite es obligatoria: si la primera variable faltara, se
-          # saltaría y el trabajo saldría en verde sin haber probado nada. Con
-          # esta, el caso I7 hace fallar ese verde falso.
+          # Aquí las suites son obligatorias: si la primera variable faltara, se
+          # saltarían y el trabajo saldría en verde sin haber probado nada. Con
+          # esta, los casos I7 y I0 hacen fallar ese verde falso.
           CT_INTEGRACION_EXIGIDA: "1"
-        run: pnpm vitest run tests/integration/sesion.test.ts
+        run: pnpm vitest run tests/integration
+
+      # La guardia de cada suite se comprueba EJECUTÁNDOLA, no leyéndola
+      # (hallazgo 5 de la ronda 1 de Thibaut sobre el tramo 7, 30/11/2026).
+      # `tests/unit/guardia-integracion.test.ts` comprueba la FORMA —que la
+      # guardia esté escrita, fuera de comentarios y en el nivel superior— y
+      # eso no puede probar que sea alcanzable. Esto sí: con la obligatoriedad
+      # puesta y SIN base declarada, toda suite tiene que FALLAR. Si pasara,
+      # su guardia no se ejecuta, y entonces una suite podría saltarse en
+      # silencio donde la base sí está.
+      #
+      # LA LÓGICA VIVE EN UN SCRIPT, NO AQUÍ, y pasó por tres intentos que
+      # conviene no repetir:
+      #
+      #   1. Corría el directorio de una vez. `vitest` devuelve UN código para
+      #      todas, así que bastaba que UNA suite fallara para dar «OK»: la
+      #      regla es universal y la medición era existencial (hallazgo de la
+      #      guardia de la ronda 2 de Thibaut).
+      #   2. Una llamada por suite, en bash aquí mismo. Seguía tomando
+      #      CUALQUIER código distinto de cero como prueba de que la guardia se
+      #      ejecutó, y no lo es: un error de importación o un fichero sin
+      #      `describe` también salen con 1, así que una suite sin guardia
+      #      pasaba el control con solo estar rota por otro motivo (hallazgo H2
+      #      de la revisión interna del paso 7). Y su glob era de un solo
+      #      nivel, mientras `vitest.config.ts` declara `**`: una suite en un
+      #      subdirectorio era invisible (hallazgo H3 de la misma revisión).
+      #   3. `scripts/comprobar-guardias-integracion.py`, que lee el informe
+      #      JSON de `vitest` y exige un caso FALLADO del bloque de la guardia
+      #      —no un código de salida—, y busca las suites recursivamente.
+      #
+      # El script tiene su propia batería, `tests/harness/prueba-comprobar-guardias.py`,
+      # que corre en el trabajo de guardarraíles: un control sin prueba propia
+      # es el que nadie audita.
+      - name: La guardia de CADA suite de integración es ejecutable, no un comentario
+        env:
+          CT_INTEGRACION_EXIGIDA: "1"
+        run: python3 scripts/comprobar-guardias-integracion.py

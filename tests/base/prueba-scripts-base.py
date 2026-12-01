@@ -197,6 +197,171 @@ def main() -> int:
         base_local._LIMPIEZAS_FALLIDAS.clear()
         base_local._LIMPIEZAS_FALLIDAS.extend(fallidas_original)
 
+    # -------------------------------------------------------------------
+    # `esquemas_ajenos()`: un positivo y tres negativos.
+    #
+    # Es la pieza del hallazgo B7: la lista de esquemas ajenos deja de estar
+    # copiada en las pruebas y se LEE de estructura.sql. Lo que hay que medir
+    # no es solo que lea bien, sino que ante un fichero que no entiende se
+    # DETENGA — una lista vacía o a medias no se nota: haría pasar por «de
+    # negocio» a esquemas del motor, o dejaría tablas de negocio fuera de la
+    # matriz, y en los dos casos en silencio.
+    # -------------------------------------------------------------------
+    estructura_original = base_local.ESTRUCTURA
+    try:
+        leida = base_local.esquemas_ajenos()
+        caso("P8 esquemas_ajenos() lee la lista cerrada de estructura.sql",
+             isinstance(leida, tuple) and len(leida) >= 10
+             and "auth" in leida and "supabase_migrations" in leida
+             and "public" not in leida,
+             f"{len(leida)} esquemas: {', '.join(leida)}")
+
+        with tempfile.TemporaryDirectory() as carpeta:
+            malos_ficheros = [
+                ("N15", "no existe", Path(carpeta) / "no-existe.sql", None,
+                 "no encuentro"),
+                ("N16", "ya no declara el bloque", Path(carpeta) / "sin-bloque.sql",
+                 "select 1;\n", "ya no declara el bloque"),
+                ("N17", "trae el bloque vacío", Path(carpeta) / "bloque-vacio.sql",
+                 "WITH\najenos(esquema, categoria) AS (VALUES\n)\nselect 1;\n",
+                 "no trae\nningún esquema".replace("\n", " ")),
+            ]
+            for ident, que, ruta, contenido_sql, esperado in malos_ficheros:
+                if contenido_sql is not None:
+                    ruta.write_text(contenido_sql, encoding="utf-8")
+                base_local.ESTRUCTURA = ruta
+                salida = io.StringIO()
+                real, sys.stderr = sys.stderr, salida
+                try:
+                    base_local.esquemas_ajenos()
+                    motivo, paro = "DEVOLVIÓ una lista en vez de detenerse", False
+                except SystemExit as e:
+                    motivo, paro = str(e), esperado in str(e).replace("\n", " ")
+                finally:
+                    sys.stderr = real
+                caso(f"{ident} esquemas_ajenos() se detiene con nuestro mensaje si el "
+                     f"fichero {que}", paro, motivo.replace("\n", " "))
+
+            # ---------------------------------------------------------------
+            # Hallazgo 4 de la ronda 1 de Thibaut sobre el tramo 7
+            # (30/11/2026). El lector no entendía el bloque: con
+            # `re.findall` cogía cualquier texto con forma de fila, también
+            # DENTRO DE UN COMENTARIO. PostgreSQL ignora esa fila y el lector
+            # la incluía, así que las dos fuentes decían cosas distintas: la
+            # comprobación SQL trataría esas tablas como de negocio y las dos
+            # baterías Python las excluirían en silencio. P2 tampoco lo vería,
+            # porque esas tablas nunca entrarían en su catálogo.
+            # ---------------------------------------------------------------
+            cabecera = "WITH\najenos(esquema, categoria) AS (VALUES\n"
+            comentada = Path(carpeta) / "fila-comentada.sql"
+            comentada.write_text(
+                cabecera
+                + "  ('auth', 'servicio de autenticación'),\n"
+                + "  -- ('mi_esquema', 'categoria')\n"
+                + "  ('supabase_migrations', 'propio motor')\n)\nselect 1;\n",
+                encoding="utf-8")
+            base_local.ESTRUCTURA = comentada
+            try:
+                leida_c = base_local.esquemas_ajenos()
+                detalle_c = f"leyó {len(leida_c)}: {', '.join(leida_c)}"
+                ok_c = "mi_esquema" not in leida_c and "auth" in leida_c \
+                    and "supabase_migrations" in leida_c
+            except SystemExit as e:
+                leida_c, ok_c, detalle_c = (), False, f"se detuvo: {e}"
+            caso("N18 esquemas_ajenos() NO lee una fila comentada, y sí las de alrededor "
+                 "(el motor ignora la comentada: las dos fuentes tienen que coincidir)",
+                 ok_c, detalle_c)
+
+            # Y la otra mitad del hallazgo: que una lectura que no entiende una
+            # línea **se detenga** en vez de degradarse en parte y en silencio.
+            rara = Path(carpeta) / "linea-rara.sql"
+            rara.write_text(
+                cabecera
+                + "  ('auth', 'servicio de autenticación'),\n"
+                + "  esto no es una fila que yo entienda,\n"
+                + "  ('supabase_migrations', 'propio motor')\n)\nselect 1;\n",
+                encoding="utf-8")
+            base_local.ESTRUCTURA = rara
+            try:
+                base_local.esquemas_ajenos()
+                motivo_r, paro_r = "DEVOLVIÓ una lista en vez de detenerse", False
+            except SystemExit as e:
+                motivo_r = str(e).replace("\n", " ")
+                paro_r = "no entiendo" in motivo_r
+            caso("N19 esquemas_ajenos() se detiene con nuestro mensaje ante una línea del "
+                 "bloque que no entiende, en vez de leer el resto a medias",
+                 paro_r, motivo_r)
+
+            # ---------------------------------------------------------------
+            # LOS SEPARADORES, que N18 y N19 no podían ver (hallazgo de
+            # `_FILA_AJENA` de la ronda 2 de Thibaut sobre el tramo 7,
+            # 30/11/2026). Las dos comprueban la forma de UNA línea, y estos
+            # dos errores viven ENTRE dos líneas: la coma que falta y la que
+            # sobra. Con la coma opcional en toda línea el lector aceptaba los
+            # dos, y PostgreSQL rechaza los dos —comprobado contra el motor el
+            # 30/11/2026: «syntax error at or near "("» y «at or near ")"»—,
+            # así que el lector leía algo que el motor no llega a ejecutar.
+            # ---------------------------------------------------------------
+            falta_coma = Path(carpeta) / "falta-coma.sql"
+            falta_coma.write_text(
+                cabecera
+                + "  ('auth', 'servicio de autenticación')\n"
+                + "  ('supabase_migrations', 'propio motor')\n)\nselect 1;\n",
+                encoding="utf-8")
+            base_local.ESTRUCTURA = falta_coma
+            try:
+                leida_f = base_local.esquemas_ajenos()
+                motivo_f = f"DEVOLVIÓ {len(leida_f)} esquemas: {', '.join(leida_f)}"
+                paro_f = False
+            except SystemExit as e:
+                motivo_f = str(e).replace("\n", " ")
+                paro_f = "falta la coma" in motivo_f
+            caso("N20 esquemas_ajenos() se detiene si falta la coma entre dos filas, que es "
+                 "un `VALUES` que PostgreSQL rechaza (el error vive entre dos líneas)",
+                 paro_f, motivo_f)
+
+            coma_sobra = Path(carpeta) / "coma-de-mas.sql"
+            coma_sobra.write_text(
+                cabecera
+                + "  ('auth', 'servicio de autenticación'),\n"
+                + "  ('supabase_migrations', 'propio motor'),\n)\nselect 1;\n",
+                encoding="utf-8")
+            base_local.ESTRUCTURA = coma_sobra
+            try:
+                leida_s = base_local.esquemas_ajenos()
+                motivo_s = f"DEVOLVIÓ {len(leida_s)} esquemas: {', '.join(leida_s)}"
+                paro_s = False
+            except SystemExit as e:
+                motivo_s = str(e).replace("\n", " ")
+                paro_s = "última fila acaba en coma" in motivo_s
+            caso("N21 esquemas_ajenos() se detiene si la última fila acaba en coma, que el "
+                 "motor también rechaza",
+                 paro_s, motivo_s)
+
+            # Control de N20 y N21: que el bloque BIEN puntuado siga leyéndose
+            # entero. Sin esto, un lector que rechazara todo pasaría los dos
+            # negativos de arriba y nadie lo notaría: es la familia del
+            # hallazgo 4, un caso que pasa por el motivo equivocado.
+            bien = Path(carpeta) / "separadores-correctos.sql"
+            bien.write_text(
+                cabecera
+                + "  ('auth', 'servicio de autenticación'),\n"
+                + "  ('storage', 'servicio de archivos'),\n"
+                + "  ('supabase_migrations', 'propio motor')\n)\nselect 1;\n",
+                encoding="utf-8")
+            base_local.ESTRUCTURA = bien
+            try:
+                leida_b = base_local.esquemas_ajenos()
+                ok_b = leida_b == ("auth", "storage", "supabase_migrations")
+                detalle_b = f"leyó {len(leida_b)}: {', '.join(leida_b)}"
+            except SystemExit as e:
+                ok_b, detalle_b = False, f"se detuvo: {e}"
+            caso("P9 control de N20 y N21: el bloque bien puntuado se lee entero, en orden "
+                 "y sin perder ninguna fila",
+                 ok_b, detalle_b)
+    finally:
+        base_local.ESTRUCTURA = estructura_original
+
     malos = resultados.count(False)
     print(f"prueba-scripts-base: {len(resultados) - malos} de {len(resultados)} casos dan lo esperado.")
     return 1 if malos else 0

@@ -148,7 +148,35 @@ por la que pasa cualquier «hoy» de una asignación, e `inicioComprometido` y `
 dos casos del cambio de hora del Vocabulario. **El instante actual y el margen entran como
 parámetros:** ninguna función mira el reloj del sistema, así que los bordes se prueban y una
 petición decide con un solo instante de principio a fin; el margen vive en `parametro` (HU-07.1) y
-quién lo lee es de HU-07.2. Pruebas: `tests/unit/aviso.test.ts`, 58 casos.
+quién lo lee lo decide HU-07.2, en `lib/no-reportado/regla.ts`. Pruebas:
+`tests/unit/aviso.test.ts`, 66 casos.
+
+*Ampliado en HU-07.2 (30/11/2026):* cuatro piezas de este módulo se
+exportan —`diaEnZona`, `diaBienEscrito`, `vigenciaEn` y `esDiaLaborable`— porque la regla de
+clasificación de `no-reportados` tiene las mismas condiciones de fecha y escribirlas dos veces
+sería tener la regla en dos sitios, que es justo lo que este requisito promete que no pasa.
+*Y una quinta, `diaParaCalculo`, se exporta desde la ronda 3 **solo para las pruebas**: ningún
+módulo de `lib/` ni de `app/` la importa, únicamente `tests/unit/aviso.test.ts` (comprobado el
+30/11/2026). Ensanchar la superficie pública para poder probar queda **dicho y no escondido**
+—hallazgo 8 —MEDIO— de la revisión interna del paso 7—, con su razón y su salida en la cabecera de
+`lib/aviso/regla.ts`.*
+`diaDeLaAsignacion` y `motivoDe` quedaron escritas sobre ellas. La regla del aviso sigue siendo la
+única que decide lo suyo: lo compartido son las primitivas de fecha, no las decisiones.
+
+**Y un cambio de comportamiento, deliberado y declarado (30/11/2026).** La ampliación **no** fue
+neutra, como decía la versión anterior de este párrafo. `partesEnZona` comprueba ahora el instante
+**antes** de formatearlo: un `Date` inválido se detiene con un error que **nombra el instante**,
+mientras antes llegaba a `Intl.DateTimeFormat`, caía en su `catch` y se informaba como «la zona no
+existe», culpando a una zona que sí existe. Se declara como cambio querido —un mensaje que acusa a
+la pieza equivocada manda a buscar el fallo donde no está— y su regresión vive en este módulo, en
+el caso **N28** de `tests/unit/aviso.test.ts`, visto fallar primero el 30/11/2026 con la guarda
+neutralizada: el mensaje que daba era exactamente «La zona horaria «America/Panama» no existe».
+
+*Corregido por el hallazgo 8 de la ronda 1 de Thibaut sobre el tramo 7.* La versión anterior decía
+«sin cambiar el comportamiento» y daba como prueba que «los 58 casos siguen en verde». Los 58
+siguieron en verde porque **ninguno** cubría esa entrada, así que ese verde no probaba
+equivalencia: un conjunto de casos solo prueba lo que toca. El único caso que la cubría, N21, había
+nacido en la suite de `no-reportados`, al otro lado de la frontera del módulo.
 
 De los dos casos del cambio de hora, **la hora que existe dos veces** se resolvía mal en las zonas
 adelantadas a UTC: se devolvía la segunda ocurrencia y no la primera, porque el desfase se tomaba
@@ -267,11 +295,92 @@ interna siguiente encontró la tercera **en esa misma frase**. Hoy las tres colu
 `date` y entregan la forma correcta, así que no hay vía de entrada; las guardas están porque el fallo
 era silencioso y en la dirección peligrosa.
 
+**Y SE COMPRUEBA EL CALENDARIO, no solo la forma** *(30/11/2026, hallazgo 2 —ALTO— de la ronda 1 de
+Thibaut sobre el tramo 7)*. Hasta esa fecha este requisito prometía rechazar una fecha **imposible**
+—y el párrafo de abajo lo daba por hecho— mientras el código solo miraba la **forma**: la expresión
+regular admite el día 31 en cualquier mes, así que `2026-02-31` pasaba. El efecto concreto que lo
+destapó estaba en `no-reportados`: el 1 de marzo, con `2026-02-28` y `2026-02-31` las dos son
+anteriores a hoy, y como la comparación es de texto el orden hace **ganar a la fecha que no existe**.
+No se acotó el contrato, se cumplió. **Y es además un cambio de comportamiento observable, que se
+declara aquí** *(corregido el 30/11/2026 por el hallazgo del calendario de la ronda 2 de Thibaut;
+esta frase decía «era una corrección, no un cambio de comportamiento»)*: con `2026-02-31`
+`diaBienEscrito` pasó de devolver esa misma cadena a **lanzar**, así que un llamador que antes
+seguía adelante ahora se detiene. **Que el comportamiento anterior incumpliera el contrato explica
+por qué el cambio es legítimo; no lo vuelve inobservable.** Son dos cosas distintas —la legitimidad
+del cambio y su observabilidad— y la versión anterior de esta frase usaba la primera para negar la
+segunda. El párrafo del radio, más abajo, ya lo decía bien: «ahora el cálculo se detiene también
+donde antes seguía con un dato falso». El cambio está fijado por los casos **N29**, **N30** y
+**N31**, y su legitimidad por el contrato que este mismo requisito ya prometía.
+
+La comprobación es **aritmética** —tabla de días por mes y regla bisiesta, con la de 400— y **no usa
+`Date`**: un `Date` es un instante, de modo que mete una zona que el dato no traía, y además
+**repara en silencio** (`Date.UTC(2026, 1, 31)` devuelve el 3 de marzo). Eso último obligó a cerrar
+una puerta lateral: `esDiaLaborable` llegaba a `diaDeLaSemana` **sin** pasar por la comprobación, y
+con `2026-02-31` no fallaba —respondía por el 3 de marzo—. Una respuesta equivocada es peor que un
+fallo, y una garantía que una función hermana se salta no es una garantía: hoy **las dos entradas
+que reciben una cadena y la calculan con `Date.UTC`** —`diaDeLaSemana` e `instanteDe`— pasan antes
+por la comprobación. *Son dos de **tres** usos de `Date.UTC`: el tercero, `comoSiFueraUTC`, toma su
+año de `Intl` y no recibe cadena, así que no hay puerta que cruzar; está declarado abajo y en la
+cabecera de `diaParaCalculo`. Esta frase decía «las dos entradas que usan `Date.UTC`» sin más, y
+contradecía al párrafo siguiente: hallazgo 4 —MEDIO— de la ronda 3 de Thibaut, 30/11/2026.* Casos
+**P28, N29, N30 y N31** de
+`tests/unit/aviso.test.ts` y **N22** de `tests/unit/no-reportado.test.ts`, los cuatro negativos
+vistos fallar primero contra el código sin la comprobación.
+
+**Y EL AÑO TIENE PISO, 0100** *(30/11/2026, sospecha de la ronda 2 de Thibaut, que él no pudo
+elevar a hallazgo porque `FECHA_VALIDA` no estaba en el diff; confirmada aquí contra el motor)*.
+Pasar por `diaBienEscrito` **no** eliminaba toda reparación, como el párrafo de arriba daba a
+entender: `FECHA_VALIDA` admite `\d{4}`, así que `0000-02-29` pasaba la forma **y el calendario**
+—el año 0 es bisiesto en el proléptico gregoriano y la aritmética lo dice bien—, y después
+`Date.UTC(0, 1, 29)` devolvía **`1900-03-01`**, porque JavaScript lee los años 0 a 99 como 1900 a
+1999 y 1900 no es bisiesto. Movía el año un milenio **y** reparaba el día: la misma familia de N31,
+por una puerta que la corrección de la ronda 1 no cerró. Medido con Node `v26.5.0` el 30/11/2026;
+el corte es exacto en 100 (`Date.UTC(100,0,1)` → `0100-01-01`), así que el piso **es el límite del
+motor y no una regla de dominio inventada**. *Y hay un tercer uso de `Date.UTC`, `comoSiFueraUTC`,
+que toma su año de `Intl` y no pasa por ninguna puerta: queda declarado en la cabecera de
+`diaParaCalculo` con su medición, por el hallazgo H4 de la revisión interna del paso 7.*
+
+**EL PISO VIVE EN `diaParaCalculo`, NO EN `diaBienEscrito`** *(30/11/2026, hallazgo 2 —ALTO— de la
+ronda 3 de Thibaut)*. La ronda 2 lo puso en `diaBienEscrito` con el argumento de que «un solo
+contrato para todos los llamadores vale más que un piso ajustado por función». Era un argumento
+sobre la forma del código, y el precio lo pagaba un requisito: de los nueve puntos de llamada,
+**siete solo comparan texto** y a esos un año bajo no les hace nada. El requisito **Parámetro
+vigente** de la spec de `no-reportados` manda usar el valor de la `vigente_desde` más reciente que
+no pase de hoy y **no excluye ningún año que la base pueda producir** — y `DATE '0099-12-31'` es
+válido en PostgreSQL 17.6, sin CHECK que acote el año (medido contra el motor el 30/11/2026). Una
+organización con ese parámetro se quedaba sin margen: lanzaba. **No es «cada función se defiende por
+su cuenta»**, que es el defecto que cerró el hallazgo 2 de la ronda 1: sigue habiendo UNA sola
+comprobación del piso, en un solo sitio, y las dos funciones que calculan entran por ella. Lo que se
+separó es **a quién se le exige qué**, que es lo que el requisito distingue. Casos **N32** —visto
+fallar con el piso quitado— y **P29** —visto fallar con el piso subido a 200— por la puerta del
+cálculo, y **P30** de `tests/unit/no-reportado.test.ts` —visto fallar con el piso devuelto a la
+puerta de texto— por la de texto.
+
+**Y EL AÑO TAMBIÉN TIENE TECHO: cuatro dígitos** *(30/11/2026, hallazgo 3 —ALTO— de la misma
+ronda)*. Al poner el piso se miró el borde de abajo y nadie preguntó por el de arriba, teniendo el
+`\d{4}` delante. El tipo `date` llega mucho más alto que 9999 —`DATE '10000-01-01'` y
+`DATE '32767-12-31'` son válidos y se serializan con cinco dígitos, medido contra PostgreSQL 17.6 el
+30/11/2026—, y **hasta D-122 ningún CHECK lo impedía**: hoy sí lo impide, de modo que el rechazo del
+código es defensa en profundidad y no el rechazo de un dato traíble *(ver la fila de D-122 en la
+tabla de decisiones)*. Y es **peor** que el borde de abajo por una razón que el
+hallazgo no nombra y sí mide el caso: **el orden textual se rompe**. `'10000-01-01' < '2026-01-01'`
+es `true`, cuando el año 10000 es posterior; así que ampliar la forma a cinco dígitos daría una
+respuesta **equivocada en silencio** en las siete comparaciones de texto, que es justo el defecto
+que este módulo existe para evitar. Se rechaza, y **con mensaje propio**: antes caía en el error
+genérico de forma, que le dice a quien lo lea que su dato está mal escrito cuando lo que pasa es que
+no cabe en cuatro dígitos. Caso **N33**, con `9999-12-31` como control del borde que sí vale.
+
+*Los dos bordes son un cambio de comportamiento observable, igual que el del calendario: con
+`0000-02-29` la función pasó de devolver esa cadena a lanzar, y con `10000-01-01` cambió el mensaje
+con que lanza.*
+
 **Radio del fallo, declarado:** una sola asignación con una fecha imposible **detiene el cálculo de
 todas**, y el consultor pierde el botón que tenía. Se acepta así porque es un dato que la base no
 puede producir y porque seguir adelante sería decidir con un dato que no entendemos. Por lo mismo un
 `fin` sin valor —una consulta que no pidió la columna— se rechaza en vez de leerse como «sin fecha de
-fin».
+fin». *El radio sigue siendo el riesgo aceptado **D-110**, y la corrección del calendario no lo
+estrecha: lo que cambia es que ahora el cálculo se detiene también donde antes seguía con un dato
+falso.*
 
 Así cada motivo es el más informativo de los que aplican. Medido el 28/11/2026, con horario de 08:00
 a 17:00 y días laborables de lunes a viernes:
@@ -306,10 +415,11 @@ Casos: **N16b** (las tres mitades, dentro de una asignación), **N17** y **N17b*
 asignaciones), **P24** (la última fila de la tabla de arriba, con sus parámetros) y **P25** (el
 desempate para los dos motivos de vigencia).
 
-**Para los tickets v5:** la ficha de HU-06.2 en los tickets v4 dice «los cinco motivos» y esta
-especificación fija **seis** (el sexto es «no tiene ninguna asignación», que viene del recorte, con
-HU-02.3 diferido). La spec es la que rige (CLAUDE.md, sección 3); la ficha se corrige en la
-versión 5.
+**Corregido en los tickets v5 (30/11/2026).** La ficha de HU-06.2 en los tickets v4 decía «los
+cinco motivos» y esta especificación fija **seis** (el sexto es «no tiene ninguna asignación», que
+viene del recorte, con HU-02.3 diferido). La spec es la que rige (CLAUDE.md, sección 3), y la ficha
+ya dice seis en `../../docs/trazabilidad/05-Tickets/Tickets-MVP-Controlador-de-Tiempo-20261130-v5.md`.
+Los seis y su orden están además en la especificación de `no-reportados` desde D-115.
 
 #### Scenario: ya avisó
 - **DADO** un consultor con una asignación **vigente hoy** y su aviso de hoy
@@ -628,6 +738,6 @@ no tiene tope propio: la observación de H-4 la incluye, y no garantiza las dem�
 | «La primera asignación del día» con clientes en días distintos (E-7) | D-58 | La regla de arriba da siempre el mismo resultado; los datos de arranque tienen todos los clientes en la misma zona |
 | Los datos de arranque no prueban lo que pasa cerca de la medianoche con zonas distintas | D-48, D-58 | Los escenarios de esta especificación que nombran zonas se prueban con reloj controlado en pruebas unitarias |
 | Con el cambio de hora, un horario que cae entero en la hora que no existe (por ejemplo, de 02:30 a 02:45 en un salto de 02:00 a 03:00) queda con inicio y fin en el mismo instante. Tampoco hay escenarios para la hora que se repite ni para un fin que no existe | D-85 | Panamá, Lima y Bogotá no tienen horario de verano (comprobado el 19/11/2026), y los clientes de los datos de arranque están en una sola zona |
-| **La conversión de hora de pared a instante no tiene barrera: solo la convención de que vive en un sitio.** `instanteDe` es privada y hoy nadie fuera de este módulo convierte, pero nada lo impide: un ticket futuro puede escribir su propia conversión y volver a tener los tres defectos que esta regla ya tuvo (la segunda ocurrencia en vez de la primera, la ventana de sondeo corta en zonas a UTC+12, y clasificar con dos instantes distintos). La Dirección propuso rediseñar el modelo de husos —cálculo en GMT, huso del cliente solo para presentación— y **se decidió no hacerlo en esta entrega** | D-106 (28/11/2026) | Que la regla sea **el único lugar del código** que decide día, inicio, fin y clasificación, que `instanteDe` no se exporte, y qué cubren exactamente las 58 pruebas unitarias, dicho sin generalizar: **la hora repetida** en zonas de desfase negativo (Santiago, P6), positivo (Madrid, P6b) y ≥ +12 (Auckland, P6c), y **la hora que no existe solo en Madrid** (P5) — de las dos caras del cambio de hora, solo Madrid tiene las dos, y no hay ningún caso de hora inexistente en desfase negativo ni en ≥ +12. El código sí está bien en las dos caras (barrido de 10.200 casos en 16 zonas, 0 diferencias), pero ese barrido **no está en el repositorio ni en la integración continua**: es lo que esta misma fila pone como característica futura, así que la mitigación no puede apoyarse en él. Decía «las dos caras … en Santiago, Madrid y Auckland», que era falso para dos de las tres zonas (revisión interna del paso 7, 28/11/2026). Para versiones futuras (D-48): un tipo que no se pueda construir fuera de la regla, y un barrido por fuerza bruta contra el motor de zonas en la integración continua, no un caso por zona. **Por qué el huso del cliente no puede salir del cálculo:** «las 08:00 de cada día laborable» es una hora de pared, no un instante, y un cliente con horario de verano no tiene un único instante GMT que la represente todo el año; además una jornada local cruza dos días GMT en las zonas lejanas, y «un aviso por día» se cuenta por el día del cliente |
+| **La conversión de hora de pared a instante no tiene barrera: solo la convención de que vive en un sitio.** `instanteDe` es privada y hoy nadie fuera de este módulo convierte, pero nada lo impide: un ticket futuro puede escribir su propia conversión y volver a tener los tres defectos que esta regla ya tuvo (la segunda ocurrencia en vez de la primera, la ventana de sondeo corta en zonas a UTC+12, y clasificar con dos instantes distintos). La Dirección propuso rediseñar el modelo de husos —cálculo en GMT, huso del cliente solo para presentación— y **se decidió no hacerlo en esta entrega** | D-106 (28/11/2026) | Que la regla sea **el único lugar del código** que decide día, inicio, fin y clasificación, que `instanteDe` no se exporte, y qué cubren exactamente las **66** pruebas unitarias de `tests/unit/aviso.test.ts`, dicho sin generalizar *(decía 58, que era el tamaño de la suite dos rondas atrás; la cifra vieja estaba precisamente en la celda que declara qué cobertura existe — hallazgo 5 —MEDIO— de la ronda 3 de Thibaut, 30/11/2026)*: **la hora repetida** en zonas de desfase negativo (Santiago, P6), positivo (Madrid, P6b) y ≥ +12 (Auckland, P6c), y **la hora que no existe solo en Madrid** (P5) — de las dos caras del cambio de hora, solo Madrid tiene las dos, y no hay ningún caso de hora inexistente en desfase negativo ni en ≥ +12. El código sí está bien en las dos caras (barrido de 10.200 casos en 16 zonas, 0 diferencias), pero ese barrido **no está en el repositorio ni en la integración continua**: es lo que esta misma fila pone como característica futura, así que la mitigación no puede apoyarse en él. Decía «las dos caras … en Santiago, Madrid y Auckland», que era falso para dos de las tres zonas (revisión interna del paso 7, 28/11/2026). Para versiones futuras (D-48): un tipo que no se pueda construir fuera de la regla, y un barrido por fuerza bruta contra el motor de zonas en la integración continua, no un caso por zona. **Por qué el huso del cliente no puede salir del cálculo:** «las 08:00 de cada día laborable» es una hora de pared, no un instante, y un cliente con horario de verano no tiene un único instante GMT que la represente todo el año; además una jornada local cruza dos días GMT en las zonas lejanas, y «un aviso por día» se cuenta por el día del cliente |
 | ~~**Cuando una MISMA asignación tiene el aviso de hoy Y ADEMÁS quedó fuera de vigencia** se muestra «la asignación ya terminó», no «ya avisó», que es lo que el orden decidido diría. Es el único par en que los dos tramos discrepan~~ | ~~**Riesgo aceptado** (28/11/2026)~~ → **RETIRADO: ya no es un riesgo** (D-107, 28/11/2026) | **No había riesgo que aceptar: había un párrafo sin terminar de escribir.** Esta fila nació de leer el orden de «Motivo cuando no hay botón» como si una asignación aportara al orden todas las condiciones que cumple. Con D-107 el requisito dice lo que siempre hizo el código —cada asignación da **un solo motivo**, el suyo, y el orden elige entre los motivos dados—, así que una asignación fuera de su vigencia no «tiene» aviso de hoy que competir: **no queda ningún par discrepante, ni este ni ninguno.** *Historia, que se conserva porque explica dos días de trabajo: el 28/11 el límite nombraba este par; la segunda revisión interna encontró otro que se alcanzaba cada fin de semana; se alineó el orden, lo que creó un problema diario; los dos tramos lo quitaron y esta fila quedó con el par que se creía inalcanzable; y la tercera revisión interna midió que los pares eran **seis, cuatro alcanzables**, lo que destapó que el defecto no estaba en el código sino en el requisito. La mitigación que esta fila declaraba («solo escriben los datos de arranque») era además falsa: no hay datos de arranque todavía.* El caso **N16b**, mitad (b), se conserva y ahora fija el diseño, no un límite |
-| **El radio del fallo de una fecha imposible es TODA la pantalla, no la asignación que la trae.** Las tres fechas que se comparan como texto —el inicio, el fin y la fecha del aviso— se comprueban antes de compararlas, y si una no tiene la forma AAAA-MM-DD el cálculo **se detiene**: `cualToca` no devuelve nada y el consultor no ve ni su botón ni un motivo, sino un error. Una sola asignación mal escrita deja sin pantalla a quien tenga otras diez bien escritas | **D-110** (28/11/2026) — **riesgo aceptado y cerrado para esta entrega.** La aceptación tiene límite declarado: vale para este entregable, **no para un producto final**, donde la Dirección no admite cálculos de calendario con riesgo y exige funciones deterministas, con el motor de base de datos si la exactitud lo pide (principio del 28/11/2026; entra al PRD v9 por D-99) | Las tres fechas vienen de columnas `date` de la base, que no admite una fecha imposible: para llegar aquí hay que entrar por otra vía. El radio está declarado en el comentario de `diaBienEscrito`, y lo fijan los casos **N23**, **N24**, **N25**, **N26** y **P27** de `tests/unit/aviso.test.ts` —P27 fija además que el fin sin valor **no** pasa por esa comprobación—. Y el **relleno de ceros es obligatorio, no convención**: el orden de texto solo es cronológico con los ceros puestos —`"2026-11-25" > "2026-9-30"` es **falso**, porque `'1' < '9'`— así que `FECHA_VALIDA` exige `0#` en mes y día, y lo fijan **N23** (un fin sin relleno no pasa por activo) con **P23** como control. **Holgura conocida, hoy sin consecuencia alcanzable:** esa comprobación es de **forma**, no de **calendario**, así que acepta un `2026-02-30`; no hace daño porque al inicio y al fin solo se les compara el orden —y ahí ordena bien— y el día de la semana se calcula únicamente sobre `hoy`, que lo construye el propio módulo desde `Intl` y siempre es un día real. Para versiones futuras (D-48), la salida de fondo es **una sola**: un tipo de fecha que no se pueda construir con un valor imposible —`Temporal.PlainDate`, que comprueba el calendario y no la forma, con `compare` para el orden y `until` para la diferencia—, parseado en la frontera donde se leen los datos, de modo que la regla no vea texto nunca; es la misma pieza que pide la fila de arriba para las horas. Hoy no se puede: **Node `v26.5.0` no trae `Temporal`** (`typeof Temporal === "undefined"`, comprobado contra el motor el 28/11/2026), así que exigiría un *polyfill* en servidor y navegador; **el límite se vuelve a leer cuando cambie la versión de Node, no por fecha** (paso 8 del control G6). Aislar el fallo por asignación se consideró y se descartó en D-110 |
+| **El radio del fallo de una fecha imposible es TODA la pantalla, no la asignación que la trae.** Las tres fechas que se comparan como texto —el inicio, el fin y la fecha del aviso— se comprueban antes de compararlas, y si una no tiene la forma AAAA-MM-DD el cálculo **se detiene**: `cualToca` no devuelve nada y el consultor no ve ni su botón ni un motivo, sino un error. Una sola asignación mal escrita deja sin pantalla a quien tenga otras diez bien escritas | **D-110** (28/11/2026) — **riesgo aceptado y cerrado para esta entrega.** La aceptación tiene límite declarado: vale para este entregable, **no para un producto final**, donde la Dirección no admite cálculos de calendario con riesgo y exige funciones deterministas, con el motor de base de datos si la exactitud lo pide (principio del 28/11/2026; entra al PRD v9 por D-99) | Las fechas vienen de columnas `date` de la base, que no admite una fecha **imposible**: para traer un 31 de febrero hay que entrar por otra vía. *Lo que sí admitía era un **año fuera de los cuatro dígitos**, y por ahí este radio se alcanzaba con un dato traíble: `DATE '10000-01-01'` es válido, pasa `isfinite` y hasta el 30/11/2026 ningún CHECK acotaba el año. **Cerrado por D-122** (30/11/2026): un CHECK de rango `0001-01-01..9999-12-31` en las cinco columnas `date` del esquema, así que ese dato ya no se puede traer y el rechazo del código quedó como defensa en profundidad. **Y por el PISO del año este radio ya NO se alcanza**, que es lo que corrige el hallazgo 2 —ALTO— de la ronda 3 y lo que esta celda afirmaba al revés: el piso de 0100 dejó de estar en la puerta común y vive en `diaParaCalculo`, la de las dos funciones que calculan con `Date.UTC`, así que las **tres comparaciones de texto de esta fila** ya no lo exigen —un año 0099 las atraviesa, y D-122 lo mantiene producible a propósito por el requisito «Parámetro vigente»—. El radio que esta decisión sigue aceptando es el de una fecha **imposible** y el de un año bajo **en las dos funciones que calculan**, no en las que comparan texto.* El radio está declarado en el comentario de `diaBienEscrito`, y lo fijan los casos **N23**, **N24**, **N25**, **N26** y **P27** de `tests/unit/aviso.test.ts` —P27 fija además que el fin sin valor **no** pasa por esa comprobación—. Y el **relleno de ceros es obligatorio, no convención**: el orden de texto solo es cronológico con los ceros puestos —`"2026-11-25" > "2026-9-30"` es **falso**, porque `'1' < '9'`— así que `FECHA_VALIDA` exige `0#` en mes y día, y lo fijan **N23** (un fin sin relleno no pasa por activo) con **P23** como control. **La «holgura conocida» que esta fila declaraba está CERRADA, y su razón era falsa** *(30/11/2026, hallazgo 2 —ALTO— de la ronda 1 de Thibaut sobre el tramo 7)*. Aquí decía que la comprobación era de **forma** y no de **calendario** —cierto entonces— y que no hacía daño «porque al inicio y al fin solo se les compara el orden, y el día de la semana se calcula únicamente sobre `hoy`, que lo construye el propio módulo desde `Intl` y siempre es un día real». **Las dos mitades de esa razón eran falsas:** `esDiaLaborable` recibe el día **de quien la llama**, no `hoy`, y `no-reportados` la llama con el día de la asignación; y la comparación de texto, con `2026-02-28` y `2026-02-31` el 1 de marzo, hace **ganar a la fecha que no existe**. Hoy el calendario se comprueba con aritmética —días por mes y regla bisiesta, sin `Date`, que repara en silencio— y las dos entradas que usan `Date.UTC` pasan antes por **`diaParaCalculo`** —que es `diaBienEscrito` más el piso del año, y lo era ya cuando esta frase se escribió nombrando solo la primera (hallazgo 2 —ALTO— de la ronda 3)—: casos **P28, N29, N30 y N31** aquí y **N22** en `tests/unit/no-reportado.test.ts`. *Lo que esta fila sigue aceptando es solo el **radio**, que es lo que D-110 decidió; la holgura del calendario no era parte de esa decisión, era un hueco con una justificación equivocada.* Para versiones futuras (D-48), la salida de fondo es **una sola**: un tipo de fecha que no se pueda construir con un valor imposible —`Temporal.PlainDate`, que comprueba el calendario y no la forma, con `compare` para el orden y `until` para la diferencia—, parseado en la frontera donde se leen los datos, de modo que la regla no vea texto nunca; es la misma pieza que pide la fila de arriba para las horas. Hoy no se puede: **Node `v26.5.0` no trae `Temporal`** (`typeof Temporal === "undefined"`, comprobado contra el motor el 28/11/2026), así que exigiría un *polyfill* en servidor y navegador; **el límite se vuelve a leer cuando cambie la versión de Node, no por fecha** (paso 8 del control G6). Aislar el fallo por asignación se consideró y se descartó en D-110 |
