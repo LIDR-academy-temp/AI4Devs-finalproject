@@ -16,7 +16,12 @@ import { PANTALLAS, cuentaConRepositorio } from './pantallas'
  * Lo que cambia entre ejecuciones va tapado: el email de la cuenta, que es
  * único, las fechas relativas («hace 1 día»), que calcula el servidor con la
  * hora actual, y las fechas de hoy (cuándo se guardó, se leyó y se analizó).
- * El indicador de desarrollo de Next no sale: el E2E corre `next dev`.
+ * Esas fechas van en `<time data-variable>`, con un ancho fijo durante la
+ * captura: su largo cambia con el tiempo y no debe mover nada. El indicador de desarrollo de
+ * Next no sale: el E2E corre `next dev`.
+ *
+ * Antes de cada captura se comprueba que la pantalla es la que dice, con sus
+ * datos (`pantallas.ts`).
  *
  * A 375 px, la barra de navegación fija sale a la altura de la pantalla en
  * la captura de página entera, no al final: es como Playwright compone
@@ -29,13 +34,11 @@ const TAMANOS = [
 
 test.skip(process.platform !== 'linux', 'las líneas base son las de Linux en CI')
 
-const hoy = () =>
-  new Date().toLocaleDateString('es', { year: 'numeric', month: 'short', day: 'numeric' })
-
+// Solo el `<time data-variable>` que cambia, no su párrafo: lo demás de la
+// línea se sigue comparando, y `visual.css` le da un ancho fijo.
 const cambiante = (page: Page) => [
-  page.getByTitle(/@example\.com$/),
-  page.getByText(/hace \d+ (día|días|mes|meses|año|años)/),
-  page.getByText(hoy()),
+  page.getByTitle(/@example.com$/),
+  page.locator('time[data-variable]'),
 ]
 
 for (const esquema of ['light', 'dark'] as const) {
@@ -53,6 +56,7 @@ for (const esquema of ['light', 'dark'] as const) {
 
       for (const pantalla of PANTALLAS.filter((p) => !p.conSesion)) {
         await page.goto(pantalla.ruta())
+        await pantalla.cargada(page)
         await captura(pantalla.nombre)
       }
 
@@ -60,6 +64,7 @@ for (const esquema of ['light', 'dark'] as const) {
       for (const pantalla of PANTALLAS.filter((p) => p.conSesion)) {
         await page.goto(pantalla.ruta(id))
         await page.waitForLoadState('networkidle')
+        await pantalla.cargada(page)
         await captura(pantalla.nombre)
       }
     })

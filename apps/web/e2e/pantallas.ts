@@ -5,12 +5,48 @@ import { expect, type Page } from '@playwright/test'
  * biblioteca), detalle y búsqueda. La cuenta y el repositorio se crean por la
  * API, que comparte cookies con la página, para que la prueba mire la
  * pantalla y no el camino hasta ella (ese ya lo recorre `flujo.e2e.ts`).
+ *
+ * Cada pantalla dice cómo se reconoce cargada, con sus datos. Sin eso, una
+ * sesión que no llega, o una búsqueda que falla, dejaría a axe y a la
+ * captura mirando el acceso o un aviso de error, en verde.
  */
 export const PANTALLAS = [
-  { nombre: 'login', ruta: () => '/login', conSesion: false },
-  { nombre: 'inicio', ruta: () => '/library', conSesion: true },
-  { nombre: 'detalle', ruta: (id: string) => `/repositories/${id}`, conSesion: true },
-  { nombre: 'busqueda', ruta: () => '/search?q=vectores%20en%20postgres', conSesion: true },
+  {
+    nombre: 'login',
+    ruta: () => '/login',
+    conSesion: false,
+    cargada: async (page: Page) => {
+      await expect(page.getByRole('heading', { level: 1, name: 'Entrar' })).toBeVisible()
+    },
+  },
+  {
+    nombre: 'inicio',
+    ruta: () => '/library',
+    conSesion: true,
+    cargada: async (page: Page) => {
+      await expect(page).toHaveURL(/\/library$/)
+      await expect(page.getByRole('heading', { level: 1, name: 'Tu biblioteca' })).toBeVisible()
+      await expect(page.getByTestId('repository-card')).toContainText('pgvector / pgvector')
+    },
+  },
+  {
+    nombre: 'detalle',
+    ruta: (id: string) => `/repositories/${id}`,
+    conSesion: true,
+    cargada: async (page: Page) => {
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('pgvector / pgvector')
+      await expect(page.getByTestId('readme')).toContainText('pgvector')
+    },
+  },
+  {
+    nombre: 'busqueda',
+    ruta: () => '/search?q=vectores%20en%20postgres',
+    conSesion: true,
+    cargada: async (page: Page) => {
+      await expect(page).toHaveURL(/\/search\?q=/)
+      await expect(page.getByTestId('search-result').first()).toContainText('pgvector / pgvector')
+    },
+  },
 ] as const
 
 let contador = 0
@@ -19,8 +55,13 @@ let contador = 0
 export async function cuentaConRepositorio(page: Page, prefijo: string): Promise<{ id: string }> {
   contador += 1
   const email = `${prefijo}-${Date.now()}-${contador}@example.com`
+  // Cada cuenta llega desde su propia dirección (TEST-NET-2, con
+  // TRUST_PROXY=true en las pruebas). Si no, todas comparten la clave
+  // `sin-proxy` del límite de altas, y la siguiente alta del flujo principal
+  // recibía un 429.
   const alta = await page.request.post('/api/v1/auth/register', {
     data: { email, password: 'secreto123', passwordConfirmation: 'secreto123' },
+    headers: { 'cf-connecting-ip': `198.51.100.${contador % 250}` },
   })
   expect(alta.status()).toBe(201)
   const guardado = await page.request.post('/api/v1/repositories', {

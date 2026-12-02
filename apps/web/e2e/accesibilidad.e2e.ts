@@ -28,6 +28,7 @@ for (const esquema of ['light', 'dark'] as const) {
 
     for (const pantalla of PANTALLAS.filter((p) => !p.conSesion)) {
       await page.goto(pantalla.ruta())
+      await pantalla.cargada(page)
       await revisar(pantalla.nombre)
     }
 
@@ -35,6 +36,7 @@ for (const esquema of ['light', 'dark'] as const) {
     for (const pantalla of PANTALLAS.filter((p) => p.conSesion)) {
       await page.goto(pantalla.ruta(id))
       await page.waitForLoadState('networkidle')
+      await pantalla.cargada(page)
       await revisar(pantalla.nombre)
     }
 

@@ -1,5 +1,18 @@
-/* Solo durante las capturas de `visual.e2e.ts`: el indicador de desarrollo
-   de Next no es parte de la pantalla. */
+/* Solo durante las capturas de `visual.e2e.ts`. */
+
+/* El indicador de desarrollo de Next no es parte de la pantalla. */
 nextjs-portal {
   display: none !important;
+}
+
+/* Las fechas variables cambian de largo con el tiempo («hace 2 meses», «hace
+   1 año», «1 dic» o «15 dic»). Con un ancho fijo, su largo no mueve nada más
+   y su máscara tapa siempre lo mismo. Las de GitHub, que son fijas, no se
+   tocan. */
+time[data-variable] {
+  display: inline-block;
+  width: 13ch;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
