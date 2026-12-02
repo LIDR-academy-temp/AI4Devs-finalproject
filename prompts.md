@@ -5,7 +5,7 @@ Puedes añadir adicionalmente la conversación completa como link o archivo adju
 >
 > **Regla del proyecto:** el agente propone, la Dirección decide. Cada decisión registrada lleva su fundamento; las superadas se tachan, no se borran.
 >
-> **Actualización del jueves 19/11/2026.** Las secciones 1 a 7 son las de la entrega 1 y citan las decisiones de entonces (D-1 a D-17). Desde noviembre el trabajo se registra en la sección 8, pieza por pieza. **Todo lo que este archivo cita se puede comprobar en el repositorio:** el registro de decisiones (hoy D-1 a D-117) está en `docs/trazabilidad/01-Discovery/discovery-controlador-tiempo.md`, y cada paso del método —PRD, backlog, tickets, especificación— está en `docs/trazabilidad/` con sus revisiones. Las revisiones adversariales las hace un modelo de otro proveedor, distinto del que redacta; el modelo exacto de cada una está en su cabecera.
+> **Actualización del jueves 19/11/2026.** Las secciones 1 a 7 son las de la entrega 1 y citan las decisiones de entonces (D-1 a D-17). Desde noviembre el trabajo se registra en la sección 8, pieza por pieza. **Todo lo que este archivo cita se puede comprobar en el repositorio:** el registro de decisiones (hoy D-1 a D-142) está en `docs/trazabilidad/01-Discovery/discovery-controlador-tiempo.md`, y cada paso del método —PRD, backlog, tickets, especificación— está en `docs/trazabilidad/` con sus revisiones. Las revisiones adversariales las hace un modelo de otro proveedor, distinto del que redacta; el modelo exacto de cada una está en su cabecera.
 
 ## Índice
 
@@ -230,7 +230,7 @@ con mensaje propio, nunca el del motor, y cierra con una validación 1 a 1 de so
 
 ### 8. Construcción, ticket por ticket
 
-Desde aquí el prompt de cada pieza es su ticket: el agente recibe el ticket, las reglas de `CLAUDE.md` y la especificación de la capacidad. Se anota lo que el agente decidió por su cuenta y lo que ajustó la Dirección. El texto de cada ticket se cita tal como está en `docs/trazabilidad/05-Tickets/Tickets-MVP-Controlador-de-Tiempo-20261130-v5.md`.
+Desde aquí el prompt de cada pieza es su ticket: el agente recibe el ticket, las reglas de `CLAUDE.md` y la especificación de la capacidad. Se anota lo que el agente decidió por su cuenta y lo que ajustó la Dirección. El texto de cada ticket se cita tal como está en la versión de los tickets vigente cuando se construyó la pieza: hasta el tramo 7, `docs/trazabilidad/05-Tickets/Tickets-MVP-Controlador-de-Tiempo-20261130-v5.md`; desde el tramo 8, la `…-20261130-v6.md`, que parte `H-5` en dos (D-119) y mete D-118 en HU-06.3.
 
 **HU-01.6 · Qué admite el servicio de autenticación (18/11/2026)**
 
@@ -568,6 +568,202 @@ Modelo/Dominio. CA 1, 2, 3, 4, 9, 13. Depende de HU-07.1 y HU-06.2.
 *Lo que el paso 2 de G6 destapó:* `tests/base/prueba-no-reportado.py` atribuía el límite de 24 horas a HU-07.2. Es del requisito «Correo agrupado al supervisor» (HU-07.4); HU-07.2 no tiene nada de 24 horas. Error anterior, corregido citando el **requisito** y no el ticket inferido.
 
 *Lo que no pasó por la revisión adversarial:* nada del tramo 7, por D-74 — la ronda se gasta al cerrar el tramo, y se gasta sobre este pull request.
+
+**`H-5` · La red de pruebas del tramo 5 (01/12/2026)**
+
+```text
+Ticket H-5: La parte de la deuda del tramo 5 que es red de pruebas: el hallazgo 5 —la prueba de
+concurrencia, donde bloqueadas() cuenta los candados de todo el clúster— y el candidato 8 —la
+limpieza de tests/integration/sesion.test.ts, que es una sola sentencia.
+```
+
+*Qué cierra:* las dos mitades de la red con la que se van a probar los tramos 8 y 9. Mientras un contador mida el clúster entero y una limpieza falle a mitad, un rojo de esos tramos no dice si es del código o de la prueba.
+
+*Lo primero que hizo el agente fue reproducir el rojo, no leerlo de la ficha.* La ficha lo había medido el 28/11; se volvió a medir el 01/12 lanzando una espera de candado **ajena** —dos sesiones peleando por un candado de aviso— y la prueba cayó a **2 de 3 con P1 en rojo**, igual que decía. Con la corrección puesta, **3 de 3 bajo la misma condición**. Esa pareja de medidas es la que prueba la corrección; el verde a secas no probaba nada, porque la prueba ya daba verde en un clúster tranquilo.
+
+*Decisiones del agente, tres:* **(1)** la espera se mide solo sobre los `pid` de las dos sesiones de la prueba, que cada una dice al abrirse; **(2)** se quita la espera fija y se espera a un **estado definido** —pasó el candado o lo está esperando—, leyendo una marca que la sesión emite, así que un `psql` lento ya no se confunde con un candado tomado y, si no se llega a ninguno de los dos estados, el caso se pone rojo diciendo eso; **(3)** el bloqueo cruzado se afirma por su **código `40P01`** y no por la palabra «deadlock», que depende de `lc_messages` — para eso las sesiones se abren con `\set VERBOSITY verbose`.
+
+*Lo que la corrección compró además:* **P2 recupera su medición.** La cabecera de la prueba y la especificación decían, desde el tramo 5, que la exclusividad entre los dos disparadores se apoyaba «en la matriz de compatibilidad del motor, no en nuestra prueba», y que P2 **no observaba** que la segunda sesión esperara. Con el contador filtrado ya puede: P2 lo afirma. Son **tres redacciones de la misma frase** —primero juntaba dos cosas incompatibles, luego afirmaba de más, luego declaraba el límite— y solo la tercera tiene su medición detrás.
+
+*Validado contra mutantes, que es lo que distingue una afirmación de un adorno:* con `for key share`, que no excluye nada, **P2 se pone rojo**; con `for update`, **P1**. Medido el 01/12 sobre una organización que ya existía, tomando solo candados en transacciones deshechas: la comprobación no escribió nada.
+
+*Y una afirmación que el agente NO hizo, a propósito* (control **F4**): cuál de las dos sesiones aborta el motor en N1. El motor elige y no está documentado que elija siempre la misma, así que afirmarlo sería hacer depender la prueba de algo que no está garantizado. N1 afirma que la primera esperó y que el bloqueo cruzado ocurrió.
+
+*Del cuarto defecto —la limpieza condicional— se corrigió la parte que es una palabra* (las dos sesiones hacen `rollback`, no `commit`) y el resto quedó **declarado**: la organización sobre la que pelean tiene que confirmarse, porque si no las dos sesiones no la verían, así que el borrado del `finally` es la única vía; lo que lo cubre es que pasa por `limpiar()`, que no se calla, y por `limpieza_incompleta()`, que pone la prueba en rojo al cerrar.
+
+*El candidato 8, con su mecanismo medido sin escribir nada:* los tres borrados iban en **una** llamada a `psql()`, que corre con `ON_ERROR_STOP=1`. Comprobado con `select 1/0;` seguido de otra sentencia: la segunda **no corre** (código 3), y sola sí corre. Ahora cada borrado es su propia llamada con su propio informe.
+
+*Lo que no entró, y se dice:* la suite hermana `tests/integration/separacion.test.ts` tiene el **mismo** defecto, cuatro borrados encadenados en una llamada. El candidato 8 nombra solo `tests/integration/sesion.test.ts` y el paso 4 del control G6 manda corrección mínima, así que queda anotado como candidato para la Dirección. Su fallo no es silencioso: el bloque 3 de esa suite comprueba el estado y lanza.
+
+**HU-06.3 · El ajuste D-118: el rol se exige además del vínculo (01/12/2026)**
+
+```text
+Ticket HU-06.3 (la parte de D-118): recrea asignacion_por_rol y public.puedo_ver_asignacion(uuid)
+exigiendo el ROL además del vínculo (D-118), con un caso permitido y uno rechazado por cada lado y
+su comprobación de control; la migración de HU-02.4 ya está unida, así que va en una migración
+nueva.
+```
+
+*El agujero, medido y no supuesto:* el candado de HU-02.1 solo impide quitar el rol **mientras** la asignación no ha terminado. Al terminar, el rol se puede quitar y el vínculo histórico queda en la fila, así que quien quedara solo con rol consultor seguía viendo las asignaciones que supervisó y sus avisos, contra D-62. Misma forma que la ronda 1 del tramo 6 cazó en `no_reportado_por_rol`.
+
+*Orden de trabajo, por la sección 4 del `CLAUDE.md`:* primero los cuatro casos, en su propio commit, y después el código. Con el cuerpo anterior de la función la batería da **76 de 78** y los dos rojos son N31 y N32 —por la mitad del aviso; la mitad de la asignación la cubre la regla—. Con la corrección, **78 de 78**.
+
+*Decisiones del agente, y cada una tiene su por qué:* **(1)** los **post-chequeos de la migración no se conforman con que el objeto exista**, porque el de antes también existía: comprueban que la definición pide los dos roles del vínculo, y se midió que discriminan —con la definición vieja los dos dan `false`—. **(2)** La validación 1 a 1 son 12 filas, y las dos que más valen son las de «**la forma vieja ya no está**»: una fila que solo dijera «exige el rol consultor» pasaría también con una condición que exigiera el rol **y además** conservara la rama antigua, que vuelve a abrir el agujero entero. Medido que la validación se pone roja: con el cuerpo viejo, tres filas dicen FALLA y las otras siguen en OK, que es el radio correcto. **(3)** `aviso_inicio_por_rol` **no se recrea**: cuelga de la función, así que el endurecimiento le llega sin tocarla — y eso no se deja implícito, lo comprueban N31, N32 y una fila de la validación.
+
+*Una decisión que el agente tomó y luego revirtió, y se registra porque la lección es del método:* la validación de HU-02.1 fijaba el **texto completo** de esa regla y pasó a FALLA al cambiarla. El primer arreglo fue estrechar esa fila a propiedades. Correr las pruebas mostró el costo: el caso **N16** de `prueba-validacion-usuario-rol.py` es un **desvío** que afloja esa regla para que deje ver las de los compañeros, y lo que lo caza es justo la comparación del texto — estrecharla **movía esa cobertura a otro fichero**. Se revirtió y se mantuvo el texto completo, con el texto nuevo. **Mover cobertura es peor que duplicar una expectativa**, y la diferencia solo se vio corriendo la batería, no razonando.
+
+*Y el «esperado» de esa fila no se copió de la salida de lo que se valida,* que es la trampa evidente: el motor reescribe lo que se le da —paréntesis en cada comparación— y cualifica las funciones con su esquema porque la validación corre con `search_path = pg_catalog`. Las dos reglas de reescritura se comprobaron creando una política de la **misma forma** sobre una tabla de ensayo **aparte**, en una transacción deshecha.
+
+*Lo que no se tocó, y se dice:* `public.supervisa_a(uuid)` y `public.puedo_ver_cliente(uuid)` siguen autorizando por el vínculo sin pedir rol, con la misma forma. D-118 nombra dos objetos y se corrigieron esos dos; ampliarlo sería decidir por la Dirección en vez de preguntarle. El detalle de N31 y N32 deja ver la medición: **el cliente sigue viéndose**.
+
+*Tampoco se tocó el «62 casos» de la especificación,* que ya era falso y ahora lo es más —son **78**—: es el hallazgo 6, asignado a `H-6`, y la ficha explica que corregirlo antes es corregirlo dos veces porque el número se vuelve a mover. Con estos cuatro casos se movió otra vez.
+
+*Lo que no pasó por la revisión adversarial:* nada del tramo 8. La ronda se gasta al cerrar el tramo, y **no debe lanzarse antes**: D-74 da una por tramo y las dos excepciones se gastaron en el tramo 7 (D-117 y D-121).
+
+**HU-06.3 y HU-07.3 · Dónde vive la regla: D-124 y D-125 (01/12/2026)**
+
+```text
+Las 2 decisiones, de acuerdo con tus propuestas:
+1 Vamos con opción B.
+2 Sección aparte.
+Cerremos el tramo 8.
+```
+
+*Qué había que decidir, y por qué no lo decidió el agente:* la especificación pedía que la operación de registro **calculara** dentro de la base qué asignación toca y si el aviso es puntual. Al ir a escribirla se midió que **PostgreSQL 17.6 no implementa la decisión de cambio de hora de la especificación**: `AT TIME ZONE` resuelve la hora repetida y la hora que no existe **al contrario**, en los dos casos y en las dos direcciones (Madrid 25/10 02:30 → `01:30Z` donde la decisión pide `00:30Z`; Auckland 05/04 02:30 → `14:30Z` donde pide `13:30Z`; Madrid 29/03 02:30 → `03:30` local donde pide `03:00`). Calcular ahí haría discrepar la base de la pantalla hasta en una hora el día de un cambio de hora. Las tres salidas cambiaban un documento aprobado o metían la regla en dos sitios, así que se llevaron a la Dirección con una recomendación en vez de elegirlas. El hermano ya decidido —`parametroVigente`— es lo que empujó a la B.
+
+*Lo que D-124 reparte:* el cálculo queda en `lib/aviso/regla.ts`; la base sigue exigiendo **ella misma** usuario activo, sesión vigente, la asignación del consultor **con su rol** (D-118), la unicidad y el candado. **Y la garantía de HU-07.CA-20 no se pierde: se conserva por otra vía** —ya con el candado, la operación rechaza un «puntual» si existe el no reportado de ese día—. Es comprobación de **dato**, sin aritmética de fechas, así que no reintroduce el problema que la decisión quita. La lista de respuestas de la petición pasó de **seis a siete**, y la séptima es la única que decide la base.
+
+*Decisiones del agente, con su medición:* **(1)** el rechazo del «puntual» viaja con un **SQLSTATE propio** (`CT001`), no distinguible por el texto del mensaje, que depende del idioma; lo fija N1b y su **control** P4c, que comprueba que otro rechazo de la misma función **no** lleva ese código. **(2)** La operación **no puede ser `STRICT`**: `minutos_retraso` nulo significa «puntual», así que declarada `STRICT` perdería todos los avisos puntuales **en silencio**; el mutante lo midió — tumba **16 de 23** casos. **(3)** El motivo de la asignación nombrada se obtiene llamando a `cualToca` **con esa sola asignación**, en vez de volver a derivarlo: `motivoDe` no se exporta a propósito.
+
+*Dos cosas que la medición corrigió del propio agente, y valen más que el código:* **(a)** declaré que quitar `consultor_id = auth.uid()` tumbaría N2 **y N3**, y que quitar `es_mi_organizacion` tumbaría N5 **y N6**. Es falso: **N3 y N5 están protegidos por dos controles independientes cada uno**, así que ningún mutante simple los tumba y hacen falta los combinados. No es un hueco de la suite: es defensa en profundidad, y antes de medirla no sabía que estaba ahí. **(b)** Una fila de la validación que buscaba `pg_catalog.coalesce` dio **FALLA con las dos llamadas ya corregidas**, porque `pg_get_functiondef` devuelve el cuerpo **con sus comentarios** y el comentario que explica el defecto lo nombra. Una búsqueda de texto no distingue código de prosa, y eso se dice en la fila en vez de aparentar que sí.
+
+*D-125, y por qué la sección aparte es MÁS seguridad y no menos:* la ejecución recurrente lee con la credencial del sistema, que **se salta las reglas de la base**, así que para ella el filtro del código es la **única** capa. Escondida en un módulo de ejecución sería la única consulta del producto sin vigilancia estructural; dentro de `lib/datos/separacion.ts` la vigila la prueba **P5**, que pone en rojo cualquier `.from(` o `.rpc(` fuera del módulo. La organización es parámetro **obligatorio**, y la única lectura sin filtro —la que lista las organizaciones— tiene la tabla **fijada**, porque una puerta sin filtro vale para la tabla que la necesita y para ninguna otra.
+
+**HU-07.3 · La operación que escribe el no reportado, y lo que la prueba corrigió (01/12/2026)**
+
+*Por qué existe, que no es para escribir:* la credencial del sistema ya tiene `INSERT` en `no_reportado` y omite las reglas. Lo que **no** puede hacer desde el cliente oficial es lo que el requisito exige: cada asignación en su propia transacción, con el candado compartido, y leyendo los avisos **dentro** de esa transacción, porque la condición 3 es la excepción al instante único. Eso solo ocurre dentro del motor.
+
+*El error del agente, y cómo se cazó:* la función se escribió `SECURITY INVOKER` argumentando que no necesitaba los privilegios del dueño. **El argumento era falso** y los siete casos de comportamiento cayeron con `permission denied for table asignacion`. Medido: `service_role` tiene `SELECT` solo en `parametro` y `no_reportado` — **no** en `organizacion`, `asignacion`, `cliente` ni `aviso_inicio`. Y `DEFINER` es aquí **menos** privilegio: la credencial recibe `EXECUTE` sobre la operación y sigue sin poder leer esas tablas. Es el paso 6 del control G6 haciendo su trabajo: la propiedad se declaró de memoria y el motor dijo lo contrario.
+
+*El control que también hizo su trabajo:* la comprobación de estructura tiene una **lista cerrada** de funciones con privilegios del dueño (D-74) y las dos operaciones nuevas no estaban en ella — dos fallas, y `prueba-comprobacion-estructura` bajó a 30 de 35. Una función así se declara a mano o no pasa. El comentario de la lista **ya anticipaba** «la operación de registro del aviso»: la entrada no existía porque la función no existía.
+
+*Lo que queda y por qué no se escribió:* la orquestación de HU-07.3 necesita leer esas cuatro tablas, y hoy no puede. **O cada lectura pasa por una operación como ésta, o la credencial recibe `SELECT`.** Es una frontera de seguridad —con B, una clave filtrada lee los datos de todas las organizaciones— y la decide la Dirección. Recomendación y costos en `docs/revisiones/tramo-8-ci-local-20261201.md`, sección 5. Empezarla por un camino y cambiarla después costaría más que esperar.
+
+*Lo que no pasó por la revisión adversarial:* nada del tramo 8, por lo mismo de siempre.
+
+**HU-07.3 · La orquestación, y qué puede leer la credencial: D-126 (01/12/2026)**
+
+```text
+Vamos con A
+```
+
+*A qué contestaba:* a la pregunta que cierra la entrada anterior. **A** es que cada lectura de la ejecución recurrente pase por una operación de la base; **B** era darle `SELECT` a la credencial. El registro la recoge como **D-126**: con ella, una clave filtrada no puede leer los datos de ninguna organización, solo pedir lo que las operaciones devuelven. El costo se aceptó dicho: una operación por lectura.
+
+*Decisión del agente:* son **cinco** operaciones, agrupadas por **qué datos mueve cada una** y no por cuántas tablas toca, porque el punto E-6 del requisito es sobre los datos. El turno vive en una tabla y no en un candado de consejo, que muere con la transacción o depende de una conexión que el repartidor no garantiza.
+
+*Lo que la medición corrigió del agente:* **(1)** declaró 120 minutos en el escenario de la caída y el requisito dice **150**: el código tenía razón y la declaración no. **(2)** `rangoDeDias` no aislaba por asignación, y una zona ilegible tumbaba la organización entera. **(3)** Las 382 pruebas unitarias pasaban y **la compilación fallaba**: la suite verde no prueba que compile. **(4)** El arnés de la prueba con datos no detenía `psql` en el error, así que los diecinueve negativos medían **al revés**. Todo está en el mensaje de `cbbcada`.
+
+**Tramo 8 · Ronda 1 de la revisión adversarial: D-127 a D-132 (01/12/2026)**
+
+```text
+Clasifica primero.
+Seguido procedamos a corregir y cerrar el tramo 8.
+```
+
+```text
+Recomprueba los tres
+```
+
+```text
+Manda el inicio
+```
+
+```text
+De acuerdo con ambos, riesgos aceptados y como característica futura.
+1. C1-#7, el dueño restringido.
+2. C2-#10, los falsos verdes de N13.
+```
+
+*Lo que volvió:* **23 hallazgos** en dos corridas: 2 críticos, 14 altos y 7 medios. Se cerraron **20 corregidos, 3 aceptados** (D-130, D-131 y D-132) y ninguno descartado. El detalle está en `docs/revisiones/tramo-8-hu-06.3-hu-07.3-h-5-h-6-aviso-reporte-ronda1-respuesta.md`.
+
+*El crítico, y por qué lo decidió la Dirección:* la operación de registro está concedida a `authenticated`, así que un consultor podía llamarla **sin pasar por el servidor**, y la base creía el instante, el día y la clasificación que le mandaran. Con **N16** se vio escribir el aviso **de mañana**, que habría impedido su no reportado. El agente presentó dos caminos: recomprobar los tres datos, o solo el instante y el día. La Dirección preguntó qué implicaba dejar el tercero declarado y qué hacía falta para mandar el inicio, y eligió cerrarlo entero (**D-127** y **D-128**). La base **verifica, no decide**, así que D-124 sigue en pie.
+
+*Las otras dos decisiones de la ronda:* **D-129** le da a la marca de notificado su propia operación y le quita a la credencial del sistema todo privilegio sobre `no_reportado`, que era el residuo que D-126 había dejado para el tramo 9. **D-130** fija en 15 minutos la caducidad del turno, como excepción declarada: la cifra la había elegido el ticket sin aprobación, y así no era un riesgo aceptado sino un incumplimiento.
+
+*Dos correcciones a lo que el agente dijo, y las dos están en la respuesta:* el título de `9804ee1` dice «cada uno visto en rojo» y **no es cierto para todos**: dos hallazgos no tienen prueba que pueda ponerse roja, y N17, P1 y P13 son pruebas de límite, validadas contra mutantes. Y la cabecera de una migración ya empujada afirma que la base hace «la MISMA aritmética» que el servidor, cuando elegía el margen con el día del **cliente** y D-81 manda el de la **organización**. Lo encontró la revisión interna, como su único alto, y **había nacido de una corrección nuestra** (D-128). La migración no se reescribe: lo corrige la siguiente.
+
+**Tramo 8 · Ronda 2: D-133, D-134 y la precisión del control G6 (01/12/2026)**
+
+```text
+Vamos con opción A, en el peor escenario afectaría sólo el primer día.  A futuro podemos revisar
+el log de cambio de los parámetros, así se explicaría más fácil.
+```
+
+```text
+D-133, aprobado.
+[…]
+De acuerdo con propuesta del paso 3 de G6.
+```
+
+*Lo que volvió:* **7 hallazgos**, 2 altos y 5 medios: **6 corregidos y 1 aceptado** (D-133). **Los 7 nacen de correcciones nuestras**, uno de ellos en parte, y la revisión interna de estas correcciones dio 6 de 6. La respuesta lo dice sin suavizarlo: la serie no está mejorando.
+
+*El error que más enseñó:* el agente midió la espera del candado **con un solo tope puesto** y escribió que por la API la base cancela con `55P03`. La API trae los dos topes a la vez y gana el de la sentencia: **`57014`**. La cifra era una medición de verdad, hecha por un camino que no era el real.
+
+*Lo que se hizo con eso:* la Dirección precisó el paso 3 del control **G6**. Toda afirmación nueva que deja una corrección se relee contra el camino real —el rol, el tope, el entorno— y toda cifra citada se vuelve a medir. La primera relectura, sobre **37 afirmaciones**, encontró **24 ciertas, 4 falsas, 4 parciales y 5 no verificables**. Las cuatro falsas tenían la misma causa: aquella medición.
+
+*Un error de proceso, admitido:* D-74 da una ronda por tramo, y **esta segunda se lanzó sin registrar su excepción**. La regularizó D-135.
+
+**Tramo 8 · Cinco decisiones de la Dirección: D-135 a D-139 (01/12/2026)**
+
+```text
+Vamos con la 3 ronda acotada.
+```
+
+```text
+A1, A3, A4, A5 y B1: de acuerdo.
+```
+
+*Qué decidió:* **D-135** autoriza una tercera ronda, limitada al `diff` de las correcciones de la segunda, y regulariza la segunda. **D-136** deja `cliente_por_rol`, `puedo_ver_cliente` y `supervisa_a` pidiendo solo el vínculo, como riesgo aceptado. **D-137** (A3 y A4) cierra la dispensa D-120, porque la integración continua volvió a correr. **D-138** acepta que no haya registro persistente de la ejecución, y **D-139** deja la tolerancia del aviso en ±5 minutos hasta medir el desfase de relojes.
+
+**Tramo 8 · Ronda 3 y cierre: D-140 y D-141 (01 y 02/12/2026)**
+
+```text
+A1 y M4: de acuerdo, opción A para ambos.
+```
+
+```text
+Procede con tus recomendaciones para E1, E2, E3 y E4.
+```
+
+*Lo que volvió:* **4 hallazgos**, 1 alto y 3 medios: **3 corregidos y 1 aceptado** (D-140). Los 4 tocan texto que escribimos al corregir.
+
+*El hallazgo que se quedaba corto:* el revisor dijo que el registro del servidor no podía decir **qué** parámetro falta. Al leer el código, ese camino **no dejaba nada** en el registro. Se corrigió el código y no el escenario, con sus casos en rojo primero: N16 daba **0 llamadas** al registro.
+
+*La revisión interna:* 0 críticos, 0 altos, 6 medios y 8 bajos. **De los 14, 6 ya existían y nuestras correcciones los dejaron contradichos**, sin compartir necesariamente las palabras. De ahí salió la segunda ampliación de G6 (paso 2, el 02/12): por cada frase **nueva** se busca también lo que ella contradice.
+
+*Qué aprobó la Dirección con E1 a E4:* tres precisiones a D-133, D-136 y D-140; **cerrar sin cuarta ronda**; quitar las rutas locales de los informes del tramo 8 (D-95); y **D-141** como riesgo aceptado.
+
+*Lo que sí y lo que no pasó por la revisión adversarial:* las dos entradas de este tramo que dicen «nada del tramo 8» eran ciertas al escribirse y **ya no lo son**: hubo **tres rondas**. La última revisó hasta `724777f`, así que **el revisor externo no ha visto** las correcciones de la ronda 3 ni lo que vino después.
+
+**Tramo 8 · El cierre documental (02/12/2026)**
+
+```text
+Después avanza con tus recomendaciones en F1, F2 y F3.
+```
+
+```text
+F4 qué significa?  Al aceptar las rutas de la primera versión no se pueden ocultar?
+```
+
+```text
+De acuerdo, en el tramo 10, no quería reescribir por eso.
+```
+
+*Qué se hizo:* F1 neutralizó las rutas locales de seis informes ya unidos (20 líneas), F2 amplió D-134 **solo al margen** y F3 es la ampliación de G6 de la entrada anterior. F4 preguntaba si D-97 cubría las rutas que quedan en el historial. **El agente había recomendado ampliarla sin mirar antes qué decían esas rutas**, y lo corrigió al contestar: D-97 se fundó en que no traían clientes, empresas ni contratos. La Dirección confirmó que no los traen, y entonces la amplió.
+
+*El README, medido y no arrastrado:* al volver a medir su tabla de pruebas salieron cinco cifras viejas y cinco suites sin listar.
+
+*Lo que queda para `H-6`:* el caso P4 de `tests/base/prueba-matriz-permisos.py` imprime «24 de 24 celdas» y ya recorre **27**, porque el tramo agregó una tabla. El veredicto es correcto y el mensaje no. La última de las tres respuestas de arriba lo lleva al tramo 10 (**D-142**), calculado y no escrito a mano.
 
 ---
 

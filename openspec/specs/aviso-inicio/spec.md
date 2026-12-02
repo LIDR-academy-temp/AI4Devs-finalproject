@@ -22,7 +22,13 @@ registro del aviso · la pantalla del consultor, pensada primero para el navegad
 
 - **Día de una asignación:** la fecha en la zona horaria del cliente de esa asignación. Toda
   regla que diga «hoy» o «el día» sobre una asignación usa esa fecha, y el código la obtiene con
-  una sola función.
+  una sola función. **Una excepción, a propósito: el margen vigente** no se elige con el día de
+  la asignación sino con la **fecha de hoy de la organización** (requisito «Parámetro vigente» de
+  `no-reportados`, D-81), porque es un parámetro de la organización, no de la asignación. En el
+  código la obtiene `hoyDeLaOrganizacion`, y en la base la operación de registro la deriva del
+  instante del toque en la zona de la organización. *(Agregado el 01/12/2026: sin esta excepción,
+  quien leía esta línea llegaba a la regla contraria, y así se escribió el defecto que corrigió
+  `20261202003000_margen_con_el_dia_de_la_organizacion`.)*
 - **Inicio comprometido de hoy:** el instante que resulta de la hora de inicio de la asignación en
   el día de la asignación y la zona horaria de su cliente. **Fin de hoy**, igual con la hora de fin.
 - **Vencimiento del margen:** el inicio comprometido más el margen vigente (especificación
@@ -38,7 +44,7 @@ registro del aviso · la pantalla del consultor, pensada primero para el navegad
 |---|---|---|
 | `cliente` | `id` uuid · `organizacion_id` uuid · `alias` text · `zona_horaria` text | PK `id` · FK a `organizacion` · UNIQUE (`organizacion_id`, `alias`) · `zona_horaria` NOT NULL, nombre de la lista estándar de zonas; la base rechaza uno que no reconoce · UNIQUE (`id`, `organizacion_id`) |
 | `asignacion` | `id` uuid · `organizacion_id` uuid · `consultor_id` uuid · `supervisor_id` uuid · `cliente_id` uuid · `inicio` date · `fin` date · `hora_inicio` time · `hora_fin` time · `dias_laborables` smallint[] | PK `id` · FK compuestas con `organizacion_id` a `usuario` (dos veces) y a `cliente` · `fin` admite nulo: sin fecha de fin · CHECK `fin` no anterior a `inicio` · CHECK `hora_fin` posterior a `hora_inicio` · `dias_laborables` NOT NULL, por defecto lunes a viernes, con valores de 1 (lunes) a 7 (domingo), **al menos un día y ninguno repetido** · CHECK `supervisor_id` distinto de `consultor_id` · **lo mismo vale para el consultor: se rechaza un `consultor_id` sin el rol `consultor`, y quitar ese rol a quien tiene una asignación que no ha terminado, con el mismo cálculo del día y un candado igual, sobre la fila del consultor en `usuario`** · **cuando un disparador toma los candados del consultor y del supervisor a la vez, los toma en orden de identificador**, para que dos cambios simultáneos no se bloqueen entre sí · **un disparador rechaza, al crear o cambiar la asignación, un `supervisor_id` que no tenga el rol `supervisor` en `usuario_rol`; y otro, en `usuario_rol`, rechaza quitar ese rol a quien supervisa una asignación que no ha terminado —vigente o que todavía no empieza: `fin` nulo o no anterior al día de la asignación, que la base calcula en la zona horaria de su cliente, no en la del servidor—. Los dos toman primero un candado sobre la fila del supervisor en `usuario`, para que una asignación nueva y un rol quitado a la vez no pasen los dos** · UNIQUE (`id`, `organizacion_id`) |
-| `aviso_inicio` | `id` uuid · `organizacion_id` uuid · `asignacion_id` uuid · `fecha` date · `recibido_en` timestamptz · `minutos_retraso` integer | PK `id` · FK compuesta (`asignacion_id`, `organizacion_id`) a `asignacion` · **UNIQUE (`asignacion_id`, `fecha`)** · `recibido_en` NOT NULL · `minutos_retraso` admite nulo: nulo es puntual, un número es llegada tardía · un disparador pone al insertar, venga lo que venga, en `recibido_en` el instante que toma la operación de registro con el candado de la asignación (requisito «Registrar el aviso»), en `fecha` el día que ese instante es en la zona horaria del cliente y en `minutos_retraso` la clasificación calculada con ese mismo `recibido_en` · un disparador rechaza editar o quitar, para cualquier rol · **el permiso de insertar en la tabla lo tiene solo un rol propio de la operación de registro, que es su dueño y no puede conectarse a la base**: solo actúa cuando alguien llama a la operación, que corre con sus privilegios. Ninguna identidad con la que se conecte el sistema en servicio lo tiene, tampoco la credencial del sistema: la base se lo niega por permiso, no por regla. El dueño de las tablas, que usan las migraciones y las pruebas automatizadas, nunca lo usa el sistema en servicio |
+| `aviso_inicio` | `id` uuid · `organizacion_id` uuid · `asignacion_id` uuid · `fecha` date · `recibido_en` timestamptz · `minutos_retraso` integer | PK `id` · FK compuesta (`asignacion_id`, `organizacion_id`) a `asignacion` · **UNIQUE (`asignacion_id`, `fecha`)** · `recibido_en` NOT NULL · `minutos_retraso` admite nulo: nulo es puntual, un número es llegada tardía · **ningún disparador calcula al insertar** (D-124): `recibido_en`, `fecha` y `minutos_retraso` los escribe la operación de registro con lo que calculó el servidor —el instante que tomó al recibir la petición, el día que ese instante es en la zona horaria del cliente y la clasificación calculada con ese mismo instante—, **y antes de escribirlos los recomprueba**: el instante, contra el reloj de la base con cinco minutos de tolerancia, y el día, contra ese instante en la zona del cliente (D-127); la clasificación, contra el inicio comprometido de la asignación y el margen vigente (D-128) (requisito «Registrar el aviso») · un disparador rechaza editar o quitar, para cualquier rol · ~~**el permiso de insertar en la tabla lo tiene solo un rol propio de la operación de registro, que es su dueño y no puede conectarse a la base**: solo actúa cuando alguien llama a la operación, que corre con sus privilegios.~~ **Ese rol propio no existe en esta entrega (D-131):** el dueño de la operación es `postgres`, que salta las reglas de la base, así que las comprobaciones de la propia operación son la única capa; está en «Riesgos aceptados». Ninguna identidad con la que se conecte el sistema en servicio puede insertar: `authenticated` solo tiene `SELECT` y no hay regla permisiva de `INSERT`, y la credencial del sistema no la ejecuta. El sistema en servicio **no se conecta** como el dueño de las tablas, que usan las migraciones y las pruebas automatizadas; pero **cada aviso se escribe con sus privilegios**, porque la operación corre como su dueño (`SECURITY DEFINER`). *Corregido el 01/12/2026: la celda afirmaba un dueño restringido que no se construyó (hallazgo 7 —ALTO— de la corrida 1, ronda 1 de Thibaut sobre el tramo 8).* |
 
 `fecha` es el día de la asignación en que se recibió el aviso. La regla general de las tres
 especificaciones aplica aquí: toda columna es NOT NULL salvo las que dicen «admite nulo».
@@ -73,9 +79,19 @@ previo se adelantaba a las restricciones propias de la tabla —el NOT NULL de `
 persona en los dos papeles, se rechazaba con el mensaje del rol en vez de con el suyo. El candado
 protege igual la carrera, porque los dos disparadores lo toman antes de mirar (casos N19b y N19c).
 
-**Queda para su ticket:** el disparador que pone la hora, la fecha y la clasificación, y el rol
+~~**Queda para su ticket:** el disparador que pone la hora, la fecha y la clasificación, y el rol
 propio de la operación de registro, van en HU-06.3, que también necesita el margen de `parametro`
-(HU-07.1).
+(HU-07.1).~~ *Resuelto en HU-06.3 (01/12/2026) **sin disparador**: D-124 llevó el cálculo al
+servidor, y D-127 y D-128 hacen que la operación de registro lo recompruebe en vez de creerlo
+(migración `20261201222500_aviso_con_inicio`, `tests/base/prueba-registro-de-aviso.py`, casos N15 a
+N18). Esta tabla decía hasta el 01/12/2026 que un disparador calculaba al insertar, que contradecía
+D-124 (hallazgo 8 —MEDIO— de la ronda 1 de Thibaut sobre el tramo 8).* ~~**El rol propio de la
+operación de registro sigue abierto:** la operación tiene hoy por dueño al rol de las migraciones,
+y si la plataforma permite el rol que esta tabla pide está por medir (hallazgo 7 de la misma ronda).~~
+**El rol propio de la operación de registro no se construye en esta entrega (D-131, 01/12/2026):**
+es riesgo aceptado, con característica futura. Se midió en la base local que el rol se puede crear
+—sin login ni `bypassrls`, con `CREATE` en `public`—; queda sin medir con las reglas forzadas y en
+el servicio gestionado.
 
 ## Requisitos
 
@@ -481,45 +497,127 @@ con dos clientes en días distintos.
 
 ### Requirement: Registrar el aviso
 
-El sistema DEBE registrar el aviso de la asignación que toca cuando el consultor lo pide. **Todo
-el registro —comprobar qué toca, la fecha, la hora y la clasificación— ocurre en una sola
-operación de la base, en este orden:**
+El sistema DEBE registrar el aviso de la asignación que toca cuando el consultor lo pide. **El
+cálculo —qué toca, la fecha, la hora y la clasificación— ocurre en un solo lugar del código,
+`lib/aviso/regla.ts`; la escritura ocurre en una sola operación de la base, que hace cumplir lo
+que no es cálculo, en este orden** (D-124):
 
-1. **Se llama con la sesión de la persona**, no con la credencial del sistema. La operación deduce
-   de esa sesión quién es el consultor y cuál es su organización, y solo acepta una asignación
-   que sea de ese consultor y de esa organización. Así, aunque el código del servidor se
-   equivocara de asignación, la base no escribe un aviso de otra persona ni de otra organización.
-   Como esa operación es la única que inserta en la tabla, **exige ella misma las condiciones de la
-   regla de la base** (especificación `acceso`, «Separación por organización en la base»): usuario
-   activo y sesión vigente. Sin ellas no registra nada.
-2. **Toma el candado de la asignación**, el mismo que toma la clasificación (especificación
-   `no-reportados`): uno espera a que el otro termine.
-3. **Toma un solo instante, ya con el candado,** y con él comprueba qué toca y calcula la fecha,
-   la hora y la clasificación. Ese instante es «la hora en que el sistema recibe el toque» de
-   HU-06.CA-2 y D-55, y no el reloj del teléfono. Como la comprobación y la escritura usan el mismo
-   instante, una petición que lo toma a las 23:59:59 del martes queda en el martes aunque termine
-   de escribirse el miércoles.
+1. **El servidor toma un solo instante** al recibir la petición y con él calcula, con las piezas de
+   `lib/aviso/regla.ts`, qué asignación toca y si es puntual o llegada tardía. Ese instante es «la
+   hora en que el sistema recibe el toque» de HU-06.CA-2 y D-55, y no el reloj del teléfono. Como
+   el cálculo y la escritura usan el mismo instante, una petición que lo toma a las 23:59:59 del
+   martes queda en el martes aunque termine de escribirse el miércoles.
+2. **La operación se llama con la sesión de la persona**, no con la credencial del sistema, y
+   recibe la asignación, el día que la pantalla ofreció, ese instante, esa clasificación y el inicio
+   comprometido con que se calculó (D-128). Deduce
+   de la sesión quién es el consultor y cuál es su organización, y solo acepta una asignación que
+   sea de ese consultor y de esa organización **mientras conserve el rol** (D-118). Así, aunque el
+   código del servidor se equivocara de asignación, la base no escribe un aviso de otra persona ni
+   de otra organización. Como esa operación es la única que inserta en la tabla, **exige ella misma
+   las condiciones de la regla de la base** (especificación `acceso`, «Separación por organización
+   en la base»): usuario activo y sesión vigente. Sin ellas no registra nada.
+3. **Toma el candado de la asignación** con `FOR NO KEY UPDATE`, el mismo que toma la clasificación
+   (especificación `no-reportados`): uno espera a que el otro termine. **Ya con el candado**
+   comprueba lo que es dato y no cálculo: que no haya otro aviso de esa asignación y ese día, y que
+   no exista un no reportado de esa asignación y ese día cuando la clasificación recibida dice
+   «puntual». Son comprobaciones de existencia de fila, sin aritmética de fechas.
 
-**Decidido aquí: «la hora en que el sistema recibe el toque» es el instante en que la operación ya
-tiene el candado.** La diferencia con la llegada de la petición es lo que tarda en llegar a la base
-y en conseguir el candado. Esa espera está acotada: el candado es por asignación, y la
-clasificación lo suelta al terminar con esa asignación (especificación `no-reportados`, cada
+**La base no le cree a quien llama** (D-127, D-128). La operación está concedida a quien tiene
+sesión, así que un consultor puede llamarla directamente, sin pasar por el servidor. Por eso, después
+de comprobar quién es y antes de escribir, rechaza con mensaje propio lo que no cuadre:
+
+- un instante a más de **cinco minutos** del reloj de la base, leído **al entrar la petición, antes
+  del candado** (D-127) *(corregido el 01/12/2026 en `20261202013000_reloj_antes_del_candado`: se
+  leía después de esperar el candado, y la espera contaba contra los cinco minutos; casos P7 y N4 de
+  `tests/base/prueba-candados-concurrencia.py`)*;
+- un día que no sea el que ese instante es en la zona del cliente (D-127);
+- un inicio comprometido que, leído como hora local del cliente, no sea **exactamente** el día del
+  aviso a la hora de inicio de la asignación (D-128);
+- una clasificación distinta de la que dan ese inicio y el margen vigente de la organización, con la
+  misma cuenta que `clasificar`: puntual hasta el vencimiento inclusive y, si no, los minutos
+  completos desde el inicio (D-128). Si la organización no tiene margen vigente, **se detiene**: no
+  supone uno. **El margen vigente se elige con la fecha de hoy de la organización** en el instante
+  del toque —requisito «Parámetro vigente» de `no-reportados`, D-81—, no con el día del aviso, que es
+  el del cliente: son dos fechas distintas a propósito, y difieren cuando la organización y el
+  cliente están en zonas con fechas distintas. *(Corregido el 01/12/2026 en
+  `20261202003000_margen_con_el_dia_de_la_organizacion`; la base lo elegía con el día del cliente.
+  Casos P10, N24 y P11.)*
+
+Las cuatro usan solo la dirección **no ambigua** de la conversión de zona —de instante a hora
+local—, así que no tocan la discrepancia del motor que motivó D-124. **La base no decide la
+clasificación: la verifica.** El único lugar que decide sigue siendo `lib/aviso/regla.ts`, y una
+discrepancia entre los dos ya no pasa en silencio. Lo que esta verificación no distingue el día de
+un cambio de hora está en «Riesgos aceptados».
+
+**Decidido aquí: «la hora en que el sistema recibe el toque» es el instante que el servidor toma al
+recibir la petición, antes del candado** (D-124). La diferencia con la escritura es lo que tarda en
+llegar a la base y en conseguir el candado. Esa espera está acotada: el candado es por asignación,
+y la clasificación lo suelta al terminar con esa asignación (especificación `no-reportados`, cada
 asignación en su propia transacción), así que solo se espera lo que tarda clasificar una
-asignación. No se mide ni se corrige. Si esa espera cruza la medianoche o el vencimiento del
-margen, cuenta el instante con candado: la petición puede responder que la pantalla quedó vieja,
-o quedar como llegada tardía. Tomar el instante antes del candado dejaría pasar un aviso puntual
-junto a un no reportado, que HU-07.CA-20 no admite.
+asignación. No se mide ni se corrige. **Y no cuenta contra la tolerancia de cinco minutos** de la
+lista de arriba: el reloj de la base se lee al entrar, antes del candado. *Corregido el 01/12/2026
+(hallazgo 2 —ALTO— de la ronda 2 de Thibaut del tramo 8).*
 
-Con este orden no queda nunca un aviso puntual junto a un no reportado del mismo día: si la
-clasificación tomó primero el candado y creó el no reportado, el aviso toma su instante después y
-es llegada tardía; si el aviso fue primero, la clasificación lo encuentra y no reporta. Son los dos
-resultados que admite HU-07.CA-20. **La prueba de concurrencia que lo demostraría no se escribe en
-esta entrega:** es un riesgo aceptado (especificación `no-reportados`, «Riesgos aceptados»).
+⚠️ **Por la vía real la espera tiene un tope que llega antes: 8 segundos** (D-102, medido solo en
+la base local). La petición entra por la API con el rol `authenticator`, que tiene
+`statement_timeout` y `lock_timeout` de 8 s; el caso P9 de `tests/base/prueba-acceso-organizacion.py`
+exige el `statement_timeout` —el `lock_timeout` viene de la configuración de Supabase y ninguna prueba
+lo fija—. Como el tope de la sentencia empieza a contar antes que el de la espera, **el que corta es
+el `statement_timeout`**: si el candado no se suelta, la base cancela la sentencia con `57014` a los
+8 s de empezada —medido el 01/12/2026 en la base local, con los dos topes en 8 s sobre un
+candado retenido; una medición anterior daba `55P03` porque usó solo `lock_timeout`, y así quedó en la cabecera de la
+migración `20261202013000`, que no se reescribe—. La operación
+no escribe nada y el servidor responde con su mensaje de error, no con una confirmación
+(HU-06.CA-11). Si quien retenía el candado era otra petición de aviso, un reintento devuelve el aviso
+que esa petición registró; si era una clasificación, el reintento se resuelve como una petición
+nueva: registra el aviso o, si la clasificación creó el no reportado y el aviso sale puntual, recibe
+`CT001` (D-133). Así, el escenario «dos peticiones a la vez» se cumple mientras la espera no pase de 8 s,
+y esa excepción está escrita en él y en «Riesgos aceptados» (D-140);
+la clasificación y las otras peticiones de aviso entran también por la API y tienen el mismo tope, así
+que retener el candado más tiempo pide algo de fuera de ella —una migración o una carga— o una cola
+de esperas (deducido de la configuración, sin ejecutar; corregido el 02/12/2026, revisión interna de
+las correcciones de la ronda 3, M1: decía que bastaba una clasificación lenta). Los casos P7 y N4 de `tests/base/prueba-candados-concurrencia.py` corren
+como el dueño de la base, **sin** esos topes: prueban que la espera no cuenta contra la tolerancia,
+no el camino de la API. *Precisado el 01/12/2026 (revisión interna de las correcciones de la ronda
+2, ALTO-1): esta sección decía que la petición que esperó «llega igual a devolver el aviso», y por la
+API eso no se cumple pasados 8 s.*
+
+*Corregido el 01/12/2026 por D-124; antes decía que ese instante era el de la operación **ya con el
+candado**, y daba como razón que tomarlo antes «dejaría pasar un aviso puntual junto a un no
+reportado, que HU-07.CA-20 no admite».* **El riesgo que esa frase nombraba es real y sigue
+cubierto, por otra vía:** lo cubre ahora la comprobación de dato del paso 3 —ya con el candado, la
+operación rechaza el registro si la clasificación recibida dice «puntual» y existe un no reportado
+de esa asignación y ese día—, no el momento en que se toma el instante. Lo que cambió es **dónde
+vive el cálculo**, no la garantía. El motivo del cambio está medido: `AT TIME ZONE` resuelve el
+cambio de hora al contrario de lo que decide esta especificación, en los dos casos y en las dos
+direcciones (PostgreSQL 17.6, 01/12/2026), así que calcular aquí en la base haría discrepar la base
+de la pantalla hasta en una hora el día de un cambio de hora.
+
+Con este orden no queda nunca un aviso puntual junto a un no reportado del mismo día, y son los dos
+resultados que admite HU-07.CA-20:
+
+- Si **la clasificación tomó primero el candado** y creó el no reportado, al aviso le toca esperar.
+  Al entrar, una de dos: su clasificación ya era «llegada tardía» y se registra como tal —primer
+  resultado de HU-07.CA-20—, o decía «puntual», y entonces la operación la rechaza con mensaje
+  propio y la pantalla vuelve a pedir; el servidor recalcula con un instante nuevo, que ya cae
+  después del vencimiento, y registra la llegada tardía. **Con una excepción declarada (D-133):** si
+  después de creado el no reportado cambió un dato con que se clasifica —el margen subió a mitad
+  del día del cliente, la hora de inicio se movió más tarde o cambió la zona del cliente—, el
+  instante nuevo puede seguir dentro del margen, y el reintento vuelve a recibir el rechazo hasta que
+  vence; está en «Riesgos aceptados». *(Añadido el 01/12/2026, hallazgo 1 —ALTO— de la ronda 2 de Thibaut del tramo 8.)*
+- Si **el aviso fue primero**, la clasificación lo encuentra al tomar el candado y no reporta —
+  segundo resultado.
+
+**La prueba de concurrencia que lo demostraría no se escribe en esta entrega:** es un riesgo
+aceptado (especificación `no-reportados`, «Riesgos aceptados»). Lo que sí se prueba aquí, sin
+concurrencia, es el rechazo: con un no reportado ya puesto, una petición cuya clasificación dice
+«puntual» no registra nada y responde que hay que volver a pedir.
 
 **La petición lleva dos datos: la asignación y el día de la asignación que la pantalla le
 ofreció.** No dice de quién es, ni la hora, ni proyecto, actividad o descripción; si algo de eso
-viniera, se ignora. Quién es lo dice la sesión. Con lo nombrado el servidor hace una de seis
-cosas:
+viniera, se ignora. Quién es lo dice la sesión. Con lo nombrado el sistema hace una de siete
+cosas *(eran seis hasta el 01/12/2026; D-124 añade la última, y por eso el sujeto de esta frase ya
+no es «el servidor» sino «el sistema»: seis las decide él y la séptima la base)*:
 
 - Es del consultor y **ya tiene aviso ese día:** devuelve ese aviso y no crea nada.
 - Es del consultor, **el día nombrado ya no es el día de la asignación** y no tiene aviso ese día:
@@ -530,6 +628,10 @@ cosas:
   laborable, no está vigente o su horario terminó): no crea nada y responde su motivo y, si otra
   asignación está pendiente, cuál toca.
 - **No es suya** o no existe: responde igual que si no existiera.
+- Es del consultor, **es la que toca y su clasificación dice «puntual», pero la clasificación ya
+  creó el no reportado de ese día** mientras la petición esperaba el candado: no crea nada y
+  responde que hay que volver a pedir. Es el único de los siete que lo decide la base y no el
+  servidor, porque solo con el candado se sabe (D-124).
 
 Nombrar la asignación y el día no deja elegir: solo se registra la que toca, y solo el día en
 curso. Sirve para que una petición repetida —un reintento del navegador que no recibió la
@@ -548,11 +650,26 @@ Origen: HU-06.CA-2, HU-06.CA-10, HU-02.CA-8, RF-4, RF-7, D-55.
 #### Scenario: aviso aceptado
 - **DADO** un consultor con una asignación pendiente
 - **CUANDO** pide registrar el aviso
-- **ENTONCES** queda un aviso con el instante que tomó la operación de registro, y la respuesta trae esa hora
+- **ENTONCES** queda un aviso con el instante que tomó el servidor al recibir la petición, y la respuesta trae esa hora
 
 #### Scenario: la hora del teléfono no cuenta
 - **CUANDO** la petición incluye una hora distinta
-- **ENTONCES** el aviso queda con el instante que tomó la operación de registro
+- **ENTONCES** el aviso queda con el instante que tomó el servidor al recibir la petición
+
+#### Scenario: la base no cree el instante ni el día que le mandan
+- **DADO** un consultor con una asignación pendiente
+- **CUANDO** llama a la operación de registro directamente, sin pasar por el servidor, con un instante a más de cinco minutos del reloj de la base, o con el día de mañana
+- **ENTONCES** la base no crea ningún aviso y responde con su mensaje (D-127)
+
+#### Scenario: la base no cree la clasificación que le mandan
+- **DADO** un consultor cuyo margen ya venció
+- **CUANDO** llama a la operación de registro directamente diciendo «puntual», o con menos minutos de retraso de los que lleva, o con un inicio comprometido que no es el de su asignación
+- **ENTONCES** la base no crea ningún aviso y responde con su mensaje (D-128)
+
+#### Scenario: el margen que comprueba la base es el de la fecha de la organización
+- **DADO** una organización que está en otra fecha que el cliente de la asignación, con un margen de 60 desde su fecha de hoy y otro de 30 desde el día del cliente, y un consultor que llega 45 minutos después de su inicio comprometido
+- **CUANDO** el aviso llega como «puntual»
+- **ENTONCES** la base lo registra, porque rige el margen de 60 (D-81, D-128); y si llega con 45 minutos de retraso, la base no crea ningún aviso y responde con su mensaje
 
 #### Scenario: la base no acepta una asignación ajena aunque el servidor la pida
 - **DADO** un consultor de la organización A y una asignación pendiente de la organización B
@@ -590,7 +707,7 @@ Origen: HU-06.CA-2, HU-06.CA-10, HU-02.CA-8, RF-4, RF-7, D-55.
 
 #### Scenario: la petición cruza la medianoche mientras se procesa
 - **DADO** una asignación de lunes a viernes sin aviso el martes
-- **CUANDO** la operación de registro toma su instante a las 23:59:59 del martes y termina de escribir a las 00:00:01 del miércoles
+- **CUANDO** el servidor toma su instante a las 23:59:59 del martes y la operación de registro termina de escribir a las 00:00:01 del miércoles
 - **ENTONCES** queda un aviso con fecha del martes y hora de las 23:59:59, y el miércoles sigue sin aviso
 
 #### Scenario: nombra una asignación propia que hoy no está pendiente
@@ -611,7 +728,9 @@ Origen: HU-06.CA-2, HU-06.CA-10, HU-02.CA-8, RF-4, RF-7, D-55.
 ### Requirement: Un aviso por asignación y día
 
 El sistema DEBE garantizar en la base que hay como máximo un aviso por asignación y día. Si la
-petición se repite, no se crea otro: se devuelve el que existe, con su hora original.
+petición se repite, no se crea otro: se devuelve el que existe, con su hora original. **Excepción
+declarada (D-140):** la petición que pasa el tope de 8 segundos de la API esperando el candado
+recibe un error; está en el escenario «dos peticiones a la vez» y en «Riesgos aceptados».
 
 Origen: HU-06.CA-3, RF-5.
 
@@ -623,11 +742,12 @@ Origen: HU-06.CA-3, RF-5.
 #### Scenario: dos peticiones a la vez
 - **CUANDO** llegan dos peticiones de aviso de la misma asignación al mismo tiempo
 - **ENTONCES** queda un solo aviso y las dos respuestas traen la misma hora
+- **SALVO** que una de las dos, o las dos, pasen el tope de 8 segundos de la API esperando el candado (D-140): cada una que lo pasa recibe un error y no escribe nada, y queda un aviso o ninguno, nunca dos; puede reintentar («Registrar el aviso»)
 
 ### Requirement: Puntual o llegada tardía
 
-El sistema DEBE clasificar el aviso al registrarlo, con la hora del aviso (el instante que toma la
-operación de registro, requisito «Registrar el aviso»). Es puntual si esa hora llega hasta el instante del vencimiento del margen,
+El sistema DEBE clasificar el aviso al registrarlo, con la hora del aviso (el instante que toma el
+servidor al recibir la petición, requisito «Registrar el aviso»; la base lo recomprueba, D-128). Es puntual si esa hora llega hasta el instante del vencimiento del margen,
 incluido ese instante; después es llegada tardía y guarda los minutos de
 retraso, contados desde el inicio comprometido y sin fracción. El aviso tardío se acepta igual.
 
@@ -665,6 +785,15 @@ horario de hoy no haya terminado. Queda como llegada tardía y el registro del r
 ni cambia.
 
 Origen: HU-06.CA-7, HU-07.CA-14, RF-13.
+
+**Excepción declarada (D-133):** el día en que el margen de la organización sube a mitad del día
+del cliente —o en que la hora de inicio de la asignación se mueve más tarde, o cambia la zona del
+cliente—, el aviso puede salir «puntual» con el dato nuevo después de haber sido reportado con el
+viejo, y la operación lo rechaza hasta que vence el margen; si el horario termina antes, ese día no
+se registra. Hoy no se alcanza —ninguna identidad del sistema en servicio puede cambiar esos datos, y
+no hay ningún margen con fecha futura que entre solo (medido el 01/12/2026)— y afecta solo el día del
+cambio. Está en «Riesgos aceptados». *Corregido el 02/12/2026 (hallazgo 4 —MEDIO— de la ronda 3 de
+Thibaut sobre el tramo 8): daba como razón que HU-11 no existe, y un margen futuro no la necesita.*
 
 #### Scenario: reportado y después avisa
 - **DADO** un consultor reportado hoy a las 09:05
@@ -709,8 +838,11 @@ Origen: HU-06.CA-1, CA-2, CA-9, CA-11, CA-12, CA-14, CA-15; D-31, D-62.
 De HU-06.CA-14 esta especificación fija solo que avisar no pide nada más que un toque. Que tome
 menos de 5 segundos **desde que la persona abre la aplicación hasta que ve la confirmación**, con
 sesión vigente —la medida que pide el criterio, no solo el toque—, se comprueba por observación en
-el despliegue (H-4). La espera del candado (requisito «Registrar el aviso») entra en esa medida y
-no tiene tope propio: la observación de H-4 la incluye, y no garantiza las demás veces.
+el despliegue (H-4). La espera del candado (requisito «Registrar el aviso») entra en esa medida, y
+el tope que la corta por la API, 8 s, es mayor que los 5 de la medida: no la garantiza. La
+observación de H-4 incluye la espera de esa vez, y no garantiza las demás. *Corregido el 01/12/2026
+(hallazgo 3 —MEDIO— de la ronda 3 de Thibaut sobre el tramo 8): decía que la espera «no tiene tope
+propio», y «Registrar el aviso» ya declaraba el de 8 s.*
 
 #### Scenario: botón
 - **DADO** un consultor con asignación pendiente
@@ -741,3 +873,10 @@ no tiene tope propio: la observación de H-4 la incluye, y no garantiza las dem�
 | **La conversión de hora de pared a instante no tiene barrera: solo la convención de que vive en un sitio.** `instanteDe` es privada y hoy nadie fuera de este módulo convierte, pero nada lo impide: un ticket futuro puede escribir su propia conversión y volver a tener los tres defectos que esta regla ya tuvo (la segunda ocurrencia en vez de la primera, la ventana de sondeo corta en zonas a UTC+12, y clasificar con dos instantes distintos). La Dirección propuso rediseñar el modelo de husos —cálculo en GMT, huso del cliente solo para presentación— y **se decidió no hacerlo en esta entrega** | D-106 (28/11/2026) | Que la regla sea **el único lugar del código** que decide día, inicio, fin y clasificación, que `instanteDe` no se exporte, y qué cubren exactamente las **66** pruebas unitarias de `tests/unit/aviso.test.ts`, dicho sin generalizar *(decía 58, que era el tamaño de la suite dos rondas atrás; la cifra vieja estaba precisamente en la celda que declara qué cobertura existe — hallazgo 5 —MEDIO— de la ronda 3 de Thibaut, 30/11/2026)*: **la hora repetida** en zonas de desfase negativo (Santiago, P6), positivo (Madrid, P6b) y ≥ +12 (Auckland, P6c), y **la hora que no existe solo en Madrid** (P5) — de las dos caras del cambio de hora, solo Madrid tiene las dos, y no hay ningún caso de hora inexistente en desfase negativo ni en ≥ +12. El código sí está bien en las dos caras (barrido de 10.200 casos en 16 zonas, 0 diferencias), pero ese barrido **no está en el repositorio ni en la integración continua**: es lo que esta misma fila pone como característica futura, así que la mitigación no puede apoyarse en él. Decía «las dos caras … en Santiago, Madrid y Auckland», que era falso para dos de las tres zonas (revisión interna del paso 7, 28/11/2026). Para versiones futuras (D-48): un tipo que no se pueda construir fuera de la regla, y un barrido por fuerza bruta contra el motor de zonas en la integración continua, no un caso por zona. **Por qué el huso del cliente no puede salir del cálculo:** «las 08:00 de cada día laborable» es una hora de pared, no un instante, y un cliente con horario de verano no tiene un único instante GMT que la represente todo el año; además una jornada local cruza dos días GMT en las zonas lejanas, y «un aviso por día» se cuenta por el día del cliente |
 | ~~**Cuando una MISMA asignación tiene el aviso de hoy Y ADEMÁS quedó fuera de vigencia** se muestra «la asignación ya terminó», no «ya avisó», que es lo que el orden decidido diría. Es el único par en que los dos tramos discrepan~~ | ~~**Riesgo aceptado** (28/11/2026)~~ → **RETIRADO: ya no es un riesgo** (D-107, 28/11/2026) | **No había riesgo que aceptar: había un párrafo sin terminar de escribir.** Esta fila nació de leer el orden de «Motivo cuando no hay botón» como si una asignación aportara al orden todas las condiciones que cumple. Con D-107 el requisito dice lo que siempre hizo el código —cada asignación da **un solo motivo**, el suyo, y el orden elige entre los motivos dados—, así que una asignación fuera de su vigencia no «tiene» aviso de hoy que competir: **no queda ningún par discrepante, ni este ni ninguno.** *Historia, que se conserva porque explica dos días de trabajo: el 28/11 el límite nombraba este par; la segunda revisión interna encontró otro que se alcanzaba cada fin de semana; se alineó el orden, lo que creó un problema diario; los dos tramos lo quitaron y esta fila quedó con el par que se creía inalcanzable; y la tercera revisión interna midió que los pares eran **seis, cuatro alcanzables**, lo que destapó que el defecto no estaba en el código sino en el requisito. La mitigación que esta fila declaraba («solo escriben los datos de arranque») era además falsa: no hay datos de arranque todavía.* El caso **N16b**, mitad (b), se conserva y ahora fija el diseño, no un límite |
 | **El radio del fallo de una fecha imposible es TODA la pantalla, no la asignación que la trae.** Las tres fechas que se comparan como texto —el inicio, el fin y la fecha del aviso— se comprueban antes de compararlas, y si una no tiene la forma AAAA-MM-DD el cálculo **se detiene**: `cualToca` no devuelve nada y el consultor no ve ni su botón ni un motivo, sino un error. Una sola asignación mal escrita deja sin pantalla a quien tenga otras diez bien escritas | **D-110** (28/11/2026) — **riesgo aceptado y cerrado para esta entrega.** La aceptación tiene límite declarado: vale para este entregable, **no para un producto final**, donde la Dirección no admite cálculos de calendario con riesgo y exige funciones deterministas, con el motor de base de datos si la exactitud lo pide (principio del 28/11/2026; entra al PRD v9 por D-99) | Las fechas vienen de columnas `date` de la base, que no admite una fecha **imposible**: para traer un 31 de febrero hay que entrar por otra vía. *Lo que sí admitía era un **año fuera de los cuatro dígitos**, y por ahí este radio se alcanzaba con un dato traíble: `DATE '10000-01-01'` es válido, pasa `isfinite` y hasta el 30/11/2026 ningún CHECK acotaba el año. **Cerrado por D-122** (30/11/2026): un CHECK de rango `0001-01-01..9999-12-31` en las cinco columnas `date` del esquema, así que ese dato ya no se puede traer y el rechazo del código quedó como defensa en profundidad. **Y por el PISO del año este radio ya NO se alcanza**, que es lo que corrige el hallazgo 2 —ALTO— de la ronda 3 y lo que esta celda afirmaba al revés: el piso de 0100 dejó de estar en la puerta común y vive en `diaParaCalculo`, la de las dos funciones que calculan con `Date.UTC`, así que las **tres comparaciones de texto de esta fila** ya no lo exigen —un año 0099 las atraviesa, y D-122 lo mantiene producible a propósito por el requisito «Parámetro vigente»—. El radio que esta decisión sigue aceptando es el de una fecha **imposible** y el de un año bajo **en las dos funciones que calculan**, no en las que comparan texto.* El radio está declarado en el comentario de `diaBienEscrito`, y lo fijan los casos **N23**, **N24**, **N25**, **N26** y **P27** de `tests/unit/aviso.test.ts` —P27 fija además que el fin sin valor **no** pasa por esa comprobación—. Y el **relleno de ceros es obligatorio, no convención**: el orden de texto solo es cronológico con los ceros puestos —`"2026-11-25" > "2026-9-30"` es **falso**, porque `'1' < '9'`— así que `FECHA_VALIDA` exige `0#` en mes y día, y lo fijan **N23** (un fin sin relleno no pasa por activo) con **P23** como control. **La «holgura conocida» que esta fila declaraba está CERRADA, y su razón era falsa** *(30/11/2026, hallazgo 2 —ALTO— de la ronda 1 de Thibaut sobre el tramo 7)*. Aquí decía que la comprobación era de **forma** y no de **calendario** —cierto entonces— y que no hacía daño «porque al inicio y al fin solo se les compara el orden, y el día de la semana se calcula únicamente sobre `hoy`, que lo construye el propio módulo desde `Intl` y siempre es un día real». **Las dos mitades de esa razón eran falsas:** `esDiaLaborable` recibe el día **de quien la llama**, no `hoy`, y `no-reportados` la llama con el día de la asignación; y la comparación de texto, con `2026-02-28` y `2026-02-31` el 1 de marzo, hace **ganar a la fecha que no existe**. Hoy el calendario se comprueba con aritmética —días por mes y regla bisiesta, sin `Date`, que repara en silencio— y las dos entradas que usan `Date.UTC` pasan antes por **`diaParaCalculo`** —que es `diaBienEscrito` más el piso del año, y lo era ya cuando esta frase se escribió nombrando solo la primera (hallazgo 2 —ALTO— de la ronda 3)—: casos **P28, N29, N30 y N31** aquí y **N22** en `tests/unit/no-reportado.test.ts`. *Lo que esta fila sigue aceptando es solo el **radio**, que es lo que D-110 decidió; la holgura del calendario no era parte de esa decisión, era un hueco con una justificación equivocada.* Para versiones futuras (D-48), la salida de fondo es **una sola**: un tipo de fecha que no se pueda construir con un valor imposible —`Temporal.PlainDate`, que comprueba el calendario y no la forma, con `compare` para el orden y `until` para la diferencia—, parseado en la frontera donde se leen los datos, de modo que la regla no vea texto nunca; es la misma pieza que pide la fila de arriba para las horas. Hoy no se puede: **Node `v26.5.0` no trae `Temporal`** (`typeof Temporal === "undefined"`, comprobado contra el motor el 28/11/2026), así que exigiría un *polyfill* en servidor y navegador; **el límite se vuelve a leer cuando cambie la versión de Node, no por fecha** (paso 8 del control G6). Aislar el fallo por asignación se consideró y se descartó en D-110 |
+| **El día de un cambio de hora, la recomprobación del inicio comprometido no distingue lo que esta especificación decide** (D-128). La base comprueba el inicio por ida y vuelta con la dirección no ambigua —de instante a hora local—, y esa dirección pierde información justo ahí: **la hora que no existe** —una asignación que empieza a las 02:30 el día que el reloj salta de 02:00 a 03:00— no la tiene ningún instante, así que la base **rechaza un aviso legítimo** de esa asignación ese día; y **la hora repetida** la tienen dos instantes, así que la base **acepta cualquiera de los dos**, y quien llama directamente podría mandar el segundo —una hora más tarde que el que decide la regla— y declararse una hora menos tarde. Medido contra el motor el 01/12/2026 (PostgreSQL 17.6): en Madrid, `00:30Z` y `01:30Z` del 25/10 dan las dos `02:30` local; el 29/03, `00:59:59Z` da `01:59:59` y `01:00Z` da `03:00`, y ningún instante da `02:30` | **D-128** (01/12/2026) | Las zonas de los clientes de esta entrega no tienen cambio de hora: Panamá, Lima y Bogotá, comprobado el 19/11/2026 (fila de D-85, arriba). El radio del rechazo es **los avisos de esa asignación ese día**, con mensaje propio, no la pantalla. Para versiones futuras (D-48): que la base reciba también la hora de pared que la regla resolvió y compruebe la resolución que decide esta especificación —la primera ocurrencia de la hora repetida, y para la que no existe el instante en que termina el salto, `03:00` en el ejemplo (D-124)— con su caso en el motor real, o que la recomprobación entre en el barrido por fuerza bruta de la fila de D-106 |
+| **Si la organización no tiene margen vigente, ningún aviso suyo se registra** (D-128). La operación necesita el margen para comprobar la clasificación y, si no lo hay, **se detiene** en vez de suponer uno: suponerlo sería decidir la clasificación con un dato que no tenemos | **D-128** (01/12/2026) | `organizacion_parametros_de_arranque` siembra `margen_minutos` al crear cada organización, con vigencia desde ese día. El radio es **las peticiones de aviso de esa organización** hasta que el parámetro exista, con mensaje propio; no las de otras organizaciones. Lo fija el caso **N20** de `tests/base/prueba-registro-de-aviso.py`, visto en rojo contra la función sin la detención. Para versiones futuras (D-48): que la falta de margen se detecte al crear o al cambiar parámetros, no en el primer aviso del día |
+| **Quien llama directamente a la operación puede mover el instante del toque hasta cinco minutos** (D-127). La tolerancia con el reloj de la base es simétrica, y la clasificación que la base comprueba es coherente con el instante declarado, así que no la detiene. **Hacia atrás:** un consultor que llama sin pasar por el servidor puede declarar su toque hasta cinco minutos antes del real y quedar **puntual hasta cinco minutos después del vencimiento**. **Hacia adelante:** puede declararlo hasta cinco minutos después; casi siempre eso solo lo perjudica a él, **salvo cerca de la medianoche de su cliente**: a las 23:56 puede declarar las 00:01, con el día y el inicio de mañana, y dejar registrado el aviso de mañana **hasta cinco minutos antes de que empiece ese día**, contra «se puede avisar desde que empieza el día de la asignación» | **D-127** (01/12/2026) | La ventana es de cinco minutos, y solo para quien llama por fuera de la pantalla, con su propia sesión y sobre su propia asignación. **Cuánto pesa depende del margen, que es configurable** (el arranque siembra 60; el modelo solo exige que sea mayor que 0): sobre 60 es un 8,3 % *(decía «un doce por ciento»; corregido el 02/12/2026)*; sobre un margen de 5, la tolerancia lo duplica. El ataque que D-127 cierra movía el instante tres horas, y el del día entero, veinticuatro: lo fijan **N15** (pasado) y **N23** (un instante de mañana con el día, el inicio y la clasificación de mañana, visto en rojo contra el mutante que ensancha mil veces la mitad de arriba), revisión interna de las correcciones del tramo 8, MEDIO-2. **Que la ventana sea de cinco minutos y no otra** lo fijan **P12, P13, N25 y N26** de `tests/base/prueba-registro-de-aviso.py` —a 4 min 30 s se acepta y a 5 min 30 s se detiene, a cada lado—, vistos en rojo contra la tolerancia ensanchada a 10 y estrechada a 4 (hallazgo 4 —MEDIO— de la ronda 2 de Thibaut del tramo 8); la fijan con 30 s de holgura, no al segundo. Para versiones futuras (D-48): una tolerancia **asimétrica**, más estrecha hacia adelante. **Es una hipótesis, no un hecho:** el instante del servidor va detrás del de la base solo si los dos relojes están sincronizados, y son máquinas distintas (D-127); con un desfase el servidor puede ir delante, y una ventana de segundos rechazaría avisos legítimos. Antes de decidirla hay que medir el desfase en el despliegue (H-4). **Decidido en D-139 (01/12/2026):** en esta entrega sigue simétrica, ±5 minutos, y la asimétrica queda para versiones futuras, con el desfase medido al desplegar (venía de la revisión interna de las correcciones del tramo 8, MEDIO-2 y MEDIO-4) |
+| **La operación de registro corre como `postgres`, que salta las reglas de la base, y no como el rol propio y no conectable que pedía el punto 39 de D-88.** Si una comprobación de la operación falta o está mal, nada detrás de ella lo detiene: dentro de la función las reglas por organización no se aplican | **D-131** (01/12/2026) | La operación recomprueba ella misma identidad, rol y organización (D-118), el instante y el día (D-127), el inicio comprometido y la clasificación (D-128), y cada comprobación tiene su caso visto en rojo en `tests/base/prueba-registro-de-aviso.py`. Fuera de la operación nadie inserta: `authenticated` solo tiene `SELECT` en `aviso_inicio`, no hay regla permisiva de `INSERT`, y la credencial del sistema no la ejecuta (P8). Medido el 01/12/2026 que el rol **se puede** crear en la base local —sin login ni `bypassrls`, con `CREATE` en `public`—; **sin medir** con las reglas forzadas ni en el servicio gestionado. Para versiones futuras (D-48): ese rol como dueño, medido antes en las dos condiciones, y la validación de la migración comprobando `proowner` |
+| **Un aviso puede quedar atrapado en el rechazo `CT001` el día en que el margen sube a mitad del día del cliente.** El margen se elige con la fecha de la organización (D-81): si su medianoche cae a mitad del día del cliente y el margen sube, la ejecución de antes crea el no reportado con el margen viejo y el aviso de después sale «puntual» con el nuevo. La base lo rechaza con `CT001` —su mensaje promete que el reintento «se registrará como llegada tardía»—, y cada reintento sigue saliendo «puntual» hasta que vence el margen nuevo; si el horario termina antes, el aviso de ese día no se registra | **D-133** (01/12/2026) | **Hoy no se alcanza**, medido el 01/12/2026 en la base local: no hay ningún parámetro con fecha futura, `authenticated` y la credencial del sistema no tienen `INSERT` ni `UPDATE` en `parametro`, y las dos organizaciones y sus tres clientes están en America/Panama. *Que HU-11 no exista no basta: una fila con `vigente_desde` futuro, dejada por una migración o una carga, cambia el margen sola al llegar su fecha; y una que lo suba con fecha de hoy, cambie el valor vigente o mueva la hora de inicio o la zona del cliente produce la trampa en el acto, también con todos en la misma zona. Toda migración o carga que haga cualquiera de esas cosas trae la misma condición que HU-11 (corregido el 02/12/2026, hallazgo 4 —MEDIO— de la ronda 3 de Thibaut sobre el tramo 8).* En el peor caso **afecta solo el día del cambio**: al día siguiente no hay no reportado que choque. Bajar el margen no lo produce: el aviso sale tardío con el margen nuevo, igual que el no reportado. Para versiones futuras (D-48), al construir HU-11: un **registro de los cambios de parámetros** —quién, cuándo, valor anterior y nuevo—, con el que un caso así se explica; y una de dos salidas, a decidir en ese ticket: que el aviso sea llegada tardía siempre que exista el no reportado, o que el no reportado guarde el margen con que se creó y el aviso lo use. **Y el mismo mecanismo con otros datos:** mover más tarde la hora de inicio de la asignación o cambiar la zona del cliente después de creado el no reportado produce la misma trampa; hoy tampoco se alcanza —`authenticated` no tiene `INSERT` ni `UPDATE` en `asignacion` ni en `cliente`, medido el 01/12/2026— y todo ticket que permita editarlos trae la condición (revisión interna de las correcciones de la ronda 2, MEDIO-6) |
+| **Que el lector del aviso (HU-06.4) elija el margen con la fecha de la organización en el instante del toque no lo obliga nada más que un comentario.** `margenEnMinutos` llega a `queHacerConLaPeticion` ya elegido; si el lector lo elige con otra fecha, el día en que entra un margen nuevo la base rechaza un aviso legítimo | **D-134** (01/12/2026) | **La falla es segura:** la base elige su margen con la fecha de la organización sacada del instante del toque y no guarda una clasificación que no cuadre; nada queda mal escrito. **Hoy no se alcanza:** no hay ningún margen con fecha futura y nadie en servicio puede escribir uno (la medición de D-133). Toda migración o carga que cambie el margen, con fecha futura o de hoy, trae la condición de HU-11; mover la hora de inicio o la zona del cliente no la trae aquí, porque con un solo margen cualquier fecha elige el mismo. *Corregido el 02/12/2026 (hallazgo 4 —MEDIO— de la ronda 3 de Thibaut sobre el tramo 8): decía que sin HU-11 ningún margen cambia; y ampliada la condición el mismo día, que hablaba solo de la fecha futura.* Para versiones futuras (D-48), al construir HU-11: la elección pasa a la función —el lector entrega los parámetros y `queHacerConLaPeticion` elige con `recibidoEn`—, con su positivo y su negativo |
+| **De dos peticiones de aviso a la vez, la que pasa el tope de 8 segundos de la API esperando el candado recibe un error**, en vez de la hora del aviso que pide el escenario «dos peticiones a la vez». Puede ser cualquiera de las dos, o las dos, y entonces no queda ningún aviso hasta que se reintente | **D-140** (02/12/2026) | **La falla es segura:** la base cancela la sentencia con `57014`, no escribe nada, y la unicidad por asignación y día sigue en pie; la persona puede reintentar («Registrar el aviso» dice qué recibe). Las peticiones de aviso y la clasificación tienen el mismo tope, así que el caso pide una retención de fuera de la API o una cola de esperas; es deducción de la configuración medida en la base local. N4 de `tests/base/prueba-candados-concurrencia.py` no cubre este camino: corre sin el tope de la API. Para versiones futuras (D-48): que el servidor reintente una vez ante `57014`, con su positivo y su negativo |

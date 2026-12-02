@@ -103,7 +103,55 @@ funciones_permitidas(firma) AS (VALUES
   ('public.tengo_rol(text)'),
   ('public.supervisa_a(uuid)'),
   ('public.puedo_ver_asignacion(uuid)'),
-  ('public.puedo_ver_cliente(uuid)')
+  ('public.puedo_ver_cliente(uuid)'),
+  -- HU-06.3: la operación de registro del aviso, que es la que el comentario
+  -- de arriba anticipaba desde el principio. Es DEFINER porque NINGUNA
+  -- identidad tiene INSERT en public.aviso_inicio —ni las personas ni la
+  -- credencial del sistema— y sin eso no habría forma de escribir un aviso.
+  -- Exige ella misma usuario activo, sesión vigente, la asignación del
+  -- consultor con su rol y el candado: dentro de una función DEFINER cuyo
+  -- dueño tiene rolbypassrls las reglas de la base no corren, así que sus
+  -- comprobaciones son la única capa (D-124).
+  -- El quinto argumento es `inicio`, el inicio comprometido que calculó el
+  -- servidor: la operación lo comprueba contra el día y la hora de inicio de
+  -- la asignación, y con él comprueba la clasificación (D-127 y D-128). La
+  -- firma de CUATRO argumentos se eliminó a propósito y no vuelve a esta
+  -- lista: mientras existiera, quien llama podría elegirla y saltarse las
+  -- cuatro comprobaciones.
+  ('public.registrar_aviso_inicio(uuid,date,timestamp with time zone,integer,timestamp with time zone)'),
+  -- HU-07.3: la operación que escribe el no reportado. Es DEFINER porque la
+  -- credencial del sistema NO tiene SELECT en asignacion ni en aviso_inicio
+  -- (medido el 01/12/2026), y la operación necesita leer las dos: la
+  -- asignación para tomar su candado, y los avisos para la condición 3.
+  -- DEFINER es aquí MENOS privilegio que la alternativa: la credencial recibe
+  -- EXECUTE sobre la operación y sigue sin poder leer esas tablas por su
+  -- cuenta. Solo la ejecuta service_role.
+  ('public.registrar_no_reportado(uuid,date,timestamp with time zone,integer)'),
+  -- HU-07.3 · D-126: las cinco operaciones por las que la ejecución recurrente
+  -- lee, porque la credencial del sistema NO tiene lectura de tablas. Son
+  -- DEFINER por el mismo motivo que la de arriba, y DEFINER es aquí MENOS
+  -- privilegio: la credencial recibe EXECUTE sobre estas cinco y sigue sin
+  -- poder leer organizacion, parametro, asignacion, cliente, aviso_inicio ni
+  -- no_reportado por su cuenta. Ninguna la ejecuta una persona.
+  --   · la primera es la única sin filtro de organización: es la que las
+  --     produce, y no devuelve ninguna columna de persona;
+  --   · la segunda es la que mueve datos de personas (el alias del cliente);
+  --   · la tercera mueve identificadores y fechas;
+  --   · las dos del turno no mueven datos: cierran el punto 5 de «Protección
+  --     de la ejecución recurrente» (una organización no se procesa dos veces
+  --     a la vez), y son las únicas que entran a public.turno_de_ejecucion.
+  ('public.organizaciones_de_la_ejecucion()'),
+  ('public.asignaciones_de_la_organizacion(uuid)'),
+  ('public.movimientos_de_la_organizacion(uuid,date,date)'),
+  ('public.tomar_turno_de_la_organizacion(uuid,integer)'),
+  ('public.soltar_turno_de_la_organizacion(uuid)'),
+  -- D-129: la marca de notificado. Es DEFINER porque la credencial del
+  -- sistema ya no tiene NINGÚN privilegio sobre public.no_reportado —ni
+  -- SELECT, ni INSERT, ni UPDATE— y la marca es un UPDATE. Mismo argumento
+  -- que las de arriba: la credencial recibe EXECUTE sobre la operación, que
+  -- marca una fila de la organización que se le dice, y nada más. Solo la
+  -- ejecuta service_role.
+  ('public.marcar_no_reportado_notificado(uuid,uuid,timestamp with time zone)')
 ),
 definer AS (
   SELECT p.oid::regprocedure::text AS firma

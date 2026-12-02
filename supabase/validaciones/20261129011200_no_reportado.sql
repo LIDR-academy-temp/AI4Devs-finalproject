@@ -233,10 +233,15 @@ filas(orden, objeto, esperado, encontrado) as (
   --    no_reportado: la dirección, o quien TIENE EL ROL SUPERVISOR y además es
   --    el supervisor de la asignación. El consultor no aparece a propósito: no
   --    los ve, tampoco los suyos (D-62). Por eso la condición no usa
-  --    public.puedo_ver_asignacion, que diría sí también al consultor.
+  --    public.puedo_ver_asignacion, que dice sí también al consultor de la
+  --    asignación —al que CONSERVA su rol consultor, desde D-118 (migración
+  --    20261201070000_rol_en_la_asignacion); antes lo decía a cualquiera que
+  --    figurara en el vínculo, con rol o sin él—. En las dos redacciones la
+  --    razón de no usarla es la misma: aquí el consultor no ve nada.
   --    Y el rol se exige además del vínculo: sin eso, quien dejara de ser
   --    supervisor al terminar la asignación seguiría viendo los históricos con
   --    solo rol consultor (ronda 1 del tramo 6, hallazgo 1 de la corrida 2).
+  --    Esa misma forma vivía en otros dos sitios hasta D-118, que la cerró.
   select 21, 'regla permisiva no_reportado_por_rol',
          'permisiva · SELECT · authenticated · (public.tengo_rol(''direccion''::text) OR '
          '(public.tengo_rol(''supervisor''::text) AND (EXISTS ( SELECT 1 '
@@ -299,12 +304,38 @@ filas(orden, objeto, esperado, encontrado) as (
          'public.no_reportado: ninguno · public.parametro: ninguno',
          (select string_agg(tabla || ': ' || tiene, ' · ' order by tabla) from priv where rol = 'anon')
   union all
-  -- La credencial del sistema: lee los parámetros, y crea y marca no
-  -- reportados («los crea el sistema»). NO tiene DELETE ni TRUNCATE, así que
-  -- quitar una fila se lo corta el privilegio antes del disparador; y sobre
-  -- parametro solo lee, porque cambiarlos es HU-11 y todavía no existe.
-  select 32, 'privilegios de service_role (lee parámetros; crea y marca no reportados)',
-         'public.no_reportado: INSERT,SELECT,UPDATE · public.parametro: SELECT',
+  -- La credencial del sistema: crea y marca no reportados («los crea el
+  -- sistema»), y NO LEE NINGUNA DE LAS DOS TABLAS. NO tiene DELETE ni
+  -- TRUNCATE, así que quitar una fila se lo corta el privilegio antes del
+  -- disparador.
+  --
+  -- ⚠️ ESTA FILA ESPERABA `SELECT` EN LAS DOS Y SE PUSO AL DÍA POR D-126
+  -- (01/12/2026), que le quitó a la credencial del sistema la lectura de
+  -- tablas: los parámetros los lee ahora por
+  -- `public.organizaciones_de_la_ejecucion()`, no por `SELECT`. Lo cazó esta
+  -- misma validación al correr después de esa migración, que es lo que tenía
+  -- que pasar: una validación que afirma el estado viejo FALLA, no calla.
+  -- *El valor esperado no se «arregló» para que coincidiera: se cambió porque
+  -- lo que debe ser cierto cambió, y queda dicho cuál era antes y por qué.*
+  --
+  -- ⚠️ EL `SELECT` DE `no_reportado` SE CONSERVA, Y ES UN RESIDUO DECLARADO:
+  -- la marca de notificado lo necesita, porque el motor exige `SELECT` de las
+  -- columnas del `WHERE` de un `UPDATE`. Medido el 01/12/2026: quitándolo
+  -- caen los casos P8 y N13 a N17 de tests/base/prueba-no-reportado.py con
+  -- `permission denied`. Se cierra en el tramo 9, cuando esa marca tenga su
+  -- propia operación; ahí se van también el `INSERT` —que ya no hace falta,
+  -- porque `registrar_no_reportado` es DEFINER— y el `UPDATE`.
+  --
+  -- ⚠️ Y SE CERRÓ ANTES DEL TRAMO 9, POR D-129 (01/12/2026): la marca tiene su
+  -- operación, `marcar_no_reportado_notificado`, y la migración
+  -- 20261201231500_marca_de_notificado le quitó a la credencial los TRES
+  -- privilegios. Esta fila esperaba `INSERT,SELECT,UPDATE` y se puso al día
+  -- por lo mismo que la vez anterior: lo que debe ser cierto cambió. El
+  -- `INSERT` dejaba crear un no reportado sin el candado ni la condición 3, y
+  -- el `SELECT` leer los de todas las organizaciones (hallazgos 2 y 3 de la
+  -- corrida 1, ronda 1 del tramo 8).
+  select 32, 'privilegios de service_role (ninguno: crea, lee y marca por operaciones, D-126 y D-129)',
+         'public.no_reportado: ninguno · public.parametro: ninguno',
          (select string_agg(tabla || ': ' || tiene, ' · ' order by tabla) from priv
           where rol = 'service_role')
 )
