@@ -239,7 +239,12 @@ export default async function RepositoryPage({ params }: { params: Promise<{ id:
               <dt className="text-muted">Última release</dt>
               <dd>
                 {r.latestRelease ?? '-'}
-                {r.latestReleaseAt ? <> · {fecha(r.latestReleaseAt)}</> : null}
+                {r.latestReleaseAt ? (
+                  <>
+                    {' · '}
+                    <span className="whitespace-nowrap">{fecha(r.latestReleaseAt)}</span>
+                  </>
+                ) : null}
               </dd>
               <dt className="text-muted">Último push</dt>
               <dd>{fecha(r.githubPushedAt)}</dd>

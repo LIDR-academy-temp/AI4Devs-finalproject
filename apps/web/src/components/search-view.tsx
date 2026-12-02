@@ -101,7 +101,7 @@ export function SearchView({
           autoFocus={!q}
           autoComplete="off"
           placeholder="¿Qué tipo de herramienta necesitas?"
-          className="min-h-12 min-w-0 flex-1 rounded-lg border border-border bg-card px-4 text-base outline-none focus:ring-2 focus:ring-accent sm:text-lg"
+          className="min-h-12 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-base outline-none placeholder:text-sm focus:ring-2 focus:ring-accent sm:px-4 sm:text-lg sm:placeholder:text-lg"
         />
         <Button type="submit" className="min-h-12 gap-2" aria-label="Buscar">
           <Search size={18} aria-hidden /> <span className="hidden sm:inline">Buscar</span>

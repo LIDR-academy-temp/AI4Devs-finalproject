@@ -23,9 +23,9 @@ import { PANTALLAS, cuentaConRepositorio } from './pantallas'
  * Antes de cada captura se comprueba que la pantalla es la que dice, con sus
  * datos (`pantallas.ts`).
  *
- * A 375 px, la barra de navegación fija sale a la altura de la pantalla en
- * la captura de página entera, no al final: es como Playwright compone
- * `fullPage`, y es igual en cada ejecución.
+ * A 375 px, la barra de navegación fija va al final del documento durante
+ * la captura (`visual.css`): Playwright la pintaría donde acababa la
+ * ventana, a media página y encima del contenido.
  */
 const TAMANOS = [
   { nombre: '375', width: 375, height: 812 },
