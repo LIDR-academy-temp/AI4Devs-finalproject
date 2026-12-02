@@ -54,6 +54,7 @@ La severidad no se escribe: es un criterio que quien escribe inventa. El orden e
 | H-27 | Cualquiera puede bloquear el acceso de otra cuenta con 11 intentos por minuto                         | Deuda aceptada: precio de H-07                                        |
 | H-28 | La lista blanca de las trazas dejaba pasar cualquier atributo `rgm.*` con su valor                    | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
 | H-29 | El acento no llegaba a 4,5:1 en botones y chips, y el código del README no se recorría con el teclado | Resuelto · `feat/s12-sistema-de-diseno` 2026-12-01                    |
+| H-30 | El worker guardaba y escribía en el log los parámetros de una consulta fallida                        | Resuelto · `feat/s15-evaluacion-rag` 2026-12-02                       |
 
 ## Plantilla de entrada
 
@@ -570,6 +571,25 @@ Además:
 Los valores medidos están en `docs/sistema-de-diseno.md`.
 
 **Qué lo vigila:** `apps/web/e2e/accesibilidad.e2e.ts`; `readme.test.ts` · «un bloque de código se puede recorrer con el teclado»; la comprobación de tokens del verificador; las entradas `contraste-acento`, `pre-sin-foco` y `color-fuera-de-tokens` de `scripts/mutaciones.mjs`.
+
+## H-30 · El worker guardaba y escribía en el log los parámetros de una consulta fallida
+
+**Rama:** `feat/s15-evaluacion-rag` · **Fecha:** 2026-12-02 · **Origen:** el log del worker en el job de Playwright de CI, al cerrar S15
+
+H-22 sacó los parámetros del log de la web, pero el worker quedó fuera:
+
+- `apps/worker/src/index.ts` pasaba el error entero a `console.error`. Node imprime un `DrizzleQueryError` con todas sus propiedades, y una de ellas es `params`. En CI salió el objeto completo, sentencia y causa incluidas.
+- `failJob` guardaba `error.message` en `background_jobs.last_error`. El mensaje de un `DrizzleQueryError` es `Failed query: … params: …`, así que un fallo al escribir un README o un análisis los habría dejado copiados en la cola.
+
+**Cómo se verificó:** `apps/worker/tests/cola.test.ts` · «un fallo de consulta deja en last_error la sentencia y la causa, sin sus parámetros», en rojo con `error.message` y en verde después.
+
+**Reproducción:** en `packages/db/src/queue.ts`, `const message = error instanceof Error ? error.message : String(error)` y ejecutar `pnpm vitest run apps/worker/tests/cola`.
+
+**Daño:** contenido de repositorios y análisis copiado en `last_error` y en el log del worker cuando falla una consulta · **Radio:** 2 sitios: `packages/db/src/queue.ts`, `apps/worker/src/index.ts` · **Reversibilidad:** sí · **Precedencia:** H-22
+
+**Estado:** Resuelto en `feat/s15-evaluacion-rag` el 2026-12-02. `paraElLog` sale de `apps/web/src/lib/http.ts` a `packages/shared/src/log.ts`, y la usan la web y el worker. `mensajeSinDatos`, al lado, es lo que `failJob` guarda: el mensaje tal cual, salvo en un fallo de consulta, que queda en sentencia y causa.
+
+**Qué lo vigila:** la prueba de arriba, `apps/web/tests/errores.test.ts` · «el log de un fallo de consulta no lleva sus parámetros», y las entradas `H-22` y `H-30` de `scripts/mutaciones.mjs`.
 
 ## Procedimiento al cambiar de rama base
 

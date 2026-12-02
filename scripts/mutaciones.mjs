@@ -310,14 +310,26 @@ const CATALOGO = [
   {
     id: 'H-22',
     que: 'el log de un fallo de consulta vuelve a llevar sus parámetros',
-    fichero: 'apps/web/src/lib/http.ts',
+    fichero: 'packages/shared/src/log.ts',
     cambios: [
       [
-        '  const mensaje = consulta ? `Failed query: ${consulta}` : error.message',
-        '  const mensaje = error.message',
+        '  return `${error.name}: ${consulta === null ? error.message : `Failed query: ${consulta}`}${',
+        '  return `${error.name}: ${error.message}${',
       ],
     ],
     muerden: [[pruebas('apps/web/tests/errores'), 'el log de un fallo de consulta no lleva']],
+  },
+  {
+    id: 'H-30',
+    que: 'last_error vuelve a guardar los parámetros de un fallo de consulta',
+    fichero: 'packages/db/src/queue.ts',
+    cambios: [
+      [
+        '  const message = mensajeSinDatos(error)',
+        '  const message = error instanceof Error ? error.message : String(error)',
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/cola'), 'un fallo de consulta deja en last_error']],
   },
   {
     id: 'H-23',

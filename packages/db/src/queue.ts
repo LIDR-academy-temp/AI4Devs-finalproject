@@ -1,4 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm'
+import { mensajeSinDatos } from '@rgm/shared'
 import { getDb, type Database } from './client'
 import { backgroundJobs, JOB_TYPE_VALUES } from './schema'
 
@@ -73,7 +74,7 @@ export async function failJob(
   retryAfter?: Date,
   db: Database = getDb(),
 ): Promise<'requeued' | 'failed'> {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = mensajeSinDatos(error)
   const permanent =
     error instanceof Error &&
     'retryable' in error &&
