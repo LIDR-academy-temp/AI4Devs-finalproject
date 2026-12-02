@@ -40,6 +40,7 @@ La severidad no se escribe: es un criterio que quien escribe inventa. El orden e
 | H-13 | `pnpm audit` ponía en rojo cualquier push: `next` con tres avisos críticos sin subir       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
 | H-14 | La imagen del worker llevaba las dependencias de desarrollo, con CRITICAL que no usa       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
 | H-15 | El escaneo de secretos se dejaba saltar desde el propio PR, y daba verde sin escanear      | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
+| H-16 | El revisor adversarial buscaba los PR en la organización del curso que ya no existe        | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
 
 ## Plantilla de entrada
 
@@ -306,6 +307,22 @@ La primera versión de `scripts/buscar-secretos.sh` usaba el `.gitleaks.toml` de
 - El script sale con 2 si gitleaks da errores o si su recuento de commits no coincide con el del rango.
 
 **Qué lo vigila:** `scripts/probar-secretos.sh`, con seis casos, y las entradas `gitleaks-config-del-pr`, `gitleaks-allow`, `gitleaksignore-del-pr`, `gitleaks-sin-excepcion` y `gitleaks-excepcion-amplia` de `scripts/mutaciones.mjs`. El guardián del recuento se vio morder a mano y no tiene entrada en el catálogo: ningún caso desechable hace fallar a git dentro del contenedor de forma reproducible.
+
+## H-16 · El revisor adversarial buscaba los PR en la organización del curso que ya no existe
+
+**Rama:** `main` (`f5e83a3`) · **Fecha:** 2026-12-01 · **Origen:** el job del revisor en rojo en el PR #24, señalado desde la sesión que lleva el curso
+
+`.github/workflows/revision-adversarial.yml` busca los PR primero en `UPSTREAM`, que era `LIDR-academy/AI4Devs-finalproject`. Esa organización responde 404; el curso sigue en `LIDR-academy-temp`. La puerta del revisor hace `gh pr list --repo "$upstream"` con `set -euo pipefail` y sale en rojo: `Could not resolve to a Repository with the name 'LIDR-academy/AI4Devs-finalproject'`. Nadie lo vio antes porque los PR de Dependabot no reciben secretos y la puerta se omite sin preguntar.
+
+**Cómo se verificó:** el run 46798292163 del PR #24 falla en «¿Hay algo que revisar?» con ese mensaje; `gh api repos/LIDR-academy/AI4Devs-finalproject` da 404 y `gh api repos/LIDR-academy-temp/AI4Devs-finalproject` resuelve. `scripts/probar-upstream.mjs` da `FALLA` con el valor anterior y `ok` con el nuevo.
+
+**Reproducción:** poner `UPSTREAM: 'LIDR-academy/AI4Devs-finalproject'` en el workflow y ejecutar `node scripts/probar-upstream.mjs; echo $?`
+
+**Daño:** ningún PR con credencial recibía revisión adversarial, y el job salía en rojo · **Radio:** 1 sitio: `.github/workflows/revision-adversarial.yml:68`. La documentación también nombraba la organización antigua en `README.md`, `docs/ci-revisor.md`, `docs/runbooks.md` y `prompts.md` · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `ci/s13-cadena-de-suministro` el 2026-12-01: `UPSTREAM` y la documentación apuntan a `LIDR-academy-temp`, con una nota fechada en ADR-0012. Las dos copias literales del prompt maestro se dejan como se escribieron.
+
+**Qué lo vigila:** `scripts/probar-upstream.mjs` en el job `documentacion`, y la entrada `upstream-del-revisor` de `scripts/mutaciones.mjs`.
 
 ## Procedimiento al cambiar de rama base
 

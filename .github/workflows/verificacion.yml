@@ -228,6 +228,14 @@ jobs:
       - name: La comprobación de R-08 decide bien
         run: node scripts/probar-fix-con-prueba.mjs
 
+      # El revisor adversarial busca los PR en el repositorio del curso. Si la
+      # organización cambia, como pasó con `LIDR-academy`, el revisor sale en
+      # rojo, pero solo en un PR con credencial, y eso puede tardar semanas.
+      - name: El upstream del revisor existe
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/probar-upstream.mjs
+
       # R-08: todo commit `fix:` toca una prueba o dice por qué no, con una
       # línea `Sin-prueba: <motivo>`. Solo mira los commits de este push. Si
       # `before` no existe (rama nueva o historial reescrito), mira lo que no
@@ -288,4 +296,6 @@ jobs:
       # el catálogo solo tiene las entradas del propio harness, y esas muerden
       # desde el primer push.
       - name: Catálogo de mutaciones
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/mutaciones.mjs

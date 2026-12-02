@@ -38,7 +38,7 @@ Cruzarlas falla en la primera llamada, sin gastar nada y sin decir por qué. Ope
 
 ## Cuándo corre
 
-En `pull_request` abierto, reabierto o listo para revisión sobre este repositorio; y en `push` a cualquier rama que tenga un PR abierto, buscándolo primero en `LIDR-academy/AI4Devs-finalproject` (por si la rama fuera de entrega) y después aquí. Sin PR, la puerta sale verde sin gastar nada. `concurrency` cancela la revisión anterior cuando llega un push nuevo. Si la rama de otro PR abierto es ancestro, la base pasa a ser esa rama: se revisa una sola unidad de trabajo.
+En `pull_request` abierto, reabierto o listo para revisión sobre este repositorio; y en `push` a cualquier rama que tenga un PR abierto, buscándolo primero en `LIDR-academy-temp/AI4Devs-finalproject` (por si la rama fuera de entrega) y después aquí. Sin PR, la puerta sale verde sin gastar nada. `concurrency` cancela la revisión anterior cuando llega un push nuevo. Si la rama de otro PR abierto es ancestro, la base pasa a ser esa rama: se revisa una sola unidad de trabajo.
 
 ## Visto funcionar
 

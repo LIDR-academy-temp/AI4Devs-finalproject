@@ -109,6 +109,13 @@ const FIX = {
   args: ['scripts/probar-fix-con-prueba.mjs'],
   fallo: /^FALLA\b/,
 }
+// Pregunta a la API de GitHub: necesita red, y en CI usa GITHUB_TOKEN.
+const UPSTREAM = {
+  nombre: 'probar-upstream',
+  cwd: '.',
+  args: ['scripts/probar-upstream.mjs'],
+  fallo: /^FALLA\b/,
+}
 // Las dos de la cadena de suministro necesitan Docker: corren Trivy y gitleaks
 // como contenedores.
 const ESCANEO = {
@@ -168,6 +175,20 @@ const CATALOGO = [
       ],
     ],
     muerden: [[VERIFICADOR, 'Toda tubería de un workflow declara pipefail']],
+  },
+  {
+    // H-16: la organización del curso pasó a `LIDR-academy-temp` y el revisor
+    // seguía buscando PR en la antigua, que responde 404.
+    id: 'upstream-del-revisor',
+    que: 'el revisor adversarial busca los PR en un repositorio que ya no existe',
+    fichero: '.github/workflows/revision-adversarial.yml',
+    cambios: [
+      [
+        "UPSTREAM: 'LIDR-academy-temp/AI4Devs-finalproject'",
+        "UPSTREAM: 'LIDR-academy/AI4Devs-finalproject'",
+      ],
+    ],
+    muerden: [[UPSTREAM, 'el upstream del revisor no existe']],
   },
   {
     // S13. Hasta este cambio, todas las acciones iban por etiqueta.

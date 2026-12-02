@@ -2,7 +2,7 @@
 
 > Este registro muestra **el flujo de IA y el criterio humano**, no una colección de prompts sueltos. Cada entrada dice qué se pidió, con qué herramienta y modelo, qué salió, y qué validó, corrigió o descartó una persona. Una entrada sin ajuste humano es sospechosa: o el prompt era trivial o nadie lo revisó.
 >
-> El `prompts.md` del fork académico (`LIDR-academy/AI4Devs-finalproject`) tiene otra estructura, por secciones del readme de LIDR y con máximo 3 prompts por sección. Se rellena desde este registro y enlaza aquí para el detalle.
+> El `prompts.md` del fork académico (de `LIDR-academy-temp/AI4Devs-finalproject`) tiene otra estructura, por secciones del readme de LIDR y con máximo 3 prompts por sección. Se rellena desde este registro y enlaza aquí para el detalle.
 
 ## Herramientas y modelos
 

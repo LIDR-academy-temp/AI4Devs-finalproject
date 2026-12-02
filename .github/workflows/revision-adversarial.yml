@@ -65,7 +65,7 @@ jobs:
           # Se ponen con `gh secret set <NOMBRE> --repo <usuario/repo>`, desde
           # la terminal. Nunca en un fichero.
           TIENE_CREDENCIAL: ${{ (secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '') }}
-          UPSTREAM: 'LIDR-academy/AI4Devs-finalproject'
+          UPSTREAM: 'LIDR-academy-temp/AI4Devs-finalproject'
         run: |
           set -euo pipefail
 
