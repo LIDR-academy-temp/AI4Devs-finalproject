@@ -6,7 +6,7 @@
 | **Entrega final** | 9 de diciembre de 2026 |
 | **Punto de partida** | Entrega 2 presentada en forma anticipada ([pull request](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/14)) |
 | **Responsable** | Pablo Guillermo Di Nanno |
-| **Versión** | 1.15, 15 de noviembre de 2026 |
+| **Versión** | 1.16, 2 de diciembre de 2026 |
 
 Este documento registra qué línea de trabajo está activa, cuál está en pausa y qué falta decidir, para no perder el hilo entre sesiones.
 
@@ -176,3 +176,4 @@ Respuestas del responsable del 3 de noviembre de 2026:
 | 13 nov 2026 | Documentación para clientes (línea C): un manual de operación en `docs/clientes/` para quien instala y opera, en Markdown, con capturas renovadas en modo prueba. Cubre cada aviso y cada comando de administración, y suma el respaldo y la restauración comprobados. El pull request de la entrega final se abre cerca del 9 de diciembre, para avisar a los mentores |
 | 15 nov 2026 | Al probar el respaldo del manual apareció que el worker de toda pila aislada cargaba el `.env` real con `env_file`, porque `--env-file` solo cambia la interpolación. Nunca consultó SAT2 ni mostró valores. Cambio `weather-track-aislamiento-env`: la ruta pasa a `ARCHIVO_ENV`, cada pila aislada fija un archivo sin credenciales reales y una prueba lo exige. Probado con la E2E y las 143 pruebas negativas; aprobado y archivado |
 | 15 nov 2026 | Manual de operación implementado: ocho capítulos en `docs/clientes/`, con una prueba que exige cada alerta, estado del semáforo, comando de administración, enlace e imagen. Respaldo y restauración probados en `wt-doc`, sobre una instalación vacía y sobre una con cambios posteriores. Capturas renovadas con datos ficticios |
+| 2 dic 2026 | Cierre de la entrega final, cambio `weather-track-cierre-entrega-final`: README y `prompts.md` al día, instalación limpia en un ambiente sin bloqueo de DNS, y presentación actualizando el PR 14 en lugar de abrir uno nuevo. El repositorio sigue público hasta la evaluación: un fork no puede pasar a privado sin desvincularse, lo que cerraría el PR, y una organización no puede invitarse a un repositorio personal. La validación agronómica pasa a la evolución futura. El responsable confirmó normalizado el sensor de humedad a 2 m |

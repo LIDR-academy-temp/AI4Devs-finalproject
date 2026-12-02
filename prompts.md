@@ -1,6 +1,6 @@
 Los siguientes son prompts reales, copiados tal como se escribieron. Las respuestas se revisaron y las decisiones de producto y arquitectura las tomó el autor.
 
-Las secciones 0 a 7 corresponden a la Entrega 1. La implementación y las pruebas de la Entrega 2 están en la [sección 8](#8-implementación-y-pruebas-entrega-2), y el trabajo hacia la entrega final, en la [sección 9](#9-hacia-la-entrega-final).
+Las secciones 0 a 7 corresponden a la Entrega 1. La implementación y las pruebas de la Entrega 2 están en la [sección 8](#8-implementación-y-pruebas-entrega-2), el trabajo hacia la entrega final, en la [sección 9](#9-hacia-la-entrega-final), y la entrega final, en la [sección 10](#10-entrega-final).
 
 ## Índice
 
@@ -14,6 +14,7 @@ Las secciones 0 a 7 corresponden a la Entrega 1. La implementación y las prueba
 7. [Pull requests](#7-pull-requests)
 8. [Implementación y pruebas (Entrega 2)](#8-implementación-y-pruebas-entrega-2)
 9. [Hacia la entrega final](#9-hacia-la-entrega-final)
+10. [Entrega final](#10-entrega-final)
 
 ---
 
@@ -403,4 +404,279 @@ Sí, sigue con D2
 
 ```text
 Sí, sigue con D3
+```
+
+## 10. Entrega final
+
+Herramientas: Claude Code con Claude Opus 5.5, el CLI de OpenSpec, la skill `opsx:archive` y GitHub CLI. Cada pieza de trabajo es un cambio de OpenSpec con propuesta, diseño, especificaciones y tareas, que el asistente implementó grupo por grupo.
+
+**Cómo se trabajó.** El autor aprobó cada paso con un prompt breve: «Sí, empieza» para implementar un grupo, «Sí, commit y push» para subirlo y «Sí, apruebo» para cerrar un cambio después de revisarlo en su instalación. Esos prompts se repiten decenas de veces y aquí aparecen solo la primera vez. Cuando el asistente preguntó con opciones, se transcribe lo que eligió el autor. Las fechas son de Argentina.
+
+### 10.1. Cuentas, estaciones y rangos de históricos
+
+Del 3 al 5 de noviembre se implementaron los cambios [`weather-track-registro-cuentas`](openspec/changes/archive/2026-11-05-weather-track-registro-cuentas/proposal.md) y [`weather-track-estaciones`](openspec/changes/archive/2026-11-05-weather-track-estaciones/proposal.md), propuestos en la sección 9.
+
+**Prompts 1 y 2:** cada grupo de tareas se implementó y se subió con dos prompts.
+
+```text
+Sí, empieza
+```
+
+```text
+Sí, commit y push
+```
+
+Para la política de contraseñas, el asistente preguntó si descargaba la lista de contraseñas comunes de SecLists. El autor eligió «Sí, descárgala».
+
+**Prompt 3:** pidió cambios después de revisar la aplicación. Generó el cambio [`weather-track-historicos-rangos`](openspec/changes/archive/2026-11-05-weather-track-historicos-rangos/proposal.md).
+
+```text
+En la sección de creación de usuario se necesita un doble campo para ingreso y confirmación de contraseña. En los históricos por sensor faltaría un botón de semana y el de selección de rango manual con calendario. En este último caso, el rango no debe permitir futuro ni más de un año al pasado
+```
+
+El autor eligió:
+- «Día, Semana y Mes» como botones;
+- «Hasta 31 días» para el rango manual;
+- «También en Mi cuenta» para repetir la contraseña al cambiarla.
+
+### 10.2. D4: integración continua
+
+**Prompt 1:** generó el cambio [`weather-track-pipeline-ci`](openspec/changes/archive/2026-11-07-weather-track-pipeline-ci/proposal.md) y el [ADR-0003](docs/decisions/0003-pipeline-de-integracion-continua.md).
+
+```text
+D4: pipeline CI
+```
+
+**Prompt 2:** confirmó la protección de `main` en GitHub, que configuró el autor.
+
+```text
+Protocolo de protección de main fue aplicado con el target=default, que por defecto son los main. Haz el commit y push
+```
+
+**Prompts 3 y 4:** sumó a la regla de `main` los 8 trabajos del pipeline como controles exigidos y aprobó el cambio.
+
+```text
+Ya los agregué
+```
+
+```text
+Sí, apruebo
+```
+
+### 10.3. D5: revisión con IA y documentación viva
+
+**Prompt 1:** fijó el orden de los pendientes. Generó el cambio [`weather-track-revision-y-documentacion-viva`](openspec/changes/archive/2026-11-07-weather-track-revision-y-documentacion-viva/proposal.md).
+
+```text
+Seguimos con la D5 y respecto a la D7 ya queda establecido proceder con datos verdaderos obtenidos desde SAT2. Por ahora seguimos en pausa con la línea B
+```
+
+El autor eligió:
+- «Copilot code review» para revisar los pull requests;
+- «En el repositorio» para la documentación viva.
+
+Para probar la revisión, eligió un «PR chico a la rama», con dos errores sembrados a propósito.
+
+**Prompt 2:** activó la revisión de Copilot en GitHub y pidió el pull request de prueba.
+
+```text
+Activado, abre el PR
+```
+
+### 10.4. Administrador de SAT2
+
+**Prompt 1:** pidió el requisito previo de D7. Generó el cambio [`weather-track-administracion-sat2`](openspec/changes/archive/2026-11-09-weather-track-administracion-sat2/proposal.md) y el [ADR-0004](docs/decisions/0004-credenciales-de-sat2.md).
+
+```text
+Sigamos con D7 pero tenemos que crear algún método fijo, interno e invisible, que permita ingresar un usuario administrador de la aplicación y así, con esos atributos, gestione la url y credenciales de SAT2, que esos datos queden guardados hasta que el administrador quiera gestionarlos nuevamente. el resto de los usuarios no pueden ver esa opción
+```
+
+El autor eligió:
+- «Rol por línea de comandos» para crear al administrador;
+- «Base cifrada» para guardar la configuración;
+- «Respaldo hasta la primera carga» para las variables del `.env`;
+- «Repetir la contraseña», «Aviso por correo» y «Registro de cambios» como protecciones.
+
+**Prompt 2:** informó un error al generar las claves en su instalación, porque la imagen del worker era anterior al comando nuevo. Se omite la salida pegada de la terminal. La guía de instalación pasó a reconstruir la imagen con `--build`.
+
+```text
+tuve el siguiente error al ejecutar el primer comando desde la línea de powshell carpeta local sobre la rama feat/entrega-2-PDN:
+```
+
+### 10.5. Históricos sin huecos
+
+**Prompt 1:** resultado de la revisión con datos reales. Generó el cambio [`weather-track-historicos-sin-huecos`](openspec/changes/archive/2026-11-09-weather-track-historicos-sin-huecos/proposal.md).
+
+```text
+De la revisión visual de la UI salieron los siguientes resultados:
+
+1. Creación de usuario nuevo más administrador OK
+2. Aviso de usuario existente OK
+3. dashboard y menú con opción de admin OK
+4. ciclo de refresco de datos OK
+5. al ingresar a tarjeta lo hace directo a semana y debe ser al día actual
+6. la presentación del gráfico renderizando día Falla (muestra pocos registros siendo las 19:00)
+7. la representación de semana Fallo (idem punto 6)
+8. la representación de mes Fallo (auqnue es la que más renderiza lo hace a medias porque no renderiza última semana y/o día)
+9. la representación manual Fallo (idem punto 8, Además si se pide un rango de 1/10 al 1/11, da error de más de 31 días)
+```
+
+El asistente encontró que los gráficos no fallaban: la instalación había estado apagada del 2 al 8 de noviembre. El autor eligió:
+- recuperar los «Huecos de los últimos 31 días»;
+- abrir el detalle en «Día: últimas 24 horas»;
+- permitir un rango manual «Hasta el mismo día del mes siguiente».
+
+**Prompt 2:** contó las lecturas recuperadas en su instalación.
+
+```text
+Listo, contalas
+```
+
+### 10.6. D7: contrato con las respuestas reales de SAT2
+
+**Prompt 1:** generó el cambio [`weather-track-contrato-sat2`](openspec/changes/archive/2026-11-11-weather-track-contrato-sat2/proposal.md).
+
+```text
+Sí, propón D7
+```
+
+**Prompt 2:** antes de capturar, verificó dónde quedarían las respuestas.
+
+```text
+Antes de seguir necesito corroborar la ruta de backend/tests/datos_sat2/respuestas.json porque hasta backend/tests/ llego pero el resto no lo encuentro por ninguna parte
+```
+
+**Prompts 3 y 4:** capturó en su worker las respuestas reales, que el asistente revisó sin mostrar ningún valor marcado. Después corrió la comparación contra SAT2.
+
+```text
+Listo, revisalo
+```
+
+```text
+Listo, sin diferencias
+```
+
+### 10.7. Monitoreo
+
+**Prompt 1:** generó el cambio [`weather-track-monitoreo`](openspec/changes/archive/2026-11-11-weather-track-monitoreo/proposal.md) y el [ADR-0005](docs/decisions/0005-monitoreo.md).
+
+```text
+Sí, propón monitoreo
+```
+
+El autor eligió:
+- vigilar «Ingesta y frescura», «Base de datos y disco» y «Accesos sospechosos»;
+- avisar en «Pantalla y correo»;
+- usar «Prometheus y Grafana».
+
+**Prompt 2:** ofreció sus cuentas de Grafana y Prometheus. El asistente respondió que no hacían falta, porque el perfil se arma con contraseñas propias de la instalación.
+
+```text
+Sigue con prometheus y grafana. Cuando sea necesario, tengo los datos de las cuentas de grafana y endpoints de prometheus
+```
+
+**Prompt 3:** resultado de su revisión.
+
+```text
+Todo bien excepto que en las páginas administración y Mi cuenta, no se visualiza el enlace "<- volver a la estación"
+```
+
+### 10.8. Salud de la estación
+
+**Prompt 1:** pidió el semáforo, que se sumó al monitoreo como grupo 6.
+
+```text
+He realizado las pruebas y todo marcha bien. Solo tengo una observación y es que el frontend no tiene semaforización de estado de salud de la estación, debería tener:
+
+1. hora actual (hora según la ubicación de la estación UTC -3 en este caso Bs As)
+2. Hora de la última ingesta o intento
+3. Hora del útlimo dato cosechado de la estación por el servidor SAT2
+4. Semáforo de la salud de los ciclos ( live - down  o lo usual)
+```
+
+El autor eligió:
+- que la vean «Todas las cuentas»;
+- mostrarla «En la pantalla de la estación»;
+- «Tres» estados: en vivo, con demoras y caído;
+- sumarla «Dentro del monitoreo».
+
+**Prompt 2:** aprobó después de probarla en su instalación.
+
+```text
+Listo probado, salió bien
+```
+
+### 10.9. Manual de operación y aislamiento del `.env`
+
+**Prompts 1 y 2:** revisó el alcance y eligió el último pendiente de la línea C.
+
+```text
+Entonces, por lo que entiendo, aparte de la línea B y que sigue en pausa, ya estamos con la aplicación completa?
+```
+
+```text
+ok, vayamos con la documentación para cliente y para más adelante cercano a la fecha de entrega, hacemos el PR para avisar a los mentores que hagan la evaluación del trabajo final
+```
+
+El autor eligió:
+- como lectores, «Quien instala y opera»;
+- «Markdown en el repo» como formato;
+- renovar las capturas con datos ficticios.
+
+Así se generó el cambio `weather-track-manual-de-operacion`.
+
+**Prompt 3:** al probar el respaldo, el asistente encontró que el worker de toda pila aislada cargaba el `.env` real. El autor pidió corregirlo antes de seguir. Generó el cambio [`weather-track-aislamiento-env`](openspec/changes/archive/2026-11-15-weather-track-aislamiento-env/proposal.md).
+
+```text
+Sí, corregilo primero
+```
+
+**Prompt 4:** el DNS de su proveedor bloqueaba la descarga de paquetes de Python. Con esta sugerencia, el asistente encontró la dirección real con un DNS público y construyó las imágenes con un archivo temporal, fuera del repositorio.
+
+```text
+intenta utilizar pypi.org
+```
+
+**Prompt 5:** pidió correr las pruebas negativas antes de aprobar.
+
+```text
+Sí, córrelas
+```
+
+### 10.10. Cierre de la entrega final
+
+**Prompt 1:**
+
+```text
+Hola, estamos para comenzar la revisión de la entrega final completa. Hazme un resumen y el debe/falta para llegar a concretarlo
+```
+
+**Prompt 2:** respuesta punto por punto al resumen. Generó el cambio `weather-track-cierre-entrega-final`. En el punto 5, el autor quería que el repositorio fuera privado y legible para la organización de LIDR.
+
+```text
+Ok, continuemos con la propuesta: 
+
+1. Ya tengo leído el manual, sobre esto y al terminar, te haré una propuesta de herramienta para leerlo. Y por lo otro, solo debo realizar el simulacro en un ambiente limpio.
+2. vamos
+3. vamos
+4. va de la mano de 1
+5. vamos y en algún punto de este paso voy a poner el repo en privado y habilitar a la cuenta https://github.com/LIDR-academy-temp para que lo pueda leer
+
+Y luego seguimos viendo el resto
+```
+
+El asistente explicó, con la documentación de GitHub, que un fork no puede pasar a privado sin desvincularse, lo que cerraría el PR 14. También explicó que una organización no puede invitarse a un repositorio personal. El autor eligió:
+- «Actualizar el PR 14» en lugar de abrir uno nuevo;
+- dejar el repositorio «Público hasta evaluar»;
+- pasar la validación agronómica a la «Evolución futura»;
+- informar que la lectura del sensor de humedad a 2 m «Ya se normalizó».
+
+**Prompts 3 y 4:**
+
+```text
+Sí, empezá
+```
+
+```text
+Seguí con prompts.md
 ```

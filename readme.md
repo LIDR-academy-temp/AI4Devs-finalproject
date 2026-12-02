@@ -9,7 +9,7 @@
 6. [Tickets de trabajo](#6-tickets-de-trabajo)
 7. [Pull requests](#7-pull-requests)
 
-> **Estado de este documento (Entrega 2, [presentada de forma anticipada](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/14)):** describe el MVP implementado, que se instala y se prueba desde este repositorio. Lo que todavía no existe se indica como pendiente: el despliegue público, el despliegue continuo y la validación agronómica del índice.
+> **Estado de este documento (entrega final, 9 de diciembre de 2026):** describe la aplicación terminada. Se instala con la [guía de instalación](docs/despliegue/instalacion-local.md) y se opera con el [manual de operación](docs/clientes/README.md), desde este repositorio. La Entrega 2 se presentó de forma anticipada en el [PR 14](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/14), que se actualiza para esta entrega. Quedan fuera, y así se indican: el despliegue público y el despliegue continuo, pospuestos en la línea B de la [hoja de ruta](docs/plan/hoja-de-ruta-entrega-final.md), y la validación agronómica del índice, en la [evolución futura](#16-evolución-futura-fuera-del-mvp).
 
 ---
 
@@ -29,7 +29,7 @@ Aplicación web adaptable a escritorio y móvil que transforma los datos de una 
 
 ### **0.4. URL del proyecto:**
 
-El MVP se ejecuta en la computadora de quien lo instala, en `http://localhost:8080`: ver la [instalación](#14-instrucciones-de-instalación). Todavía no hay una URL pública, porque el despliegue en internet quedó pospuesto hasta después de esta entrega ([ADR-0002](docs/decisions/0002-proveedor-del-servidor.md)). El acceso al prototipo de validación se comparte por un canal privado cuando se solicita.
+El MVP se ejecuta en la computadora de quien lo instala, en `http://localhost:8080`: ver la [instalación](#14-instrucciones-de-instalación). No hay una URL pública: el despliegue en internet quedó pospuesto en la línea B de la [hoja de ruta](docs/plan/hoja-de-ruta-entrega-final.md) ([ADR-0002](docs/decisions/0002-proveedor-del-servidor.md)). El acceso al prototipo de validación se comparte por un canal privado cuando se solicita.
 
 ### **0.5. URL o archivo comprimido del repositorio**
 
@@ -120,9 +120,9 @@ Las siguientes reglas se aplican en este orden sobre el estado base:
 | R3b | ΔT > 0 y viento de 6,4 km/h o menos | `NO_APLICAR`, con motivo `INVERSION_DETECTADA` |
 | R4 | Alguna lectura es sospechosa (por ejemplo, más de 25 puntos de diferencia de humedad entre 2 m y 10 m) | Nunca `APTO`: como mínimo `PRECAUCION`, con motivo `DATO_SOSPECHOSO` |
 
-La recomendación es **orientativa** y la pantalla lo indica siempre. Los pesos y umbrales provienen del prototipo: la bibliografía respalda las variables, pero no sus valores, como detalla el [contraste bibliográfico](docs/tis/contraste-bibliografico.md). Su validación agronómica está prevista para la Entrega 3. No reemplaza el criterio de un profesional ni la etiqueta del producto.
+La recomendación es **orientativa** y la pantalla lo indica siempre. Los pesos y umbrales provienen del prototipo: la bibliografía respalda las variables, pero no sus valores, como detalla el [contraste bibliográfico](docs/tis/contraste-bibliografico.md). Su validación agronómica queda como [evolución futura](#16-evolución-futura-fuera-del-mvp). No reemplaza el criterio de un profesional ni la etiqueta del producto.
 
-**Situación actual de la estación real.** Desde el 30 de octubre de 2026, el sensor de humedad a 2 m de la estación informa 0 %, tras semanas de valores en baja. Mientras no se revise en el campo, la regla R4 impide que esa estación llegue a `APTO`. Es el comportamiento esperado ante un dato dudoso.
+**Un caso real de la regla R4.** Desde el 30 de octubre de 2026, el sensor de humedad a 2 m de la estación informó 0 %, tras semanas de valores en baja. Mientras duró, la regla R4 impidió que la estación llegara a `APTO`, como se espera ante un dato dudoso. El responsable confirmó el 2 de diciembre de 2026 que la lectura se normalizó.
 
 ### **1.3. Diseño y experiencia de usuario:**
 
@@ -203,6 +203,7 @@ Existe una aplicación en R Shiny, en un repositorio privado, creada para probar
 
 ### **1.6. Evolución futura (fuera del MVP)**
 
+- Validación agronómica de los pesos y los cortes del índice TIS con mediciones de campo. Un cambio en ellos exige una versión nueva del método.
 - Niveles de uso diferenciados con roles: público general, sector productivo e investigación.
 - Más índices: Delta T psicrométrico, déficit de presión de vapor, evapotranspiración de referencia, grados-día, horas de mojado foliar, heladas y acumulados.
 - Predicción a corto y mediano plazo, y seguimiento de fenómenos macroclimáticos como El Niño.
@@ -225,6 +226,7 @@ Existe una aplicación en R Shiny, en un repositorio privado, creada para probar
 | Integración continua | Pipeline de GitHub Actions redactado con Claude Code, con revisión humana de cada control ([ADR-0003](docs/decisions/0003-pipeline-de-integracion-continua.md)) | Realizado |
 | Revisión de código | GitHub Copilot revisa cada pull request a `main` con [instrucciones propias del proyecto](.github/copilot-instructions.md), en castellano y por zona: dominio, migraciones, flujos, API y frontend. Solo comenta: no aprueba ni bloquea, y la decisión de fusionar es humana | Realizado |
 | Documentación viva | La [guía de las especificaciones](docs/especificaciones/README.md) se genera desde OpenSpec, y una prueba del pipeline falla si queda vieja | Realizado |
+| Operación | Monitoreo con alertas por correo, semáforo de salud de la estación y [manual de operación](docs/clientes/README.md) diseñados con OpenSpec y Claude Code. Una prueba exige que el manual cubra cada alerta y cada comando de administración, y el respaldo se probó en un proyecto aislado ([ADR-0005](docs/decisions/0005-monitoreo.md)) | Realizado |
 
 Los prompts reales están en [prompts.md](prompts.md).
 
