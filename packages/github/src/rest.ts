@@ -2,6 +2,7 @@ import { GitHubRateLimitError, RepositoryNotFoundError } from '@rgm/shared'
 import type { GitHubProvider, GitHubRepositoryData } from './provider'
 
 const API = 'https://api.github.com'
+const MAX_README_BYTES = 1024 * 1024
 const USER_AGENT = 'RepoGitHubMind (+https://github.com/rene2bcore/RepoGitHubMind)'
 
 type FetchLike = typeof fetch
@@ -103,9 +104,29 @@ export class RestGitHubProvider implements GitHubProvider {
     return res.json()
   }
 
+  /**
+   * Un README se lee hasta 1 MB y se recorta con un aviso (H-23). GitHub sirve
+   * READMEs de hasta 100 MB, y la web los renderiza en cada visita al
+   * detalle: sin tope, un repositorio basta para ocupar el proceso web.
+   */
   private async getText(url: string, accept: string): Promise<string> {
     const res = await this.request(url, accept)
-    return res.text()
+    if (!res.body) return ''
+    const lector = res.body.getReader()
+    const decodificador = new TextDecoder()
+    let texto = ''
+    let bytes = 0
+    for (;;) {
+      const { done, value } = await lector.read()
+      if (done) return texto + decodificador.decode()
+      const cabe = Math.min(value.byteLength, MAX_README_BYTES - bytes)
+      texto += decodificador.decode(value.subarray(0, cabe), { stream: true })
+      bytes += cabe
+      if (cabe < value.byteLength) {
+        await lector.cancel()
+        return `${texto}\n\n_(README recortado: pasa de 1 MB.)_\n`
+      }
+    }
   }
 
   private async request(url: string, accept: string): Promise<Response> {
