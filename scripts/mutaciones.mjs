@@ -206,6 +206,32 @@ const CATALOGO = [
       [pruebas('apps/web/tests/evaluacion-busqueda'), 'la búsqueda tal cual encuentra lo esperado'],
     ],
   },
+  // S15. El análisis sale solo de la metadata y el README, y ai_usage guarda
+  // uso y coste, no contenido.
+  {
+    id: 'prompt-sin-regla-de-contexto',
+    que: 'el prompt deja de prohibir que el modelo complete con lo que sabe del repositorio',
+    fichero: 'packages/ai/src/prompts/analyze.ts',
+    cambios: [
+      [
+        '- Usa solo la metadata y el README de este mensaje. Aunque conozcas el repositorio o a su autor,',
+        '- Aunque conozcas el repositorio o a su autor,',
+      ],
+    ],
+    muerden: [[pruebas('packages/ai/tests/prompt'), 'prohíbe completar con lo que el modelo sepa']],
+  },
+  {
+    id: 'ai-usage-con-contenido',
+    que: 'ai_usage guarda la salida del modelo cuando no valida',
+    fichero: 'packages/ai/src/analyze.ts',
+    cambios: [
+      [
+        "      error: `salida inválida: ${parsed.issues.join('; ')}`.slice(0, 500),",
+        '      error: `salida inválida: ${completion.content}`.slice(0, 500),',
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/analisis'), 'ai_usage no guarda contenido']],
+  },
   // S12, sistema de diseño (H-29).
   {
     id: 'color-fuera-de-tokens',

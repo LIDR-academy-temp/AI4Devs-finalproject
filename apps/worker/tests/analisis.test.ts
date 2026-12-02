@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { and, count, eq } from 'drizzle-orm'
+import { and, count, eq, getTableColumns } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { AIProviderCallError, FakeAIProvider, setAIProvider } from '@rgm/ai'
 import {
@@ -208,6 +208,51 @@ describe('ANALYZE_REPOSITORY', () => {
     expect(relacionadas).toHaveLength(0)
     const uso = await usageOf('antirez/kilo')
     expect(uso.map((u) => u.success)).toEqual([false, false])
+  })
+
+  it('ai_usage no guarda contenido: ni el README, ni lo que devolvió el modelo, ni el prompt (S15)', async () => {
+    const marca = 'MARCA-DEL-CONTENIDO'
+    ai = new FakeAIProvider({
+      responses: [
+        valida({ abandonmentRisk: marca, summary: marca.repeat(20) }),
+        valida({ aiConfidence: marca, tags: [marca.repeat(10)] }),
+      ],
+    })
+    setAIProvider(ai)
+    await getDb()
+      .update(repositories)
+      .set({
+        readme: `# kilo
+
+${marca}`,
+      })
+      .where(eq(repositories.id, ids['antirez/kilo']!))
+    expect((await analizar('antirez/kilo'))?.outcome).toBe('failed')
+    expect(JSON.stringify(ai.messages)).toContain(marca)
+
+    const uso = await usageOf('antirez/kilo')
+    expect(uso).toHaveLength(2)
+    expect(uso.map((u) => u.error).join(' ')).toMatch(/abandonmentRisk/)
+    const [job] = await getDb().select().from(backgroundJobs)
+    const analysis = await analysisOf('antirez/kilo')
+    expect(JSON.stringify([uso, job!.lastError, analysis.lastError])).not.toContain(marca)
+    // Una columna nueva en ai_usage se revisa aquí: guarda uso y coste, no texto.
+    expect(Object.keys(getTableColumns(aiUsage)).sort()).toEqual(
+      [
+        'createdAt',
+        'error',
+        'estimatedCost',
+        'id',
+        'inputTokens',
+        'model',
+        'operation',
+        'outputTokens',
+        'provider',
+        'repositoryId',
+        'success',
+        'unmappedCategories',
+      ].sort(),
+    )
   })
 
   it('proveedor caído: vuelve a la cola con backoff y, al agotar intentos, FAILED con last_error; cada llamada cuenta', async () => {
