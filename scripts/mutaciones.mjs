@@ -103,6 +103,12 @@ const MENSAJE = {
   args: ['scripts/probar-hook-mensaje.mjs'],
   fallo: /^FALLA\b/,
 }
+const AUDITORIA = {
+  nombre: 'probar-auditoria',
+  cwd: '.',
+  args: ['scripts/probar-auditoria.mjs'],
+  fallo: /^FALLA\b/,
+}
 const FIX = {
   nombre: 'probar-fix-con-prueba',
   cwd: '.',
@@ -231,6 +237,18 @@ const CATALOGO = [
       ],
     ],
     muerden: [[pruebas('apps/worker/tests/analisis'), 'ai_usage no guarda contenido']],
+  },
+  {
+    id: 'auditoria-reintenta-avisos',
+    que: 'la auditoría de dependencias reintenta también un aviso de vulnerabilidad',
+    fichero: 'scripts/auditar-dependencias.mjs',
+    cambios: [
+      [
+        '  if (/vulnerabilit(y|ies) found/i.test(salida)) return false',
+        '  if (false) return false',
+      ],
+    ],
+    muerden: [[AUDITORIA, 'un aviso cuyo título habla de timeouts sigue siendo un aviso']],
   },
   // S12, sistema de diseño (H-29).
   {
