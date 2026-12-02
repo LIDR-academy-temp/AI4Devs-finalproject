@@ -1,3 +1,4 @@
+import { isIP } from 'node:net'
 import {
   AppError,
   INTERNAL_ERROR_BODY,
@@ -173,25 +174,45 @@ export function parseParams<S extends z.ZodType>(params: unknown, schema: S): z.
  */
 export function clientAddress(req: Request): string {
   if (!readEnv().TRUST_PROXY) return 'sin-proxy'
-  const direccion =
-    req.headers.get('cf-connecting-ip') ??
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-    'sin-proxy'
-  return direccion.includes(':') ? prefijo64(direccion) : direccion
+  const cabecera =
+    req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  return cabecera ? claveDeDireccion(cabecera) : 'sin-proxy'
 }
 
-/** Los cuatro primeros grupos de una IPv6, con `::` expandido; una IPv4 mapeada queda como IPv4. */
-function prefijo64(ipv6: string): string {
-  const mapeada = ipv6.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i)
-  if (mapeada?.[1]) return mapeada[1]
-  const [izquierda = '', derecha] = ipv6.toLowerCase().split('::')
-  const grupos = izquierda ? izquierda.split(':') : []
-  if (derecha !== undefined) {
-    const finales = derecha ? derecha.split(':') : []
-    grupos.push(...Array<string>(8 - grupos.length - finales.length).fill('0'), ...finales)
+/**
+ * La clave de rate limit de una dirección. Una IPv4 tal cual, sin puerto; una
+ * IPv6, su /64; una IPv4 mapeada en IPv6, como IPv4. Lo que no es una
+ * dirección válida no revienta: va a un cubo propio, compartido por todas.
+ */
+export function claveDeDireccion(direccion: string): string {
+  const conCorchetes = direccion.trim().match(/^\[([^\]]+)\](?::\d+)?$/)
+  const conPuerto = direccion.trim().match(/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/)
+  const ip = (conCorchetes?.[1] ?? conPuerto?.[1] ?? direccion.trim()).replace(/%.*$/, '')
+  const version = isIP(ip)
+  if (version === 4) return ip
+  if (version !== 6) return 'direccion-invalida'
+  const g = gruposIPv6(ip)
+  if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) {
+    return [g[6]! >> 8, g[6]! & 255, g[7]! >> 8, g[7]! & 255].join('.')
   }
-  return `${grupos
+  return `${g
     .slice(0, 4)
-    .map((g) => g.replace(/^0+(?=.)/, ''))
+    .map((x) => x.toString(16))
     .join(':')}::/64`
+}
+
+/** Los ocho grupos de una IPv6 ya validada, con `::` y una IPv4 final expandidos. */
+function gruposIPv6(ip: string): number[] {
+  let texto = ip.toLowerCase()
+  const ipv4 = texto.match(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/)
+  if (ipv4) {
+    const [a, b, c, d] = ipv4.slice(1).map(Number) as [number, number, number, number]
+    texto = `${texto.slice(0, -ipv4[0].length)}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`
+  }
+  const [izquierda = '', derecha] = texto.split('::')
+  const inicio = izquierda ? izquierda.split(':') : []
+  const final = derecha ? derecha.split(':') : []
+  const relleno =
+    derecha === undefined ? [] : Array<string>(8 - inicio.length - final.length).fill('0')
+  return [...inicio, ...relleno, ...final].map((h) => parseInt(h, 16))
 }

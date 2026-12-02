@@ -220,9 +220,21 @@ const CATALOGO = [
     que: 'cada IPv6 de un mismo /64 vuelve a tener su propio límite',
     fichero: 'apps/web/src/lib/http.ts',
     cambios: [
-      ["  return direccion.includes(':') ? prefijo64(direccion) : direccion", '  return direccion'],
+      [
+        "  return cabecera ? claveDeDireccion(cabecera) : 'sin-proxy'",
+        "  return cabecera ?? 'sin-proxy'",
+      ],
     ],
     muerden: [[pruebas('apps/web/tests/auth'), 'las direcciones IPv6 de un mismo /64']],
+  },
+  {
+    // Revisión adversarial del bloque S14: el docblock prometía lista blanca y
+    // cualquier atributo `rgm.*` pasaba con su valor.
+    id: 'trazas-lista-blanca',
+    que: 'un atributo cualquiera de un span sale de la web con su valor',
+    fichero: 'packages/shared/src/trazas.ts',
+    cambios: [['    if (!PERMITIDOS.has(clave)) continue\n', '']],
+    muerden: [[pruebas('packages/shared/tests/trazas'), 'solo salen los atributos de la lista']],
   },
   {
     id: 'H-20-barrido',
