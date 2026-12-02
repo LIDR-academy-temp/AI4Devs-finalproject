@@ -549,7 +549,10 @@ axe dio violaciones `serious` en las cuatro pantallas clave:
 - Los chips de categoría, texto de 12 px sobre `bg-accent/10`, daban 4,48:1 en claro y 4,26:1 en oscuro.
 - El bloque de código del README hace scroll horizontal y no se podía enfocar (`scrollable-region-focusable`).
 
-Además, el botón de peligro usaba `text-white` fuera de los tokens: en oscuro, sobre `#f87171`, habría dado menos de 3:1. axe no lo vio porque no sale en esas pantallas.
+Además:
+
+- El botón de peligro usaba `text-white` fuera de los tokens: en oscuro, sobre `#f87171`, da 2,77:1. axe no lo vio porque no sale en esas pantallas.
+- El detalle tenía dos `<h1>`, el del repositorio y el `#` del README. Lo destapó la revisión adversarial del bloque, al exigir que cada prueba compruebe que la pantalla cargada es la que dice.
 
 **Cómo se verificó:** la prueba de axe, en rojo con los tokens anteriores, con el contraste exacto de cada nodo en el mensaje, y en verde después, en las cuatro combinaciones de claro u oscuro y escritorio o móvil.
 
@@ -562,6 +565,7 @@ Además, el botón de peligro usaba `text-white` fuera de los tokens: en oscuro,
 - El acento pasa a `#1d4ed8` en claro y a `#60a5fa` en oscuro, con texto oscuro encima (6,70 y 7,54).
 - Token `danger-fg` nuevo.
 - El `<pre>` del README lleva `tabIndex={0}`.
+- Los títulos del README bajan dos niveles.
 
 Los valores medidos están en `docs/sistema-de-diseno.md`.
 

@@ -26,12 +26,15 @@ Contraste del acento, medido (WCAG AA pide 4,5:1 para texto normal):
 | `accent` como texto sobre `bg`             | 6,42  | 7,54   |
 | `accent` como texto sobre `card`           | 6,70  | 6,98   |
 | `accent` en un chip `bg-accent/10` (12 px) | 5,72  | 5,97   |
+| `danger-fg` sobre un botón `danger`        | 4,83  | 6,93   |
 
 Tipografía: `--font-sans` (la del sistema) y `--font-mono` (código del README). Tamaños, pesos, espaciado y radios salen de la escala de Tailwind: `text-sm`, `p-4`, `rounded-lg`. Ningún componente usa un tamaño arbitrario (`text-[13px]`).
 
 ## Reglas
 
-- **Ningún color fuera de los tokens** en `apps/web/src`: ni clases de la paleta de Tailwind (`text-white`, `bg-blue-600`) ni literales (`#hex`, `rgb()`). La única excepción es `themeColor` del layout, que Next necesita en literal y tiene que ser igual a `bg`. Lo comprueba `scripts/verificar-docs.mjs`.
+- **Ningún color fuera de los tokens** en `apps/web/src`, TypeScript y CSS. No caben clases de la paleta de Tailwind (`text-white`, `bg-blue-600`), literales (`#hex`, `rgb()`) ni colores con nombre en `style`, `fill` o `stroke`. En el CSS, un literal solo cabe en la definición de un token (`--color-…`). La única excepción son las dos líneas de `themeColor` del layout, que Next necesita en literal y tienen que ser iguales a `bg`. Lo comprueba `scripts/verificar-docs.mjs`.
+- **Los títulos del README bajan dos niveles** (`#` es `h3`): la página tiene su `h1` y la tarjeta del README su `h2`.
+- **Las fechas que dependen de cuándo se mira** (relativas, o de cuándo se guardó o se leyó) van en `<time data-variable>`.
 - **Un token nuevo** entra en `globals.css` con su valor en claro y en oscuro, en esta tabla, y con su contraste medido si lleva texto.
 - **Un bloque que hace scroll** se puede recorrer con el teclado (`tabIndex={0}`).
 
@@ -54,4 +57,4 @@ Para fijarlas o renovarlas tras un cambio visual buscado:
 3. **Revisar cada captura a mano** antes de fijarla, como si fuera la pantalla en producción. Una línea base con un defecto lo protege.
 4. Copiarlas a `apps/web/e2e/visual.e2e.ts-snapshots/` y commitearlas.
 
-Lo que cambia entre ejecuciones va tapado en magenta: el email de la cuenta, las fechas relativas y las fechas de hoy. A 375 px, la barra de navegación fija sale a la altura de la pantalla en la captura de página entera, no al final: es como Playwright compone `fullPage`.
+Lo que cambia entre ejecuciones va tapado en magenta: el email de la cuenta y los `<time data-variable>`, que durante la captura llevan un ancho fijo para que su largo no mueva nada. Antes de cada captura, la prueba comprueba que la pantalla es la que dice, con sus datos (`apps/web/e2e/pantallas.ts`). A 375 px, la barra de navegación fija sale a la altura de la pantalla en la captura de página entera, no al final: es como Playwright compone `fullPage`.

@@ -211,6 +211,14 @@
   Salieron en rojo, y se arreglaron antes de commitear:
   - `test.skip` con `testInfo` en el callback, que Playwright no pasa.
   - Las fechas de hoy sin tapar, que se vieron al revisar la primera tanda de capturas.
+  - Las cuentas que crean las pruebas de pantalla compartían el límite de altas con el flujo principal, que recibía un 429. Ahora cada una llega desde su propia dirección.
+
+  La revisión adversarial local del bloque encontró dos graves y tres menores:
+  - axe y las capturas no comprobaban que la pantalla fuera la que decían. Ahora cada una se reconoce cargada, con sus datos. Al exigirlo salió un `<h1>` doble en el detalle.
+  - La comprobación de tokens no miraba el CSS ni los colores con nombre, eximía cualquier línea del layout con `color:`, y su limpieza de comentarios se comía `href="//x"`.
+  - Los menores: el contraste de `danger-fg`, que faltaba en la tabla; la máscara de una fecha relativa, que habría cambiado de ancho con el tiempo; y la trazabilidad de una regresión visual sin líneas base.
+
+  Los cinco se arreglaron con su prueba o su mutación.
 
 ## Workflows
 
