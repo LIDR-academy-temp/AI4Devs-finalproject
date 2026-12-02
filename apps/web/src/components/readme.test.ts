@@ -30,6 +30,10 @@ describe('Readme', () => {
     expect(html).toContain('pulsa')
   })
 
+  it('un bloque de código se puede recorrer con el teclado (axe: scrollable-region-focusable)', () => {
+    expect(render('```sh\nuna línea muy larga\n```\n')).toMatch(/<pre tabindex="0">/i)
+  })
+
   it('las tablas de GitHub Flavored Markdown se renderizan', () => {
     expect(render('| a | b |\n| - | - |\n| 1 | 2 |\n')).toContain('<table>')
   })

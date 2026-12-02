@@ -34,6 +34,10 @@ export function Readme({ markdown }: { markdown: string }) {
               },
               children,
             ),
+          // Un bloque de código ancho hace scroll horizontal, y sin foco no se
+          // recorre con el teclado (axe: scrollable-region-focusable).
+          pre: ({ children }: { children?: ReactNode }) =>
+            createElement('pre', { tabIndex: 0 }, children),
         },
       },
       markdown,

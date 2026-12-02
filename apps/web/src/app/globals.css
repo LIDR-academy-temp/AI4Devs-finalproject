@@ -1,16 +1,28 @@
 @import 'tailwindcss';
 
-/* Tokens mínimos. Dark, light y system con la clase que pone el layout y
-   `prefers-color-scheme` por defecto (prompt maestro §66). */
+/* Los tokens del sistema de diseño (S12). Color, tipografía y, por la escala
+   de Tailwind, espaciado: ningún componente usa un color fuera de estos, y
+   `scripts/verificar-docs.mjs` lo comprueba. El modo oscuro sigue a
+   `prefers-color-scheme` del sistema; no hay selector propio.
+
+   El acento cumple WCAG AA (4,5:1) en los cuatro usos, medido por axe en
+   `e2e/accesibilidad.e2e.ts`: texto sobre el fondo y sobre una tarjeta,
+   texto pequeño sobre el tinte `bg-accent/10`, y `accent-fg` sobre un botón.
+   Por eso el acento es más oscuro en claro y más claro en oscuro, con texto
+   oscuro encima. */
 @theme {
   --color-bg: #fafafa;
   --color-fg: #111827;
   --color-muted: #6b7280;
   --color-card: #ffffff;
   --color-border: #e5e7eb;
-  --color-accent: #2563eb;
+  --color-accent: #1d4ed8;
   --color-accent-fg: #ffffff;
   --color-danger: #dc2626;
+  --color-danger-fg: #ffffff;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,9 +32,10 @@
     --color-muted: #9ca3af;
     --color-card: #111827;
     --color-border: #1f2937;
-    --color-accent: #3b82f6;
-    --color-accent-fg: #ffffff;
+    --color-accent: #60a5fa;
+    --color-accent-fg: #0b0f17;
     --color-danger: #f87171;
+    --color-danger-fg: #0b0f17;
   }
 }
 
@@ -69,7 +82,7 @@ body {
   padding-left: 1.5em;
 }
 .readme code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.875em;
   background: var(--color-bg);
   border-radius: 4px;
