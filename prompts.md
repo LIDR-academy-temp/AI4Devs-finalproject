@@ -135,6 +135,44 @@
 
   No hay ticket `RGM-n`: el MCP de Atlassian estaba sin autenticar.
 
+### P-08 · Observabilidad y auditoría de seguridad (S14, Entrega final)
+
+- **Fecha:** 2026-12-01
+- **Herramienta y modelo:** Claude Code (app de escritorio), claude-opus-5-5, en el mismo worktree, sobre la rama del bloque 1. La auditoría la hizo un subagente de solo lectura que seguía las instrucciones de `security-auditor`: el tipo nuevo no estaba registrado todavía en la sesión que lo creó. La comprobación de los planes gratuitos de los monitores la hizo un subagente de lectura web.
+- **Objetivo:** cuatro cosas.
+  - Decir qué se promete y cómo se mide, con SLI, SLO, presupuesto de errores y avisos por síntoma.
+  - Medir la disponibilidad desde fuera.
+  - Tener trazas sin sacar nada de los usuarios.
+  - Pasar el repositorio entero por una auditoría de seguridad y arreglar lo que saliera, cada arreglo con su prueba.
+- **Prompt:** el bloque 2 del mismo encargo que P-07. Pedía:
+  - `docs/slo/`, con SLI y SLO de la web y de la búsqueda, presupuesto de errores y alertas de burn rate por síntoma;
+  - un monitor externo de uptime que mida a la vez el SLI;
+  - OpenTelemetry mínimo en la web y en el worker, solo con endpoint, y el collector en un perfil del compose de desarrollo;
+  - el subagente `security-auditor` y una skill, pasados por todo el repositorio, con especial atención a cabeceras, cookies, rate limiting, SSRF y `AI_API_KEY`;
+  - y que cada arreglo dejara su prueba (R-08).
+- **Resultado:**
+  - `docs/slo/`: disponibilidad al 99,5 % medida en `/api/health/ready` desde fuera, y latencia p95 de la búsqueda por debajo de 800 ms medida con los spans. Lleva el presupuesto de errores, la tabla de burn rate en dos ventanas y cómo se traduce a un monitor gratuito.
+  - `monitor-uptime.md`: UptimeRobot, monitor por palabra clave sobre `"database":"ok"`. Los Health Checks de Cloudflare no están en el plan Free, y está comprobado en su página.
+  - `@rgm/shared/trazas`: el saneado va por lista blanca y se probó con un span real. A mano, con el collector, ninguna consulta llegó a su log.
+  - La auditoría encontró hallazgos en 6 de los 9 controles. Se arreglaron H-17 a H-26, cada uno visto en rojo con su prueba y con su mutación. H-27 queda como deuda aceptada.
+  - CSP con nonce comprobada en la imagen de producción con un navegador: alta, guardar, detalle con imágenes externas, y ninguna violación.
+  - 163 pruebas, 13 mutaciones nuevas y 2 comprobaciones nuevas en el verificador.
+- **Ajuste humano:** pendiente de la revisión del autor. Lo que decidió el agente y queda a revisión:
+  - 422 y no 413 ni 415 para el cuerpo grande y el tipo equivocado, para no abrir respuestas nuevas en el contrato.
+  - SHA-256 sin clave para el token, y la migración `0006`, que cierra todas las sesiones.
+  - `img-src https:` por las imágenes de los README, aceptando que su servidor ve la IP.
+  - HSTS sin `includeSubDomains`.
+  - El collector va solo en desarrollo, como pedía el encargo, así que el SLI de latencia queda definido pero sin medir en producción.
+  - H-27, el bloqueo de una cuenta ajena, queda como deuda, porque arreglarlo reabre H-07.
+
+  Salieron en rojo, y se arreglaron antes de commitear:
+  - La primera copia del span arrastraba los internos del SDK. Ahora se construye campo a campo.
+  - Con `@opentelemetry/api` en el worker, pnpm le daba otra copia de drizzle-orm, y 62 errores de tipos. Ahora lo toma de `@rgm/shared/otel`.
+  - `register()` con `readEnv()` entero tumbaba el arranque si faltaba una variable. Ahora valida solo la suya.
+  - `envSchema.check()` no se aplicaba, porque en Zod 4 devuelve un esquema nuevo.
+  - Un `! grep` del workflow no habría cortado el paso con `bash -e`.
+  - La versión de la línea 3.x de OpenTelemetry no casaba con la 2.x.
+
 ## Workflows
 
 | Workflow               | Cuándo                                  | Qué hace                                                                                                                            |
