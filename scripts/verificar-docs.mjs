@@ -540,6 +540,40 @@ comprobar('Los puertos que publica Docker solo escuchan en 127.0.0.1', () => {
   return `${revisados} puertos, todos en 127.0.0.1`
 })
 
+comprobar('Ningún componente usa un color fuera de los tokens', () => {
+  // S12. Los colores salen de los tokens de `apps/web/src/app/globals.css`, con
+  // su modo oscuro y su contraste medido por axe. Un `text-white` o un `#hex`
+  // en un componente se salta las dos cosas: en oscuro, un `text-white` sobre
+  // el rojo de peligro quedaba por debajo de 3:1 (H-29). La única excepción
+  // es `themeColor` del layout, que Next necesita en literal y tiene que ser
+  // igual a `--color-bg` en claro y en oscuro.
+  const paleta =
+    /\b(?:bg|text|border|ring|outline|fill|stroke|from|via|to|divide|placeholder|caret|accent|decoration|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d{2,3})?\b/
+  const literal = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch)\(/
+  const sueltos = []
+  const ficheros = ficherosVersionados().filter(
+    (f) => /^apps\/web\/src\/.+\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f),
+  )
+  for (const fichero of ficheros) {
+    leerCodigo(fichero)
+      .split('\n')
+      .forEach((linea, i) => {
+        if (fichero === 'apps/web/src/app/layout.tsx' && /themeColor|color:/.test(linea)) return
+        if (paleta.test(linea) || literal.test(linea))
+          sueltos.push(`${fichero}:${i + 1} ${linea.trim().slice(0, 60)}`)
+      })
+  }
+  const css = leer('apps/web/src/app/globals.css')
+  const fondos = [...css.matchAll(/--color-bg:\s*(#[0-9a-fA-F]{3,8})/g)].map((m) => m[1])
+  const tema = [
+    ...leer('apps/web/src/app/layout.tsx').matchAll(/color:\s*'(#[0-9a-fA-F]{3,8})'/g),
+  ].map((m) => m[1])
+  if (fondos.length !== 2 || tema.join() !== fondos.join())
+    sueltos.push(`layout.tsx themeColor ${tema.join(', ')} no es --color-bg ${fondos.join(', ')}`)
+  if (sueltos.length) throw new Error(`colores fuera de los tokens: ${sueltos.join('; ')}`)
+  return `${ficheros.length} ficheros, todos con tokens`
+})
+
 comprobar('Cada hallazgo abierto dice cómo se reproduce y qué lo vigila', () => {
   // Un hallazgo sin reproducción es una sospecha; uno sin vigilante vuelve
   // solo. En el origen volvieron nueve al cambiar de rama. Se exige que cada
