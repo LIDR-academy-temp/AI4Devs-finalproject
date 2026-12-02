@@ -1,6 +1,6 @@
 ## Qué cambia
 
-<!-- La unidad de trabajo entera, no la última petición. Qué puede hacer ahora una persona que antes no podía, o qué deja de pasar. Ticket o historia: RGM-N -->
+<!-- La unidad de trabajo entera, no la última petición. Qué puede hacer ahora una persona que antes no podía, o qué deja de pasar. Historia de docs/backlog/ que cierra, si cierra una: RGM-N -->
 
 ## Estado a <fecha>
 

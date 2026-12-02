@@ -10,18 +10,16 @@
 | ------------------------------- | --------------------- | ------------------------------------------------------------------------------------------ | ---------- |
 | Claude Code (app de escritorio) | claude-fable-5-1      | Sesión interactiva: setup, plan, documentación; después implementación y pruebas           | 2026-09-13 |
 | `claude -p` en CI               | sonnet, effort medium | Revisor adversarial read-only sobre cada PR (`.github/workflows/revision-adversarial.yml`) | 2026-09-14 |
-| MCP de Atlassian                | -                     | Crear y mover tickets de Jira `RGM` desde la sesión (`/priority-ticket`)                   | 2026-09-14 |
 
 ## Configuración del agente
 
-| Pieza                   | Dónde                                                     | Qué hace                                                                          |
-| ----------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Instrucciones           | `CLAUDE.md` (`AGENTS.md` apunta a él)                     | Comandos, arquitectura, modelo conceptual, reglas de proceso con su modo de fallo |
-| Calibración del revisor | `REVIEW.md`                                               | Siete categorías graves, tres menores como máximo, formato del informe            |
-| Subagente               | `.claude/agents/adversarial-reviewer.md`                  | Revisor read-only. El mismo texto en local y en CI                                |
-| Skills                  | `.claude/skills/commit`, `.claude/skills/priority-ticket` | Commit convencional; ticket de mayor prioridad en Jira                            |
-| Hook                    | `.claude/settings.json`                                   | Formatea con Prettier cada fichero que Claude edita, cuando hay `node_modules`    |
-| MCP                     | `.mcp.json`                                               | Atlassian (Jira `RGM` en `ai4devs.atlassian.net`)                                 |
+| Pieza                   | Dónde                                    | Qué hace                                                                          |
+| ----------------------- | ---------------------------------------- | --------------------------------------------------------------------------------- |
+| Instrucciones           | `CLAUDE.md` (`AGENTS.md` apunta a él)    | Comandos, arquitectura, modelo conceptual, reglas de proceso con su modo de fallo |
+| Calibración del revisor | `REVIEW.md`                              | Siete categorías graves, tres menores como máximo, formato del informe            |
+| Subagente               | `.claude/agents/adversarial-reviewer.md` | Revisor read-only. El mismo texto en local y en CI                                |
+| Skills                  | `.claude/skills/commit`                  | Commit convencional                                                               |
+| Hook                    | `.claude/settings.json`                  | Formatea con Prettier cada fichero que Claude edita, cuando hay `node_modules`    |
 
 ## Prompts clave
 
@@ -220,28 +218,40 @@
 
   Los cinco se arreglaron con su prueba o su mutación.
 
+### P-10 · Sin Jira (Entrega final)
+
+- **Fecha:** 2026-12-02
+- **Herramienta y modelo:** Claude Code (app de escritorio), claude-opus-5-5, en el worktree de la Entrega final.
+- **Objetivo:** que el proceso escrito no pida un tablero que ya no se usa.
+- **Prompt:** «quita lo de jira», del autor, después de decidir que las ramas y los PR van sin ticket.
+- **Resultado:**
+  - R-15 queda retirada en `CLAUDE.md`, con su número, para que no se reutilice.
+  - Fuera la skill `/priority-ticket` y el MCP de Atlassian (`.mcp.json`).
+  - Las ramas pasan a `feat/<slug>`. El PR enlaza la historia de `docs/backlog/` que cierra, si cierra una.
+  - `RGM-n` sigue como identificador de las historias en `docs/backlog/`, y la columna «Jira» de las tablas pasa a «Clave».
+  - Las descripciones de los PR #24 y #25 ya no piden crear el ticket.
+- **Ajuste humano:** la decisión es del autor. Las entradas anteriores de este registro que hablan de Jira se dejan como estaban: cuentan lo que pasó.
+
 ## Workflows
 
-| Workflow               | Cuándo                                  | Qué hace                                                                                                                            |
-| ---------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Plan antes de código   | Cada historia                           | El agente propone spec, pruebas y ficheros a tocar; una persona aprueba antes de implementar                                        |
-| `/priority-ticket`     | Al empezar una tarea                    | Trae el ticket `RGM-n` de mayor prioridad en «Por hacer», lo mueve a «En curso» al aprobar el plan y a «En revisión» al abrir el PR |
-| `/commit`              | Al cerrar cada petición                 | Commit convencional desde el diff staged, sin `--no-verify`                                                                         |
-| Revisión adversarial   | En cada push de una rama con PR abierto | Claude lee el diff contra la spec y publica graves y menores. No bloquea                                                            |
-| Catálogo de mutaciones | En cada push                            | Reintroduce defectos ya arreglados y exige que la comprobación que los cubre se ponga en rojo                                       |
-| Subtree al fork        | En cada entrega                         | `git subtree pull --prefix=producto producto main` en la rama de entrega del fork                                                   |
+| Workflow               | Cuándo                                  | Qué hace                                                                                      |
+| ---------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Plan antes de código   | Cada historia                           | El agente propone spec, pruebas y ficheros a tocar; una persona aprueba antes de implementar  |
+| `/commit`              | Al cerrar cada petición                 | Commit convencional desde el diff staged, sin `--no-verify`                                   |
+| Revisión adversarial   | En cada push de una rama con PR abierto | Claude lee el diff contra la spec y publica graves y menores. No bloquea                      |
+| Catálogo de mutaciones | En cada push                            | Reintroduce defectos ya arreglados y exige que la comprobación que los cubre se ponga en rojo |
+| Subtree al fork        | En cada entrega                         | `git subtree pull --prefix=producto producto main` en la rama de entrega del fork             |
 
 ## Reglas que el agente sigue y cómo se comprueban
 
-| Regla                                                | Dónde vive       | Quién la ejecuta                                           |
-| ---------------------------------------------------- | ---------------- | ---------------------------------------------------------- |
-| Rama por unidad de trabajo, nunca en `main`          | `CLAUDE.md` R-01 | `.githooks/pre-commit`                                     |
-| Commit convencional                                  | `CLAUDE.md` R-02 | `.githooks/commit-msg`                                     |
-| Todo `fix:` deja prueba                              | `CLAUDE.md` R-08 | `scripts/fix-con-prueba.mjs` en CI                         |
-| Contrato al día                                      | `CLAUDE.md` R-05 | `pnpm openapi:check` en CI                                 |
-| Documentación contrastada                            | `CLAUDE.md` R-13 | `scripts/verificar-docs.mjs` en CI                         |
-| Una comprobación cuenta cuando se la ha visto fallar | `CLAUDE.md` R-14 | `scripts/mutaciones.mjs` en CI                             |
-| Cada historia empieza y termina en Jira              | `CLAUDE.md` R-15 | `/priority-ticket`; el estado se contrasta en la auditoría |
+| Regla                                                | Dónde vive       | Quién la ejecuta                   |
+| ---------------------------------------------------- | ---------------- | ---------------------------------- |
+| Rama por unidad de trabajo, nunca en `main`          | `CLAUDE.md` R-01 | `.githooks/pre-commit`             |
+| Commit convencional                                  | `CLAUDE.md` R-02 | `.githooks/commit-msg`             |
+| Todo `fix:` deja prueba                              | `CLAUDE.md` R-08 | `scripts/fix-con-prueba.mjs` en CI |
+| Contrato al día                                      | `CLAUDE.md` R-05 | `pnpm openapi:check` en CI         |
+| Documentación contrastada                            | `CLAUDE.md` R-13 | `scripts/verificar-docs.mjs` en CI |
+| Una comprobación cuenta cuando se la ha visto fallar | `CLAUDE.md` R-14 | `scripts/mutaciones.mjs` en CI     |
 
 ## Ajustes humanos transversales
 

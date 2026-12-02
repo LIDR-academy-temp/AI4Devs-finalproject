@@ -159,7 +159,7 @@ No se reescribe historial compartido. Se revierte con un commit nuevo: `git reve
 
 ### El hook rechaza el commit: «no se commitea directo en main»
 
-Los cambios no se pierden: `git switch -c feat/RGM-n-<slug>` se los lleva sin commitear. **No** uses `--no-verify`.
+Los cambios no se pierden: `git switch -c feat/<slug>` se los lleva sin commitear. **No** uses `--no-verify`.
 
 ### El hook rechaza el mensaje
 

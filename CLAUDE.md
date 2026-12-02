@@ -160,19 +160,18 @@ TSDoc va donde el lector no puede deducirlo del código, y en ningún otro sitio
 ### Ciclo de trabajo
 
 - **La rama es por unidad de trabajo, no por petición** (R-01). · _Silencioso._
-  Antes de tocar código, mira en qué rama estás: si ya es una rama de trabajo, sigue en ella. Solo desde `main` se crea una nueva (`git switch -c feat/RGM-n-<slug>`). Nunca commitear directo en `main`: **lo impide `.githooks/pre-commit`**, activado con `git config core.hooksPath .githooks` o por el script `prepare` al instalar. Lo prueba `scripts/probar-hook-rama.mjs` en CI.
+  Antes de tocar código, mira en qué rama estás: si ya es una rama de trabajo, sigue en ella. Solo desde `main` se crea una nueva (`git switch -c feat/<slug>`). Nunca commitear directo en `main`: **lo impide `.githooks/pre-commit`**, activado con `git config core.hooksPath .githooks` o por el script `prepare` al instalar. Lo prueba `scripts/probar-hook-rama.mjs` en CI.
 - **El commit es por petición** (R-02). · _Ruidoso._
   Al cerrar cada una, la skill `/commit`. Asunto convencional, `tipo(ámbito): qué`: lo exige `.githooks/commit-msg` y lo prueba `scripts/probar-hook-mensaje.mjs`.
 - **Un cambio que toque Route Handlers, esquemas Zod o serializadores cierra en el mismo commit con el contrato al día** (R-05). · _Silencioso._
   `pnpm openapi:generate`, y CI pone la build en rojo si se olvida. También el README de la capability en `docs/capabilities/<nombre>/README.md`.
 - **`gh pr create` y el revisor adversarial van una sola vez, al terminar la unidad de trabajo** (R-03). · _Silencioso._
-  El PR lleva la plantilla entera, incluida «Lo que este PR NO arregla», y la clave `RGM-n`. El revisor corre solo en CI sobre cada push de una rama con PR abierto; su informe queda en el PR.
+  El PR lleva la plantilla entera, incluida «Lo que este PR NO arregla», y la historia de `docs/backlog/` que cierra, si cierra una. El revisor corre solo en CI sobre cada push de una rama con PR abierto; su informe queda en el PR.
 - **Se verifica por código de salida, nunca por la última línea impresa** (R-06). · _Silencioso._
   `pnpm test; echo $?`, no `pnpm test | tail -1`. **En los workflows lo comprueba el verificador**: todo `run:` con tubería declara `set -o pipefail`.
 - **Al cambiar de rama base, los hallazgos cruzan y se comprueban uno a uno** (R-07). · _Silencioso._
   `docs/hallazgos.md` viaja con el proyecto. Lo primero en la rama nueva es `node scripts/mutaciones.mjs`: cada `NO APLICA` o `SOBREVIVE` es un arreglo que no cruzó. Procedimiento al final de `docs/hallazgos.md`.
-- **Cada historia empieza en Jira y termina en Jira** (R-15). · _Silencioso._
-  La skill `/priority-ticket` trae el ticket `RGM-n` de mayor prioridad en «Por hacer», lo mueve a «En curso» al aprobar el plan y a «En revisión» al abrir el PR, con el enlace. Manda el repositorio: si el tablero y `docs/backlog/` se contradicen, se corrige el tablero.
+- **R-15, retirada el 2026-12-02.** Era «cada historia empieza y termina en Jira». El proyecto va sin Jira por decisión del autor: la historia vive solo en `docs/backlog/`, con `RGM-n` como identificador, y el seguimiento es el PR. El número no se reutiliza.
 
 ### Calidad del cambio
 
