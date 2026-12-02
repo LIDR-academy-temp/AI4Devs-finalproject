@@ -204,6 +204,27 @@ const CATALOGO = [
     muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
   },
   {
+    // Revisión adversarial del bloque S12: la comprobación no miraba el CSS.
+    id: 'color-en-css',
+    que: 'el estilo del README vuelve a llevar un color literal fuera de los tokens',
+    fichero: 'apps/web/src/app/globals.css',
+    cambios: [['  color: var(--color-muted);', '  color: #6b7280;']],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
+    // Revisión adversarial del bloque S12: no veía colores con nombre.
+    id: 'color-con-nombre',
+    que: 'un componente pone un color con nombre en style',
+    fichero: 'apps/web/src/components/app-shell.tsx',
+    cambios: [
+      [
+        '          <span className="truncate" title={email}>',
+        '          <span className="truncate" style={{ color: \'red\' }} title={email}>',
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
     id: 'theme-color-desfasado',
     que: 'el color de la barra del navegador deja de ser el fondo en oscuro',
     fichero: 'apps/web/src/app/layout.tsx',
