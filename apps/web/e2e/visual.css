@@ -1,0 +1,5 @@
+/* Solo durante las capturas de `visual.e2e.ts`: el indicador de desarrollo
+   de Next no es parte de la pantalla. */
+nextjs-portal {
+  display: none !important;
+}
