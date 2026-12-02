@@ -66,6 +66,13 @@ node scripts/mutaciones.mjs          # cada comprobación se pone en rojo con el
 node scripts/mutaciones.mjs --listar
 ```
 
+La cadena de suministro, con Docker y sin dependencias instaladas. Trivy y gitleaks corren como contenedores fijados por digest:
+
+```bash
+bash scripts/escanear-imagenes.sh repogithubmind-web:latest repogithubmind-worker:latest   # sale 1 con un CRITICAL sin excepción en .trivyignore.yaml
+bash scripts/buscar-secretos.sh origin/main HEAD                                             # gitleaks sobre los commits, con el .gitleaks.toml de la base
+```
+
 ## Arquitectura
 
 Monolito modular en Next.js con un worker aparte y PostgreSQL + pgvector como única infraestructura de datos ([ADR-0006](docs/adr/0006-monolito-modular.md), [ADR-0007](docs/adr/0007-postgresql-y-pgvector.md)). Contexto, contenedores y componentes en [`docs/architecture.md`](docs/architecture.md). Modelo de datos en [`docs/data-model.md`](docs/data-model.md). Lo que el sistema debe hacer, en [`docs/specs/`](docs/specs/). El contrato de la API, en [`docs/api/openapi.json`](docs/api/openapi.json).
@@ -110,6 +117,16 @@ Route Handlers bajo `/api/v1`. `scripts/verificar-docs.mjs` contrasta esta tabla
 ## Seguridad que se comprueba
 
 Del §41 del prompt maestro, lo que tiene prueba o comprobación: cookie de sesión `HttpOnly`, `SameSite=Lax` y `Secure` bajo HTTPS, con mutaciones solo por JSON ([ADR-0013](docs/adr/0013-sesion-propia-en-vez-de-authjs.md)); autorización siempre en el servidor desde la sesión; validación con Zod en formularios, Route Handlers, salidas de IA y variables de entorno; rate limiting en las rutas que llaman a GitHub y a la IA; el README de GitHub se renderiza como Markdown saneado, sin `script`, `iframe` ni HTML crudo; los `.txt` de importación se validan por tamaño y MIME y no se conservan; los tokens de GitHub y de IA viven solo en el servidor. Cada uno con su fila en `docs/traceability.md` cuando exista la prueba.
+
+La cadena de suministro (S13):
+
+- Las acciones de los workflows van fijadas por SHA con su versión en un comentario, y Dependabot las sube.
+- pnpm no resuelve versiones de menos de siete días (`minimumReleaseAge`). Las excepciones van en `pnpm-workspace.yaml`, con su motivo.
+- `pnpm audit` corta con avisos altos.
+- Trivy corta las imágenes de producción con un CRITICAL. Las excepciones van en `.trivyignore.yaml`, con su motivo y su caducidad.
+- gitleaks revisa los commits de cada PR.
+
+Todo esto lo vigilan el verificador y el catálogo de mutaciones.
 
 ## Documentación de código
 

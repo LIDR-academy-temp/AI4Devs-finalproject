@@ -36,6 +36,10 @@ La severidad no se escribe: es un criterio que quien escribe inventa. El orden e
 | H-09 | Todas las capturas de `docs/evidencia/` llevaban el aviso «1 Issue» de Next                | Resuelto · `docs/capturas-produccion` (PR #11) 2026-09-14          |
 | H-10 | El detalle de un repositorio desbordaba en horizontal en móvil con un README con código    | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                |
 | H-11 | Las pantallas de búsqueda y biblioteca se quedaban con el primero de un parámetro repetido | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                |
+| H-12 | El grupo único de Dependabot dejaba en rojo 22 actualizaciones por una versión mayor       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
+| H-13 | `pnpm audit` ponía en rojo cualquier push: `next` con tres avisos críticos sin subir       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
+| H-14 | La imagen del worker llevaba las dependencias de desarrollo, con CRITICAL que no usa       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
+| H-15 | El escaneo de secretos se dejaba saltar desde el propio PR, y daba verde sin escanear      | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
 
 ## Plantilla de entrada
 
@@ -234,6 +238,74 @@ En `/repositories/{id}`, la rejilla de una columna del móvil tomaba como ancho 
 **Estado:** Resuelto en `feat/RGM-6-busqueda-hibrida` el 2026-09-14: las dos páginas usan `repeatedParam`, el mismo error que `parseQuery`.
 
 **Qué lo vigila:** `apps/web/e2e/flujo.e2e.ts` · `/search?q=vectores%20en%20postgres&license=MIT&license=PostgreSQL` y `/library?status=USING&status=NEW`.
+
+## H-12 · El grupo único de Dependabot dejaba en rojo 22 actualizaciones por una versión mayor
+
+**Rama:** `main` (`f5e83a3`) · **Fecha:** 2026-12-01 · **Origen:** lectura de CI al preparar la cadena de suministro (S13)
+
+Dependabot agrupaba todas las dependencias de npm en un solo PR (`patterns: ['*']`), versiones mayores incluidas. Desde el 2026-11-02 sus PR semanales salen en rojo: TypeScript 7 entra en el grupo, `typescript-eslint` no lo soporta y `pnpm lint` falla. Las otras 21 actualizaciones se quedan fuera con él, también las que traían arreglos de seguridad (H-13).
+
+**Cómo se verificó:** `gh run list --workflow verificacion.yml` da `failure` en las ramas `dependabot/npm_and_yarn/dependencias-*` del 2026-11-02, el 2026-11-09 y el 2026-11-30, siempre en el job de lint, con `Error: typescript-eslint does not support TS 7.0`.
+
+**Reproducción:** `gh pr checks 23`, el PR de Dependabot con el grupo entero.
+
+**Daño:** ninguna actualización de npm llegó a `main` en un mes · **Radio:** 1 sitio: `.github/dependabot.yml:23` · **Reversibilidad:** sí · **Precedencia:** su arreglo abarata H-13: los parches vuelven a llegar solos
+
+**Estado:** Resuelto en `ci/s13-cadena-de-suministro` el 2026-12-01: el grupo lleva solo menores y parches, y cada versión mayor llega en su propio PR.
+
+**Qué lo vigila:** nada automático. Lo vería el siguiente PR de Dependabot en rojo, y TypeScript 7 sigue esperando en el suyo.
+
+## H-13 · `pnpm audit` ponía en rojo cualquier push: `next` con tres avisos críticos sin subir
+
+**Rama:** `main` (`f5e83a3`) · **Fecha:** 2026-12-01 · **Origen:** `pnpm audit --audit-level=high` al empezar la cadena de suministro (S13)
+
+En `main`, `pnpm audit --audit-level=high` sale con 1: 4 críticos y 10 altos. Tres críticos y dos altos son de `next` 16.3.5, la versión que sirve la web de producción. El resto: `cross-spawn` por eslint, `zod`, `vite` por vitest, `sharp` por `next`, `brace-expansion` y `source-map-js`. CI solo corre en push y los avisos se publicaron después del último push a `main`, así que el siguiente, de quien fuera, saldría en rojo por algo que no tocó.
+
+**Cómo se verificó:** `pnpm audit --audit-level=high` sobre `f5e83a3`: `38 vulnerabilities found`, `Severity: 2 low | 22 moderate | 10 high | 4 critical`, código 1. Trivy sobre la imagen web da los mismos de `next` como CRITICAL.
+
+**Reproducción:** `git checkout f5e83a3 && pnpm install --frozen-lockfile && pnpm audit --audit-level=high; echo $?`
+
+**Daño:** la web de producción corría `next` con tres avisos críticos, y el primer push a `main` saldría en rojo · **Radio:** 6 sitios: `apps/web/package.json`, `package.json`, `packages/ai/package.json`, `packages/shared/package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` · **Reversibilidad:** sí · **Precedencia:** se debe en parte a H-12, que es por lo que los arreglos no llegaron solos
+
+**Estado:** Resuelto en `ci/s13-cadena-de-suministro` el 2026-12-01: `next` 16.4.6, `zod` 4.6.7, `vite` 8.3.x declarado en la raíz para que vitest no arrastre la 8.3.0, y el resto subido dentro de sus rangos. `pnpm audit --audit-level=high` sale con 0, con 5 moderados. Todo lo nuevo tiene al menos siete días (`minimumReleaseAge`) salvo `cross-spawn`, excepción declarada en `pnpm-workspace.yaml` porque la única versión arreglada es de hace tres.
+
+**Qué lo vigila:** `pnpm audit --audit-level=high` en el job `verificar`, y `scripts/escanear-imagenes.sh` en el job `imagenes` para lo que llega a la imagen.
+
+## H-14 · La imagen del worker llevaba las dependencias de desarrollo, con CRITICAL que no usa
+
+**Rama:** `main` (`f5e83a3`) · **Fecha:** 2026-12-01 · **Origen:** el primer escaneo de Trivy sobre las imágenes de producción
+
+`docker/Dockerfile.worker` instalaba con `--prod=false` porque `tsx`, que hace falta para arrancar, estaba en `devDependencies`. Con ella entraban eslint con `cross-spawn` 7.0.6, drizzle-kit con dos esbuild compilados con Go 1.20 y 1.23, y la caché de corepack en `/root/.cache`, con su propio pnpm, `tar` y `cross-spawn`. Ninguno se ejecuta en el contenedor, y todos daban CRITICAL.
+
+**Cómo se verificó:** Trivy 0.76.2 sobre la imagen del worker construida desde `f5e83a3`: CRITICAL en `cross-spawn` (dos copias), `tar`, la biblioteca estándar de Go de los dos esbuild y `zlib1g`. Construida desde esta rama, solo queda `zlib1g` (excepción en `.trivyignore.yaml`). El stack de producción levantado en local con la imagen nueva migra, siembra, arranca el worker, `/api/health/ready` responde y el registro da `201`.
+
+**Reproducción:** sobre `f5e83a3`, `docker build -f docker/Dockerfile.worker -t worker-viejo . && bash scripts/escanear-imagenes.sh worker-viejo; echo $?`
+
+**Daño:** el escaneo de imágenes habría nacido en rojo, o con excepciones para código que sobra · **Radio:** 3 sitios: `docker/Dockerfile.worker`, `apps/worker/package.json`, `packages/db/package.json` · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `ci/s13-cadena-de-suministro` el 2026-12-01: `tsx` pasa a `dependencies` de `worker` y `@rgm/db`, la imagen instala con `--prod` y borra la caché de corepack en la misma capa.
+
+**Qué lo vigila:** `scripts/escanear-imagenes.sh` en el job `imagenes`, y la entrada `trivy-umbral` de `scripts/mutaciones.mjs`.
+
+## H-15 · El escaneo de secretos se dejaba saltar desde el propio PR, y daba verde cuando no escaneaba
+
+**Rama:** `ci/s13-cadena-de-suministro`, antes del primer push · **Fecha:** 2026-12-01 · **Origen:** revisión adversarial local del bloque 1 (dos graves, categorías Comprobación que no comprueba y Comentario que miente)
+
+La primera versión de `scripts/buscar-secretos.sh` usaba el `.gitleaks.toml` de la base, pero un PR podía dejarse pasar por otras dos vías. Podía marcar la línea con `gitleaks:allow`, o añadir un `.gitleaksignore` con la huella del hallazgo, que gitleaks lee de la raíz del repositorio escaneado. Además, nada probaba que la configuración fuera de verdad la de la base. Al arreglarlo apareció un tercer defecto: cuando git falla dentro del contenedor, gitleaks dice `0 commits scanned` y `no leaks found`, y sale con 0.
+
+**Cómo se verificó:** `scripts/probar-secretos.sh` con los casos nuevos, sobre la versión anterior del script: «un PR no se deja pasar con gitleaks:allow» y «con un .gitleaksignore» salieron con 0, donde se esperaba 1. El escaneo vacío salió al montar un repositorio sin `HEAD` y desde una ruta temporal de Windows que Docker Desktop aún no veía.
+
+**Reproducción:** quitar `--ignore-gitleaks-allow` de `scripts/buscar-secretos.sh` y ejecutar `bash scripts/probar-secretos.sh; echo $?`
+
+**Daño:** un secreto llegaba a `main` con una línea de comentario o un fichero que el propio PR traía, y el job en verde · **Radio:** 2 sitios: `scripts/buscar-secretos.sh`, `scripts/probar-secretos.sh` · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `ci/s13-cadena-de-suministro` el 2026-12-01, antes del primer push:
+
+- gitleaks escanea un repositorio que se construye dentro del contenedor, con el árbol de trabajo vacío y solo `base` y `head`.
+- Corre con `--ignore-gitleaks-allow` y un `.gitleaksignore` vacío.
+- El script sale con 2 si gitleaks da errores o si su recuento de commits no coincide con el del rango.
+
+**Qué lo vigila:** `scripts/probar-secretos.sh`, con seis casos, y las entradas `gitleaks-config-del-pr`, `gitleaks-allow`, `gitleaksignore-del-pr`, `gitleaks-sin-excepcion` y `gitleaks-excepcion-amplia` de `scripts/mutaciones.mjs`. El guardián del recuento se vio morder a mano y no tiene entrada en el catálogo: ningún caso desechable hace fallar a git dentro del contenedor de forma reproducible.
 
 ## Procedimiento al cambiar de rama base
 

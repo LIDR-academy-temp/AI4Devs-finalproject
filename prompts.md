@@ -88,6 +88,53 @@
 - **Resultado:** migraciones `0003` a `0005` (extensión `vector`, `repository_embeddings`, `search_vector` con GIN y relleno de lo existente); proveedor de embeddings de OpenRouter y falso en el registro; `packages/search` con texto semántico y hash, documento léxico, listas léxica y vectorial, RRF y explicación; `GENERATE_EMBEDDING` idempotente; la ruta y la pantalla de búsqueda; dos mutaciones de privacidad vistas morder; 145 pruebas. La llamada real devolvió siete vectores de 1536 dimensiones por 0,00000706 USD y cambió el umbral.
 - **Ajuste humano:** modelo, dimensión y el veto a una vector DB externa los decidió el autor antes de empezar. Lo que decidió el agente y queda a revisión: un paquete `packages/search` propio; `search_vector` escrito desde la aplicación y no por triggers ni como columna generada; configuración `simple` y palabras en OR como prefijo; un umbral de similitud por modelo, sin el cual cualquier consulta encontraba todo; el ámbito `library` como `exists` y la cuenta de la sesión en la condición del join que carga los resultados; `status` y `favorite` en `global` como 422; un parámetro de query repetido como 422 también en la biblioteca; el embedding encolado dentro de la transacción del análisis; el trabajo que repite si el texto cambia mientras vectoriza; un proveedor falso de trigramas; «+ Guardar» en los resultados del corpus. Salió en rojo, y se arregló antes de commitear: la unión dinámica de Drizzle no tipaba (se reescribió el ámbito como `exists`); cuatro pruebas de H4 contaban todos los trabajos y todo `ai_usage`, y el embedding nuevo las rompía; dos errores de lint en la pantalla (JSX dentro de un try y una constante sin usar); el E2E en móvil, que destapó que el detalle de un repositorio desbordaba en horizontal desde H3 (H-10), y cuya primera aserción, contra `innerWidth`, pasaba con el defecto puesto. Un umbral de 0,25 escogido a priori habría dejado a «Zeta» encontrar `antirez/kilo` (0,297): la llamada real lo subió a 0,32, con una muestra de doce parejas que no es una calibración. Dos comandos con acentos graves en un heredoc de Bash fallaron sin escribir nada y se rehicieron con el editor. Queda abierto y declarado: el buscador es protagonista en `/search` pero al entrar se llega a la biblioteca, como exige `specs/auth`; el escenario «Consulta en lenguaje natural» no tiene prueba; las notas propias no se buscan; cambiar de modelo no revectoriza hasta el siguiente análisis. La revisión adversarial de CI encontró un grave que el agente no vio: las pantallas `/search` y `/library` se quedaban con el primero de un parámetro repetido que la API ya rechazaba, contra la regla que el propio agente acababa de escribir en la spec (H-11); y un menor, el trabajo de embeddings que tras tres vueltas terminaba con un vector viejo. Los dos se reprodujeron en rojo antes de arreglarlos.
 
+### P-07 · Cadena de suministro en CI (S13, Entrega final)
+
+- **Fecha:** 2026-12-01
+- **Herramienta y modelo:** Claude Code (app de escritorio), claude-opus-5-5. Trabajó en un worktree aislado sobre `main` (`f5e83a3`) mientras otra sesión trabajaba RGM-14 en el checkout principal.
+- **Objetivo:** que CI vigile la cadena de suministro y no solo el código:
+  - acciones fijadas por SHA;
+  - imágenes de producción escaneadas con un umbral;
+  - secretos buscados en cada PR;
+  - un despliegue manual que no se pueda lanzar sin aprobación.
+- **Prompt:** el encargo llegó desde otra sesión de Claude Code, la que lleva el curso, en nombre del autor. Pedía aplicar S12 a S15 al repositorio para la Entrega final, por orden de prioridad. Este es el bloque 1, S13:
+  - acciones por SHA con Dependabot;
+  - Trivy en el job `imagenes`, que falla con CRITICAL, deja HIGH en el informe y lleva sus excepciones con motivo y fecha;
+  - la prueba de que muerde con una imagen base vieja;
+  - gitleaks sobre el diff del PR;
+  - si cabía, un `workflow_dispatch` con environment protegido que llame a `deploy/desplegar.sh` por SSH.
+
+  Con estas restricciones: no tocar `deploy/`, `docker-compose.prod.yml` ni `docs/deployment-hostinger.md` mientras RGM-14 no esté en `main`; ningún secreto; ni merge ni despliegue sin el autor.
+
+- **Resultado:**
+  - Las 18 acciones van por SHA, y el verificador lo exige.
+  - Dependabot con `cooldown` de siete días y las versiones mayores fuera del grupo (H-12).
+  - `minimumReleaseAge` de siete días en pnpm.
+  - Las dependencias con avisos altos y críticos, subidas (H-13).
+  - La imagen del worker solo con dependencias de producción (H-14).
+  - `scripts/escanear-imagenes.sh` con Trivy 0.76.2 por digest, un canario sobre Alpine 3.10 y `.trivyignore.yaml` con una excepción (`zlib1g`, `will_not_fix`).
+  - `scripts/buscar-secretos.sh` con gitleaks 8.30.1 por digest y la configuración de la base del PR.
+  - `.github/workflows/desplegar.yml`, inerte hasta que exista el environment `produccion`.
+  - Cuatro comprobaciones nuevas en el verificador y once mutaciones vistas morder.
+  - La web construida con `node:18.0.0-slim` de base da 15 CRITICAL y sale con 1.
+- **Revisión adversarial**, en local y antes del primer push, con el subagente `adversarial-reviewer` lanzado por su tipo:
+  - Dos graves. Nada probaba que gitleaks usara la configuración de la base, y un PR podía dejarse pasar con `gitleaks:allow` o con un `.gitleaksignore` (H-15). Los dos últimos se reprodujeron en rojo antes de arreglarlos.
+  - Al arreglarlos salió un tercero que la revisión no vio: gitleaks sale con 0 y «no leaks found» cuando git falla dentro del contenedor.
+  - Tres menores, los tres arreglados:
+    - el despliegue no comprobaba que el environment pidiera aprobación, y GitHub lo crea sin protección si no existe;
+    - la excepción de Trivy valía para cualquier paquete con ese CVE;
+    - la fecha de la excepción de `cross-spawn` no la vigilaba nadie.
+  - Y uno propio: la clave falsa escrita entera en `probar-secretos.sh` la marcaban las reglas por defecto, y este mismo PR habría salido en rojo en su escaneo. Por eso los commits se rehicieron antes del primer push, sobre una rama nueva.
+- **Ajuste humano:** pendiente de la revisión del autor. Lo que decidió el agente y queda a revisión:
+  - Trivy y gitleaks como contenedores por digest y no como acciones de GitHub. El ecosistema de Trivy, `trivy-action` incluida, estuvo comprometido en marzo de 2026 ([GHSA-69fq-xp46-6x23](https://github.com/advisories/GHSA-69fq-xp46-6x23)), y un digest no se mueve. A cambio, Dependabot no ve las imágenes de `docker run`.
+  - Trivy 0.76.2 en vez de la 0.77.0, que salió el mismo día.
+  - `cross-spawn` 7.1.x como única excepción a los siete días: es la única versión sin el crítico, y la publica el mismo mantenedor.
+  - `vite` declarado en la raíz: pnpm no lo subía con un `override` porque vitest lo pide como peer.
+  - `tsx` como dependencia de producción del worker y de `@rgm/db`, que es lo que es.
+  - Los dos primeros intentos de subir las dependencias trajeron versiones de dos días. Se rehicieron con `minimumReleaseAge`.
+
+  No hay ticket `RGM-n`: el MCP de Atlassian estaba sin autenticar.
+
 ## Workflows
 
 | Workflow               | Cuándo                                  | Qué hace                                                                                                                            |
