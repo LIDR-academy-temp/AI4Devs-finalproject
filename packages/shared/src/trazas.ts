@@ -19,8 +19,9 @@ import {
  *
  * - el nombre pierde la query: la búsqueda va en `?q=`;
  * - solo salen los atributos de `PERMITIDOS`, por lista blanca y no negra,
- *   para que un atributo nuevo de una librería no se cuele por omisión. Las
- *   rutas salen sin query;
+ *   para que un atributo nuevo, de una librería o propio, no se cuele por
+ *   omisión. Los propios (`rgm.*`) también van uno a uno, y solo con
+ *   identificadores. Las rutas y el nombre de Next salen sin query;
  * - los eventos no salen: `recordException` guarda el mensaje del error, que
  *   puede llevar la sentencia SQL con sus valores;
  * - el estado sale sin su mensaje, por lo mismo.
@@ -39,9 +40,14 @@ const PERMITIDOS = new Set([
   'next.route',
   'next.rsc',
   'error.type',
+  // Los del worker (apps/worker/src/jobs.ts): ids, tipo, intento y resultado.
+  'rgm.job.type',
+  'rgm.job.id',
+  'rgm.job.attempt',
+  'rgm.job.outcome',
+  'rgm.repository.id',
 ])
-const CON_QUERY = new Set(['http.target', 'url.path'])
-const PROPIOS = /^rgm\.[a-z_.]+$/
+const CON_QUERY = new Set(['http.target', 'url.path', 'next.span_name'])
 
 const sinQuery = (texto: string) => texto.replace(/[?#].*$/, '')
 
@@ -52,7 +58,7 @@ export function sanearNombre(nombre: string): string {
 export function sanearAtributos(atributos: Attributes): Attributes {
   const saneados: Attributes = {}
   for (const [clave, valor] of Object.entries(atributos)) {
-    if (!PERMITIDOS.has(clave) && !PROPIOS.test(clave)) continue
+    if (!PERMITIDOS.has(clave)) continue
     saneados[clave] = CON_QUERY.has(clave) && typeof valor === 'string' ? sinQuery(valor) : valor
   }
   return saneados

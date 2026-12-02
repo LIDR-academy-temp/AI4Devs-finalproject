@@ -26,7 +26,9 @@ describe('trazas', () => {
         'http.method': 'GET',
         'http.status_code': 200,
         'next.route': '/api/v1/search',
+        'next.span_name': 'GET /search?q=postgres%20privado',
         'rgm.job.type': 'ANALYZE_REPOSITORY',
+        'rgm.search.query': 'postgres privado',
         'url.full': 'http://localhost:3000/api/v1/search?q=postgres%20privado',
         'url.query': 'q=postgres%20privado',
         'http.request.header.authorization': 'Bearer token-de-prueba',
@@ -38,6 +40,7 @@ describe('trazas', () => {
       'http.method': 'GET',
       'http.status_code': 200,
       'next.route': '/api/v1/search',
+      'next.span_name': 'GET /search',
       'rgm.job.type': 'ANALYZE_REPOSITORY',
     })
   })

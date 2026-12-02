@@ -38,11 +38,19 @@ export async function processNextJob(): Promise<JobResult | null> {
         'rgm.job.attempt': job.attempts,
         ...(job.repositoryId ? { 'rgm.repository.id': job.repositoryId } : {}),
       })
-      const result = await runJob(job)
-      span.setAttribute('rgm.job.outcome', result.outcome)
-      if (result.outcome !== 'completed') span.setStatus({ code: SpanStatusCode.ERROR })
-      span.end()
-      return result
+      // `failJob` escribe en la base fuera de la captura de `runJob`: si
+      // esa escritura falla, el span se cierra igual y su traza se exporta.
+      try {
+        const result = await runJob(job)
+        span.setAttribute('rgm.job.outcome', result.outcome)
+        if (result.outcome !== 'completed') span.setStatus({ code: SpanStatusCode.ERROR })
+        return result
+      } catch (error) {
+        span.setStatus({ code: SpanStatusCode.ERROR })
+        throw error
+      } finally {
+        span.end()
+      }
     })
 }
 
