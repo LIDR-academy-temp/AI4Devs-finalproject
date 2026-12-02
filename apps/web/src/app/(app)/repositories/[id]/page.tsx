@@ -87,7 +87,7 @@ export default async function RepositoryPage({ params }: { params: Promise<{ id:
         </Link>
       </p>
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold break-all">
+        <h1 className="text-2xl font-semibold wrap-anywhere">
           <a href={r.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
             {r.owner} / {r.name}
           </a>

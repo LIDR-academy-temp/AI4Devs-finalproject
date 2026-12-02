@@ -305,7 +305,10 @@ function SearchResultCard({ item }: { item: SearchResult }) {
     <Card className="flex flex-col gap-1.5 p-4" data-testid="search-result">
       <p className="flex flex-wrap items-baseline gap-x-1.5 text-sm">
         {item.id ? (
-          <Link href={`/repositories/${item.id}`} className="font-medium break-all hover:underline">
+          <Link
+            href={`/repositories/${item.id}`}
+            className="font-medium wrap-anywhere hover:underline"
+          >
             {name}
           </Link>
         ) : (
@@ -313,7 +316,7 @@ function SearchResultCard({ item }: { item: SearchResult }) {
             href={r.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium break-all hover:underline"
+            className="font-medium wrap-anywhere hover:underline"
           >
             {name}
           </a>

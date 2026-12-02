@@ -80,7 +80,10 @@ export function RepositoryCard({ item }: { item: UserRepository }) {
   return (
     <Card className="flex flex-col gap-2 p-4" data-testid="repository-card">
       <div className="flex items-start justify-between gap-2">
-        <Link href={`/repositories/${item.id}`} className="font-medium break-all hover:underline">
+        <Link
+          href={`/repositories/${item.id}`}
+          className="font-medium wrap-anywhere hover:underline"
+        >
           {r.owner} / {r.name}
         </Link>
         {personal.rating ? (
