@@ -190,6 +190,22 @@ const CATALOGO = [
     ],
     muerden: [[UPSTREAM, 'el upstream del revisor no existe']],
   },
+  // S15. La evaluación de la búsqueda (apps/web/tests/evaluacion-busqueda.test.ts)
+  // tiene que notar que se pierde un canal: solo texto da recall@10 0,9375.
+  {
+    id: 'busqueda-sin-vectores',
+    que: 'la búsqueda híbrida deja de fusionar la lista de vectores',
+    fichero: 'apps/web/src/modules/search/service.ts',
+    cambios: [
+      [
+        '  const fused = fuseRankings([lexical.map((c) => c.id), semantic.map((c) => c.id)]).slice(',
+        '  const fused = fuseRankings([lexical.map((c) => c.id)]).slice(',
+      ],
+    ],
+    muerden: [
+      [pruebas('apps/web/tests/evaluacion-busqueda'), 'la búsqueda tal cual encuentra lo esperado'],
+    ],
+  },
   // S12, sistema de diseño (H-29).
   {
     id: 'color-fuera-de-tokens',
