@@ -93,7 +93,7 @@ A mano, en cualquier sistema:
 
 ```bash
 pnpm install --frozen-lockfile
-cp .env.example .env
+cp .env.example .env             # y rellena AUTH_SECRET (ver el comentario del fichero)
 docker compose -f docker/docker-compose.yml up -d postgres
 pnpm db:migrate
 pnpm db:seed

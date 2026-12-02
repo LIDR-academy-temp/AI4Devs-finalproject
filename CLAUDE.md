@@ -31,7 +31,7 @@ Todos desde la raíz del monorepo. PostgreSQL se publica en el puerto **5434** d
 pnpm install --frozen-lockfile
 docker compose -f docker/docker-compose.yml up -d postgres   # PostgreSQL 16 con pgvector, en localhost:5434, con las dos bases
 docker compose -f docker/docker-compose.yml --profile observabilidad up -d otel-collector   # opcional: trazas en su log con OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
-cp .env.example .env
+cp .env.example .env            # y rellena AUTH_SECRET: sin él la web responde 500 y el worker no arranca
 pnpm db:migrate                 # migraciones de Drizzle
 pnpm db:seed                    # taxonomía (en todos los entornos) y usuario de desarrollo
 pnpm dev                        # web en :3000 y worker a la vez; pnpm dev:web o dev:worker por separado
