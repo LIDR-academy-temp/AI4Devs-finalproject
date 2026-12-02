@@ -210,7 +210,7 @@ describe('ANALYZE_REPOSITORY', () => {
     expect(uso.map((u) => u.success)).toEqual([false, false])
   })
 
-  it('ai_usage no guarda contenido: ni el README, ni lo que devolvió el modelo, ni el prompt (S15)', async () => {
+  it('ai_usage no guarda el README, ni lo que devolvió el modelo, ni el prompt (S15)', async () => {
     const marca = 'MARCA-DEL-CONTENIDO'
     ai = new FakeAIProvider({
       responses: [
@@ -236,7 +236,10 @@ ${marca}`,
     const [job] = await getDb().select().from(backgroundJobs)
     const analysis = await analysisOf('antirez/kilo')
     expect(JSON.stringify([uso, job!.lastError, analysis.lastError])).not.toContain(marca)
-    // Una columna nueva en ai_usage se revisa aquí: guarda uso y coste, no texto.
+    // Una columna nueva en ai_usage se revisa aquí. Guarda uso y coste; el
+    // único texto del modelo es `unmappedCategories`, a propósito y solo si la
+    // llamada sale bien: las categorías que el catálogo no conoce, para
+    // revisarlo con datos (docs/taxonomy.md).
     expect(Object.keys(getTableColumns(aiUsage)).sort()).toEqual(
       [
         'createdAt',

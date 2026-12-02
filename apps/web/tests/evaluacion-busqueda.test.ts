@@ -8,7 +8,14 @@ import {
 } from '@rgm/ai'
 import { closeDb, getDb } from '@rgm/db'
 import { setGitHubProvider, type GitHubProvider, type GitHubRepositoryData } from '@rgm/github'
-import { lexicalCandidates, lexicalTerms, semanticCandidates, type SearchScope } from '@rgm/search'
+import {
+  RRF_K,
+  fuseRankings,
+  lexicalCandidates,
+  lexicalTerms,
+  semanticCandidates,
+  type SearchScope,
+} from '@rgm/search'
 import { RepositoryNotFoundError, resetEnvCache, type SearchResult } from '@rgm/shared'
 import { POST as save } from '@/app/api/v1/repositories/route'
 import { GET as search } from '@/app/api/v1/search/route'
@@ -100,16 +107,33 @@ function recall(resultados: string[][], k: number): number {
   return porConsulta.reduce((a, b) => a + b, 0) / porConsulta.length
 }
 
-/** RRF con un peso por lista: cada id suma `peso / (k + puesto)`. */
+/**
+ * RRF con un peso por lista: cada id suma `peso / (k + puesto)`. Desempata
+ * como `fuseRankings` (mejor puesto, primera lista que lo contiene, id), y
+ * la prueba comprueba que con `RRF_K` y 1:1 da su mismo orden: así las
+ * variantes solo se diferencian en `k` o en los pesos.
+ */
 function fusionar(listas: string[][], k: number, pesos: number[]): string[] {
-  const puntos = new Map<string, number>()
+  const filas = new Map<string, { puntos: number; puestos: (number | null)[] }>()
   listas.forEach((lista, i) =>
-    lista.forEach((id, puesto) =>
-      puntos.set(id, (puntos.get(id) ?? 0) + pesos[i]! / (k + puesto + 1)),
-    ),
+    lista.forEach((id, puesto) => {
+      const fila = filas.get(id) ?? { puntos: 0, puestos: listas.map(() => null) }
+      fila.puntos += pesos[i]! / (k + puesto + 1)
+      fila.puestos[i] = puesto + 1
+      filas.set(id, fila)
+    }),
   )
-  return [...puntos.entries()]
-    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+  const mejor = (f: { puestos: (number | null)[] }) =>
+    Math.min(...f.puestos.map((p) => p ?? Infinity))
+  const primera = (f: { puestos: (number | null)[] }) => f.puestos.findIndex((p) => p !== null)
+  return [...filas.entries()]
+    .sort(
+      ([ia, a], [ib, b]) =>
+        b.puntos - a.puntos ||
+        mejor(a) - mejor(b) ||
+        primera(a) - primera(b) ||
+        (ia < ib ? -1 : ia > ib ? 1 : 0),
+    )
     .map(([id]) => id)
 }
 
@@ -199,7 +223,10 @@ describe('evaluación de la búsqueda híbrida', () => {
       ['solo vectores', (l) => l.semantica],
       ['RRF k=10, 1:1', (l) => fusionar([l.lexica, l.semantica], 10, [1, 1])],
       ['RRF k=30, 1:1', (l) => fusionar([l.lexica, l.semantica], 30, [1, 1])],
-      ['RRF k=60, 1:1 (la de producción)', (l) => fusionar([l.lexica, l.semantica], 60, [1, 1])],
+      [
+        `RRF k=${RRF_K}, 1:1 (la de producción)`,
+        (l) => fuseRankings([l.lexica, l.semantica]).map((f) => f.id),
+      ],
       ['RRF k=100, 1:1', (l) => fusionar([l.lexica, l.semantica], 100, [1, 1])],
       ['RRF k=60, texto 2:1', (l) => fusionar([l.lexica, l.semantica], 60, [2, 1])],
       ['RRF k=60, vectores 1:2', (l) => fusionar([l.lexica, l.semantica], 60, [1, 2])],
@@ -215,12 +242,17 @@ describe('evaluación de la búsqueda híbrida', () => {
     })
     console.table(tabla)
 
-    // La variante de producción, recalculada aquí, da lo mismo que la ruta:
-    // si no, esta tabla compararía otra cosa que la búsqueda de verdad.
-    const produccion = tabla.find((t) => t.variante.includes('producción'))!
-    const resultados = []
-    for (const { consulta } of CONSULTAS) resultados.push(await buscar(consulta))
-    expect(produccion['recall@10']).toBeCloseTo(recall(resultados, 10), 5)
+    // La ruta ordena igual que `fuseRankings` sobre estas listas, consulta a
+    // consulta, y `fusionar` con `RRF_K` y 1:1 ordena igual que
+    // `fuseRankings`. Si no, la tabla compararía otra cosa que la búsqueda
+    // de verdad.
+    for (const [i, { consulta }] of CONSULTAS.entries()) {
+      const produccion = fuseRankings([listas[i]!.lexica, listas[i]!.semantica]).map((f) => f.id)
+      expect(await buscar(consulta), consulta).toEqual(nombres(produccion).slice(0, LIMITE))
+      expect(fusionar([listas[i]!.lexica, listas[i]!.semantica], RRF_K, [1, 1]), consulta).toEqual(
+        produccion,
+      )
+    }
   })
 })
 
@@ -228,9 +260,10 @@ describe('evaluación de la búsqueda híbrida', () => {
  * Umbrales. Medido el 2026-12-01 en cinco ejecuciones: recall@3 entre 0,844
  * y 0,875, recall@5 entre 0,938 y 1, y recall@10 siempre 1. Varía porque
  * los empates de rango se deshacen por el id, que es un UUID nuevo en cada
- * ejecución. Los umbrales quedan por debajo de esa variación, y por encima
- * de lo que da cada canal solo: solo texto da 0,9375 en recall@10, así que
- * perder el canal de vectores lo pone en rojo (mutación `busqueda-sin-vectores`).
+ * ejecución. Los dos umbrales quedan por debajo de esa variación. El de
+ * recall@10 queda además por encima de cada canal solo: solo texto da
+ * 0,9375, así que perder el canal de vectores lo pone en rojo (mutación
+ * `busqueda-sin-vectores`). El de recall@5 no: solo texto ya da 0,9375 ahí.
  * Se revisan, con su motivo, cuando cambie el corpus o la búsqueda.
  */
 const UMBRAL_5 = 0.9

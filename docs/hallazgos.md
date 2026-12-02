@@ -589,7 +589,7 @@ H-22 sacó los parámetros del log de la web, pero el worker quedó fuera:
 
 **Estado:** Resuelto en `feat/s15-evaluacion-rag` el 2026-12-02. `paraElLog` sale de `apps/web/src/lib/http.ts` a `packages/shared/src/log.ts`, y la usan la web y el worker. `mensajeSinDatos`, al lado, es lo que `failJob` guarda: el mensaje tal cual, salvo en un fallo de consulta, que queda en sentencia y causa.
 
-**Qué lo vigila:** la prueba de arriba, `apps/web/tests/errores.test.ts` · «el log de un fallo de consulta no lleva sus parámetros», y las entradas `H-22` y `H-30` de `scripts/mutaciones.mjs`.
+**Qué lo vigila:** la prueba de arriba para `last_error`; para el log del worker, que es el bucle del proceso y no se importa en una prueba, la comprobación «El worker no escribe un error crudo en el log» de `scripts/verificar-docs.mjs`; `apps/web/tests/errores.test.ts` · «el log de un fallo de consulta no lleva sus parámetros» para el formato; y las entradas `H-22`, `H-30` y `H-30-log` de `scripts/mutaciones.mjs`.
 
 ## Procedimiento al cambiar de rama base
 

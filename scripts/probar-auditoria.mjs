@@ -4,7 +4,10 @@
  * La clasificación falla en silencio de dos formas: reintentando un aviso de
  * verdad, que entonces solo llega más tarde, o tratando como aviso un fallo
  * del registro, que vuelve a pedir relanzar a mano. Cada caso es una salida
- * de `pnpm audit` con la forma que tiene en pnpm 10.
+ * de `pnpm audit` escrita con los mensajes de pnpm 10.34: `AUDIT_BAD_RESPONSE`
+ * y `AUDIT_ENDPOINT_NOT_EXISTS` de su `audit`, y `request to … failed,
+ * reason: …` del `node-fetch` que lleva dentro. Si pnpm cambia de cliente
+ * HTTP, estos textos se vuelven a leer en su `dist/pnpm.cjs`.
  */
 import { esFalloDeRed } from './auditar-dependencias.mjs'
 

@@ -212,8 +212,8 @@ const CATALOGO = [
       [pruebas('apps/web/tests/evaluacion-busqueda'), 'la búsqueda tal cual encuentra lo esperado'],
     ],
   },
-  // S15. El análisis sale solo de la metadata y el README, y ai_usage guarda
-  // uso y coste, no contenido.
+  // S15. El análisis sale solo de la metadata y el README, y ai_usage no
+  // guarda el README, la salida del modelo ni el prompt.
   {
     id: 'prompt-sin-regla-de-contexto',
     que: 'el prompt deja de prohibir que el modelo complete con lo que sabe del repositorio',
@@ -236,7 +236,7 @@ const CATALOGO = [
         '      error: `salida inválida: ${completion.content}`.slice(0, 500),',
       ],
     ],
-    muerden: [[pruebas('apps/worker/tests/analisis'), 'ai_usage no guarda contenido']],
+    muerden: [[pruebas('apps/worker/tests/analisis'), 'ai_usage no guarda el README']],
   },
   {
     id: 'auditoria-reintenta-avisos',
@@ -390,6 +390,18 @@ const CATALOGO = [
       ],
     ],
     muerden: [[pruebas('apps/worker/tests/cola'), 'un fallo de consulta deja en last_error']],
+  },
+  {
+    id: 'H-30-log',
+    que: 'el worker vuelve a escribir el error entero en el log',
+    fichero: 'apps/worker/src/index.ts',
+    cambios: [
+      [
+        "console.error('worker: fallo tomando un trabajo', paraElLog(error))",
+        "console.error('worker: fallo tomando un trabajo', error)",
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'El worker no escribe un error crudo en el log']],
   },
   {
     id: 'H-23',
