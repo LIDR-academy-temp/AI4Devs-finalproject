@@ -30,6 +30,8 @@ jobs:
       existe: ${{ steps.mirar.outputs.existe }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - id: mirar
         run: |
           if [ -f package.json ]; then
@@ -59,6 +61,8 @@ jobs:
       NODE_ENV: test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -116,6 +120,8 @@ jobs:
       NODE_ENV: test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -145,6 +151,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Lo mismo que se ejecuta en el VPS (docs/deployment-hostinger.md): si
       # una imagen no construye o el stack no llega a sano, no se despliega.
       - name: Construir y levantar docker-compose.prod.yml
@@ -166,6 +174,17 @@ jobs:
             -d '{"email":"ci@example.com","password":"secreto123","passwordConfirmation":"secreto123"}' \
             http://localhost:3000/api/v1/auth/register)
           test "$code" = "201"
+      # La CSP con nonce solo se ve de verdad en la imagen de producción: el
+      # E2E corre `next dev`, que necesita `unsafe-eval` (H-24).
+      - name: La imagen de producción manda CSP con nonce, sin unsafe-eval, y HSTS
+        run: |
+          set -o pipefail
+          cabeceras=$(curl -fsS -D - -o /dev/null http://localhost:3000/login)
+          csp=$(grep -i '^content-security-policy:' <<<"$cabeceras")
+          echo "$csp"
+          grep -Eq "script-src 'self' 'nonce-[A-Za-z0-9+/=]+' 'strict-dynamic'" <<<"$csp"
+          if grep -q "unsafe-eval" <<<"$csp"; then echo "la CSP de producción lleva unsafe-eval" >&2; exit 1; fi
+          grep -qi '^strict-transport-security: max-age=31536000' <<<"$cabeceras"
       # Trivy, con umbral progresivo: el informe lleva HIGH y CRITICAL al
       # resumen del job, y solo un CRITICAL sin excepción en
       # `.trivyignore.yaml` lo pone en rojo. Antes, el canario: una imagen con
@@ -207,6 +226,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # R-08 lee los commits del push y los compara con las demás ramas.
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -277,6 +297,8 @@ jobs:
           --health-cmd "pg_isready -U rgm" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         if: needs.codigo.outputs.existe == 'si'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

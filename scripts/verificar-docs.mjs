@@ -486,6 +486,60 @@ comprobar('Toda excepción a la edad mínima de pnpm dice por qué y hasta cuán
   return `${paquetes.length} excepciones, con motivo y fecha`
 })
 
+comprobar('Ningún checkout deja la credencial de git en el runner', () => {
+  // Auditoría S14 (9b): `actions/checkout` guarda el token del job en
+  // `.git/config` por defecto. En el job del revisor corre un modelo sobre un
+  // diff que no es de confianza; una inyección que le hiciera leer ese
+  // fichero lo publicaría en el comentario del PR. Ningún job hace push.
+  const directorio = join(RAIZ, '.github', 'workflows')
+  const sinQuitar = []
+  let revisados = 0
+  for (const fichero of readdirSync(directorio).filter((f) => /\.ya?ml$/.test(f))) {
+    const lineas = leer(`.github/workflows/${fichero}`).split('\n')
+    lineas.forEach((linea, i) => {
+      const m = linea.match(/^(\s*)-\s+uses:\s*actions\/checkout@/)
+      if (!m) return
+      revisados++
+      const sangria = `${m[1]}  `
+      const bloque = []
+      for (let j = i + 1; j < lineas.length && lineas[j].startsWith(sangria); j++)
+        bloque.push(lineas[j])
+      if (!bloque.some((l) => /^\s+persist-credentials:\s*false\s*$/.test(l)))
+        sinQuitar.push(`${fichero}:${i + 1}`)
+    })
+  }
+  if (!revisados) throw new Error('no se encontró ningún checkout: la lectura dejó de ver algo')
+  if (sinQuitar.length)
+    throw new Error(`checkout sin persist-credentials: false: ${sinQuitar.join('; ')}`)
+  return `${revisados} checkouts, todos sin credencial persistida`
+})
+
+comprobar('Los puertos que publica Docker solo escuchan en 127.0.0.1', () => {
+  // Auditoría S14 (9a): `'5434:5432'` publica en todas las interfaces, y en
+  // una red compartida cualquiera entraba en la base de desarrollo con
+  // `rgm`/`rgm`. En Linux, Docker además se salta ufw. En producción la web
+  // solo escucha en 127.0.0.1 y entra por Cloudflare Tunnel.
+  const abiertos = []
+  let revisados = 0
+  for (const fichero of readdirSync(join(RAIZ, 'docker')).filter((f) => /\.ya?ml$/.test(f))) {
+    const lineas = leer(`docker/${fichero}`).split('\n')
+    lineas.forEach((linea, i) => {
+      const m = linea.match(/^(\s*)ports:\s*$/)
+      if (!m) return
+      for (let j = i + 1; j < lineas.length; j++) {
+        const item = lineas[j].match(/^\s*-\s*['"]?([^'"\s]+)/)
+        if (!item || lineas[j].search(/\S/) <= m[1].length) break
+        revisados++
+        if (!item[1].startsWith('127.0.0.1:')) abiertos.push(`${fichero}:${j + 1} ${item[1]}`)
+      }
+    })
+  }
+  if (!revisados)
+    throw new Error('no se encontró ningún puerto publicado: la lectura dejó de ver algo')
+  if (abiertos.length) throw new Error(`publicados en todas las interfaces: ${abiertos.join('; ')}`)
+  return `${revisados} puertos, todos en 127.0.0.1`
+})
+
 comprobar('Cada hallazgo abierto dice cómo se reproduce y qué lo vigila', () => {
   // Un hallazgo sin reproducción es una sospecha; uno sin vigilante vuelve
   // solo. En el origen volvieron nueve al cambiar de rama. Se exige que cada
