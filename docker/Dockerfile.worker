@@ -20,11 +20,14 @@ COPY packages/db/package.json packages/db/
 COPY packages/github/package.json packages/github/
 COPY packages/search/package.json packages/search/
 COPY packages/shared/package.json packages/shared/
-# `tsx` es devDependency y hace falta en tiempo de ejecución: se instalan
-# también las de desarrollo, explícitamente, y NODE_ENV=production se fija
-# después para que no dependa de cómo interprete pnpm esa variable.
-RUN pnpm install --frozen-lockfile --ignore-scripts --prod=false --filter worker... --filter @rgm/db... \
-  && test -e apps/worker/node_modules/tsx && test -e packages/db/node_modules/tsx
+# Solo dependencias de producción. `tsx` es una de ellas en `worker` y en
+# `@rgm/db`, porque ejecuta el TypeScript en el arranque. Con las de desarrollo
+# entraban eslint, drizzle-kit y sus esbuild antiguos, con avisos CRÍTICOS de
+# Trivy que nada en ejecución usa. La caché de corepack (el pnpm descargado)
+# tampoco se ejecuta en el contenedor y se borra en la misma capa.
+RUN pnpm install --frozen-lockfile --ignore-scripts --prod --filter worker... --filter @rgm/db... \
+  && test -e apps/worker/node_modules/tsx && test -e packages/db/node_modules/tsx \
+  && rm -rf /root/.cache
 ENV NODE_ENV=production
 COPY --chown=node:node packages ./packages
 COPY --chown=node:node apps/worker ./apps/worker
