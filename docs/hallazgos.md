@@ -52,6 +52,7 @@ La severidad no se escribe: es un criterio que quien escribe inventa. El orden e
 | H-25 | El PostgreSQL de desarrollo escuchaba en todas las interfaces con `rgm`/`rgm`              | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
 | H-26 | Los checkouts de CI dejaban el token del job en `.git/config`                              | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
 | H-27 | Cualquiera puede bloquear el acceso de otra cuenta con 11 intentos por minuto              | Deuda aceptada: precio de H-07                                        |
+| H-28 | La lista blanca de las trazas dejaba pasar cualquier atributo `rgm.*` con su valor         | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
 
 ## Plantilla de entrada
 
@@ -395,7 +396,7 @@ La clave del rate limit era la dirección exacta. Con un bloque IPv6 /64, que es
 
 **Daño:** altas ilimitadas y memoria del proceso web sin techo · **Radio:** 2 sitios: `apps/web/src/lib/http.ts:174` (`clientAddress`), `apps/web/src/lib/rate-limit.ts:19` · **Reversibilidad:** sí · **Precedencia:** ninguna
 
-**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: una IPv6 cuenta por su /64, y los contadores vencidos se barren una vez por ventana.
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: una IPv6 cuenta por su /64, y los contadores vencidos se barren una vez por ventana. La revisión adversarial del bloque vio que la primera versión reventaba con una IPv6 mal formada en `X-Forwarded-For` (500 en el acceso). `claveDeDireccion` valida con `node:net`, quita puerto y zona, trata la IPv4 mapeada como IPv4, y manda lo inválido a un cubo propio: `apps/web/src/lib/direccion.test.ts` (14 casos).
 
 **Qué lo vigila:** las dos pruebas de arriba y las entradas `H-20` y `H-20-barrido` de `scripts/mutaciones.mjs`.
 
@@ -520,6 +521,22 @@ El acceso limita también por email (`login:cuenta:<email>`), antes de comprobar
 **Estado:** Deuda aceptada. Una cuenta bloqueada un minuto pesa menos que la fuerza bruta contra cualquier cuenta rotando la dirección. Se revisa si aparecen bloqueos reales.
 
 **Qué lo vigila:** `apps/web/tests/auth.test.ts` · «rotar la cabecera de dirección no da más intentos contra la misma cuenta (H-07)».
+
+## H-28 · La lista blanca de las trazas dejaba pasar cualquier atributo `rgm.*` con su valor
+
+**Rama:** `feat/s14-observabilidad-y-seguridad`, antes del primer push · **Fecha:** 2026-12-01 · **Origen:** revisión adversarial local del bloque S14 (grave, categoría Comentario que miente)
+
+El docblock de `packages/shared/src/trazas.ts` prometía lista blanca, y el filtro dejaba pasar además todo `/^rgm./`. Un `span.setAttribute('rgm.search.query', q)` futuro habría sacado la consulta al collector. Hoy los `rgm.*` del worker son solo identificadores: no había fuga, había una garantía que no existía.
+
+**Cómo se verificó:** `packages/shared/tests/trazas.test.ts` · «solo salen los atributos de la lista…», con `rgm.search.query` en la entrada, en rojo antes y en verde después. Ahí mismo: `next.span_name` con query sale sin ella.
+
+**Reproducción:** volver al patrón `/^rgm./` en `sanearAtributos` y ejecutar `pnpm vitest run packages/shared/tests/trazas`.
+
+**Daño:** ninguno hoy; el siguiente atributo `rgm.*` con datos habría salido · **Radio:** 1 sitio: `packages/shared/src/trazas.ts` (`PERMITIDOS`) · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: los atributos propios van uno a uno en `PERMITIDOS`, y `next.span_name` pierde la query como las rutas. En la misma revisión: el span de un trabajo del worker se cierra en un `finally`, para no perder la traza justo cuando `failJob` falla.
+
+**Qué lo vigila:** la prueba de arriba y la entrada `trazas-lista-blanca` de `scripts/mutaciones.mjs`.
 
 ## Procedimiento al cambiar de rama base
 

@@ -156,7 +156,7 @@
   - `@rgm/shared/trazas`: el saneado va por lista blanca y se probó con un span real. A mano, con el collector, ninguna consulta llegó a su log.
   - La auditoría encontró hallazgos en 6 de los 9 controles. Se arreglaron H-17 a H-26, cada uno visto en rojo con su prueba y con su mutación. H-27 queda como deuda aceptada.
   - CSP con nonce comprobada en la imagen de producción con un navegador: alta, guardar, detalle con imágenes externas, y ninguna violación.
-  - 163 pruebas, 13 mutaciones nuevas y 2 comprobaciones nuevas en el verificador.
+  - 177 pruebas, 14 mutaciones nuevas y 2 comprobaciones nuevas en el verificador.
 - **Ajuste humano:** pendiente de la revisión del autor. Lo que decidió el agente y queda a revisión:
   - 422 y no 413 ni 415 para el cuerpo grande y el tipo equivocado, para no abrir respuestas nuevas en el contrato.
   - SHA-256 sin clave para el token, y la migración `0006`, que cierra todas las sesiones.
@@ -172,6 +172,15 @@
   - `envSchema.check()` no se aplicaba, porque en Zod 4 devuelve un esquema nuevo.
   - Un `! grep` del workflow no habría cortado el paso con `bash -e`.
   - La versión de la línea 3.x de OpenTelemetry no casaba con la 2.x.
+
+  La revisión adversarial local del bloque, con el subagente `adversarial-reviewer` lanzado por su tipo, encontró:
+  - Un grave: el docblock de las trazas prometía lista blanca y dejaba pasar todo `rgm.*` (H-28).
+  - Tres menores:
+    - una IPv6 mal formada daba 500 en el acceso;
+    - el span del worker no se cerraba si `failJob` fallaba;
+    - `next.span_name` no pasaba por el recorte de query.
+
+  Los cuatro se arreglaron con su prueba antes del primer push. Los propios escáneres del bloque 1 encontraron además un falso secreto escrito entero en una prueba nueva, y se fusionó en su commit antes de subir.
 
 ## Workflows
 
