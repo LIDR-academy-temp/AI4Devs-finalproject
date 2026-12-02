@@ -4,7 +4,12 @@
 
 Aceptada · 2026-09-14
 
-> **2026-12-01.** La organización `LIDR-academy` responde 404 y el repositorio del curso es ahora `LIDR-academy-temp/AI4Devs-finalproject`. La decisión no cambia: la entrega final va a un fork de ese repositorio, en `final-project-RLL`. El contexto de abajo se escribió con la organización anterior.
+> **2026-12-01.** La organización `LIDR-academy` responde 404, y el repositorio del curso es ahora `LIDR-academy-temp/AI4Devs-finalproject`. La decisión no cambia; cambian los forks:
+>
+> - La entrega final va a `final-project-RLL` en `rene2bcore/AI4Devs-finalproject-temp`, fork de `LIDR-academy-temp`.
+> - Las entregas 1 y 2 siguen en `rene2bcore/AI4Devs-finalproject`, fork de la organización anterior. Se queda como está porque sus enlaces apuntan allí.
+>
+> El contexto de abajo se escribió con la organización anterior. Los remotos de cada fork están en `docs/runbooks.md` §6.
 
 ## Contexto
 
