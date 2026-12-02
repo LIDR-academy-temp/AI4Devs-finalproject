@@ -30,6 +30,7 @@ Todos desde la raíz del monorepo. PostgreSQL se publica en el puerto **5434** d
 ```bash
 pnpm install --frozen-lockfile
 docker compose -f docker/docker-compose.yml up -d postgres   # PostgreSQL 16 con pgvector, en localhost:5434, con las dos bases
+docker compose -f docker/docker-compose.yml --profile observabilidad up -d otel-collector   # opcional: trazas en su log con OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 cp .env.example .env
 pnpm db:migrate                 # migraciones de Drizzle
 pnpm db:seed                    # taxonomía (en todos los entornos) y usuario de desarrollo
@@ -54,7 +55,7 @@ docker compose -f docker/docker-compose.prod.yml --env-file docker/.env up -d --
 curl -fsS http://localhost:3000/api/health/ready
 ```
 
-Hoy hay **145 pruebas** en el monorepo: 58 en web, 17 en worker y 70 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
+Hoy hay **149 pruebas** en el monorepo: 58 en web, 17 en worker y 74 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
 
 Las pruebas de navegador (Playwright, `apps/web/e2e/*.e2e.ts`) levantan `web` en el puerto 3001 contra la base de pruebas, nunca la de desarrollo, y la vacían al arrancar. Cubren pocos casos a propósito: el flujo principal entero desde la pantalla de registro y lo que ninguna otra capa ve.
 

@@ -24,6 +24,14 @@ const PURGE_MS = 60 * 60 * 1000
 config({ path: join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '.env') })
 const env = readEnv()
 
+// Trazas de OpenTelemetry solo con endpoint; sin él no se carga nada.
+const pararTrazas = env.OTEL_EXPORTER_OTLP_ENDPOINT
+  ? (await import('@rgm/shared/trazas')).iniciarTrazas(
+      'repogithubmind-worker',
+      env.OTEL_EXPORTER_OTLP_ENDPOINT,
+    )
+  : null
+
 let ai = 'apagada'
 if (env.AI_ANALYSIS_ENABLED) {
   try {
@@ -66,6 +74,7 @@ async function loop(): Promise<void> {
     await sleep(POLL_MS)
   }
   await closeDb()
+  await pararTrazas?.()
 }
 
 void loop()

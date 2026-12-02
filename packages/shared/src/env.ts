@@ -45,6 +45,12 @@ export const envSchema = z.object({
   // que llega en cabeceras; sin proxy, cualquiera las escribe.
   TRUST_PROXY: bool,
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug']).default('info'),
+  // Trazas de OpenTelemetry (`@rgm/shared/trazas`): sin endpoint no se
+  // exporta nada. Vacía en el `.env.example` cuenta como ausente.
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().url().optional(),
+  ),
 })
 export type Env = z.infer<typeof envSchema>
 
