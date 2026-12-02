@@ -55,9 +55,12 @@ docker compose -f docker/docker-compose.prod.yml --env-file docker/.env up -d --
 curl -fsS http://localhost:3000/api/health/ready
 ```
 
-Hoy hay **177 pruebas** en el monorepo: 83 en web, 17 en worker y 77 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
+Hoy hay **178 pruebas** en el monorepo: 84 en web, 17 en worker y 77 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
 
-Las pruebas de navegador (Playwright, `apps/web/e2e/*.e2e.ts`) levantan `web` en el puerto 3001 contra la base de pruebas, nunca la de desarrollo, y la vacían al arrancar. Cubren pocos casos a propósito: el flujo principal entero desde la pantalla de registro y lo que ninguna otra capa ve.
+Las pruebas de navegador (Playwright, `apps/web/e2e/*.e2e.ts`) levantan `web` en el puerto 3001 contra la base de pruebas, nunca la de desarrollo, y la vacían al arrancar. Cubren pocos casos a propósito: el flujo principal entero desde la pantalla de registro y lo que ninguna otra capa ve. Las pantallas clave pasan además por:
+
+- `accesibilidad.e2e.ts`: axe, con cero violaciones graves en claro y en oscuro.
+- `visual.e2e.ts`: regresión visual con `toHaveScreenshot`. Sus líneas base son las de Linux en CI, y se fijan y se renuevan como dice [`docs/sistema-de-diseno.md`](docs/sistema-de-diseno.md).
 
 Desde la raíz, sin dependencias instaladas:
 

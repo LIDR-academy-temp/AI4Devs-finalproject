@@ -182,6 +182,36 @@
 
   Los cuatro se arreglaron con su prueba antes del primer push. Los propios escáneres del bloque 1 encontraron además un falso secreto escrito entero en una prueba nueva, y se fusionó en su commit antes de subir.
 
+### P-09 · Sistema de diseño y su testing (S12, Entrega final)
+
+- **Fecha:** 2026-12-01
+- **Herramienta y modelo:** Claude Code (app de escritorio), claude-opus-5-5, en el mismo worktree, sobre la rama del bloque 2.
+- **Objetivo:**
+  - Que el aspecto salga de tokens centralizados, con modo oscuro.
+  - Que la accesibilidad de las pantallas clave se compruebe sola.
+  - Que un cambio visual no buscado se vea en CI, sin servicios externos.
+- **Prompt:** el bloque 3 del encargo de P-07. Pedía cuatro cosas:
+  - tokens con modo oscuro, si los colores, espacios y tipografía no salían ya de ellos;
+  - `@axe-core/playwright` en login, inicio con el buscador, biblioteca, detalle y búsqueda, con cero violaciones `serious` o `critical`;
+  - regresión visual con `toHaveScreenshot` en esas pantallas, en claro y en oscuro, a 375 px y en escritorio, con snapshots de Playwright y no Chromatic;
+  - revisar cada captura a mano, con exigencia de píxel, antes de fijarla como línea base.
+- **Resultado:**
+  - Los colores ya salían de tokens. Quedaban fuera un `text-white` y los dos literales de `themeColor`. Se añaden `danger-fg`, `--font-sans` y `--font-mono`, y una comprobación del verificador que impide colores fuera de los tokens.
+  - La primera ejecución de axe encontró violaciones graves en las cuatro pantallas (H-29): el acento a 3,67:1 en oscuro, los chips a 4,48 y 4,26, y el `<pre>` del README sin foco. Se arreglaron con dos valores de token y un `tabIndex`. Ahora no hay ninguna grave, en claro ni en oscuro, a escritorio ni a móvil.
+  - La regresión visual hace 16 capturas: 4 pantallas, claro y oscuro, 375 y 1280. Tapa el email, las fechas relativas y las fechas de hoy. Una segunda pasada, con otra cuenta, coincide píxel a píxel con la primera.
+  - Las líneas base son las de Linux en CI, y se fijan descargando el artefacto del job. Las capturas locales de Windows sirvieron para la revisión.
+  - `docs/sistema-de-diseno.md` documenta los tokens con su contraste medido, las reglas y el procedimiento de las líneas base.
+  - 4 mutaciones nuevas, también la de Playwright con el contraste original.
+- **Ajuste humano:** pendiente de la revisión del autor. Lo que decidió el agente y queda a revisión:
+  - El acento más oscuro en claro (`#1d4ed8`) y más claro en oscuro (`#60a5fa`), con texto oscuro sobre los botones en oscuro.
+  - Líneas base solo de Linux: en Windows la prueba se salta.
+  - Inicio y biblioteca son la misma pantalla (`/library`, con el buscador arriba desde RGM-6 · CA-4), así que son 4 pantallas y no 5.
+  - La barra fija de móvil sale a media altura en las capturas de página entera, y se dejó así porque es determinista.
+
+  Salieron en rojo, y se arreglaron antes de commitear:
+  - `test.skip` con `testInfo` en el callback, que Playwright no pasa.
+  - Las fechas de hoy sin tapar, que se vieron al revisar la primera tanda de capturas.
+
 ## Workflows
 
 | Workflow               | Cuándo                                  | Qué hace                                                                                                                            |
