@@ -123,7 +123,10 @@ export function RepositoryCard({ item }: { item: UserRepository }) {
         </ul>
       ) : null}
       <p className="text-xs text-muted">
-        Última actividad {relativeTime(r.githubPushedAt)}
+        Última actividad{' '}
+        <time dateTime={r.githubPushedAt ?? undefined} data-variable>
+          {relativeTime(r.githubPushedAt)}
+        </time>
         {analysisNote ? <span> · {analysisNote}</span> : null}
         {r.analysis.status === 'FAILED' ? <AnalysisRetry id={item.id} /> : null}
         {r.archived ? <span> · Archivado en GitHub</span> : null}
