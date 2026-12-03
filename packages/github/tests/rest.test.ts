@@ -175,6 +175,20 @@ describe('RestGitHubProvider', () => {
     const error = await provider.fetchRepository('a', 'b').catch((e: unknown) => e)
     expect((error as GitHubRateLimitError).retryAfter?.getTime()).toBe(now + 30_000)
   })
+
+  it('un README de más de 1 MB se recorta y lo dice (H-23)', async () => {
+    const enorme = '# Enorme\n' + 'línea de relleno\n'.repeat(400_000)
+    const { fetchImpl } = fakeFetch({
+      '/repos/a/b': () => Response.json(REPO),
+      '/repos/a/b/languages': () => Response.json({}),
+      '/repos/a/b/readme': () => new Response(enorme),
+    })
+    const data = await new RestGitHubProvider({ fetchImpl }).fetchRepository('a', 'b')
+    expect(Buffer.byteLength(enorme)).toBeGreaterThan(5 * 1024 * 1024)
+    expect(Buffer.byteLength(data.readme ?? '')).toBeLessThanOrEqual(1024 * 1024 + 200)
+    expect(data.readme).toMatch(/^# Enorme\n/)
+    expect(data.readme).toMatch(/README recortado/)
+  })
 })
 
 /**

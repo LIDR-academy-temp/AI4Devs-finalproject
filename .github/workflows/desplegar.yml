@@ -1,0 +1,106 @@
+name: Desplegar en el VPS
+
+# Despliegue manual en el VPS de Hostinger: solo con `workflow_dispatch`,
+# solo desde `main`, y en el environment `produccion`, que es donde viven la
+# aprobación y los secretos. Llama por SSH a `deploy/desplegar.sh` (RGM-14)
+# como el usuario `rgm`, con el commit que se despliega.
+#
+# Si el environment no existe, GitHub lo crea al vuelo y sin protección. Por
+# eso el primer paso comprueba por la API que pide revisores, y falla antes de
+# conectar si no los pide o si faltan los secretos. Lo que hay que dar de alta
+# en GitHub, Settings > Environments > `produccion`:
+#
+#   - Required reviewers: quien aprueba cada despliegue.
+#   - Deployment branches: solo `main`.
+#   - VPS_HOST: IP o nombre del VPS.
+#   - VPS_SSH_KEY: la clave privada de un par **dedicado** al despliegue. Su
+#     pública va en ~rgm/.ssh/authorized_keys; no es la clave personal.
+#   - VPS_KNOWN_HOSTS: la línea de `ssh-keyscan -t ed25519 <host>`, contrastada
+#     a mano con la huella del VPS. Sin ella no se conecta: nada de
+#     `StrictHostKeyChecking=no`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'SHA de main a desplegar. Vacío: el commit desde el que se lanza.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# Dos despliegues a la vez pisarían el checkout del VPS: el segundo espera.
+concurrency:
+  group: desplegar-produccion
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Desplegar en producción
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: produccion
+    # `actions: read` para leer las reglas del environment.
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: El environment produccion pide aprobación
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          reglas=$(gh api "repos/$REPO/environments/produccion" --jq '[.protection_rules[]?.type] | join(",")')
+          case ",$reglas," in
+            *,required_reviewers,*) echo "reglas del environment: $reglas" ;;
+            *) echo "el environment produccion no pide aprobación (reglas: ${reglas:-ninguna})" >&2; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # El commit llega de un campo de texto: se valida como SHA y como parte
+      # de `main` antes de que llegue a una orden remota.
+      - name: El commit es de main y están los secretos
+        id: entrada
+        env:
+          COMMIT: ${{ inputs.commit }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          for v in VPS_HOST VPS_SSH_KEY VPS_KNOWN_HOSTS; do
+            [ -n "${!v}" ] || { echo "falta el secreto $v en el environment produccion" >&2; exit 1; }
+          done
+          commit=${COMMIT:-$GITHUB_SHA}
+          printf '%s' "$commit" | grep -Eqx '[0-9a-f]{7,40}' || { echo "el commit tiene que ser un SHA" >&2; exit 1; }
+          sha=$(git rev-parse --verify "$commit^{commit}")
+          git merge-base --is-ancestor "$sha" origin/main || { echo "$sha no está en main" >&2; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Despliegue de \`$sha\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: deploy/desplegar.sh en el VPS
+        env:
+          SHA: ${{ steps.entrada.outputs.sha }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/despliegue
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/despliegue -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "rgm@$VPS_HOST" "/opt/repogithubmind/deploy/desplegar.sh $SHA"
+
+      - name: Borrar la clave del runner
+        if: always()
+        run: rm -f ~/.ssh/despliegue

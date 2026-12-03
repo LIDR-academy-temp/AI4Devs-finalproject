@@ -4,20 +4,19 @@
 
 ## Dónde vive cada cosa
 
-|                                                   | Dónde                                            | ¿En el repositorio? |
-| ------------------------------------------------- | ------------------------------------------------ | ------------------- |
-| PRD y alcance                                     | `docs/prd.md`                                    | Sí                  |
-| Historias con criterios                           | `docs/backlog/RGM-*.md`                          | Sí                  |
-| Tickets con su Definition of Done                 | dentro de la historia descompuesta (hoy solo H1) | Sí                  |
-| Épica, historias, subtareas y estados del tablero | Jira, proyecto `RGM` en `ai4devs.atlassian.net`  | No: es seguimiento  |
+|                                   | Dónde                                            | ¿En el repositorio? |
+| --------------------------------- | ------------------------------------------------ | ------------------- |
+| PRD y alcance                     | `docs/prd.md`                                    | Sí                  |
+| Historias con criterios           | `docs/backlog/RGM-*.md`                          | Sí                  |
+| Tickets con su Definition of Done | dentro de la historia descompuesta (hoy solo H1) | Sí                  |
 
-El artefacto que dirige la implementación es el de este repositorio: los criterios de aceptación. El tablero es **seguimiento del trabajo**, no la fuente de verdad. Si los dos se contradicen, **manda el repositorio** y se corrige el tablero.
+El artefacto que dirige la implementación es el de este repositorio: los criterios de aceptación. Hasta el 2026-12-02 había además un tablero en Jira (`RGM`), solo de seguimiento. Desde entonces el proyecto va sin Jira y el seguimiento es el PR.
 
 ## Las historias
 
 Épica **RGM-1** · Guardar y reencontrar repositorios de GitHub.
 
-| Historia                                                                                               | Jira  | Qué resuelve                                                     | Prioridad   | Tickets                                              |
+| Historia                                                                                               | Clave | Qué resuelve                                                     | Prioridad   | Tickets                                              |
 | ------------------------------------------------------------------------------------------------------ | ----- | ---------------------------------------------------------------- | ----------- | ---------------------------------------------------- |
 | [**H1** · Cuentas y sesión](RGM-2-cuentas-y-sesion.md)                                                 | RGM-2 | Que la biblioteca sea mía y nadie más la vea                     | must-have   | **3** · RGM-9 datos, RGM-10 backend, RGM-11 frontend |
 | [**H2** · Guardar un repositorio por URL con metadata de GitHub](RGM-3-guardar-repositorio-por-url.md) | RGM-3 | Guardar cuesta pegar, y el repositorio existe una vez para todos | must-have   | -                                                    |

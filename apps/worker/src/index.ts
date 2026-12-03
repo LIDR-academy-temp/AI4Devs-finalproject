@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { config } from 'dotenv'
 import { getAIProvider, getEmbeddingProvider } from '@rgm/ai'
 import { closeDb, purgeExpiredSessions } from '@rgm/db'
-import { readEnv } from '@rgm/shared'
+import { paraElLog, readEnv } from '@rgm/shared'
 import { processNextJob } from './jobs'
 
 /**
@@ -23,6 +23,14 @@ const PURGE_MS = 60 * 60 * 1000
 
 config({ path: join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '.env') })
 const env = readEnv()
+
+// Trazas de OpenTelemetry solo con endpoint; sin él no se carga nada.
+const pararTrazas = env.OTEL_EXPORTER_OTLP_ENDPOINT
+  ? (await import('@rgm/shared/trazas')).iniciarTrazas(
+      'repogithubmind-worker',
+      env.OTEL_EXPORTER_OTLP_ENDPOINT,
+    )
+  : null
 
 let ai = 'apagada'
 if (env.AI_ANALYSIS_ENABLED) {
@@ -53,10 +61,12 @@ async function loop(): Promise<void> {
       nextPurge = Date.now() + PURGE_MS
       await purgeExpiredSessions()
         .then((n) => n && console.log(`worker: ${n} sesiones caducadas borradas`))
-        .catch((error: unknown) => console.error('worker: fallo purgando sesiones', error))
+        .catch((error: unknown) =>
+          console.error('worker: fallo purgando sesiones', paraElLog(error)),
+        )
     }
     const result = await processNextJob().catch((error: unknown) => {
-      console.error('worker: fallo tomando un trabajo', error)
+      console.error('worker: fallo tomando un trabajo', paraElLog(error))
       return null
     })
     if (result) {
@@ -66,6 +76,7 @@ async function loop(): Promise<void> {
     await sleep(POLL_MS)
   }
   await closeDb()
+  await pararTrazas?.()
 }
 
 void loop()

@@ -30,7 +30,8 @@ Todos desde la raíz del monorepo. PostgreSQL se publica en el puerto **5434** d
 ```bash
 pnpm install --frozen-lockfile
 docker compose -f docker/docker-compose.yml up -d postgres   # PostgreSQL 16 con pgvector, en localhost:5434, con las dos bases
-cp .env.example .env
+docker compose -f docker/docker-compose.yml --profile observabilidad up -d otel-collector   # opcional: trazas en su log con OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+cp .env.example .env            # y rellena AUTH_SECRET: sin él la web responde 500 y el worker no arranca
 pnpm db:migrate                 # migraciones de Drizzle
 pnpm db:seed                    # taxonomía (en todos los entornos) y usuario de desarrollo
 pnpm dev                        # web en :3000 y worker a la vez; pnpm dev:web o dev:worker por separado
@@ -40,7 +41,7 @@ pnpm lint                       # eslint
 pnpm typecheck                  # tsc --noEmit en cada paquete
 pnpm format                     # prettier --write
 pnpm format:check               # lo que corre CI: sale 1 si algo no está formateado
-pnpm audit --audit-level=high   # lo que corre CI
+node scripts/auditar-dependencias.mjs   # lo que corre CI: pnpm audit --audit-level=high, que reintenta solo si falla la red
 pnpm openapi:generate           # escribe docs/api/openapi.json desde los esquemas Zod de los Route Handlers
 pnpm openapi:check              # sale 1 si el fichero ya no es el contrato generado. No arregla nada
 pnpm --filter web build         # build de producción (standalone), el que usa docker/Dockerfile.web
@@ -54,9 +55,12 @@ docker compose -f docker/docker-compose.prod.yml --env-file docker/.env up -d --
 curl -fsS http://localhost:3000/api/health/ready
 ```
 
-Hoy hay **166 pruebas** en el monorepo: 65 en web, 25 en worker y 76 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
+Hoy hay **205 pruebas** en el monorepo: 93 en web, 27 en worker y 85 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
 
-Las pruebas de navegador (Playwright, `apps/web/e2e/*.e2e.ts`) levantan `web` en el puerto 3001 contra la base de pruebas, nunca la de desarrollo, y la vacían al arrancar. Cubren pocos casos a propósito: el flujo principal entero desde la pantalla de registro y lo que ninguna otra capa ve.
+Las pruebas de navegador (Playwright, `apps/web/e2e/*.e2e.ts`) levantan `web` en el puerto 3001 contra la base de pruebas, nunca la de desarrollo, y la vacían al arrancar. Cubren pocos casos a propósito: el flujo principal entero desde la pantalla de registro y lo que ninguna otra capa ve. Las pantallas clave pasan además por:
+
+- `accesibilidad.e2e.ts`: axe, con cero violaciones graves en claro y en oscuro.
+- `visual.e2e.ts`: regresión visual con `toHaveScreenshot`. Sus líneas base son las de Linux en CI, y se fijan y se renuevan como dice [`docs/sistema-de-diseno.md`](docs/sistema-de-diseno.md).
 
 Desde la raíz, sin dependencias instaladas:
 
@@ -64,6 +68,13 @@ Desde la raíz, sin dependencias instaladas:
 node scripts/verificar-docs.mjs      # la documentación corresponde con el código
 node scripts/mutaciones.mjs          # cada comprobación se pone en rojo con el defecto que dice cubrir
 node scripts/mutaciones.mjs --listar
+```
+
+La cadena de suministro, con Docker y sin dependencias instaladas. Trivy y gitleaks corren como contenedores fijados por digest:
+
+```bash
+bash scripts/escanear-imagenes.sh repogithubmind-web:latest repogithubmind-worker:latest   # sale 1 con un CRITICAL sin excepción en .trivyignore.yaml
+bash scripts/buscar-secretos.sh origin/main HEAD                                             # gitleaks sobre los commits, con el .gitleaks.toml de la base
 ```
 
 ## Arquitectura
@@ -114,6 +125,30 @@ Route Handlers bajo `/api/v1`. `scripts/verificar-docs.mjs` contrasta esta tabla
 
 Del §41 del prompt maestro, lo que tiene prueba o comprobación: cookie de sesión `HttpOnly`, `SameSite=Lax` y `Secure` bajo HTTPS, con mutaciones solo por JSON ([ADR-0013](docs/adr/0013-sesion-propia-en-vez-de-authjs.md)); autorización siempre en el servidor desde la sesión; validación con Zod en formularios, Route Handlers, salidas de IA y variables de entorno; rate limiting en las rutas que llaman a GitHub y a la IA; el README de GitHub se renderiza como Markdown saneado, sin `script`, `iframe` ni HTML crudo; los `.txt` de importación se validan por tamaño y MIME y no se conservan; los tokens de GitHub y de IA viven solo en el servidor. Cada uno con su fila en `docs/traceability.md` cuando exista la prueba.
 
+La cadena de suministro (S13):
+
+- Las acciones de los workflows van fijadas por SHA con su versión en un comentario, y Dependabot las sube.
+- pnpm no resuelve versiones de menos de siete días (`minimumReleaseAge`). Las excepciones van en `pnpm-workspace.yaml`, con su motivo.
+- `pnpm audit` corta con avisos altos. Un fallo de red del registro se reintenta dos veces; un aviso, nunca (`scripts/auditar-dependencias.mjs`).
+- Trivy corta las imágenes de producción con un CRITICAL. Las excepciones van en `.trivyignore.yaml`, con su motivo y su caducidad.
+- gitleaks revisa los commits de cada PR.
+
+Todo esto lo vigilan el verificador y el catálogo de mutaciones.
+
+La auditoría de la Entrega final (S14, subagente `security-auditor` y skill `/auditoria-seguridad`) dejó estas reglas en el código, cada una con su prueba y su mutación (H-17 a H-26):
+
+- Todo cuerpo exige `Content-Type: application/json` y no pasa de 64 KB.
+- La tabla `sessions` guarda el SHA-256 del token.
+- En producción detrás de un proxy, `AUTH_URL` tiene que ser https.
+- Una IPv6 cuenta por su /64 en el rate limit.
+- El log de un error no lleva los parámetros de la consulta.
+- Un README se recorta en 1 MB.
+- Las páginas llevan CSP con nonce (`apps/web/src/proxy.ts`) y HSTS.
+- Los puertos de Docker solo escuchan en 127.0.0.1.
+- Ningún checkout de CI guarda la credencial.
+
+Las trazas de OpenTelemetry (`@rgm/shared/trazas`) solo salen con `OTEL_EXPORTER_OTLP_ENDPOINT`, y nunca con contenido de los usuarios ni tokens. Lo que se promete y cómo se mide está en [`docs/slo/`](docs/slo/README.md).
+
 ## Documentación de código
 
 TSDoc va donde el lector no puede deducirlo del código, y en ningún otro sitio: lo exportado que otros paquetes consumen (`GitHubProvider`, `AIProvider`, los errores tipados, los esquemas Zod compartidos), una regla de negocio o una decisión que no se ve en la línea, y nada en lo trivial ni en lo generado (esquema Drizzle generado, `components/ui/`). Un comentario que afirma algo que el código no hace es un defecto grave para el revisor (`REVIEW.md`): al cambiar el comportamiento se cambia el comentario en el mismo commit. `any` solo con justificación escrita al lado.
@@ -128,19 +163,18 @@ TSDoc va donde el lector no puede deducirlo del código, y en ningún otro sitio
 ### Ciclo de trabajo
 
 - **La rama es por unidad de trabajo, no por petición** (R-01). · _Silencioso._
-  Antes de tocar código, mira en qué rama estás: si ya es una rama de trabajo, sigue en ella. Solo desde `main` se crea una nueva (`git switch -c feat/RGM-n-<slug>`). Nunca commitear directo en `main`: **lo impide `.githooks/pre-commit`**, activado con `git config core.hooksPath .githooks` o por el script `prepare` al instalar. Lo prueba `scripts/probar-hook-rama.mjs` en CI.
+  Antes de tocar código, mira en qué rama estás: si ya es una rama de trabajo, sigue en ella. Solo desde `main` se crea una nueva (`git switch -c feat/<slug>`). Nunca commitear directo en `main`: **lo impide `.githooks/pre-commit`**, activado con `git config core.hooksPath .githooks` o por el script `prepare` al instalar. Lo prueba `scripts/probar-hook-rama.mjs` en CI.
 - **El commit es por petición** (R-02). · _Ruidoso._
   Al cerrar cada una, la skill `/commit`. Asunto convencional, `tipo(ámbito): qué`: lo exige `.githooks/commit-msg` y lo prueba `scripts/probar-hook-mensaje.mjs`.
 - **Un cambio que toque Route Handlers, esquemas Zod o serializadores cierra en el mismo commit con el contrato al día** (R-05). · _Silencioso._
   `pnpm openapi:generate`, y CI pone la build en rojo si se olvida. También el README de la capability en `docs/capabilities/<nombre>/README.md`.
 - **`gh pr create` y el revisor adversarial van una sola vez, al terminar la unidad de trabajo** (R-03). · _Silencioso._
-  El PR lleva la plantilla entera, incluida «Lo que este PR NO arregla», y la clave `RGM-n`. El revisor corre solo en CI sobre cada push de una rama con PR abierto; su informe queda en el PR.
+  El PR lleva la plantilla entera, incluida «Lo que este PR NO arregla», y la historia de `docs/backlog/` que cierra, si cierra una. El revisor corre solo en CI sobre cada push de una rama con PR abierto; su informe queda en el PR.
 - **Se verifica por código de salida, nunca por la última línea impresa** (R-06). · _Silencioso._
   `pnpm test; echo $?`, no `pnpm test | tail -1`. **En los workflows lo comprueba el verificador**: todo `run:` con tubería declara `set -o pipefail`.
 - **Al cambiar de rama base, los hallazgos cruzan y se comprueban uno a uno** (R-07). · _Silencioso._
   `docs/hallazgos.md` viaja con el proyecto. Lo primero en la rama nueva es `node scripts/mutaciones.mjs`: cada `NO APLICA` o `SOBREVIVE` es un arreglo que no cruzó. Procedimiento al final de `docs/hallazgos.md`.
-- **Cada historia empieza en Jira y termina en Jira** (R-15). · _Silencioso._
-  La skill `/priority-ticket` trae el ticket `RGM-n` de mayor prioridad en «Por hacer», lo mueve a «En curso» al aprobar el plan y a «En revisión» al abrir el PR, con el enlace. Manda el repositorio: si el tablero y `docs/backlog/` se contradicen, se corrige el tablero.
+- **R-15, retirada el 2026-12-02.** Era «cada historia empieza y termina en Jira». El proyecto va sin Jira por decisión del autor: la historia vive solo en `docs/backlog/`, con `RGM-n` como identificador, y el seguimiento es el PR. El número no se reutiliza.
 
 ### Calidad del cambio
 

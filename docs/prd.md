@@ -56,7 +56,7 @@ Guardar cuesta pegar una URL. A cambio, el sistema obtiene la metadata, resume, 
 
 Una vertical terminada de punta a punta, no el andamiaje amplio de MVP-R1.
 
-| #   | Historia                                                                                                | Jira  | Prioridad   | Qué cubre del maestro    |
+| #   | Historia                                                                                                | Clave | Prioridad   | Qué cubre del maestro    |
 | --- | ------------------------------------------------------------------------------------------------------- | ----- | ----------- | ------------------------ |
 | H1  | Cuentas y sesión: registro con email y contraseña, entrar, salir, sesión que sobrevive a recargar       | RGM-2 | must-have   | §54 Accounts, §41        |
 | H2  | Guardar un repositorio público por URL con su metadata de GitHub, normalizado y sin duplicados globales | RGM-3 | must-have   | §5, §10, §13, §30, §72   |

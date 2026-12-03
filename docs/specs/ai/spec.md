@@ -45,6 +45,20 @@ El sistema SHALL enviar al proveedor solo metadata de GitHub, el README truncado
 - **WHEN** el README supera `AI_MAX_README_CHARS`
 - **THEN** se envía truncado conservando la cabecera y las secciones de instalación y uso, y el análisis se completa igual
 
+### Requirement: Solo lo que se envía
+
+El análisis SHALL salir solo del contexto enviado al proveedor. NO SHALL incluir lo que el modelo sepa del repositorio o de su autor por su entrenamiento: lo que no se deduzca del contexto queda vacío y baja `aiConfidence`.
+
+#### Scenario: Repositorio que el modelo conoce
+
+- **WHEN** se pide el análisis de un repositorio
+- **THEN** el prompt dice que solo valen la metadata y el README del mensaje, aunque el modelo conozca el repositorio o a su autor, y que lo que no se deduzca se deja vacío y con menos `aiConfidence`
+
+#### Scenario: Sin README
+
+- **WHEN** el repositorio no tiene README
+- **THEN** el mensaje lo dice, en vez de dejar el hueco sin nombrar
+
 ### Requirement: Categorías del catálogo
 
 El sistema SHALL mapear las categorías sugeridas al catálogo controlado de [`../../taxonomy.md`](../../taxonomy.md) por slug, nombre o sinónimo, SHALL guardar lo que no mapee como tag de IA, y NO SHALL crear categorías nuevas.

@@ -12,7 +12,7 @@ const bool = z
   .default('false')
   .transform((v) => v === 'true')
 
-export const envSchema = z.object({
+const camposDeEntorno = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   DATABASE_URL: z.string().min(1),
   DATABASE_URL_TEST: z.string().min(1).optional(),
@@ -45,7 +45,27 @@ export const envSchema = z.object({
   // que llega en cabeceras; sin proxy, cualquiera las escribe.
   TRUST_PROXY: bool,
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug']).default('info'),
+  // Trazas de OpenTelemetry (`@rgm/shared/trazas`): sin endpoint no se
+  // exporta nada. Vacía en el `.env.example` cuenta como ausente.
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().url().optional(),
+  ),
 })
+// H-19: la cookie de sesión lleva `Secure` si `AUTH_URL` es https. En
+// producción detrás de un proxy (Cloudflare Tunnel), el navegador habla
+// https aunque la web escuche en http, y un `AUTH_URL` en http sacaría la
+// cookie sin `Secure`. Sin proxy, el stack local de producción sí va en http.
+export const envSchema = camposDeEntorno.superRefine((env, ctx) => {
+  if (env.NODE_ENV === 'production' && env.TRUST_PROXY && !env.AUTH_URL.startsWith('https://')) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['AUTH_URL'],
+      message: 'en producción detrás de un proxy (TRUST_PROXY=true) tiene que ser https',
+    })
+  }
+})
+
 export type Env = z.infer<typeof envSchema>
 
 let cached: Env | null = null

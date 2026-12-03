@@ -8,7 +8,8 @@ const SYSTEM = `Eres el analista de RepoGitHubMind, una biblioteca personal de r
 
 Reglas:
 - Responde solo con un objeto JSON con exactamente los campos del esquema. Sin texto antes ni después y sin Markdown.
-- Escribe en español, breve y concreto. No inventes: si algo no se deduce del contexto, deja la cadena o la lista vacías.
+- Escribe en español, breve y concreto.
+- Usa solo la metadata y el README de este mensaje. Aunque conozcas el repositorio o a su autor, no añadas nada que no esté aquí: ni funciones, ni frameworks, ni pasos de instalación, ni usuarios. Si algo no se deduce de este contexto, deja la cadena o la lista vacías y baja aiConfidence.
 - summary: una frase de ${L.summary} caracteres como máximo.
 - purpose: para qué sirve, ${L.text} caracteres como máximo.
 - mainUseCases: hasta ${L.mainUseCases}. advantages: hasta ${L.advantages}. limitations: hasta ${L.limitations}. Cada elemento de una lista, ${L.item} caracteres como máximo.

@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { eq } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { getDb, sessions, users } from '@rgm/db'
@@ -12,19 +12,32 @@ const SESSION_DAYS = 30
  * cookie HttpOnly, SameSite=Lax, Secure cuando la app se sirve por HTTPS.
  * Cerrar sesión borra la fila, y la cookie deja de valer al momento.
  *
+ * La tabla guarda el SHA-256 del token, no el token (H-18): quien lea la base
+ * o un backup no tiene una cookie válida. El token tiene 256 bits de azar, así
+ * que un hash sin sal ni clave basta: no hay nada que adivinar por fuerza
+ * bruta.
+ *
  * `getSessionUser` es **la única** forma de saber quién pregunta. Ningún
  * Route Handler acepta un `userId` del cliente (prompt maestro §41).
  */
 export async function createSession(userId: string): Promise<{ token: string; cookie: string }> {
   const token = randomBytes(32).toString('base64url')
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000)
-  await getDb().insert(sessions).values({ token, userId, expiresAt })
+  await getDb()
+    .insert(sessions)
+    .values({ token: huella(token), userId, expiresAt })
   return { token, cookie: serializeCookie(token, expiresAt) }
 }
 
 export async function destroySession(token: string): Promise<string> {
-  await getDb().delete(sessions).where(eq(sessions.token, token))
+  await getDb()
+    .delete(sessions)
+    .where(eq(sessions.token, huella(token)))
   return serializeCookie('', new Date(0))
+}
+
+function huella(token: string): string {
+  return createHash('sha256').update(token).digest('hex')
 }
 
 function serializeCookie(value: string, expires: Date): string {
@@ -53,7 +66,7 @@ async function userForToken(token: string | null): Promise<User | null> {
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
-    .where(eq(sessions.token, token))
+    .where(eq(sessions.token, huella(token)))
     .limit(1)
   if (!row || row.expiresAt.getTime() <= Date.now()) return null
   return { id: row.id, email: row.email, role: row.role, createdAt: row.createdAt.toISOString() }

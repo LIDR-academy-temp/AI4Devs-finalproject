@@ -47,8 +47,15 @@
     {
       "idx": 6,
       "version": "7",
-      "when": 1796257828192,
-      "tag": "0006_github_connections",
+      "when": 1796181082349,
+      "tag": "0006_sesiones_con_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796259310111,
+      "tag": "0007_github_connections",
       "breakpoints": true
     }
   ]
