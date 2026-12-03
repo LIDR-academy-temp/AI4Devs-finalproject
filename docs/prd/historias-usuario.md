@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-02 |
-| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.42 |
+| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.51 |
 | Estado | Listado inicial, sin criterios de aceptación |
 
 - **HU-xx:** historia dentro del MVP, con los requisitos del PRD que la respaldan.
@@ -96,8 +96,8 @@
 
 | ID | Historia | PRD |
 |---|---|---|
-| HU-53 | Como **buceador**, quiero compartir una inmersión pública por WhatsApp para enseñarla a mis contactos. | RF-43 |
-| HU-54 | Como **buceador**, quiero compartir una inmersión pública en Facebook para enseñarla a mi red. | RF-43 |
+| HU-53 | Como **buceador**, quiero compartir una inmersión mía pública por WhatsApp para enseñarla a mis contactos. | RF-43 |
+| HU-54 | Como **buceador**, quiero compartir una inmersión mía pública en Facebook para enseñarla a mi red. | RF-43 |
 | HU-55 | Como **buceador**, quiero que una inmersión privada no ofrezca compartir para no exponerla por error. | RF-44 |
 | HU-56 | Como **buceador**, quiero que el enlace compartido muestre título, primera foto y país en el mensaje para que invite a abrirlo. | RF-45 |
 | HU-57 | Como **visitante**, quiero ver una vista previa de la inmersión que me han compartido para decidir si me registro. | RF-46 |
@@ -217,3 +217,16 @@ Todas están excluidas de forma explícita en el §4.2 del PRD.
 | FA-70 | Como **buceador**, quiero que el vídeo empiece en el momento que indica mi enlace para mostrar la parte que me interesa. | E3 | **Fuera de alcance MVP** |
 | FA-71 | Como **buceador**, quiero ver cambiar los «me gusta» sin recargar la ficha para seguirlos en el momento. | E3 | **Fuera de alcance MVP** |
 | FA-72 | Como **buceador**, quiero pedir que se revise una inmersión ocultada para poder explicar mi caso. | E3 | **Fuera de alcance MVP** |
+| FA-73 | Como **buceador**, quiero ver y dar «me gusta» desde el feed para no tener que abrir cada ficha. | E4 | **Fuera de alcance MVP** |
+| FA-74 | Como **buceador**, quiero que se me avise de inmersiones nuevas para verlas sin volver a cargar el feed. | E4 | **Fuera de alcance MVP** |
+| FA-75 | Como **buceador**, quiero escribir el nombre de un país en el filtro para encontrarlo antes. | E4 | **Fuera de alcance MVP** |
+| FA-76 | Como **buceador**, quiero ver cuántas inmersiones hay por país para elegir destino. | E4 | **Fuera de alcance MVP** |
+| FA-77 | Como **buceador**, quiero buscar varias palabras en cualquier orden para encontrar un título sin recordarlo exacto. | E4 | **Fuera de alcance MVP** |
+| FA-78 | Como **buceador**, quiero que la búsqueda tolere erratas para encontrar lo que busco aunque escriba mal. | E4 | **Fuera de alcance MVP** |
+| FA-79 | Como **buceador**, quiero guardar mis combinaciones de filtros para no volver a elegirlas. | E4 | **Fuera de alcance MVP** |
+| FA-80 | Como **buceador**, quiero ver una foto de perfil de cada usuario para reconocerlo. | E4 | **Fuera de alcance MVP** |
+| FA-81 | Como **buceador**, quiero ver en un mapa las inmersiones de un usuario para ver de un vistazo dónde ha buceado. | E4 | **Fuera de alcance MVP** |
+| FA-82 | Como **buceador**, quiero filtrar las inmersiones de un usuario por país o título para encontrar una concreta. | E4 | **Fuera de alcance MVP** |
+| FA-83 | Como **buceador**, quiero buscar un lugar en el mapa público para ir directamente a una zona. | E4 | **Fuera de alcance MVP** |
+| FA-84 | Como **buceador**, quiero abrir el punto en Google Maps para saber cómo llegar. | E4 | **Fuera de alcance MVP** |
+| FA-85 | Como **buceador**, quiero compartir la inmersión de otro para enseñársela a mis contactos. | E6 | **Fuera de alcance MVP** |

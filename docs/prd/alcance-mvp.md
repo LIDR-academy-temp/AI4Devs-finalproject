@@ -68,16 +68,16 @@ El buceador puede crear, ver, editar y eliminar sus propias inmersiones.
 
 ### 4.4 Descubrir inmersiones de otros
 Solo se muestran inmersiones **públicas de otros usuarios**.
-- **Feed:** ordenado por fecha de la inmersión, de la más reciente a la más antigua. Se puede filtrar por **país** y por **texto del título**.
-- **Búsqueda por usuario:** por nombre de usuario o nombre visible.
-- **Mapa:** con las inmersiones públicas de otros.
+- **Feed:** es la pantalla de entrada. Ordenado por fecha de la inmersión, de la más reciente a la más antigua. Se puede filtrar por **país** (solo los que tienen inmersiones visibles) y por **texto del título**.
+- **Búsqueda por usuario:** por nombre de usuario o nombre visible. Incluye a quien no tiene inmersiones públicas y excluye a los bloqueados.
+- **Mapa:** con las inmersiones públicas de otros, con los mismos filtros que el feed.
 
 ### 4.5 Interacción social
 - Dar o quitar **"me gusta"** a inmersiones de otros.
 - Guardar inmersiones de otros como **favoritas** y consultar el listado.
 
 ### 4.6 Compartir
-- Se comparte en **WhatsApp** y **Facebook**. **Solo se comparten inmersiones públicas** que no estén ocultas.
+- Se comparte en **WhatsApp** y **Facebook**. **Solo se comparten las inmersiones propias** que sean públicas y no estén ocultas.
 - El enlace muestra una **vista previa pública** con el título, la primera imagen y el país. Para ver la ficha completa hay que registrarse o iniciar sesión.
 
 ### 4.7 Administración
@@ -166,6 +166,19 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Empezar el vídeo en el momento que indique el enlace.
 - Actualizar el número de "me gusta" en directo mientras la ficha está abierta.
 - Pedir desde la aplicación que se revise la ocultación de una inmersión.
+- Ver o dar "me gusta" desde el feed sin abrir la ficha.
+- Avisar de inmersiones nuevas mientras se está en el feed.
+- Escribir para encontrar un país dentro de la lista del filtro.
+- Ver cuántas inmersiones hay en cada país de la lista.
+- Buscar en el título varias palabras en cualquier orden.
+- Tolerar errores de escritura al buscar por título.
+- Guardar combinaciones de filtros para reutilizarlas.
+- Fotos de perfil de usuario.
+- Ver en un mapa solo las inmersiones de un usuario concreto.
+- Filtrar la lista de inmersiones de un usuario.
+- Buscar un lugar por su nombre en el mapa público.
+- Abrir el punto de una inmersión en Google Maps para saber cómo llegar.
+- Compartir inmersiones de otros usuarios.
 
 ---
 

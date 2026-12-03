@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Producto | ScubaLog |
-| Versión | 1.42 |
+| Versión | 1.51 |
 | Fecha | 2026-12-03 |
 | Autor | Oriol Grau Muñoz |
 | Estado | Supuestos validados |
@@ -50,7 +50,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 | JTBD-3 | Buceador | registro una inmersión que no quiero mostrar | marcarla como privada | controlar qué ven los demás. |
 | JTBD-4 | Buceador | estoy planificando un viaje o una inmersión | explorar inmersiones públicas de otros por país, por título, por usuario y en el mapa | inspirarme y elegir destino. |
 | JTBD-5 | Buceador | encuentro una inmersión de otro que me interesa | guardarla como favorita y darle "me gusta" | recuperarla más tarde y valorarla. |
-| JTBD-6 | Buceador | quiero enseñar una inmersión a mis amigos | compartirla por WhatsApp o Facebook | que la vean sin esfuerzo. |
+| JTBD-6 | Buceador | quiero enseñar una inmersión mía a mis amigos | compartirla por WhatsApp o Facebook | que la vean sin esfuerzo. |
 | JTBD-7 | Administrador | detecto contenido público o usuarios inapropiados | ocultar o eliminar inmersiones y bloquear usuarios | mantener la plataforma limpia. |
 
 ---
@@ -82,7 +82,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
   - Búsqueda por usuario.
   - Mapa.
 - **Interacción:** "me gusta" y favoritos sobre inmersiones de otros.
-- **Compartir:** inmersiones públicas en WhatsApp y Facebook, con una vista previa pública.
+- **Compartir:** las inmersiones públicas propias en WhatsApp y Facebook, con una vista previa pública.
 - **Administración:** moderar inmersiones públicas, consultar las ocultas y bloquear o desbloquear usuarios.
 - **Idiomas y experiencia:** interfaz en español e inglés, mobile first y responsive.
 - **Medición:** registro de los eventos clave del MVP.
@@ -159,6 +159,19 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 - Empezar el vídeo en el momento que indique el enlace.
 - Actualizar el número de "me gusta" en directo mientras la ficha está abierta.
 - Pedir desde la aplicación que se revise la ocultación de una inmersión.
+- Ver o dar "me gusta" desde el feed sin abrir la ficha.
+- Avisar de inmersiones nuevas mientras se está en el feed.
+- Escribir para encontrar un país dentro de la lista del filtro.
+- Ver cuántas inmersiones hay en cada país de la lista.
+- Buscar en el título varias palabras en cualquier orden.
+- Tolerar errores de escritura al buscar por título.
+- Guardar combinaciones de filtros para reutilizarlas.
+- Fotos de perfil de usuario.
+- Ver en un mapa solo las inmersiones de un usuario concreto.
+- Filtrar la lista de inmersiones de un usuario.
+- Buscar un lugar por su nombre en el mapa público.
+- Abrir el punto de una inmersión en Google Maps para saber cómo llegar.
+- Compartir inmersiones de otros usuarios.
 
 ---
 
@@ -171,7 +184,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 | **E3** | Mis inmersiones | Que el buceador consulte su historial en listado, en mapa y en ficha detallada. | JTBD-2 | RF-23 a RF-28 |
 | **E4** | Descubrir inmersiones | Que el buceador explore inmersiones públicas de otros con el feed, la búsqueda por usuario y el mapa. | JTBD-4 | RF-29 a RF-36 |
 | **E5** | Interacción social | Que el buceador pueda dar "me gusta" y guardar favoritas. | JTBD-5 | RF-37 a RF-42 |
-| **E6** | Compartir | Que el buceador comparta inmersiones públicas en WhatsApp y Facebook. | JTBD-6 | RF-43 a RF-47 |
+| **E6** | Compartir | Que el buceador comparta sus inmersiones públicas en WhatsApp y Facebook. | JTBD-6 | RF-43 a RF-47 |
 | **E7** | Administración | Que el administrador modere el contenido público y gestione usuarios. | JTBD-7 | RF-48 a RF-54, RF-62, RF-63 |
 | **E8** | Idiomas | Que la interfaz esté disponible en español e inglés. | — | RF-55 a RF-58 |
 | **E9** | Medición | Que se puedan contar los eventos clave del MVP para evaluarlo. | — | RF-59 a RF-60 |
@@ -233,15 +246,16 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 - **RF-28** Si el administrador oculta una inmersión, el autor la sigue viendo en su listado, en su mapa y en la ficha, marcada como **"oculta por moderación"**. El autor no recibe ninguna notificación.
 
 ### E4 — Descubrir inmersiones
-- **RF-29** El buceador ve un **feed** solo con inmersiones **públicas de otros usuarios**. No aparecen sus propias inmersiones, ni las ocultas por moderación, ni las de usuarios bloqueados.
+- **RF-29** El buceador ve un **feed** solo con inmersiones **públicas de otros usuarios**. No aparecen sus propias inmersiones, ni las ocultas por moderación, ni las de usuarios bloqueados. El feed es la **pantalla que se ve al entrar** en la aplicación.
 - **RF-30** El feed se ordena por **fecha de la inmersión**, de la más reciente a la más antigua.
-- **RF-31** El buceador puede filtrar el feed por **país**, que elige de una lista.
+- **RF-31** El buceador puede filtrar el feed por **país**, que elige de una lista. La lista solo incluye países con inmersiones visibles para él.
 - **RF-32** El buceador puede filtrar el feed por **texto del título**. El feed muestra las inmersiones cuyo título contiene el texto, sin distinguir mayúsculas de minúsculas. Tampoco distingue acentos.
 - **RF-33** Los filtros por país y por título se pueden combinar.
 - **RF-34** El buceador puede **buscar usuarios** por coincidencia parcial de su nombre de usuario o de su nombre visible.
   - Cada resultado muestra los dos nombres.
   - Al elegir un usuario se ve la lista de sus inmersiones **públicas**.
-- **RF-35** El buceador ve un **mapa** con las inmersiones públicas de otros usuarios, con los mismos criterios que el feed. Al pulsar un punto se abre la ficha de esa inmersión.
+  - Aparecen también los usuarios sin inmersiones públicas. Los usuarios bloqueados no aparecen.
+- **RF-35** El buceador ve un **mapa** con las inmersiones públicas de otros usuarios, con los mismos criterios que el feed, incluidos los **filtros por país y por título**. Al pulsar un punto se abre la ficha de esa inmersión.
 - **RF-36** Una inmersión **privada** nunca aparece en el feed, en la búsqueda por usuario ni en el mapa público. Tampoco se puede abrir su ficha desde la cuenta de otro usuario.
 
 ### E5 — Interacción social
@@ -259,7 +273,7 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
   Si una inmersión que pasó a privada **vuelve a ser pública**, recupera sus "me gusta", vuelve a mostrarse en las favoritas y sus enlaces compartidos funcionan de nuevo.
 
 ### E6 — Compartir
-- **RF-43** El buceador puede compartir una inmersión **pública** en **WhatsApp** y **Facebook**.
+- **RF-43** El buceador puede compartir **sus** inmersiones **públicas** en **WhatsApp** y **Facebook**. No puede compartir las de otros usuarios.
 - **RF-44** Una inmersión **privada** u **oculta por moderación** no ofrece la opción de compartir.
 - **RF-45** Cuando se publica un enlace compartido en WhatsApp o Facebook, el mensaje muestra una vista previa con el **título**, la **primera imagen** (si la inmersión tiene) y el **país**.
 - **RF-46** Quien abre el enlace sin sesión iniciada ve una **vista previa pública** de la inmersión, con el título, la primera imagen y el país, y una invitación a registrarse.
@@ -346,7 +360,7 @@ El MVP tiene éxito si **cada uno** de estos flujos lo completa de principio a f
 | C-2 | Crear una inmersión buscando el lugar, con 1 imagen o más y un enlace de vídeo, y verla en el listado, en el mapa y en la ficha. |
 | C-3 | Encontrar una inmersión de otro usuario con el feed filtrado por país y por título, con la búsqueda por usuario y con el mapa. |
 | C-4 | Dar "me gusta" a una inmersión de otro, guardarla como favorita y encontrarla en favoritas. |
-| C-5 | Compartir una inmersión pública por WhatsApp y por Facebook; que la vista previa muestre título, imagen y país, y que el destinatario llegue a la ficha tras registrarse. |
+| C-5 | Compartir una inmersión pública propia por WhatsApp y por Facebook; que la vista previa muestre título, imagen y país, y que el destinatario llegue a la ficha tras registrarse. |
 | C-6 | Como administrador: ocultar una inmersión pública, comprobar que deja de verse y volver a mostrarla; bloquear a un usuario y comprobar que no puede entrar. |
 | C-7 | Cambiar el idioma entre español e inglés en todas las pantallas anteriores. |
 
