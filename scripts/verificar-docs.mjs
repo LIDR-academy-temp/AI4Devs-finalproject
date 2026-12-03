@@ -383,6 +383,109 @@ comprobar('Toda tubería de un workflow declara pipefail', () => {
   return `${revisados} pasos con tubería, todos con pipefail`
 })
 
+comprobar('Toda acción de un workflow va fijada por SHA, con su versión al lado', () => {
+  // S13, cadena de suministro. Una etiqueta como `@v7` la mueve quien controle
+  // el repositorio de la acción, y el siguiente push ejecuta otro código con
+  // el token del job. Por SHA completo no cambia. El comentario `# v7.0.1` es
+  // lo que lee una persona y lo que Dependabot reescribe al subir el SHA.
+  // `./` es una acción del propio repositorio; `docker://` va por digest.
+  const directorio = join(RAIZ, '.github', 'workflows')
+  const sueltas = []
+  let revisadas = 0
+  for (const fichero of readdirSync(directorio).filter((f) => /\.ya?ml$/.test(f))) {
+    leer(`.github/workflows/${fichero}`)
+      .split('\n')
+      .forEach((linea, i) => {
+        const m = linea.match(/^\s*(?:-\s+)?uses:\s*(\S+)(.*)$/)
+        if (!m) return
+        revisadas++
+        const [, ref, resto] = m
+        if (ref.startsWith('./')) return
+        if (/^docker:\/\/[^@\s]+@sha256:[0-9a-f]{64}$/.test(ref)) return
+        if (
+          /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(ref) &&
+          /^\s+#\s+v\d+\.\d+\.\d+\s*$/.test(resto)
+        )
+          return
+        sueltas.push(`${fichero}:${i + 1} ${ref}`)
+      })
+  }
+  if (!revisadas) throw new Error('no se encontró ningún `uses:`: la lectura dejó de ver algo')
+  if (sueltas.length) throw new Error(`sin fijar por SHA con su versión: ${sueltas.join('; ')}`)
+  return `${revisadas} acciones, todas por SHA`
+})
+
+comprobar('Las imágenes que lanzan los scripts de CI van fijadas por digest', () => {
+  // Trivy, gitleaks y el canario del escaneo se lanzan con `docker run`, y ahí
+  // Dependabot no mira. Por etiqueta, el escáner podría cambiar sin que nadie
+  // lo viera, y el canario dejar de tener los CRITICAL que prueban que el
+  // escaneo muerde.
+  const constantes = {
+    'scripts/escanear-imagenes.sh': 'TRIVY',
+    'scripts/buscar-secretos.sh': 'GITLEAKS',
+    'scripts/probar-escaneo.sh': 'CANARIO',
+  }
+  const malas = []
+  for (const [fichero, nombre] of Object.entries(constantes)) {
+    const m = leer(fichero).match(new RegExp(`^${nombre}='([^']+)'$`, 'm'))
+    if (!m) malas.push(`${fichero} no declara ${nombre}`)
+    else if (!/@sha256:[0-9a-f]{64}$/.test(m[1])) malas.push(`${fichero}: ${nombre}=${m[1]}`)
+  }
+  if (malas.length) throw new Error(`sin digest: ${malas.join('; ')}`)
+  return `${Object.keys(constantes).length} imágenes, todas por digest`
+})
+
+comprobar('Toda excepción de Trivy dice qué paquete, por qué y cuándo caduca', () => {
+  // `.trivyignore.yaml`. Una excepción por CVE a secas taparía el mismo fallo
+  // en cualquier otro paquete: va acotada por `purls` o `paths`. Una sin fecha
+  // se queda para siempre: Trivy deja de aplicarla el día de su
+  // `expired_at`, y desde ese día el job de imágenes vuelve a fallar hasta
+  // que alguien la revise. Más de un año es lo mismo que ninguna fecha. Sin
+  // parser YAML, como el resto del verificador: cada entrada empieza por
+  // `- id:` y sus campos van debajo.
+  const entradas = leer('.trivyignore.yaml')
+    .split(/^\s*-\s+id:\s*/m)
+    .slice(1)
+  const malas = []
+  for (const entrada of entradas) {
+    const id = entrada.split('\n')[0].trim()
+    if (!/^\s+(purls|paths):\s*\n\s+-\s+\S/m.test(entrada))
+      malas.push(`${id} sin acotar a un paquete (purls o paths)`)
+    if (!/^\s+statement:\s*\S/m.test(entrada)) malas.push(`${id} sin motivo (statement)`)
+    const fecha = entrada.match(/^\s+expired_at:\s*(\d{4}-\d{2}-\d{2})\s*$/m)
+    if (!fecha) malas.push(`${id} sin caducidad (expired_at)`)
+    else if (new Date(fecha[1]) - Date.now() > 366 * 24 * 3600 * 1000)
+      malas.push(`${id} caduca a más de un año (${fecha[1]})`)
+  }
+  if (malas.length) throw new Error(malas.join('; '))
+  return entradas.length
+    ? `${entradas.length} excepciones, acotadas, con motivo y fecha`
+    : 'ninguna excepción'
+})
+
+comprobar('Toda excepción a la edad mínima de pnpm dice por qué y hasta cuándo', () => {
+  // `minimumReleaseAge` en pnpm-workspace.yaml: pnpm no resuelve versiones de
+  // menos de siete días. Cada paquete de `minimumReleaseAgeExclude` lleva un
+  // comentario `- paquete (hasta AAAA-MM-DD): motivo`, y pasada la fecha esto
+  // falla hasta que alguien lo quite: una excepción sin vigilante se queda.
+  const texto = leer('pnpm-workspace.yaml')
+  const lista = texto.match(/^minimumReleaseAgeExclude:\s*\n((?:\s+-\s+.+\n?)+)/m)
+  if (!lista) return 'ninguna excepción'
+  const paquetes = [...lista[1].matchAll(/^\s+-\s+(\S+)/gm)].map((m) => m[1])
+  const hoy = new Date().toISOString().slice(0, 10)
+  const malas = []
+  for (const paquete of paquetes) {
+    const escapado = paquete.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+    const nota = texto.match(
+      new RegExp(`^#\\s+-\\s+${escapado}\\s+\\(hasta (\\d{4}-\\d{2}-\\d{2})\\):\\s*\\S`, 'm'),
+    )
+    if (!nota) malas.push(`${paquete} sin motivo ni fecha`)
+    else if (nota[1] < hoy) malas.push(`${paquete} caducó el ${nota[1]}: se quita de la lista`)
+  }
+  if (malas.length) throw new Error(malas.join('; '))
+  return `${paquetes.length} excepciones, con motivo y fecha`
+})
+
 comprobar('Cada hallazgo abierto dice cómo se reproduce y qué lo vigila', () => {
   // Un hallazgo sin reproducción es una sospecha; uno sin vigilante vuelve
   // solo. En el origen volvieron nueve al cambiar de rama. Se exige que cada

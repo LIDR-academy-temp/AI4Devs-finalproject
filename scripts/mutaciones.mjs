@@ -109,6 +109,29 @@ const FIX = {
   args: ['scripts/probar-fix-con-prueba.mjs'],
   fallo: /^FALLA\b/,
 }
+// Pregunta a la API de GitHub: necesita red, y en CI usa GITHUB_TOKEN.
+const UPSTREAM = {
+  nombre: 'probar-upstream',
+  cwd: '.',
+  args: ['scripts/probar-upstream.mjs'],
+  fallo: /^FALLA\b/,
+}
+// Las dos de la cadena de suministro necesitan Docker: corren Trivy y gitleaks
+// como contenedores.
+const ESCANEO = {
+  nombre: 'probar-escaneo',
+  cwd: '.',
+  programa: 'bash',
+  args: ['scripts/probar-escaneo.sh'],
+  fallo: /^FALLA\b/,
+}
+const SECRETOS = {
+  nombre: 'probar-secretos',
+  cwd: '.',
+  programa: 'bash',
+  args: ['scripts/probar-secretos.sh'],
+  fallo: /^FALLA\b/,
+}
 // ---------------------------------------------------------------------------
 // El catálogo.
 //
@@ -152,6 +175,133 @@ const CATALOGO = [
       ],
     ],
     muerden: [[VERIFICADOR, 'Toda tubería de un workflow declara pipefail']],
+  },
+  {
+    // H-16: la organización del curso pasó a `LIDR-academy-temp` y el revisor
+    // seguía buscando PR en la antigua, que responde 404.
+    id: 'upstream-del-revisor',
+    que: 'el revisor adversarial busca los PR en un repositorio que ya no existe',
+    fichero: '.github/workflows/revision-adversarial.yml',
+    cambios: [
+      [
+        "UPSTREAM: 'LIDR-academy-temp/AI4Devs-finalproject'",
+        "UPSTREAM: 'LIDR-academy/AI4Devs-finalproject'",
+      ],
+    ],
+    muerden: [[UPSTREAM, 'el upstream del revisor no existe']],
+  },
+  {
+    // S13. Hasta este cambio, todas las acciones iban por etiqueta.
+    id: 'acciones-por-sha',
+    que: 'una acción vuelve a ir por etiqueta, que puede cambiar de código sin avisar',
+    fichero: '.github/workflows/verificacion.yml',
+    cambios: [
+      [
+        'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2',
+        'actions/upload-artifact@v7',
+      ],
+    ],
+    muerden: [
+      [VERIFICADOR, 'Toda acción de un workflow va fijada por SHA, con su versión al lado'],
+    ],
+  },
+  {
+    id: 'escaner-por-digest',
+    que: 'Trivy vuelve a lanzarse por etiqueta',
+    fichero: 'scripts/escanear-imagenes.sh',
+    cambios: [
+      [
+        "TRIVY='aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb'",
+        "TRIVY='aquasec/trivy:0.76.2'",
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'Las imágenes que lanzan los scripts de CI van fijadas por digest']],
+  },
+  {
+    id: 'trivy-umbral',
+    que: 'un CRITICAL en una imagen de producción deja el job en verde',
+    fichero: 'scripts/escanear-imagenes.sh',
+    cambios: [['      criticas=1\n', '      criticas=0\n']],
+    muerden: [[ESCANEO, 'el escaneo no muerde']],
+  },
+  {
+    id: 'trivy-excepcion-sin-fecha',
+    que: 'una excepción de Trivy se queda sin caducidad, y para siempre',
+    fichero: '.trivyignore.yaml',
+    cambios: [['    expired_at: 2027-03-01\n', '']],
+    muerden: [[VERIFICADOR, 'Toda excepción de Trivy dice qué paquete, por qué y cuándo caduca']],
+  },
+  {
+    // Revisión adversarial del bloque 1: por CVE a secas, la excepción de
+    // zlib1g taparía el mismo CVE en cualquier otro paquete.
+    id: 'trivy-excepcion-sin-paquete',
+    que: 'una excepción de Trivy vale para cualquier paquete con ese CVE',
+    fichero: '.trivyignore.yaml',
+    cambios: [['    purls:\n      - pkg:deb/debian/zlib1g\n', '']],
+    muerden: [[VERIFICADOR, 'Toda excepción de Trivy dice qué paquete, por qué y cuándo caduca']],
+  },
+  {
+    // Revisión adversarial del bloque 1: la excepción de cross-spawn prometía
+    // una fecha que nada vigilaba.
+    id: 'pnpm-excepcion-sin-fecha',
+    que: 'una excepción a la edad mínima de pnpm se queda sin fecha',
+    fichero: 'pnpm-workspace.yaml',
+    cambios: [['# - cross-spawn (hasta 2026-12-06):', '# - cross-spawn:']],
+    muerden: [[VERIFICADOR, 'Toda excepción a la edad mínima de pnpm dice por qué y hasta cuándo']],
+  },
+  {
+    // Una excepción de gitleaks que lo deja pasar todo.
+    id: 'gitleaks-excepcion-amplia',
+    que: 'la excepción de las claves de prueba deja pasar cualquier secreto',
+    fichero: '.gitleaks.toml',
+    cambios: [["regexes = ['''^sk-or-v1-(clave-)?de-prueba$''']", "regexes = ['''.*''']"]],
+    muerden: [[SECRETOS, 'el escaneo detecta un token de GitHub']],
+  },
+  {
+    // Sin la excepción, las claves falsas de las pruebas no pasarían: es la
+    // excepción la que las deja pasar, no que gitleaks no las vea.
+    id: 'gitleaks-sin-excepcion',
+    que: 'las claves falsas de las pruebas del proveedor de IA dejan de pasar',
+    fichero: '.gitleaks.toml',
+    cambios: [["regexes = ['''^sk-or-v1-(clave-)?de-prueba$''']", "regexes = ['''^$''']"]],
+    muerden: [[SECRETOS, 'la clave falsa de las pruebas pasa']],
+  },
+  {
+    // Revisión adversarial del bloque 1: nada distinguía la configuración de
+    // la base de la del PR.
+    id: 'gitleaks-config-del-pr',
+    que: 'gitleaks usa el .gitleaks.toml del PR, que puede traer su propia excepción',
+    fichero: 'scripts/buscar-secretos.sh',
+    cambios: [
+      [
+        '  git -C "$repo" show "$base:.gitleaks.toml" > "$trabajo/gitleaks.toml"\n',
+        '  cp "$repo/.gitleaks.toml" "$trabajo/gitleaks.toml"\n',
+      ],
+    ],
+    muerden: [[SECRETOS, 'un PR no se deja pasar ampliando su .gitleaks.toml']],
+  },
+  {
+    // Revisión adversarial del bloque 1, reproducida en rojo antes del arreglo.
+    id: 'gitleaks-allow',
+    que: 'un comentario gitleaks:allow en el PR deja pasar un secreto',
+    fichero: 'scripts/buscar-secretos.sh',
+    cambios: [[' --ignore-gitleaks-allow \\\n', ' \\\n']],
+    muerden: [[SECRETOS, 'un PR no se deja pasar con gitleaks:allow']],
+  },
+  {
+    // Revisión adversarial del bloque 1, reproducida en rojo antes del
+    // arreglo: gitleaks lee el `.gitleaksignore` de la raíz del repositorio,
+    // y con el árbol del PR sacado sería el del PR.
+    id: 'gitleaksignore-del-pr',
+    que: 'un .gitleaksignore en el PR deja pasar un secreto',
+    fichero: 'scripts/buscar-secretos.sh',
+    cambios: [
+      [
+        '    git -C /repo symbolic-ref HEAD refs/heads/head\n',
+        '    git -C /repo checkout -q head\n',
+      ],
+    ],
+    muerden: [[SECRETOS, 'un PR no se deja pasar con un .gitleaksignore']],
   },
   {
     id: 'rutas-documentadas',

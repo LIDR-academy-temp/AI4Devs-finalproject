@@ -1,0 +1,22 @@
+# Excepciones de Trivy para las imágenes de producción (S13).
+#
+# Cada una dice:
+#
+# - qué paquete exceptúa (`purls`, sin versión, o `paths`). Una excepción por
+#   CVE a secas taparía el mismo fallo en cualquier otro paquete;
+# - por qué no se arregla (`statement`);
+# - y cuándo caduca (`expired_at`). Desde ese día Trivy deja de ignorarla y el
+#   job «Imágenes de producción» vuelve a fallar hasta que alguien la revise.
+#   Una excepción sin fecha se queda para siempre.
+#
+# `scripts/verificar-docs.mjs` exige las tres cosas en cada entrada.
+vulnerabilities:
+  - id: CVE-2023-45853
+    purls:
+      - pkg:deb/debian/zlib1g
+    statement: >-
+      zlib1g de Debian 12 (la base node:24-slim), marcada will_not_fix: el fallo
+      está en MiniZip (zipOpenNewFileInZip4_64), que Debian no compila en
+      zlib1g, y ni la web ni el worker crean ficheros zip. No hay versión
+      corregida en bookworm.
+    expired_at: 2027-03-01

@@ -182,7 +182,7 @@ git subtree pull --prefix=producto producto main    # `add` solo la primera vez
 ls                                          # esperado: readme.md prompts.md producto/
 ```
 
-Después se rellenan `readme.md` y `prompts.md` de LIDR desde `producto/docs/` y `producto/prompts.md`, sin borrar encabezados ni notas, y se abre el PR hacia `LIDR-academy/AI4Devs-finalproject`. Si `subtree pull` da conflicto es porque alguien tocó `producto/` en el fork: no se toca; los cambios van al producto.
+Después se rellenan `readme.md` y `prompts.md` de LIDR desde `producto/docs/` y `producto/prompts.md`, sin borrar encabezados ni notas, y se abre el PR hacia `LIDR-academy-temp/AI4Devs-finalproject`. Si `subtree pull` da conflicto es porque alguien tocó `producto/` en el fork: no se toca; los cambios van al producto.
 
 ---
 
