@@ -14,33 +14,37 @@
 ## 0. Ficha del proyecto
 
 ### **0.1. Tu nombre completo:**
-
+Oriol Grau Muñoz
 ### **0.2. Nombre del proyecto:**
-
+ScubaLog
 ### **0.3. Descripción breve del proyecto:**
-
+Una aplicación para guardar un registro de tus inmersiones, compartir una inmersión por WhatsApp o Facebook o en la misma aplicación y ver inmersiones de otros usuarios.
 ### **0.4. URL del proyecto:**
 
 > Puede ser pública o privada, en cuyo caso deberás compartir los accesos de manera segura. Puedes enviarlos a [alvaro@lidr.co](mailto:alvaro@lidr.co) usando algún servicio como [onetimesecret](https://onetimesecret.com/).
 
 ### 0.5. URL o archivo comprimido del repositorio
 
-> Puedes tenerlo alojado en público o en privado, en cuyo caso deberás compartir los accesos de manera segura. Puedes enviarlos a [alvaro@lidr.co](mailto:alvaro@lidr.co) usando algún servicio como [onetimesecret](https://onetimesecret.com/). También puedes compartir por correo un archivo zip con el contenido
+https://github.com/Oriol-Grau/AI4Devs-finalproject
 
 
 ---
 
 ## 1. Descripción general del producto
 
-> Describe en detalle los siguientes aspectos del producto:
-
 ### **1.1. Objetivo:**
 
-> Propósito del producto. Qué valor aporta, qué soluciona, y para quién.
+Como buceador necesito una aplicación para registrar mis inmersiones y poder revisarlas cuando quiera.
+
+ScubaLog resuelve esto dando un espacio donde poder registrar sus inmersiones, compartirlas por redes sociales o ver inmersiones de otros usuarios para próximas inmersiones o viajes. Además, integra estas inmersiones en Google Maps para ver posibles destinos.
+
+- **Para quién:** Buceadores
+- **Qué introduce el usuario:** Registra inmersiones con su localización, centro de buceo (opcional), duración, profundidad máxima y tipo de gas usado. Opcionalmente, puede añadir un enlace a un vídeo de la inmersión en YouTube o Vimeo.
+
+- **Qué le devuelve el sistema:** Un listado de las inmersiones del usuario y un mapa (Google Maps) con las inmersiones realizadas.
 
 ### **1.2. Características y funcionalidades principales:**
 
-> Enumera y describe las características y funcionalidades específicas que tiene el producto para satisfacer las necesidades identificadas.
 
 ### **1.3. Diseño y experiencia de usuario:**
 
