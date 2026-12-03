@@ -73,11 +73,11 @@
 --     en D-47, D-48 y D-58).
 --   - **No traen ningún aviso** (D-86, punto 32). Tampoco traen una asignación
 --     terminada: los escenarios que necesitan una los construyen sus propias
---     pruebas (HU-07.5, en el tramo 10).
+--     pruebas (tests/base/prueba-lecturas-del-correo.py, HU-07.4).
 --   - **La contraseña es la misma para las seis cuentas y está escrita aquí,
 --     en claro.** Vale para la base local, que es desechable, y para la
---     demostración. En el despliegue (H-4, tramo 10) estas cuentas NO pueden
---     viajar tal cual: quien despliegue fija otra contraseña o no carga estos
+--     demostración. Esta entrega no se despliega (D-145); en un despliegue
+--     estas cuentas NO pueden viajar tal cual: quien despliegue fija otra contraseña o no carga estos
 --     datos. Queda dicho aquí porque el fichero es público.
 --   - **La carga es ATÓMICA con esta versión de la herramienta, y está MEDIDO,
 --     no supuesto.** La ronda 1 del tramo 6 sospechó que un fallo a mitad de
