@@ -30,6 +30,7 @@ Todos desde la raíz del monorepo. PostgreSQL se publica en el puerto **5434** d
 ```bash
 pnpm install --frozen-lockfile
 docker compose -f docker/docker-compose.yml up -d postgres   # PostgreSQL 16 con pgvector, en localhost:5434, con las dos bases
+docker compose -f docker/docker-compose.yml --profile observabilidad up -d otel-collector   # opcional: trazas en su log con OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 cp .env.example .env
 pnpm db:migrate                 # migraciones de Drizzle
 pnpm db:seed                    # taxonomía (en todos los entornos) y usuario de desarrollo
@@ -54,7 +55,7 @@ docker compose -f docker/docker-compose.prod.yml --env-file docker/.env up -d --
 curl -fsS http://localhost:3000/api/health/ready
 ```
 
-Hoy hay **145 pruebas** en el monorepo: 58 en web, 17 en worker y 70 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
+Hoy hay **177 pruebas** en el monorepo: 83 en web, 17 en worker y 77 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
 
 Las pruebas de navegador (Playwright, `apps/web/e2e/*.e2e.ts`) levantan `web` en el puerto 3001 contra la base de pruebas, nunca la de desarrollo, y la vacían al arrancar. Cubren pocos casos a propósito: el flujo principal entero desde la pantalla de registro y lo que ninguna otra capa ve.
 
@@ -127,6 +128,20 @@ La cadena de suministro (S13):
 - gitleaks revisa los commits de cada PR.
 
 Todo esto lo vigilan el verificador y el catálogo de mutaciones.
+
+La auditoría de la Entrega final (S14, subagente `security-auditor` y skill `/auditoria-seguridad`) dejó estas reglas en el código, cada una con su prueba y su mutación (H-17 a H-26):
+
+- Todo cuerpo exige `Content-Type: application/json` y no pasa de 64 KB.
+- La tabla `sessions` guarda el SHA-256 del token.
+- En producción detrás de un proxy, `AUTH_URL` tiene que ser https.
+- Una IPv6 cuenta por su /64 en el rate limit.
+- El log de un error no lleva los parámetros de la consulta.
+- Un README se recorta en 1 MB.
+- Las páginas llevan CSP con nonce (`apps/web/src/proxy.ts`) y HSTS.
+- Los puertos de Docker solo escuchan en 127.0.0.1.
+- Ningún checkout de CI guarda la credencial.
+
+Las trazas de OpenTelemetry (`@rgm/shared/trazas`) solo salen con `OTEL_EXPORTER_OTLP_ENDPOINT`, y nunca con contenido de los usuarios ni tokens. Lo que se promete y cómo se mide está en [`docs/slo/`](docs/slo/README.md).
 
 ## Documentación de código
 

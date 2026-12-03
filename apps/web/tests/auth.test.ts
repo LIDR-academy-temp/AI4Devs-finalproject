@@ -1,6 +1,7 @@
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { closeDb, getDb, users } from '@rgm/db'
+import { closeDb, getDb, sessions, users } from '@rgm/db'
+import { resetEnvCache } from '@rgm/shared'
 import { POST as register } from '@/app/api/v1/auth/register/route'
 import { POST as login } from '@/app/api/v1/auth/login/route'
 import { POST as logout } from '@/app/api/v1/auth/logout/route'
@@ -225,6 +226,97 @@ describe('auth', () => {
         {},
       )
       expect(((await res.json()) as { data: { email: string } }).data.email).toBe(email)
+    })
+  })
+
+  /** Auditoría de seguridad de la Entrega final (S14, H-17 a H-21). */
+  describe('Seguridad del acceso y de la sesión', () => {
+    it('un formulario text/plain de otro sitio con forma de JSON no abre sesión (CSRF, H-17)', async () => {
+      const { email } = await cuentaConSesion('csrf')
+      const res = await login(
+        new Request('http://localhost/api/v1/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain', Origin: 'https://atacante.example' },
+          body: `{"email":"${email}","password":"secreto123","x":"="}`,
+        }),
+        {},
+      )
+      expect(res.status).toBe(422)
+      expect(res.headers.get('set-cookie')).toBeNull()
+    })
+
+    it('la base guarda el token de sesión cifrado con un hash, no el de la cookie (H-18)', async () => {
+      const { id, cookie } = await cuentaConSesion('hash')
+      const token = cookie.split('=')[1]
+      const filas = await getDb().select().from(sessions).where(eq(sessions.userId, id))
+      expect(filas).toHaveLength(1)
+      expect(filas[0]?.token).not.toBe(token)
+      expect(filas[0]?.token).not.toContain(token)
+      expect((await me(jsonRequest('/api/v1/auth/me', { cookie }), {})).status).toBe(200)
+    })
+
+    it('con AUTH_URL en https la cookie lleva Secure, y en http no (H-19)', async () => {
+      const original = process.env.AUTH_URL
+      try {
+        for (const [url, secure] of [
+          ['https://app.example.com', true],
+          ['http://localhost:3001', false],
+        ] as const) {
+          process.env.AUTH_URL = url
+          resetEnvCache()
+          const res = await register(
+            jsonRequest('/api/v1/auth/register', {
+              method: 'POST',
+              body: {
+                email: emailUnico('secure'),
+                password: 'secreto123',
+                passwordConfirmation: 'secreto123',
+              },
+            }),
+            {},
+          )
+          expect(res.status).toBe(201)
+          expect(/;\s*Secure/i.test(res.headers.get('set-cookie') ?? '')).toBe(secure)
+        }
+      } finally {
+        process.env.AUTH_URL = original
+        resetEnvCache()
+      }
+    })
+
+    it('las direcciones IPv6 de un mismo /64 comparten el límite de altas (H-20)', async () => {
+      configureRateLimit({ max: 2, windowMs: 60_000 })
+      const alta = (sufijo: string) =>
+        register(
+          jsonRequest('/api/v1/auth/register', {
+            method: 'POST',
+            body: {
+              email: emailUnico('ipv6'),
+              password: 'secreto123',
+              passwordConfirmation: 'secreto123',
+            },
+            headers: { 'cf-connecting-ip': `2001:db8:0:1::${sufijo}` },
+          }),
+          {},
+        )
+      expect((await alta('a')).status).toBe(201)
+      expect((await alta('b')).status).toBe(201)
+      expect((await alta('c')).status).toBe(429)
+      configureRateLimit({ max: 1000, windowMs: 60_000 })
+    })
+
+    it('un cuerpo de más de 64 KB se rechaza sin llegar a validarlo (H-21)', async () => {
+      const res = await register(
+        new Request('http://localhost/api/v1/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'a@example.com', relleno: 'x'.repeat(2 * 1024 * 1024) }),
+        }),
+        {},
+      )
+      expect(res.status).toBe(422)
+      const { errors } = (await res.json()) as { errors: { rule: string }[] }
+      expect(errors.map((e) => e.rule)).toEqual(['tamano'])
     })
   })
 })

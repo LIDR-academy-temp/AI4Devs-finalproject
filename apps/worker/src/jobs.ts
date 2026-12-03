@@ -1,3 +1,4 @@
+import { SpanStatusCode, trace } from '@rgm/shared/otel'
 import { claimJob, completeJob, failJob, type Job } from '@rgm/db'
 import { analyzeRepositoryJob } from './analyze'
 import { generateEmbeddingJob } from './embed'
@@ -25,6 +26,35 @@ const handlers: Record<string, Handler> = {
 export async function processNextJob(): Promise<JobResult | null> {
   const job = await claimJob()
   if (!job) return null
+  // Un span por trabajo (S14), solo con identificadores: el repositorio es
+  // global y su id no dice nada de ninguna cuenta. Sin proveedor registrado
+  // (`@rgm/shared/trazas`), la API de OpenTelemetry no hace nada.
+  return trace
+    .getTracer('repogithubmind-worker')
+    .startActiveSpan(`job ${job.type}`, async (span): Promise<JobResult> => {
+      span.setAttributes({
+        'rgm.job.type': job.type,
+        'rgm.job.id': job.id,
+        'rgm.job.attempt': job.attempts,
+        ...(job.repositoryId ? { 'rgm.repository.id': job.repositoryId } : {}),
+      })
+      // `failJob` escribe en la base fuera de la captura de `runJob`: si
+      // esa escritura falla, el span se cierra igual y su traza se exporta.
+      try {
+        const result = await runJob(job)
+        span.setAttribute('rgm.job.outcome', result.outcome)
+        if (result.outcome !== 'completed') span.setStatus({ code: SpanStatusCode.ERROR })
+        return result
+      } catch (error) {
+        span.setStatus({ code: SpanStatusCode.ERROR })
+        throw error
+      } finally {
+        span.end()
+      }
+    })
+}
+
+async function runJob(job: Job): Promise<JobResult> {
   const handler = handlers[job.type]
   try {
     if (!handler) throw new Error(`sin manejador para ${job.type}`)

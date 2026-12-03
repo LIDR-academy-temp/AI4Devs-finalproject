@@ -23,24 +23,36 @@ La severidad no se escribe: es un criterio que quien escribe inventa. El orden e
 
 ## Índice
 
-| #    | Hallazgo                                                                                   | Estado                                                             |
-| ---- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| H-01 | CI no puede ejecutar lint, tipos, pruebas ni contrato hasta que exista código              | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                |
-| H-02 | El hook de formato del harness rompía toda escritura al llegar con placeholders            | Resuelto · `main` 2026-09-14                                       |
-| H-03 | El merge de historias entre producto y fork pisaría `readme.md` en Windows                 | Resuelto · ADR-0012, 2026-09-14                                    |
-| H-04 | Los componentes de `components/ui/` están escritos a mano, no traídos con `shadcn add`     | Deuda aceptada, con fecha de cierre: Entrega final                 |
-| H-05 | Los puertos 5432 y 5433 del host ya estaban ocupados por otros contenedores                | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                |
-| H-06 | Drizzle envuelve el error del driver y el código SQLSTATE no está en el nivel superior     | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                |
-| H-07 | El rate limit se evadía rotando `x-forwarded-for`, que cualquiera escribe                  | Resuelto · `fix/RGM-2-rate-limit-por-cuenta` 2026-09-14            |
-| H-08 | La lista aceptaba y documentaba un filtro `category` que no filtraba                       | Resuelto · `fix/RGM-3-filtro-categoria-y-limite-github` 2026-09-14 |
-| H-09 | Todas las capturas de `docs/evidencia/` llevaban el aviso «1 Issue» de Next                | Resuelto · `docs/capturas-produccion` (PR #11) 2026-09-14          |
-| H-10 | El detalle de un repositorio desbordaba en horizontal en móvil con un README con código    | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                |
-| H-11 | Las pantallas de búsqueda y biblioteca se quedaban con el primero de un parámetro repetido | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                |
-| H-12 | El grupo único de Dependabot dejaba en rojo 22 actualizaciones por una versión mayor       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
-| H-13 | `pnpm audit` ponía en rojo cualquier push: `next` con tres avisos críticos sin subir       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
-| H-14 | La imagen del worker llevaba las dependencias de desarrollo, con CRITICAL que no usa       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
-| H-15 | El escaneo de secretos se dejaba saltar desde el propio PR, y daba verde sin escanear      | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
-| H-16 | El revisor adversarial buscaba los PR en la organización del curso que ya no existe        | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                |
+| #    | Hallazgo                                                                                   | Estado                                                                |
+| ---- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| H-01 | CI no puede ejecutar lint, tipos, pruebas ni contrato hasta que exista código              | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                   |
+| H-02 | El hook de formato del harness rompía toda escritura al llegar con placeholders            | Resuelto · `main` 2026-09-14                                          |
+| H-03 | El merge de historias entre producto y fork pisaría `readme.md` en Windows                 | Resuelto · ADR-0012, 2026-09-14                                       |
+| H-04 | Los componentes de `components/ui/` están escritos a mano, no traídos con `shadcn add`     | Deuda aceptada, con fecha de cierre: Entrega final                    |
+| H-05 | Los puertos 5432 y 5433 del host ya estaban ocupados por otros contenedores                | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                   |
+| H-06 | Drizzle envuelve el error del driver y el código SQLSTATE no está en el nivel superior     | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                   |
+| H-07 | El rate limit se evadía rotando `x-forwarded-for`, que cualquiera escribe                  | Resuelto · `fix/RGM-2-rate-limit-por-cuenta` 2026-09-14               |
+| H-08 | La lista aceptaba y documentaba un filtro `category` que no filtraba                       | Resuelto · `fix/RGM-3-filtro-categoria-y-limite-github` 2026-09-14    |
+| H-09 | Todas las capturas de `docs/evidencia/` llevaban el aviso «1 Issue» de Next                | Resuelto · `docs/capturas-produccion` (PR #11) 2026-09-14             |
+| H-10 | El detalle de un repositorio desbordaba en horizontal en móvil con un README con código    | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                   |
+| H-11 | Las pantallas de búsqueda y biblioteca se quedaban con el primero de un parámetro repetido | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                   |
+| H-12 | El grupo único de Dependabot dejaba en rojo 22 actualizaciones por una versión mayor       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-13 | `pnpm audit` ponía en rojo cualquier push: `next` con tres avisos críticos sin subir       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-14 | La imagen del worker llevaba las dependencias de desarrollo, con CRITICAL que no usa       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-15 | El escaneo de secretos se dejaba saltar desde el propio PR, y daba verde sin escanear      | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-16 | El revisor adversarial buscaba los PR en la organización del curso que ya no existe        | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-17 | Un formulario de otro sitio abría la sesión del atacante en el navegador de la víctima     | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-18 | La base guardaba el token de sesión en claro, y con ella los backups                       | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-19 | `Secure` en la cookie no tenía prueba, y un `AUTH_URL` en http lo quitaba en producción    | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-20 | Con IPv6 el límite de altas no limitaba, y los contadores no se borraban nunca             | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-21 | La API leía entero un cuerpo de cualquier tamaño antes de validarlo                        | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-22 | El log de un fallo de consulta llevaba sus parámetros: tokens, notas, búsquedas            | Resuelto en la API · `feat/s14-observabilidad-y-seguridad` 2026-12-01 |
+| H-23 | Un README de cualquier tamaño se guardaba entero y se renderizaba en cada visita           | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-24 | Las páginas no tenían CSP ni HSTS                                                          | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-25 | El PostgreSQL de desarrollo escuchaba en todas las interfaces con `rgm`/`rgm`              | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-26 | Los checkouts de CI dejaban el token del job en `.git/config`                              | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-27 | Cualquiera puede bloquear el acceso de otra cuenta con 11 intentos por minuto              | Deuda aceptada: precio de H-07                                        |
+| H-28 | La lista blanca de las trazas dejaba pasar cualquier atributo `rgm.*` con su valor         | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
 
 ## Plantilla de entrada
 
@@ -323,6 +335,208 @@ La primera versión de `scripts/buscar-secretos.sh` usaba el `.gitleaks.toml` de
 **Estado:** Resuelto en `ci/s13-cadena-de-suministro` el 2026-12-01: `UPSTREAM` y la documentación apuntan a `LIDR-academy-temp`, con una nota fechada en ADR-0012. Las dos copias literales del prompt maestro se dejan como se escribieron.
 
 **Qué lo vigila:** `scripts/probar-upstream.mjs` en el job `documentacion`, y la entrada `upstream-del-revisor` de `scripts/mutaciones.mjs`.
+
+## H-17 · Un formulario de otro sitio abría la sesión del atacante en el navegador de la víctima
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad con el subagente `security-auditor` (control 2)
+
+`parseBody` hacía `req.json()` sin mirar el `Content-Type`. Una página ajena puede enviar sola un `<form enctype="text/plain">` a `/api/v1/auth/login` con un campo de nombre `{"email":"atacante@…","password":"…","x":"` y valor `"}`, y el cuerpo que llega es JSON válido. El servidor respondía 200 con la cookie de la sesión del atacante, y la víctima guardaba y anotaba dentro de una cuenta ajena. `SameSite=Lax` no lo para: el acceso no necesita cookie. ADR-0013 afirmaba lo contrario.
+
+**Cómo se verificó:** `apps/web/tests/auth.test.ts` · «un formulario text/plain de otro sitio con forma de JSON no abre sesión», en rojo con el código anterior (200 y `Set-Cookie`) y en verde con el arreglo (422 sin cookie).
+
+**Reproducción:** quitar la comprobación de `Content-Type` de `parseBody` y ejecutar `pnpm vitest run apps/web/tests/auth`.
+
+**Daño:** los datos que una persona guardaba quedaban en la cuenta de otra · **Radio:** 1 sitio: `apps/web/src/lib/http.ts:80` (`parseBody`, por donde pasan todas las rutas con cuerpo) · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: `parseBody` exige `application/json`. Entre orígenes el navegador no lo manda sin una petición previa CORS, que esta API no autoriza.
+
+**Qué lo vigila:** la prueba de arriba y la entrada `H-17` de `scripts/mutaciones.mjs`.
+
+## H-18 · La base guardaba el token de sesión en claro, y con ella los backups
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 2)
+
+`sessions.token` era el valor de la cookie. Quien leyera la base o un `pg_dump` (el backup diario va fuera del VPS) podía poner `rgm_session=<token>` y entrar en esa cuenta durante hasta 30 días.
+
+**Cómo se verificó:** `apps/web/tests/auth.test.ts` · «la base guarda el token de sesión cifrado con un hash, no el de la cookie», en rojo antes y en verde después; `GET /me` con la cookie sigue dando 200.
+
+**Reproducción:** hacer que `huella()` devuelva el token tal cual y ejecutar `pnpm vitest run apps/web/tests/auth`.
+
+**Daño:** un backup filtrado daba acceso a todas las cuentas con sesión abierta · **Radio:** 2 sitios: `apps/web/src/lib/session.ts:39`, `packages/db/migrations/0006_sesiones_con_hash.sql` · **Reversibilidad:** el código sí; la migración borra las sesiones, que no se recuperan, y cada cuenta vuelve a entrar una vez · **Precedencia:** abarata H-22: el token deja de salir en un log de consulta
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: la tabla guarda el SHA-256 del token, y la migración `0006` borra las sesiones guardadas en claro.
+
+**Qué lo vigila:** la prueba de arriba y la entrada `H-18` de `scripts/mutaciones.mjs`.
+
+## H-19 · `Secure` en la cookie no tenía prueba, y un `AUTH_URL` en http lo quitaba en producción
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 2)
+
+La cookie lleva `Secure` si `AUTH_URL` empieza por https. Las pruebas comprobaban `HttpOnly` y `SameSite`, pero no `Secure`: cambiar esa línea dejaba la suite en verde. Y nada impedía arrancar en producción detrás de Cloudflare (`TRUST_PROXY=true`) con `AUTH_URL=http://…`, que saca la cookie sin `Secure` aunque el navegador hable https.
+
+**Cómo se verificó:** `apps/web/tests/auth.test.ts` · «con AUTH_URL en https la cookie lleva Secure, y en http no», en verde: el código ya lo hacía bien. `packages/shared/tests/env.test.ts` · «en producción detrás de un proxy, AUTH_URL en http no arranca», en rojo antes y en verde después.
+
+**Reproducción:** `NODE_ENV=production TRUST_PROXY=true AUTH_URL=http://x` con el resto del entorno, y `readEnv()` arrancaba.
+
+**Daño:** la cookie de sesión podía viajar sin `Secure` en producción · **Radio:** 1 sitio: `packages/shared/src/env.ts:59` · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: el esquema de entorno rechaza esa combinación al arrancar.
+
+**Qué lo vigila:** las dos pruebas de arriba y la entrada `H-19` de `scripts/mutaciones.mjs`.
+
+## H-20 · Con IPv6 el límite de altas no limitaba, y los contadores no se borraban nunca
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 4)
+
+La clave del rate limit era la dirección exacta. Con un bloque IPv6 /64, que es lo normal, cada petición puede salir de una dirección nueva: altas sin límite, cada una con un bcrypt en el único proceso web. Y un contador vencido solo se reemplazaba si volvía la misma clave: el `Map` crecía sin fin.
+
+**Cómo se verificó:** `apps/web/tests/auth.test.ts` · «las direcciones IPv6 de un mismo /64 comparten el límite de altas» (antes tres 201; después 429 en la tercera) y `apps/web/src/lib/rate-limit.test.ts` · «los contadores vencidos se borran», los dos en rojo antes y en verde después.
+
+**Reproducción:** `configureRateLimit({ max: 2 })` y tres altas con `cf-connecting-ip` `2001:db8:0:1::a`, `::b` y `::c`.
+
+**Daño:** altas ilimitadas y memoria del proceso web sin techo · **Radio:** 2 sitios: `apps/web/src/lib/http.ts:174` (`clientAddress`), `apps/web/src/lib/rate-limit.ts:19` · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: una IPv6 cuenta por su /64, y los contadores vencidos se barren una vez por ventana. La revisión adversarial del bloque vio que la primera versión reventaba con una IPv6 mal formada en `X-Forwarded-For` (500 en el acceso). `claveDeDireccion` valida con `node:net`, quita puerto y zona, trata la IPv4 mapeada como IPv4, y manda lo inválido a un cubo propio: `apps/web/src/lib/direccion.test.ts` (14 casos).
+
+**Qué lo vigila:** las dos pruebas de arriba y las entradas `H-20` y `H-20-barrido` de `scripts/mutaciones.mjs`.
+
+## H-21 · La API leía entero un cuerpo de cualquier tamaño antes de validarlo
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 8)
+
+`parseBody` hacía `req.json()` sin tope, y un Route Handler de Next no limita el cuerpo. Diez altas simultáneas de 90 MB, en rutas públicas, retenían cientos de MB en el único proceso web.
+
+**Cómo se verificó:** `apps/web/tests/auth.test.ts` · «un cuerpo de más de 64 KB se rechaza sin llegar a validarlo», en rojo antes (422 de Zod después de leerlo entero) y en verde después (422 `tamano`).
+
+**Reproducción:** `MAX_CUERPO = Infinity` en `apps/web/src/lib/http.ts` y ejecutar `pnpm vitest run apps/web/tests/auth`.
+
+**Daño:** el proceso web se podía ocupar desde una ruta pública · **Radio:** 1 sitio: `apps/web/src/lib/http.ts:110` (`leerCuerpo`) · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: el cuerpo se lee por trozos y se corta en 64 KB, sin fiarse de `Content-Length`. Responde 422 y no 413 para no abrir una respuesta nueva en el contrato.
+
+**Qué lo vigila:** la prueba de arriba y la entrada `H-21` de `scripts/mutaciones.mjs`.
+
+## H-22 · El log de un fallo de consulta llevaba sus parámetros: tokens, notas, búsquedas
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 7)
+
+El manejador de errores escribía el error entero. drizzle-orm 0.45 envuelve todo fallo de consulta, también los de conexión, en `DrizzleQueryError`, con `params: <valores>` en el mensaje. Con la base reiniciándose, `GET /me` escribía en `docker compose logs web` el token de sesión vigente. `PATCH /personal` escribía las notas, y la búsqueda, los términos que la spec dice que no se guardan.
+
+**Cómo se verificó:** `apps/web/tests/errores.test.ts` · «el log de un fallo de consulta no lleva sus parámetros», en rojo antes y en verde después: el log lleva la sentencia y la causa, y no el valor.
+
+**Reproducción:** volver a `console.error(…, error)` en `handle` y ejecutar `pnpm vitest run apps/web/tests/errores`.
+
+**Daño:** datos de las cuentas y tokens en los logs del servidor · **Radio:** 1 sitio: `apps/web/src/lib/http.ts:48` (`paraElLog`) · **Reversibilidad:** sí · **Precedencia:** con H-18, el token ya no saldría; las notas y las búsquedas sí
+
+**Estado:** Resuelto en la API en `feat/s14-observabilidad-y-seguridad` el 2026-12-01. **Queda abierto**: un error en un Server Component lo registra Next por su cuenta, con el mensaje entero, y eso no pasa por `handle`.
+
+**Qué lo vigila:** la prueba de arriba y la entrada `H-22` de `scripts/mutaciones.mjs`.
+
+## H-23 · Un README de cualquier tamaño se guardaba entero y se renderizaba en cada visita
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 8)
+
+`RestGitHubProvider` leía el README con `res.text()`. GitHub sirve READMEs de hasta 100 MB, y la web los renderiza en el servidor en cada visita al detalle. Con un repositorio propio y su README de 90 MB bastaba para ocupar el proceso web.
+
+**Cómo se verificó:** `packages/github/tests/rest.test.ts` · «un README de más de 1 MB se recorta y lo dice», en rojo antes y en verde después, con un README falso de más de 5 MB.
+
+**Reproducción:** `MAX_README_BYTES = Infinity` en `packages/github/src/rest.ts` y ejecutar `pnpm vitest run packages/github/tests/rest`.
+
+**Daño:** el proceso web, ocupado desde un repositorio público cualquiera · **Radio:** 1 sitio: `packages/github/src/rest.ts:112` (`getText`) · **Reversibilidad:** sí; los README ya guardados enteros siguen así hasta su siguiente actualización · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: se lee por trozos hasta 1 MB, se corta la conexión y se añade un aviso al final.
+
+**Qué lo vigila:** la prueba de arriba y la entrada `H-23` de `scripts/mutaciones.mjs`.
+
+## H-24 · Las páginas no tenían CSP ni HSTS
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 1)
+
+`next.config.ts` aplazaba la CSP «al primer despliegue real», y ya está aquí. Sin `script-src`, una inyección que pasara el saneado del README no tenía segunda barrera. Sin HSTS, la primera visita por http se podía quedar en http.
+
+**Cómo se verificó:**
+
+- `apps/web/src/lib/csp.test.ts` (3 casos).
+- `apps/web/e2e/flujo.e2e.ts` · «las páginas y la API llevan sus cabeceras de seguridad»: la CSP con nonce, distinto en cada petición, y HSTS. El flujo entero corre con la CSP sin ninguna violación.
+- A mano, en la imagen de producción: CSP con nonce y sin `unsafe-eval`. Alta, guardar un repositorio real y su detalle con imágenes externas del README, sin ningún mensaje en la consola.
+
+**Reproducción:** quitar `frame-ancestors 'none'` de `apps/web/src/lib/csp.ts` y ejecutar `pnpm vitest run apps/web/src/lib/csp`.
+
+**Daño:** ninguna segunda barrera ante una inyección; clickjacking solo cubierto por `X-Frame-Options` · **Radio:** 4 sitios: `apps/web/src/lib/csp.ts`, `apps/web/src/proxy.ts`, `apps/web/next.config.ts`, `apps/web/src/app/layout.tsx` · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01:
+
+- `src/proxy.ts` pone un nonce por petición con `'strict-dynamic'`, y `unsafe-eval` solo en desarrollo.
+- `/api` lleva `default-src 'none'`.
+- HSTS de un año, sin `includeSubDomains`.
+- Todas las páginas son dinámicas, para que el nonce llegue.
+- `img-src` admite cualquier https, porque los README enlazan imágenes de cualquier sitio. Ese sitio ve la IP de quien abre el detalle: se acepta.
+
+**Qué lo vigila:** las pruebas de arriba, el paso «La imagen de producción manda CSP con nonce, sin unsafe-eval, y HSTS» del job `imagenes`, y la entrada `H-24` de `scripts/mutaciones.mjs`.
+
+## H-25 · El PostgreSQL de desarrollo escuchaba en todas las interfaces con `rgm`/`rgm`
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 9)
+
+`docker/docker-compose.yml` publicaba `'5434:5432'`, que es 0.0.0.0. En una red compartida, cualquiera entraba en la base de desarrollo con `rgm`/`rgm`. En Linux, Docker además se salta ufw.
+
+**Cómo se verificó:** la comprobación nueva del verificador falla con el valor anterior (`puerto-abierto` en `scripts/mutaciones.mjs`).
+
+**Reproducción:** volver a `'5434:5432'` y ejecutar `node scripts/verificar-docs.mjs`.
+
+**Daño:** la base de desarrollo, abierta en la red local · **Radio:** 1 sitio: `docker/docker-compose.yml:16` · **Reversibilidad:** sí; para que surta efecto hay que recrear el contenedor · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: `127.0.0.1:5434:5432`, y el verificador exige `127.0.0.1` en todo puerto publicado bajo `docker/`.
+
+**Qué lo vigila:** «Los puertos que publica Docker solo escuchan en 127.0.0.1» en `scripts/verificar-docs.mjs`, y su entrada `puerto-abierto`.
+
+## H-26 · Los checkouts de CI dejaban el token del job en `.git/config`
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 9), como sospecha sin caso reproducido
+
+`actions/checkout` guarda el token del job en `.git/config` por defecto. En el job del revisor corre un modelo sobre un diff que no es de confianza, y su informe se publica en el PR. Una inyección que le hiciera leer ese fichero lo publicaría. Ningún job hace push, así que nadie necesita la credencial.
+
+**Cómo se verificó:** no se reprodujo la inyección. La comprobación nueva del verificador falla si un checkout no lleva `persist-credentials: false` (`checkout-sin-credencial` en `scripts/mutaciones.mjs`).
+
+**Reproducción:** quitar `persist-credentials: false` del checkout de `.github/workflows/revision-adversarial.yml` y ejecutar `node scripts/verificar-docs.mjs`.
+
+**Daño:** sin confirmar · **Radio:** 7 sitios: los checkouts de `.github/workflows/verificacion.yml` y el de `.github/workflows/revision-adversarial.yml` · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: todo checkout lleva `persist-credentials: false`.
+
+**Qué lo vigila:** «Ningún checkout deja la credencial de git en el runner» en `scripts/verificar-docs.mjs`, y su entrada `checkout-sin-credencial`.
+
+## H-27 · Cualquiera puede bloquear el acceso de otra cuenta con 11 intentos por minuto
+
+**Rama:** `feat/s14-observabilidad-y-seguridad` · **Fecha:** 2026-12-01 · **Origen:** auditoría de seguridad (control 4)
+
+El acceso limita también por email (`login:cuenta:<email>`), antes de comprobar la contraseña: es el arreglo de H-07, que paraba la fuerza bruta rotando la dirección. El precio es que 11 intentos por minuto con el email de otra persona le dan 429 aunque use su contraseña correcta.
+
+**Cómo se verificó:** leyendo `apps/web/src/app/api/v1/auth/login/route.ts:17`; la prueba de H-07 en `apps/web/tests/auth.test.ts` es el mismo comportamiento visto desde el otro lado.
+
+**Reproducción:** `configureRateLimit({ max: 2 })` y tres accesos fallidos con el email de una cuenta existente desde direcciones distintas: el tercero da 429, también con la contraseña buena.
+
+**Daño:** una cuenta concreta no puede entrar mientras alguien insista, un minuto por cada ráfaga · **Radio:** 1 sitio: `apps/web/src/app/api/v1/auth/login/route.ts:17` · **Reversibilidad:** sí · **Precedencia:** cambiarlo reabre H-07
+
+**Estado:** Deuda aceptada. Una cuenta bloqueada un minuto pesa menos que la fuerza bruta contra cualquier cuenta rotando la dirección. Se revisa si aparecen bloqueos reales.
+
+**Qué lo vigila:** `apps/web/tests/auth.test.ts` · «rotar la cabecera de dirección no da más intentos contra la misma cuenta (H-07)».
+
+## H-28 · La lista blanca de las trazas dejaba pasar cualquier atributo `rgm.*` con su valor
+
+**Rama:** `feat/s14-observabilidad-y-seguridad`, antes del primer push · **Fecha:** 2026-12-01 · **Origen:** revisión adversarial local del bloque S14 (grave, categoría Comentario que miente)
+
+El docblock de `packages/shared/src/trazas.ts` prometía lista blanca, y el filtro dejaba pasar además todo `/^rgm./`. Un `span.setAttribute('rgm.search.query', q)` futuro habría sacado la consulta al collector. Hoy los `rgm.*` del worker son solo identificadores: no había fuga, había una garantía que no existía.
+
+**Cómo se verificó:** `packages/shared/tests/trazas.test.ts` · «solo salen los atributos de la lista…», con `rgm.search.query` en la entrada, en rojo antes y en verde después. Ahí mismo: `next.span_name` con query sale sin ella.
+
+**Reproducción:** volver al patrón `/^rgm./` en `sanearAtributos` y ejecutar `pnpm vitest run packages/shared/tests/trazas`.
+
+**Daño:** ninguno hoy; el siguiente atributo `rgm.*` con datos habría salido · **Radio:** 1 sitio: `packages/shared/src/trazas.ts` (`PERMITIDOS`) · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: los atributos propios van uno a uno en `PERMITIDOS`, y `next.span_name` pierde la query como las rutas. En la misma revisión: el span de un trabajo del worker se cierra en un `finally`, para no perder la traza justo cuando `failJob` falla.
+
+**Qué lo vigila:** la prueba de arriba y la entrada `trazas-lista-blanca` de `scripts/mutaciones.mjs`.
 
 ## Procedimiento al cambiar de rama base
 

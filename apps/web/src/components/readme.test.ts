@@ -24,6 +24,12 @@ describe('Readme', () => {
     expect(html).toContain('<code')
   })
 
+  it('un enlace o una imagen con javascript: no lleva ese destino (auditoría S14)', () => {
+    const html = render('[pulsa](javascript:alert(1)) ![x](javascript:alert(2))\n')
+    expect(html).not.toMatch(/javascript:/i)
+    expect(html).toContain('pulsa')
+  })
+
   it('las tablas de GitHub Flavored Markdown se renderizan', () => {
     expect(render('| a | b |\n| - | - |\n| 1 | 2 |\n')).toContain('<table>')
   })

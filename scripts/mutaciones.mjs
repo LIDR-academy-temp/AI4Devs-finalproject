@@ -190,6 +190,109 @@ const CATALOGO = [
     ],
     muerden: [[UPSTREAM, 'el upstream del revisor no existe']],
   },
+  // Auditoría de seguridad de la Entrega final (S14). Cada defecto se vio en
+  // rojo con su prueba antes de arreglarlo; aquí se reintroduce tal cual.
+  {
+    id: 'H-17',
+    que: 'el acceso vuelve a aceptar un formulario text/plain de otro sitio (CSRF)',
+    fichero: 'apps/web/src/lib/http.ts',
+    cambios: [["  if (tipo !== 'application/json') {", '  if (false) {']],
+    muerden: [[pruebas('apps/web/tests/auth'), 'un formulario text/plain de otro sitio']],
+  },
+  {
+    id: 'H-18',
+    que: 'la base vuelve a guardar el token de sesión en claro',
+    fichero: 'apps/web/src/lib/session.ts',
+    cambios: [["  return createHash('sha256').update(token).digest('hex')", '  return token']],
+    muerden: [[pruebas('apps/web/tests/auth'), 'la base guarda el token de sesión cifrado']],
+  },
+  {
+    id: 'H-19',
+    que: 'producción detrás de un proxy arranca con AUTH_URL en http y la cookie sin Secure',
+    fichero: 'packages/shared/src/env.ts',
+    cambios: [
+      ["env.TRUST_PROXY && !env.AUTH_URL.startsWith('https://')", 'env.TRUST_PROXY && false'],
+    ],
+    muerden: [[pruebas('packages/shared/tests/env'), 'AUTH_URL en http no arranca']],
+  },
+  {
+    id: 'H-20',
+    que: 'cada IPv6 de un mismo /64 vuelve a tener su propio límite',
+    fichero: 'apps/web/src/lib/http.ts',
+    cambios: [
+      [
+        "  return cabecera ? claveDeDireccion(cabecera) : 'sin-proxy'",
+        "  return cabecera ?? 'sin-proxy'",
+      ],
+    ],
+    muerden: [[pruebas('apps/web/tests/auth'), 'las direcciones IPv6 de un mismo /64']],
+  },
+  {
+    // Revisión adversarial del bloque S14: el docblock prometía lista blanca y
+    // cualquier atributo `rgm.*` pasaba con su valor.
+    id: 'trazas-lista-blanca',
+    que: 'un atributo cualquiera de un span sale de la web con su valor',
+    fichero: 'packages/shared/src/trazas.ts',
+    cambios: [['    if (!PERMITIDOS.has(clave)) continue\n', '']],
+    muerden: [[pruebas('packages/shared/tests/trazas'), 'solo salen los atributos de la lista']],
+  },
+  {
+    id: 'H-20-barrido',
+    que: 'los contadores vencidos del rate limit vuelven a quedarse para siempre',
+    fichero: 'apps/web/src/lib/rate-limit.ts',
+    cambios: [['    for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k)\n', '']],
+    muerden: [[pruebas('apps/web/src/lib/rate-limit'), 'los contadores vencidos se borran']],
+  },
+  {
+    id: 'H-21',
+    que: 'un cuerpo de cualquier tamaño se vuelve a leer entero',
+    fichero: 'apps/web/src/lib/http.ts',
+    cambios: [['const MAX_CUERPO = 64 * 1024', 'const MAX_CUERPO = Infinity']],
+    muerden: [[pruebas('apps/web/tests/auth'), 'un cuerpo de más de 64 KB']],
+  },
+  {
+    id: 'H-22',
+    que: 'el log de un fallo de consulta vuelve a llevar sus parámetros',
+    fichero: 'apps/web/src/lib/http.ts',
+    cambios: [
+      [
+        '  const mensaje = consulta ? `Failed query: ${consulta}` : error.message',
+        '  const mensaje = error.message',
+      ],
+    ],
+    muerden: [[pruebas('apps/web/tests/errores'), 'el log de un fallo de consulta no lleva']],
+  },
+  {
+    id: 'H-23',
+    que: 'un README de cualquier tamaño se vuelve a guardar entero',
+    fichero: 'packages/github/src/rest.ts',
+    cambios: [['const MAX_README_BYTES = 1024 * 1024', 'const MAX_README_BYTES = Infinity']],
+    muerden: [[pruebas('packages/github/tests/rest'), 'un README de más de 1 MB']],
+  },
+  {
+    id: 'H-24',
+    que: 'las páginas vuelven a poder enmarcarse en otro sitio',
+    fichero: 'apps/web/src/lib/csp.ts',
+    cambios: [['    "frame-ancestors \'none\'",\n', '']],
+    muerden: [[pruebas('apps/web/src/lib/csp'), 'en producción: scripts solo con el nonce']],
+  },
+  {
+    // Auditoría S14 (9b): el revisor corre un modelo sobre un diff ajeno con
+    // la credencial de git en `.git/config`.
+    id: 'checkout-sin-credencial',
+    que: 'el checkout del revisor vuelve a dejar el token en .git/config',
+    fichero: '.github/workflows/revision-adversarial.yml',
+    cambios: [['          persist-credentials: false\n', '']],
+    muerden: [[VERIFICADOR, 'Ningún checkout deja la credencial de git en el runner']],
+  },
+  {
+    // Auditoría S14 (9a): la base de desarrollo, abierta a la red.
+    id: 'puerto-abierto',
+    que: 'PostgreSQL de desarrollo vuelve a escuchar en todas las interfaces',
+    fichero: 'docker/docker-compose.yml',
+    cambios: [["      - '127.0.0.1:5434:5432'", "      - '5434:5432'"]],
+    muerden: [[VERIFICADOR, 'Los puertos que publica Docker solo escuchan en 127.0.0.1']],
+  },
   {
     // S13. Hasta este cambio, todas las acciones iban por etiqueta.
     id: 'acciones-por-sha',
