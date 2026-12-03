@@ -78,7 +78,7 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 
 ### 4.6 Compartir
 - Se comparte en **WhatsApp** y **Facebook**. **Solo se comparten las inmersiones propias** que sean públicas y no estén ocultas.
-- El enlace muestra una **vista previa pública** con el título, la primera imagen y el país. Para ver la ficha completa hay que registrarse o iniciar sesión.
+- El enlace muestra una **vista previa pública** con el título, la primera imagen (o una genérica si no tiene) y el país, sin indicar el autor. Para ver la ficha completa hay que registrarse o iniciar sesión.
 
 ### 4.7 Administración
 - Ocultar, volver a mostrar o eliminar inmersiones públicas. El autor ve su inmersión marcada como "oculta por moderación". Sigue oculta aunque la edite o cambie su visibilidad.
@@ -187,6 +187,12 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Quitar varias favoritas o vaciar la lista de una vez.
 - Ver las favoritas en un mapa.
 - Ordenar las favoritas por otro criterio, como la fecha de la inmersión o el país.
+- Copiar el enlace de una inmersión o compartirlo con otras aplicaciones.
+- Compartir una inmersión desde el listado de las propias, sin abrir la ficha.
+- Ofrecer compartir justo después de guardar una inmersión pública.
+- Hacer pública y compartir una inmersión en un solo paso.
+- Elegir el encuadre o una imagen distinta de la primera para la vista previa.
+- Llegar a la ficha compartida después de recuperar la contraseña.
 
 ---
 

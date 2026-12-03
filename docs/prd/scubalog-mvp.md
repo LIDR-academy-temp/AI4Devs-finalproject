@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Producto | ScubaLog |
-| Versión | 1.56 |
+| Versión | 1.61 |
 | Fecha | 2026-12-03 |
 | Autor | Oriol Grau Muñoz |
 | Estado | Supuestos validados |
@@ -180,6 +180,12 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 - Quitar varias favoritas o vaciar la lista de una vez.
 - Ver las favoritas en un mapa.
 - Ordenar las favoritas por otro criterio, como la fecha de la inmersión o el país.
+- Copiar el enlace de una inmersión o compartirlo con otras aplicaciones.
+- Compartir una inmersión desde el listado de las propias, sin abrir la ficha.
+- Ofrecer compartir justo después de guardar una inmersión pública.
+- Hacer pública y compartir una inmersión en un solo paso.
+- Elegir el encuadre o una imagen distinta de la primera para la vista previa.
+- Llegar a la ficha compartida después de recuperar la contraseña.
 
 ---
 
@@ -283,8 +289,8 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 ### E6 — Compartir
 - **RF-43** El buceador puede compartir **sus** inmersiones **públicas** en **WhatsApp** y **Facebook**. No puede compartir las de otros usuarios.
 - **RF-44** Una inmersión **privada** u **oculta por moderación** no ofrece la opción de compartir.
-- **RF-45** Cuando se publica un enlace compartido en WhatsApp o Facebook, el mensaje muestra una vista previa con el **título**, la **primera imagen** (si la inmersión tiene) y el **país**.
-- **RF-46** Quien abre el enlace sin sesión iniciada ve una **vista previa pública** de la inmersión, con el título, la primera imagen y el país, y una invitación a registrarse.
+- **RF-45** Cuando se publica un enlace compartido en WhatsApp o Facebook, el mensaje muestra una vista previa con el **título**, la **primera imagen** y el **país**, en el idioma que usa el autor al compartir. Si la inmersión no tiene imágenes, se muestra una **imagen genérica de ScubaLog**. El mensaje que se prepara en WhatsApp lleva el **título** y el **enlace**.
+- **RF-46** Quien abre el enlace sin sesión iniciada ve una **vista previa pública** de la inmersión, con el título, la primera imagen (o la genérica) y el país, y una invitación a registrarse. **No indica quién es el autor.**
   - Para ver la ficha completa tiene que registrarse o iniciar sesión.
   - Después de hacerlo, llega directamente a la ficha de esa inmersión.
 - **RF-47** Si al abrir el enlace la inmersión ya no está disponible, el sistema muestra un mensaje de "inmersión no disponible", tanto en la vista previa como en la ficha. Una inmersión no está disponible si:

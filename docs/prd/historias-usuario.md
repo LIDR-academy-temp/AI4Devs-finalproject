@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-12-02 |
-| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.56 |
-| Estado | Listado inicial, sin criterios de aceptación |
+| Fecha | 2026-12-03 |
+| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.61 |
+| Estado | Criterios de aceptación revisados de E1 a E6; pendientes de E7 a E9. Están en [`../backlog/`](../backlog/) |
 
 - **HU-xx:** historia dentro del MVP, con los requisitos del PRD que la respaldan.
 - **FA-xx:** historia **fuera de alcance MVP**. No se implementa.
@@ -238,3 +238,9 @@ Todas están excluidas de forma explícita en el §4.2 del PRD.
 | FA-91 | Como **buceador**, quiero quitar varias favoritas a la vez para limpiar mi lista más rápido. | E5 | **Fuera de alcance MVP** |
 | FA-92 | Como **buceador**, quiero ver mis favoritas en un mapa para planificar un viaje. | E5 | **Fuera de alcance MVP** |
 | FA-93 | Como **buceador**, quiero ordenar mis favoritas por fecha o país para encontrarlas mejor. | E5 | **Fuera de alcance MVP** |
+| FA-94 | Como **buceador**, quiero copiar el enlace o compartirlo con otras aplicaciones para enviarlo por donde prefiera. | E6 | **Fuera de alcance MVP** |
+| FA-95 | Como **buceador**, quiero compartir una inmersión desde mi listado para no tener que abrir su ficha. | E6 | **Fuera de alcance MVP** |
+| FA-96 | Como **buceador**, quiero que se me ofrezca compartir al guardar para enviarla en ese momento. | E6 | **Fuera de alcance MVP** |
+| FA-97 | Como **buceador**, quiero hacer pública una inmersión y compartirla en un solo paso para no tener que editarla antes. | E6 | **Fuera de alcance MVP** |
+| FA-98 | Como **buceador**, quiero elegir la foto y el encuadre de la vista previa para que el mensaje sea más atractivo. | E6 | **Fuera de alcance MVP** |
+| FA-99 | Como **visitante**, quiero llegar a la ficha compartida después de recuperar mi contraseña para no tener que abrir otra vez el enlace. | E6 | **Fuera de alcance MVP** |
