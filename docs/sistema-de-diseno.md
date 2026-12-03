@@ -55,7 +55,7 @@ Son las de Linux en CI (`apps/web/e2e/visual.e2e.ts-snapshots/*-linux.png`). La 
 
 Para fijarlas o renovarlas tras un cambio visual buscado:
 
-1. Borrar las capturas que cambian, o todas, y hacer push. El job «Lo que se ve en pantalla» falla y sube el artefacto `trazas-e2e` con las capturas nuevas en `apps/web/e2e/visual.e2e.ts-snapshots/`.
+1. Borrar las capturas que cambian, o todas, y hacer push. El job «Lo que se ve en pantalla» falla y sube el artefacto `trazas-e2e` con las capturas nuevas, ya con su nombre final, en su carpeta `e2e/visual.e2e.ts-snapshots/`.
 2. Descargarlo: `gh run download <run-id> -n trazas-e2e`.
 3. **Revisar cada captura a mano** antes de fijarla, como si fuera la pantalla en producción. Una línea base con un defecto lo protege.
 4. Copiarlas a `apps/web/e2e/visual.e2e.ts-snapshots/` y commitearlas.
