@@ -4,7 +4,7 @@ Aplicación web para que los buceadores registren sus inmersiones, las compartan
 
 ## Estado actual
 
-- La **base técnica** está implementada (cambio `add-technical-foundation`, sin archivar): `frontend/` con una página provisional y `backend/` con la comprobación de estado.
+- La **base técnica** está implementada y archivada (cambio `add-technical-foundation`): `frontend/` con una página provisional y `backend/` con la comprobación de estado. Sus especificaciones están en `openspec/specs/`.
 - **Todavía no hay funcionalidad de negocio** ni modelo de datos.
 - El stack está elegido (ver "Stack"). El despliegue está sin decidir.
 
