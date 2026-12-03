@@ -81,9 +81,9 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - El enlace muestra una **vista previa pública** con el título, la primera imagen (o una genérica si no tiene) y el país, sin indicar el autor. Para ver la ficha completa hay que registrarse o iniciar sesión.
 
 ### 4.7 Administración
-- Ocultar, volver a mostrar o eliminar inmersiones públicas. El autor ve su inmersión marcada como "oculta por moderación". Sigue oculta aunque la edite o cambie su visibilidad.
-- Consultar un listado de las inmersiones ocultas.
-- Consultar usuarios y bloquearlos o desbloquearlos. Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran. Al bloquearlo se cierra su sesión. Sus "me gusta" siguen contando.
+- Ocultar, volver a mostrar o eliminar inmersiones públicas. Eliminar y bloquear piden confirmación. El autor ve su inmersión marcada como "oculta por moderación". Sigue oculta aunque la edite o cambie su visibilidad.
+- Consultar un listado de las inmersiones ocultas y abrir su ficha para revisarlas.
+- Consultar usuarios (nombre de usuario, nombre visible, email y estado), ver sus inmersiones públicas y bloquearlos o desbloquearlos. Un administrador no puede bloquearse ni bloquear a otro. Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran. Al bloquearlo se cierra su sesión. Sus "me gusta" siguen contando.
 
 ### 4.8 Requisitos generales
 - **Mobile first y responsive.** Funciona en Chrome, Safari, Firefox y Edge.
@@ -193,6 +193,17 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Hacer pública y compartir una inmersión en un solo paso.
 - Elegir el encuadre o una imagen distinta de la primera para la vista previa.
 - Llegar a la ficha compartida después de recuperar la contraseña.
+- Que un administrador se bloquee a sí mismo o bloquee a otro administrador.
+- Llevar un registro de las acciones de administración, con quién hizo cada una y cuándo.
+- Pedir a los administradores medidas de seguridad adicionales, como un segundo factor al entrar.
+- Anotar el motivo al ocultar una inmersión.
+- Ocultar varias inmersiones a la vez.
+- Eliminar varias inmersiones a la vez.
+- Que el administrador elimine la cuenta de un usuario.
+- Exportar el listado de usuarios.
+- Bloquear a un usuario de forma temporal, con fecha de fin.
+- Anotar el motivo al bloquear a un usuario.
+- Buscar o filtrar en el listado de inmersiones ocultas.
 
 ---
 

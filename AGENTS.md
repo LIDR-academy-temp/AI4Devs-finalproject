@@ -83,7 +83,7 @@ El frontend y el backend van **separados, cada uno en su carpeta**.
 
 - Una inmersión **privada** solo la ve su autor. **Tampoco el administrador.**
 - Sin sesión solo se ve la **vista previa pública** de una inmersión compartida: título, primera imagen y país.
-- Las inmersiones ocultas por moderación y las de usuarios bloqueados no se muestran a los demás.
+- Las inmersiones ocultas por moderación y las de usuarios bloqueados no se muestran a los demás, salvo al administrador desde las pantallas de administración, y nunca las privadas.
 - La interfaz es **mobile first**, está en **español e inglés** (sin textos sin traducir) y cumple **WCAG 2.1 AA**.
 
 El detalle y el resto de requisitos están en el PRD.

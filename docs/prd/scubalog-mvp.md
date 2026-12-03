@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Producto | ScubaLog |
-| Versión | 1.61 |
+| Versión | 1.68 |
 | Fecha | 2026-12-03 |
 | Autor | Oriol Grau Muñoz |
 | Estado | Supuestos validados |
@@ -186,6 +186,17 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 - Hacer pública y compartir una inmersión en un solo paso.
 - Elegir el encuadre o una imagen distinta de la primera para la vista previa.
 - Llegar a la ficha compartida después de recuperar la contraseña.
+- Que un administrador se bloquee a sí mismo o bloquee a otro administrador.
+- Llevar un registro de las acciones de administración, con quién hizo cada una y cuándo.
+- Pedir a los administradores medidas de seguridad adicionales, como un segundo factor al entrar.
+- Anotar el motivo al ocultar una inmersión.
+- Ocultar varias inmersiones a la vez.
+- Eliminar varias inmersiones a la vez.
+- Que el administrador elimine la cuenta de un usuario.
+- Exportar el listado de usuarios.
+- Bloquear a un usuario de forma temporal, con fecha de fin.
+- Anotar el motivo al bloquear a un usuario.
+- Buscar o filtrar en el listado de inmersiones ocultas.
 
 ---
 
@@ -301,14 +312,14 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 
 ### E7 — Administración
 - **RF-48** Solo los usuarios con rol **administrador** pueden acceder a las funciones de administración. El administrador puede **además usar la aplicación como cualquier buceador**: registrar inmersiones, dar "me gusta" y guardar favoritas.
-- **RF-49** El administrador puede **ocultar** cualquier inmersión **pública**. A partir de ese momento ningún otro usuario la ve en el feed, en la búsqueda, en el mapa, en favoritas ni desde un enlace compartido. La inmersión **sigue oculta** aunque su autor la edite, la pase a privada o la vuelva a hacer pública; solo el administrador puede volver a mostrarla.
-- **RF-50** El administrador puede **volver a mostrar** una inmersión que había ocultado.
-- **RF-51** El administrador puede **eliminar** cualquier inmersión **pública**. La eliminación es definitiva.
+- **RF-49** El administrador puede **ocultar** cualquier inmersión **pública**. A partir de ese momento ningún otro usuario la ve en el feed, en la búsqueda, en el mapa, en favoritas ni desde un enlace compartido. La inmersión **sigue oculta** aunque su autor la edite, la pase a privada o la vuelva a hacer pública; solo el administrador puede volver a mostrarla. El administrador puede abrir su ficha desde las pantallas de administración.
+- **RF-50** El administrador puede **volver a mostrar** una inmersión que había ocultado. Ni ocultar ni volver a mostrar piden confirmación.
+- **RF-51** El administrador puede **eliminar** cualquier inmersión **pública**. La eliminación es definitiva y **pide confirmación**.
 - **RF-52** El administrador **no puede ver ni moderar** las inmersiones **privadas de otros usuarios**.
-- **RF-53** El administrador puede **consultar el listado de usuarios** y **bloquear o desbloquear** a cualquiera de ellos.
-- **RF-54** Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran a los demás. Cuando se le desbloquea, vuelven a mostrarse. Los "me gusta" que haya dado **siguen contando**.
+- **RF-53** El administrador puede **consultar el listado de usuarios**, con el nombre de usuario, el nombre visible, el email y si está bloqueado, y buscar en él por el nombre de usuario, el nombre visible o el email. Desde el listado puede ver las inmersiones **públicas** de cada usuario, también si está bloqueado, y moderarlas. Puede **bloquear**, previa confirmación, y **desbloquear**, sin ella. **No puede bloquearse a sí mismo ni bloquear a otro administrador.**
+- **RF-54** Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran a los demás, salvo al administrador desde el listado de usuarios (RF-53). Cuando se le desbloquea, vuelven a mostrarse. Los "me gusta" que haya dado **siguen contando**.
 - **RF-62** El rol de administrador lo asigna el equipo **fuera de la aplicación**. Desde la aplicación no se puede dar ni quitar.
-- **RF-63** El administrador puede consultar un **listado de las inmersiones ocultas** y, desde él, volver a mostrarlas o eliminarlas. Mientras su autor tenga una de ellas como privada, no aparece en el listado.
+- **RF-63** El administrador puede consultar un **listado de las inmersiones ocultas** y, desde él, abrir su ficha completa para revisarlas, volver a mostrarlas o eliminarlas. Mientras su autor tenga una de ellas como privada, no aparece en el listado.
 
 ### E8 — Idiomas
 - **RF-55** Toda la interfaz está disponible en **español** e **inglés**.

@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-03 |
-| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.61 |
-| Estado | Criterios de aceptación revisados de E1 a E6; pendientes de E7 a E9. Están en [`../backlog/`](../backlog/) |
+| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.68 |
+| Estado | Criterios de aceptación revisados de E1 a E7; pendientes de E8 y E9. Están en [`../backlog/`](../backlog/) |
 
 - **HU-xx:** historia dentro del MVP, con los requisitos del PRD que la respaldan.
 - **FA-xx:** historia **fuera de alcance MVP**. No se implementa.
@@ -244,3 +244,14 @@ Todas están excluidas de forma explícita en el §4.2 del PRD.
 | FA-97 | Como **buceador**, quiero hacer pública una inmersión y compartirla en un solo paso para no tener que editarla antes. | E6 | **Fuera de alcance MVP** |
 | FA-98 | Como **buceador**, quiero elegir la foto y el encuadre de la vista previa para que el mensaje sea más atractivo. | E6 | **Fuera de alcance MVP** |
 | FA-99 | Como **visitante**, quiero llegar a la ficha compartida después de recuperar mi contraseña para no tener que abrir otra vez el enlace. | E6 | **Fuera de alcance MVP** |
+| FA-100 | Como **administrador**, quiero bloquear a otro administrador para frenarle sin esperar al equipo. | E7 | **Fuera de alcance MVP** |
+| FA-101 | Como **administrador**, quiero consultar quién moderó o bloqueó y cuándo para revisar las decisiones. | E7 | **Fuera de alcance MVP** |
+| FA-102 | Como **administrador**, quiero entrar con un segundo factor para proteger la administración si me roban la contraseña. | E7 | **Fuera de alcance MVP** |
+| FA-103 | Como **administrador**, quiero anotar por qué oculto una inmersión para recordarlo al revisarla. | E7 | **Fuera de alcance MVP** |
+| FA-104 | Como **administrador**, quiero ocultar varias inmersiones a la vez para moderar más rápido. | E7 | **Fuera de alcance MVP** |
+| FA-105 | Como **administrador**, quiero eliminar varias inmersiones a la vez, como todas las de un usuario, para moderar más rápido. | E7 | **Fuera de alcance MVP** |
+| FA-106 | Como **administrador**, quiero eliminar la cuenta de un usuario para borrar sus datos sin esperar a que se dé de baja. | E7 | **Fuera de alcance MVP** |
+| FA-107 | Como **administrador**, quiero exportar el listado de usuarios para analizarlo fuera de la aplicación. | E7 | **Fuera de alcance MVP** |
+| FA-108 | Como **administrador**, quiero bloquear a un usuario hasta una fecha para no tener que acordarme de desbloquearlo. | E7 | **Fuera de alcance MVP** |
+| FA-109 | Como **administrador**, quiero anotar por qué bloqueo a un usuario para recordarlo al revisarlo. | E7 | **Fuera de alcance MVP** |
+| FA-110 | Como **administrador**, quiero buscar y filtrar las inmersiones ocultas para encontrar una concreta. | E7 | **Fuera de alcance MVP** |

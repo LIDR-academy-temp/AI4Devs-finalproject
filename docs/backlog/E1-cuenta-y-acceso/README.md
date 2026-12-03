@@ -32,7 +32,7 @@
 
 | ID | Tarea | Relacionada con |
 |---|---|---|
-| T-1 | Redactar la información sobre el tratamiento de datos en español e inglés, antes de publicar. | HU-04 |
+| T-1 | Redactar la información sobre el tratamiento de datos en español e inglés, antes de publicar. Debe indicar que el administrador ve el email de los usuarios (RF-53). | HU-04 |
 | T-2 | Definir la dirección de contacto que ve un usuario bloqueado, también para pedir el borrado de sus datos. | HU-11 |
 
 ## Decisiones sobre los criterios
