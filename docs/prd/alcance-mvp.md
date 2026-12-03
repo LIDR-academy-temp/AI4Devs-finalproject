@@ -87,7 +87,7 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 
 ### 4.8 Requisitos generales
 - **Mobile first y responsive.** Funciona en Chrome, Safari, Firefox y Edge.
-- **Idiomas:** español e inglés. El idioma inicial se elige según el navegador.
+- **Idiomas:** español e inglés. El idioma inicial se elige según el navegador y se puede cambiar, también sin sesión. El de la cuenta se mantiene en todos los dispositivos.
 - **Accesibilidad:** WCAG 2.1 AA.
 - **Privacidad:** una inmersión privada solo la ve su autor; ni siquiera el administrador.
 - **Mapas:** Google Maps.
@@ -204,6 +204,7 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Bloquear a un usuario de forma temporal, con fecha de fin.
 - Anotar el motivo al bloquear a un usuario.
 - Buscar o filtrar en el listado de inmersiones ocultas.
+- Traducir a petición del lector un título o unas notas.
 
 ---
 

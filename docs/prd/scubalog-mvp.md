@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Producto | ScubaLog |
-| Versión | 1.68 |
+| Versión | 1.70 |
 | Fecha | 2026-12-03 |
 | Autor | Oriol Grau Muñoz |
 | Estado | Supuestos validados |
@@ -197,6 +197,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 - Bloquear a un usuario de forma temporal, con fecha de fin.
 - Anotar el motivo al bloquear a un usuario.
 - Buscar o filtrar en el listado de inmersiones ocultas.
+- Traducir a petición del lector un título o unas notas.
 
 ---
 
@@ -322,9 +323,9 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 - **RF-63** El administrador puede consultar un **listado de las inmersiones ocultas** y, desde él, abrir su ficha completa para revisarlas, volver a mostrarlas o eliminarlas. Mientras su autor tenga una de ellas como privada, no aparece en el listado.
 
 ### E8 — Idiomas
-- **RF-55** Toda la interfaz está disponible en **español** e **inglés**.
-- **RF-56** El usuario puede cambiar el idioma desde la aplicación, y el cambio se mantiene en sus siguientes sesiones.
-- **RF-57** En la primera visita, el idioma se elige según el idioma del navegador. Si el navegador no está en español ni en inglés, se usa el inglés.
+- **RF-55** Toda la interfaz está disponible en **español** e **inglés**. Los mapas y la búsqueda de lugares se muestran en el idioma elegido cuando el servicio de mapas lo ofrece.
+- **RF-56** El usuario puede cambiar el idioma desde la aplicación, y el cambio se mantiene en sus siguientes sesiones, **también en otros dispositivos**. El visitante puede cambiarlo en cualquier pantalla y se recuerda en ese navegador. Al registrarse, la cuenta toma el idioma que se está usando; al iniciar sesión, **manda el de la cuenta**.
+- **RF-57** En la primera visita, el idioma se elige según el idioma del navegador. Si el navegador tiene varios idiomas, se usa el primero de su lista que sea español o inglés; si no hay ninguno, el inglés.
 - **RF-58** El contenido que escriben los usuarios (títulos, notas) **no se traduce**.
 
 ### E9 — Medición

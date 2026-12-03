@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-03 |
-| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.68 |
-| Estado | Criterios de aceptación revisados de E1 a E7; pendientes de E8 y E9. Están en [`../backlog/`](../backlog/) |
+| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.70 |
+| Estado | Criterios de aceptación revisados de E1 a E8; pendientes de E9. Están en [`../backlog/`](../backlog/) |
 
 - **HU-xx:** historia dentro del MVP, con los requisitos del PRD que la respaldan.
 - **FA-xx:** historia **fuera de alcance MVP**. No se implementa.
@@ -255,3 +255,4 @@ Todas están excluidas de forma explícita en el §4.2 del PRD.
 | FA-108 | Como **administrador**, quiero bloquear a un usuario hasta una fecha para no tener que acordarme de desbloquearlo. | E7 | **Fuera de alcance MVP** |
 | FA-109 | Como **administrador**, quiero anotar por qué bloqueo a un usuario para recordarlo al revisarlo. | E7 | **Fuera de alcance MVP** |
 | FA-110 | Como **administrador**, quiero buscar y filtrar las inmersiones ocultas para encontrar una concreta. | E7 | **Fuera de alcance MVP** |
+| FA-111 | Como **buceador**, quiero un botón para traducir el título o las notas de otro para entenderlos en mi idioma. | E8 | **Fuera de alcance MVP** |
