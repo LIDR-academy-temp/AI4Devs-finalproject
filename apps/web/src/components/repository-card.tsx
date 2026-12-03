@@ -99,9 +99,9 @@ export function RepositoryCard({ item }: { item: UserRepository }) {
         {r.analysis.summary ?? r.description ?? 'Sin descripción en GitHub'}
       </p>
       <p className="text-sm">
-        <span aria-label={`${r.stars} estrellas`}>⭐ {formatStars(r.stars)}</span>
-        {r.license ? <span> · {r.license}</span> : null}
-        {r.primaryLanguage ? <span> · {r.primaryLanguage}</span> : null}
+        <span aria-label={`${r.stars} estrellas`}>⭐&nbsp;{formatStars(r.stars)}</span>
+        {r.license ? <span>&nbsp;· {r.license}</span> : null}
+        {r.primaryLanguage ? <span>&nbsp;· {r.primaryLanguage}</span> : null}
       </p>
       {r.categories.length ? (
         <ul className="flex flex-wrap gap-1" aria-label="Categorías">
@@ -127,12 +127,12 @@ export function RepositoryCard({ item }: { item: UserRepository }) {
       ) : null}
       <p className="text-xs text-muted">
         Última actividad{' '}
-        <time dateTime={r.githubPushedAt ?? undefined} data-variable>
+        <time dateTime={r.githubPushedAt ?? undefined} className="whitespace-nowrap" data-variable>
           {relativeTime(r.githubPushedAt)}
         </time>
-        {analysisNote ? <span> · {analysisNote}</span> : null}
+        {analysisNote ? <span>&nbsp;· {analysisNote}</span> : null}
         {r.analysis.status === 'FAILED' ? <AnalysisRetry id={item.id} /> : null}
-        {r.archived ? <span> · Archivado en GitHub</span> : null}
+        {r.archived ? <span>&nbsp;· Archivado en GitHub</span> : null}
       </p>
       <p className="text-xs text-muted">
         {maturity ? (

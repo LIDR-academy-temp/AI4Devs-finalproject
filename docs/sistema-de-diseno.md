@@ -35,6 +35,9 @@ Tipografía: `--font-sans` (la del sistema) y `--font-mono` (código del README)
 - **Ningún color fuera de los tokens** en `apps/web/src`, TypeScript y CSS. No caben clases de la paleta de Tailwind (`text-white`, `bg-blue-600`), literales (`#hex`, `rgb()`) ni colores con nombre en `style`, `fill` o `stroke`. En el CSS, un literal solo cabe en la definición de un token (`--color-…`). La única excepción son las dos líneas de `themeColor` del layout, que Next necesita en literal y tienen que ser iguales a `bg`. Lo comprueba `scripts/verificar-docs.mjs`.
 - **Los títulos del README bajan dos niveles** (`#` es `h3`): la página tiene su `h1` y la tarjeta del README su `h2`.
 - **Las fechas que dependen de cuándo se mira** (relativas, o de cuándo se guardó o se leyó) van en `<time data-variable>`.
+- **El separador `·` va pegado a lo que tiene delante** (`&nbsp;· `): si la línea se parte, el punto la cierra y nunca abre la siguiente. Una fecha, o `⭐&nbsp;19.4k`, no se parte por dentro.
+- **Ningún párrafo acaba en una palabra sola**: `text-wrap: pretty` en el `body`.
+- **Un campo `type="search"` esconde el botón de borrar mientras está vacío**: Chromium le reserva el hueco aunque no se vea, y a 375 px ese hueco cortaba el placeholder.
 - **Un token nuevo** entra en `globals.css` con su valor en claro y en oscuro, en esta tabla, y con su contraste medido si lleva texto.
 - **Un bloque que hace scroll** se puede recorrer con el teclado (`tabIndex={0}`).
 
