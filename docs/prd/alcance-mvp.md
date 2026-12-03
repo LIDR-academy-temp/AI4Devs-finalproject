@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Producto | ScubaLog |
-| Fecha | 2026-11-29 |
+| Fecha | 2026-12-02 |
 | Estado | Consensuado (actualizado tras la revisión adversarial del PRD) |
 | Documento relacionado | [`scubalog-mvp.md`](./scubalog-mvp.md) |
 
@@ -20,7 +20,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde **guardar el his
 | Rol | Qué puede hacer |
 |---|---|
 | **Buceador** (usuario registrado) | Registra sus inmersiones y decide en cada una si es pública o privada. Explora las inmersiones públicas de otros, les da "me gusta", las guarda como favoritas y comparte sus inmersiones públicas. |
-| **Administrador** | Oculta, vuelve a mostrar o elimina inmersiones **públicas**; no puede ver las privadas. Consulta usuarios y los bloquea o desbloquea. |
+| **Administrador** | Oculta, vuelve a mostrar o elimina inmersiones **públicas**; no puede ver las privadas. Consulta usuarios y los bloquea o desbloquea. El rol lo asigna el equipo fuera de la aplicación. |
 | **Visitante** (no registrado) | Se registra o inicia sesión. Solo puede ver la **vista previa pública** (título, primera imagen y país) de una inmersión que le han compartido. |
 
 **Buceador objetivo del MVP:** quien quiere registrar sus inmersiones a partir de ahora. Sin importar logs, un historial largo tendría que introducirse a mano.
@@ -34,10 +34,11 @@ Los buceadores no tienen un lugar sencillo y centralizado donde **guardar el his
 ## 4. Alcance (incluido en el MVP)
 
 ### 4.1 Cuenta y acceso
-- Registro e inicio de sesión con **email y contraseña** o con **Google**. Un email corresponde a una sola cuenta, aunque se entre con los dos métodos.
-- **Nombre de usuario único** y nombre visible.
-- Recuperar la contraseña por email.
-- Darse de baja y borrar los datos (RGPD).
+- Registro e inicio de sesión con **email y contraseña** o con **Google**. Un email corresponde a una sola cuenta, aunque se entre con los dos métodos. La primera vez que se entra con Google en una cuenta creada con contraseña, esa contraseña se anula y se cierran las demás sesiones.
+- **Nombre de usuario único**, que no se puede cambiar, y nombre visible, que sí.
+- La sesión caduca tras 2 horas de inactividad.
+- Recuperar la contraseña por email, o crearla si el registro fue con Google. El correo se envía en inglés.
+- Darse de baja y borrar los datos (RGPD), también siendo administrador, aunque sea el único.
 - Todo el contenido requiere sesión, salvo la vista previa pública de una inmersión compartida.
 
 ### 4.2 Registro de inmersiones
@@ -47,23 +48,23 @@ El buceador puede crear, ver, editar y eliminar sus propias inmersiones.
 |---|---|---|
 | Título | Sí | Se usa para buscar en el feed. |
 | Ubicación | Sí | Se busca un lugar por nombre y se ajusta el punto en el mapa. |
-| País | Automático | El del punto. Si está en el mar, el de la costa más cercana. |
-| Fecha | Sí | |
+| País | Automático | El del punto. Si está en el mar, el de la costa más cercana. Los territorios alejados, como Bonaire, con su propio nombre. |
+| Fecha | Sí | No puede ser futura ni anterior a 1900. |
 | Hora | No | |
-| Duración | Sí | En minutos. |
-| Profundidad máxima | Sí | En metros. |
-| Tipo de gas | Sí | Aire; Nitrox con % de oxígeno; Trimix con % de oxígeno y % de helio. |
-| Visibilidad | Sí | **Pública por defecto**. Se puede cambiar a privada. |
+| Duración | Sí | En minutos. Máximo 1.440. |
+| Profundidad máxima | Sí | En metros. Máximo 350. |
+| Tipo de gas | Sí | Aire, Nitrox o Trimix. Los porcentajes (oxígeno en Nitrox; oxígeno y helio en Trimix) son opcionales. En Nitrox, el oxígeno va de 22 a 100. |
+| Visibilidad | Sí | **Pública por defecto**. Se puede cambiar a privada. Al volver a pública recupera "me gusta", favoritas y enlaces. |
 | Centro de buceo | No | |
 | Compañero de buceo | No | |
 | Notas | No | Texto libre. |
-| Imágenes | No | Máximo 5, de hasta 5 MB cada una. Se aceptan las fotos tal como salen del móvil, incluido HEIC. |
-| Vídeo | No | Enlace de YouTube o Vimeo, que se reproduce dentro de la ficha. |
+| Imágenes | No | Máximo 5, de hasta 5 MB cada una. Se aceptan las fotos tal como salen del móvil, incluido HEIC (formatos JPEG, PNG y HEIC). Van en el orden en que se añaden y la primera es la de la vista previa. Si una falla, se guarda la inmersión con las demás. Se ocultan a los demás sus datos incrustados (ubicación y aparato). |
+| Vídeo | No | Enlace de YouTube o Vimeo, que se reproduce dentro de la ficha. El reproductor no se carga hasta que se pulsa. |
 
 ### 4.3 Mis inmersiones
-- Listado de las inmersiones propias. Cada una indica si es pública, privada u oculta por moderación.
+- Listado de las inmersiones propias. Cada una indica si es pública, privada u oculta por moderación (y las dos cosas si está oculta y es privada).
 - Mapa con todas las inmersiones propias.
-- Ficha detallada con datos, país, imágenes, reproductor de vídeo y número de "me gusta".
+- Ficha detallada con datos, país, imágenes, reproductor de vídeo y número de "me gusta", sin indicar quién los ha dado.
 
 ### 4.4 Descubrir inmersiones de otros
 Solo se muestran inmersiones **públicas de otros usuarios**.
@@ -76,12 +77,13 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Guardar inmersiones de otros como **favoritas** y consultar el listado.
 
 ### 4.6 Compartir
-- Se comparte en **WhatsApp** y **Facebook**. **Solo se comparten inmersiones públicas.**
+- Se comparte en **WhatsApp** y **Facebook**. **Solo se comparten inmersiones públicas** que no estén ocultas.
 - El enlace muestra una **vista previa pública** con el título, la primera imagen y el país. Para ver la ficha completa hay que registrarse o iniciar sesión.
 
 ### 4.7 Administración
-- Ocultar, volver a mostrar o eliminar inmersiones públicas. El autor ve su inmersión marcada como "oculta por moderación".
-- Consultar usuarios y bloquearlos o desbloquearlos. Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran.
+- Ocultar, volver a mostrar o eliminar inmersiones públicas. El autor ve su inmersión marcada como "oculta por moderación". Sigue oculta aunque la edite o cambie su visibilidad.
+- Consultar un listado de las inmersiones ocultas.
+- Consultar usuarios y bloquearlos o desbloquearlos. Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran. Al bloquearlo se cierra su sesión. Sus "me gusta" siguen contando.
 
 ### 4.8 Requisitos generales
 - **Mobile first y responsive.** Funciona en Chrome, Safari, Firefox y Edge.
@@ -109,6 +111,61 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Compartir inmersiones privadas.
 - Idiomas distintos al español y al inglés.
 - Aplicaciones móviles nativas.
+- Cambiar el nombre de usuario.
+- Dar o quitar el rol de administrador desde la aplicación.
+- Verificar el email al registrarse.
+- Que un usuario bloqueado se dé de baja desde la aplicación.
+- Reservar nombres de usuario.
+- Comprobar si un nombre de usuario está libre mientras se escribe.
+- Pedir que se vuelva a aceptar la información sobre los datos cuando cambie.
+- Cerrar la sesión en todos los dispositivos a la vez.
+- Elegir el idioma del correo de recuperación de contraseña según el usuario.
+- Confirmar el cambio de contraseña y llevar después a iniciar sesión.
+- Limitar las peticiones repetidas de recuperación de contraseña.
+- Avisar por correo de que la contraseña ha cambiado.
+- Mostrar al usuario bloqueado el motivo del bloqueo.
+- Dar un plazo para arrepentirse de la baja y recuperar la cuenta.
+- Descargar los propios datos antes de darse de baja.
+- Limitar cuántas veces se puede cambiar el nombre visible.
+- Recuperar lo escrito sin guardar cuando la sesión caduca.
+- Avisar antes de que la sesión caduque.
+- Reordenar las imágenes o elegir cuál se usa en la vista previa.
+- Duplicar una inmersión para crear otra a partir de sus datos.
+- Registrar inmersiones sin conexión.
+- Validar los datos de la inmersión mientras se escriben, antes de guardar.
+- Avisar de valores poco habituales pero posibles, sin impedir guardar.
+- Usar la ubicación actual del dispositivo para situar el punto.
+- Escribir a mano las coordenadas de una inmersión.
+- Recordar los lugares usados antes para elegirlos sin buscar.
+- Corregir a mano el país asignado a una inmersión.
+- Registrar varios gases o botellas en una inmersión, o gases distintos de Aire, Nitrox y Trimix.
+- Registrar los datos de la botella, como su capacidad y las presiones inicial y final.
+- Calcular datos a partir de la mezcla, como la profundidad máxima operativa.
+- Ocultar a los demás las notas o el compañero de una inmersión pública.
+- Sugerir centros de buceo o compañeros ya usados al escribir.
+- Recortar, girar o retocar las imágenes, o ponerles un pie de foto.
+- Reducir automáticamente las imágenes de más de 5 MB en lugar de rechazarlas.
+- Detectar que se añade dos veces la misma imagen.
+- Ver el vídeo en el formulario antes de guardar la inmersión.
+- Elegir en el perfil la visibilidad por defecto de las inmersiones nuevas.
+- Publicar una inmersión ocultando el punto exacto y mostrando solo el país.
+- Ver el historial de cambios de una inmersión o deshacer una edición guardada.
+- Cambiar la visibilidad desde la ficha o el listado sin abrir la edición.
+- Cambiar la visibilidad de varias inmersiones a la vez.
+- Recuperar durante un tiempo las inmersiones eliminadas (papelera).
+- Eliminar varias inmersiones a la vez.
+- Que el compañero de buceo edite una inmersión o comparta su autoría.
+- Filtrar o buscar dentro de las inmersiones propias.
+- Ver quién ha dado "me gusta" a una inmersión.
+- Ordenar las inmersiones propias por otro criterio que no sea la fecha.
+- Ver un resumen del historial, como el total de inmersiones, de minutos o la profundidad máxima.
+- Pasar a la inmersión anterior o siguiente desde la ficha.
+- Exportar o imprimir la ficha de una inmersión.
+- Hacer zoom dentro de una imagen ampliada.
+- Descargar las imágenes de una inmersión desde la aplicación.
+- Empezar el vídeo en el momento que indique el enlace.
+- Actualizar el número de "me gusta" en directo mientras la ficha está abierta.
+- Pedir desde la aplicación que se revise la ocultación de una inmersión.
 
 ---
 

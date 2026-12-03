@@ -3,14 +3,13 @@
 | Campo | Valor |
 |---|---|
 | Producto | ScubaLog |
-| Versión | 1.1 |
-| Fecha | 2026-11-29 |
+| Versión | 1.42 |
+| Fecha | 2026-12-03 |
 | Autor | Oriol Grau Muñoz |
-| Estado | Revisado tras la revisión adversarial |
+| Estado | Supuestos validados |
 | Base | [`alcance-mvp.md`](./alcance-mvp.md) |
 
 > Documento de producto. No incluye diseño técnico (modelo de datos, endpoints, arquitectura ni diagramas).
-> Todo lo marcado con **[SUPUESTO]** no se ha validado con el responsable de producto y hay que confirmarlo o corregirlo antes de especificarlo.
 
 ---
 
@@ -60,7 +59,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 
 - **Diario de inmersiones en el bolsillo.** El buceador tiene su historial siempre a mano en el móvil, con fotos, vídeo y ubicación en el mapa, y decide en cada inmersión si es pública o privada.
 - **Descubrir destinos con inmersiones reales.** Un feed, una búsqueda por usuario y un mapa con inmersiones de otros buceadores, filtrables por país, que sirven como inspiración para el próximo viaje.
-- **Compartir sin fricción.** Una inmersión se envía por WhatsApp o Facebook con su título, una foto y el país. **[SUPUESTO]** Como para ver la ficha completa hay que registrarse, compartir también sirve para atraer nuevos usuarios.
+- **Compartir sin fricción.** Una inmersión se envía por WhatsApp o Facebook con su título, una foto y el país. Como para ver la ficha completa hay que registrarse, compartir también sirve para atraer nuevos usuarios.
 
 ---
 
@@ -69,8 +68,8 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 ### 4.1 Alcance (incluido en el MVP)
 - **Cuenta:**
   - Registro e inicio de sesión con email y contraseña o con Google. Un email corresponde a una sola cuenta.
-  - Nombre de usuario único.
-  - Recuperar la contraseña.
+  - Nombre de usuario único y nombre visible, que se puede cambiar.
+  - Recuperar la contraseña, o crearla si el registro fue con Google.
   - Darse de baja y borrar los datos.
 - **Inmersiones:** crear, ver, editar y eliminar las propias.
   - Obligatorios: título, ubicación, fecha, duración, profundidad máxima, tipo de gas y visibilidad.
@@ -84,7 +83,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
   - Mapa.
 - **Interacción:** "me gusta" y favoritos sobre inmersiones de otros.
 - **Compartir:** inmersiones públicas en WhatsApp y Facebook, con una vista previa pública.
-- **Administración:** moderar inmersiones públicas y bloquear o desbloquear usuarios.
+- **Administración:** moderar inmersiones públicas, consultar las ocultas y bloquear o desbloquear usuarios.
 - **Idiomas y experiencia:** interfaz en español e inglés, mobile first y responsive.
 - **Medición:** registro de los eventos clave del MVP.
 
@@ -105,6 +104,61 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 - Compartir inmersiones privadas.
 - Idiomas distintos al español y al inglés.
 - Aplicaciones móviles nativas. El MVP es solo una aplicación web.
+- Cambiar el nombre de usuario.
+- Dar o quitar el rol de administrador desde la aplicación.
+- Verificar el email al registrarse.
+- Que un usuario bloqueado se dé de baja desde la aplicación.
+- Reservar nombres de usuario, como `admin` o `scubalog`.
+- Comprobar si un nombre de usuario está libre mientras se escribe.
+- Pedir que se vuelva a aceptar la información sobre los datos cuando cambie.
+- Cerrar la sesión en todos los dispositivos a la vez.
+- Elegir el idioma del correo de recuperación de contraseña según el usuario.
+- Confirmar el cambio de contraseña y llevar después a iniciar sesión.
+- Limitar las peticiones repetidas de recuperación de contraseña.
+- Avisar por correo de que la contraseña ha cambiado.
+- Mostrar al usuario bloqueado el motivo del bloqueo.
+- Dar un plazo para arrepentirse de la baja y recuperar la cuenta.
+- Descargar los propios datos antes de darse de baja.
+- Limitar cuántas veces se puede cambiar el nombre visible.
+- Recuperar lo escrito sin guardar cuando la sesión caduca.
+- Avisar antes de que la sesión caduque.
+- Reordenar las imágenes de una inmersión o elegir cuál se usa en la vista previa.
+- Duplicar una inmersión para crear otra a partir de sus datos.
+- Registrar inmersiones sin conexión.
+- Validar los datos de la inmersión mientras se escriben, antes de guardar.
+- Avisar de valores poco habituales pero posibles, sin impedir guardar.
+- Usar la ubicación actual del dispositivo para situar el punto.
+- Escribir a mano las coordenadas de una inmersión.
+- Recordar los lugares usados antes para elegirlos sin buscar.
+- Corregir a mano el país asignado a una inmersión.
+- Registrar varios gases o botellas en una inmersión, o gases distintos de Aire, Nitrox y Trimix.
+- Registrar los datos de la botella, como su capacidad y las presiones inicial y final.
+- Calcular datos a partir de la mezcla, como la profundidad máxima operativa.
+- Ocultar a los demás las notas o el compañero de una inmersión pública.
+- Sugerir centros de buceo o compañeros ya usados al escribir.
+- Recortar, girar o retocar las imágenes, o ponerles un pie de foto.
+- Reducir automáticamente las imágenes de más de 5 MB en lugar de rechazarlas.
+- Detectar que se añade dos veces la misma imagen.
+- Ver el vídeo en el formulario antes de guardar la inmersión.
+- Elegir en el perfil la visibilidad por defecto de las inmersiones nuevas.
+- Publicar una inmersión ocultando el punto exacto y mostrando solo el país.
+- Ver el historial de cambios de una inmersión o deshacer una edición guardada.
+- Cambiar la visibilidad desde la ficha o el listado sin abrir la edición.
+- Cambiar la visibilidad de varias inmersiones a la vez.
+- Recuperar durante un tiempo las inmersiones eliminadas (papelera).
+- Eliminar varias inmersiones a la vez.
+- Que el compañero de buceo edite una inmersión o comparta su autoría.
+- Filtrar o buscar dentro de las inmersiones propias.
+- Ver quién ha dado "me gusta" a una inmersión.
+- Ordenar las inmersiones propias por otro criterio que no sea la fecha.
+- Ver un resumen del historial, como el total de inmersiones, de minutos o la profundidad máxima.
+- Pasar a la inmersión anterior o siguiente desde la ficha.
+- Exportar o imprimir la ficha de una inmersión.
+- Hacer zoom dentro de una imagen ampliada.
+- Descargar las imágenes de una inmersión desde la aplicación.
+- Empezar el vídeo en el momento que indique el enlace.
+- Actualizar el número de "me gusta" en directo mientras la ficha está abierta.
+- Pedir desde la aplicación que se revise la ocultación de una inmersión.
 
 ---
 
@@ -112,13 +166,13 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 
 | ID | Épica | Objetivo | JTBD | Requisitos |
 |---|---|---|---|---|
-| **E1** | Cuenta y acceso | Que el usuario pueda registrarse, iniciar y cerrar sesión, recuperar su contraseña y darse de baja, y que el contenido quede protegido. | — | RF-1 a RF-9 |
+| **E1** | Cuenta y acceso | Que el usuario pueda registrarse, iniciar y cerrar sesión, recuperar su contraseña y darse de baja, y que el contenido quede protegido. | — | RF-1 a RF-9, RF-61 |
 | **E2** | Registro de inmersiones | Que el buceador pueda crear, editar y eliminar inmersiones con sus datos, ubicación, imágenes y vídeo. | JTBD-1, JTBD-3 | RF-10 a RF-22 |
 | **E3** | Mis inmersiones | Que el buceador consulte su historial en listado, en mapa y en ficha detallada. | JTBD-2 | RF-23 a RF-28 |
 | **E4** | Descubrir inmersiones | Que el buceador explore inmersiones públicas de otros con el feed, la búsqueda por usuario y el mapa. | JTBD-4 | RF-29 a RF-36 |
 | **E5** | Interacción social | Que el buceador pueda dar "me gusta" y guardar favoritas. | JTBD-5 | RF-37 a RF-42 |
 | **E6** | Compartir | Que el buceador comparta inmersiones públicas en WhatsApp y Facebook. | JTBD-6 | RF-43 a RF-47 |
-| **E7** | Administración | Que el administrador modere el contenido público y gestione usuarios. | JTBD-7 | RF-48 a RF-54 |
+| **E7** | Administración | Que el administrador modere el contenido público y gestione usuarios. | JTBD-7 | RF-48 a RF-54, RF-62, RF-63 |
 | **E8** | Idiomas | Que la interfaz esté disponible en español e inglés. | — | RF-55 a RF-58 |
 | **E9** | Medición | Que se puedan contar los eventos clave del MVP para evaluarlo. | — | RF-59 a RF-60 |
 
@@ -131,53 +185,58 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 ### E1 — Cuenta y acceso
 - **RF-1** El visitante puede registrarse con email y contraseña.
 - **RF-2** El visitante puede registrarse e iniciar sesión con su cuenta de Google.
-- **RF-3** Un email corresponde a una sola cuenta. Si un usuario registrado con email y contraseña entra con Google usando ese mismo email, accede a su cuenta existente, y al revés.
+- **RF-3** Un email corresponde a una sola cuenta. Si un usuario registrado con email y contraseña entra con Google usando ese mismo email, accede a su cuenta existente, y al revés. La **primera vez** que se entra con Google en una cuenta creada con contraseña, **esa contraseña se anula** y se cierran las demás sesiones; el usuario puede crear otra por email (RF-6).
 - **RF-4** Al registrarse, con cualquiera de los dos métodos, el usuario elige un **nombre de usuario único** y un **nombre visible**. El sistema rechaza un nombre de usuario que ya está en uso.
-- **RF-5** El usuario registrado puede iniciar y cerrar sesión.
-- **RF-6** El usuario registrado con email puede **recuperar su contraseña** con un enlace que recibe en su email.
+- **RF-5** El usuario registrado puede iniciar y cerrar sesión. La sesión **caduca tras 2 horas de inactividad**; mientras el usuario usa la aplicación, sigue abierta. Cuando caduca, hay que volver a iniciar sesión.
+- **RF-6** El usuario registrado con email puede **recuperar su contraseña** con un enlace que recibe en su email. Quien se registró con Google puede **crear una contraseña** de la misma forma. Ese correo se envía **en inglés**.
 - **RF-7** Un visitante que intenta acceder a cualquier contenido es redirigido al inicio de sesión o al registro. La única excepción es la vista previa pública de una inmersión compartida (RF-46).
-- **RF-8** Un usuario **bloqueado** no puede iniciar sesión, y el sistema le muestra un mensaje que indica que su cuenta está bloqueada.
-- **RF-9** El usuario puede **darse de baja**. Al hacerlo se eliminan su cuenta, sus inmersiones, sus imágenes, sus "me gusta" y sus favoritas. **[SUPUESTO]** El sistema pide confirmación antes.
+- **RF-8** Un usuario **bloqueado** no puede iniciar sesión, y el sistema le muestra un mensaje que indica que su cuenta está bloqueada. Si tiene la sesión iniciada cuando se le bloquea, **su sesión se cierra**: en su siguiente acción ya no puede usar la aplicación y ve ese mismo mensaje.
+- **RF-9** El usuario puede **darse de baja**. Al hacerlo se eliminan su cuenta, sus inmersiones, sus imágenes, sus "me gusta" y sus favoritas. El sistema pide confirmación antes. Un administrador también puede darse de baja, **aunque sea el único**. Un usuario bloqueado no puede hacerlo desde la aplicación.
+- **RF-61** El usuario puede **cambiar su nombre visible**. El **nombre de usuario** no se puede cambiar.
 
 ### E2 — Registro de inmersiones
 - **RF-10** El buceador puede crear una inmersión con estos campos obligatorios: **título, ubicación, fecha, duración, profundidad máxima, tipo de gas y visibilidad**.
 - **RF-11** El sistema no permite guardar una inmersión si falta algún campo obligatorio, e indica qué campo falta.
 - **RF-12** El buceador puede añadir estos campos opcionales: **hora, centro de buceo, compañero de buceo y notas**.
 - **RF-13** Para indicar la ubicación, el buceador puede **buscar un lugar por su nombre** (por ejemplo, "Islas Medas"). El mapa se centra en ese lugar y el buceador ajusta el punto exacto. También puede marcar el punto directamente sin buscar.
-- **RF-14** El sistema asigna a cada inmersión el **país** de su punto. Si el punto está en el mar, le asigna el país de la **costa más cercana**. El buceador no elige el país, pero lo ve en la ficha.
+- **RF-14** El sistema asigna a cada inmersión el **país** de su punto. Si el punto está en el mar, le asigna el país de la **costa más cercana**. El buceador no elige el país, pero lo ve en la ficha. Los **territorios alejados** de su país, como Bonaire o la Polinesia Francesa, se muestran con su propio nombre; las regiones integradas, como Canarias, con el del país. La Antártida se muestra como "Antártida". La referencia para países y territorios es la lista internacional **ISO 3166-1**.
 - **RF-15** El tipo de gas se elige entre **Aire**, **Nitrox** y **Trimix**:
-  - con Nitrox, el buceador indica el **% de oxígeno**;
-  - con Trimix, indica el **% de oxígeno** y el **% de helio**.
+  - con Nitrox, el buceador puede indicar el **% de oxígeno** (opcional);
+  - con Trimix, puede indicar el **% de oxígeno** y el **% de helio** (opcionales).
 - **RF-16** El buceador puede adjuntar hasta **5 imágenes** por inmersión, de hasta **5 MB** cada una.
-  - Se aceptan las fotos tal como salen del móvil o de la cámara, incluido el formato **HEIC del iPhone**.
+  - Se aceptan las fotos tal como salen del móvil o de la cámara, incluido el formato **HEIC del iPhone**. Los formatos admitidos son **JPEG, PNG y HEIC**.
   - El sistema rechaza la sexta imagen y cualquier imagen de más de 5 MB, e informa del motivo.
-- **RF-17** El buceador puede añadir **un enlace de vídeo de YouTube o Vimeo**. El vídeo **se reproduce dentro de la ficha**. El sistema rechaza los enlaces de otras plataformas e informa del motivo.
+  - Las imágenes se muestran en el orden en que se añaden; la primera es la de la vista previa (RF-45).
+  - Si una imagen no se puede subir al guardar, la inmersión se guarda con las demás y se indica cuál ha fallado.
+  - Los demás no pueden obtener de una imagen los datos que lleva incrustados sobre dónde y con qué aparato se hizo.
+- **RF-17** El buceador puede añadir **un enlace de vídeo de YouTube o Vimeo**. El vídeo **se reproduce dentro de la ficha**. El reproductor de la plataforma **no se carga hasta que se pulsa**, y se avisa de que al hacerlo se conectará con ella. El sistema rechaza los enlaces de otras plataformas e informa del motivo.
 - **RF-18** Una inmersión nueva es **pública por defecto**. El buceador puede cambiarla a **privada** al crearla o al editarla.
 - **RF-19** El buceador puede **editar** cualquier campo de sus propias inmersiones, incluida la visibilidad.
-- **RF-20** El buceador puede **eliminar** sus propias inmersiones. **[SUPUESTO]** El sistema pide confirmación antes de eliminar.
+- **RF-20** El buceador puede **eliminar** sus propias inmersiones. El sistema pide confirmación antes de eliminar.
 - **RF-21** Un buceador no puede editar ni eliminar inmersiones de otros usuarios.
-- **RF-22** La profundidad se indica en **metros** y la duración en **minutos**. **[SUPUESTO]** Validaciones:
-  - la fecha no puede ser futura;
+- **RF-22** La profundidad se indica en **metros** y la duración en **minutos**. Validaciones:
+  - la fecha no puede ser futura ni anterior al **1 de enero de 1900**;
   - la duración y la profundidad deben ser mayores que 0;
-  - los porcentajes de gas están entre 1 y 100, y la suma de oxígeno y helio no pasa de 100.
+  - la profundidad no puede pasar de **350 metros** ni la duración de **1.440 minutos**;
+  - los porcentajes de gas, si se indican, están entre 1 y 100, y la suma de oxígeno y helio no pasa de 100. En **Nitrox**, el % de oxígeno está entre **22 y 100**.
 
 ### E3 — Mis inmersiones
 - **RF-23** El buceador ve un **listado** de todas sus inmersiones, ordenado por fecha de la inmersión de la más reciente a la más antigua.
-- **RF-24** Cada inmersión del listado indica si es **pública**, **privada** u **oculta por moderación**.
+- **RF-24** Cada inmersión del listado indica si es **pública**, **privada** u **oculta por moderación**. Si una inmersión oculta además es privada, indica las dos cosas.
 - **RF-25** El buceador ve un **mapa** con un punto por cada una de sus inmersiones.
 - **RF-26** Al pulsar una inmersión, en el listado o en el mapa, se abre su **ficha detallada**.
 - **RF-27** La ficha muestra:
   - todos los datos rellenados y el país;
   - las imágenes;
   - el reproductor del vídeo, si hay enlace;
-  - el número de "me gusta".
+  - el número de "me gusta", sin indicar quién los ha dado.
 - **RF-28** Si el administrador oculta una inmersión, el autor la sigue viendo en su listado, en su mapa y en la ficha, marcada como **"oculta por moderación"**. El autor no recibe ninguna notificación.
 
 ### E4 — Descubrir inmersiones
 - **RF-29** El buceador ve un **feed** solo con inmersiones **públicas de otros usuarios**. No aparecen sus propias inmersiones, ni las ocultas por moderación, ni las de usuarios bloqueados.
 - **RF-30** El feed se ordena por **fecha de la inmersión**, de la más reciente a la más antigua.
 - **RF-31** El buceador puede filtrar el feed por **país**, que elige de una lista.
-- **RF-32** El buceador puede filtrar el feed por **texto del título**. El feed muestra las inmersiones cuyo título contiene el texto, sin distinguir mayúsculas de minúsculas. **[SUPUESTO]** Tampoco distingue acentos.
+- **RF-32** El buceador puede filtrar el feed por **texto del título**. El feed muestra las inmersiones cuyo título contiene el texto, sin distinguir mayúsculas de minúsculas. Tampoco distingue acentos.
 - **RF-33** Los filtros por país y por título se pueden combinar.
 - **RF-34** El buceador puede **buscar usuarios** por coincidencia parcial de su nombre de usuario o de su nombre visible.
   - Cada resultado muestra los dos nombres.
@@ -191,19 +250,21 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 - **RF-39** El buceador puede **guardar** una inmersión pública de otro usuario como **favorita** y quitarla de favoritas.
 - **RF-40** El buceador **no puede** dar "me gusta" ni guardar como favoritas sus propias inmersiones.
 - **RF-41** El buceador puede consultar el **listado de sus favoritas**.
-- **RF-42** **[SUPUESTO]** Una inmersión favorita deja de mostrarse en las favoritas en cualquiera de estos casos:
+- **RF-42** Una inmersión favorita deja de mostrarse en las favoritas en cualquiera de estos casos:
   - pasa a privada;
   - se elimina;
   - se oculta por moderación;
   - su autor está bloqueado.
 
+  Si una inmersión que pasó a privada **vuelve a ser pública**, recupera sus "me gusta", vuelve a mostrarse en las favoritas y sus enlaces compartidos funcionan de nuevo.
+
 ### E6 — Compartir
 - **RF-43** El buceador puede compartir una inmersión **pública** en **WhatsApp** y **Facebook**.
-- **RF-44** Una inmersión **privada** no ofrece la opción de compartir.
+- **RF-44** Una inmersión **privada** u **oculta por moderación** no ofrece la opción de compartir.
 - **RF-45** Cuando se publica un enlace compartido en WhatsApp o Facebook, el mensaje muestra una vista previa con el **título**, la **primera imagen** (si la inmersión tiene) y el **país**.
 - **RF-46** Quien abre el enlace sin sesión iniciada ve una **vista previa pública** de la inmersión, con el título, la primera imagen y el país, y una invitación a registrarse.
   - Para ver la ficha completa tiene que registrarse o iniciar sesión.
-  - **[SUPUESTO]** Después de hacerlo, llega directamente a la ficha de esa inmersión.
+  - Después de hacerlo, llega directamente a la ficha de esa inmersión.
 - **RF-47** Si al abrir el enlace la inmersión ya no está disponible, el sistema muestra un mensaje de "inmersión no disponible", tanto en la vista previa como en la ficha. Una inmersión no está disponible si:
   - es privada;
   - se ha eliminado;
@@ -212,17 +273,19 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 
 ### E7 — Administración
 - **RF-48** Solo los usuarios con rol **administrador** pueden acceder a las funciones de administración.
-- **RF-49** El administrador puede **ocultar** cualquier inmersión **pública**. A partir de ese momento ningún otro usuario la ve en el feed, en la búsqueda, en el mapa, en favoritas ni desde un enlace compartido.
+- **RF-49** El administrador puede **ocultar** cualquier inmersión **pública**. A partir de ese momento ningún otro usuario la ve en el feed, en la búsqueda, en el mapa, en favoritas ni desde un enlace compartido. La inmersión **sigue oculta** aunque su autor la edite, la pase a privada o la vuelva a hacer pública; solo el administrador puede volver a mostrarla.
 - **RF-50** El administrador puede **volver a mostrar** una inmersión que había ocultado.
-- **RF-51** El administrador puede **eliminar** cualquier inmersión **pública**. **[SUPUESTO]** La eliminación es definitiva.
+- **RF-51** El administrador puede **eliminar** cualquier inmersión **pública**. La eliminación es definitiva.
 - **RF-52** El administrador **no puede ver ni moderar** inmersiones **privadas**.
 - **RF-53** El administrador puede **consultar el listado de usuarios** y **bloquear o desbloquear** a cualquiera de ellos.
-- **RF-54** Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran a los demás. Cuando se le desbloquea, vuelven a mostrarse.
+- **RF-54** Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran a los demás. Cuando se le desbloquea, vuelven a mostrarse. Los "me gusta" que haya dado **siguen contando**.
+- **RF-62** El rol de administrador lo asigna el equipo **fuera de la aplicación**. Desde la aplicación no se puede dar ni quitar.
+- **RF-63** El administrador puede consultar un **listado de las inmersiones ocultas** y, desde él, volver a mostrarlas o eliminarlas. Mientras su autor tenga una de ellas como privada, no aparece en el listado.
 
 ### E8 — Idiomas
 - **RF-55** Toda la interfaz está disponible en **español** e **inglés**.
 - **RF-56** El usuario puede cambiar el idioma desde la aplicación, y el cambio se mantiene en sus siguientes sesiones.
-- **RF-57** En la primera visita, el idioma se elige según el idioma del navegador. **[SUPUESTO]** Si el navegador no está en español ni en inglés, se usa el inglés.
+- **RF-57** En la primera visita, el idioma se elige según el idioma del navegador. Si el navegador no está en español ni en inglés, se usa el inglés.
 - **RF-58** El contenido que escriben los usuarios (títulos, notas) **no se traduce**.
 
 ### E9 — Medición
@@ -231,7 +294,7 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
   - inmersiones creadas, separadas en públicas y privadas;
   - veces que se pulsa "compartir", separadas por red social;
   - registros iniciados desde la vista previa de una inmersión compartida.
-- **RF-60** **[SUPUESTO]** Los totales por semana de estos eventos se pueden consultar para evaluar el MVP. No hace falta una pantalla para ello dentro de la aplicación.
+- **RF-60** Los totales por semana de estos eventos se pueden consultar para evaluar el MVP. No hace falta una pantalla para ello dentro de la aplicación.
 
 ---
 
@@ -240,14 +303,14 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 | ID | Categoría | Requisito |
 |---|---|---|
 | RNF-1 | Usabilidad | La interfaz es **mobile first**: todas las funciones se pueden usar en pantallas a partir de **360 px** de ancho sin desplazarse en horizontal. |
-| RNF-2 | Usabilidad | La interfaz es **responsive**. **[SUPUESTO]** A 768 px (tablet) y a 1280 px (escritorio), todas las funciones se pueden usar sin desplazarse en horizontal y sin contenido cortado. |
-| RNF-3 | Usabilidad | **[SUPUESTO]** Un buceador real puede registrar una inmersión que solo tiene los campos obligatorios en menos de **2 minutos**, sin ayuda. Se mide durante las pruebas con usuarios de §9. |
-| RNF-4 | Rendimiento | **[SUPUESTO]** Con un móvil de gama media y conexión 4G, el feed muestra los primeros resultados en menos de **3 s**. |
-| RNF-5 | Rendimiento | **[SUPUESTO]** RNF-4 se sigue cumpliendo cuando hay **1.000 o más** inmersiones públicas. |
+| RNF-2 | Usabilidad | La interfaz es **responsive**. A 768 px (tablet) y a 1280 px (escritorio), todas las funciones se pueden usar sin desplazarse en horizontal y sin contenido cortado. |
+| RNF-3 | Usabilidad | Un buceador real puede registrar una inmersión que solo tiene los campos obligatorios en menos de **2 minutos**, sin ayuda. Se mide durante las pruebas con usuarios de §9. |
+| RNF-4 | Rendimiento | Con un móvil de gama media y conexión 4G, el feed muestra los primeros resultados en menos de **3 s**. |
+| RNF-5 | Rendimiento | RNF-4 se sigue cumpliendo cuando hay **1.000 o más** inmersiones públicas. |
 | RNF-6 | Privacidad | Una inmersión privada solo es accesible para su autor; tampoco el administrador puede verla. Se verifica intentando acceder a ella desde otra cuenta, desde una cuenta de administrador y desde un enlace directo. |
 | RNF-7 | Seguridad | Todo el contenido requiere sesión iniciada, salvo la vista previa pública de RF-46. Nadie, tampoco el administrador, puede ver la contraseña de un usuario. |
 | RNF-8 | Seguridad | En todas las pantallas, el navegador muestra la conexión como **segura**. |
-| RNF-9 | Cumplimiento | La aplicación cumple el **RGPD**: informa del tratamiento de datos al registrarse y permite darse de baja y borrar los datos (RF-9). |
+| RNF-9 | Cumplimiento | La aplicación cumple el **RGPD**: informa del tratamiento de datos dentro del propio registro y permite darse de baja y borrar los datos (RF-9). |
 | RNF-10 | Accesibilidad | La interfaz cumple el nivel **WCAG 2.1 AA**. |
 | RNF-11 | Compatibilidad | Funciona en las dos últimas versiones de **Chrome, Safari, Firefox y Edge**, en móvil y en escritorio. |
 | RNF-12 | Idiomas | No hay textos de interfaz sin traducir en ninguno de los dos idiomas. |
@@ -266,7 +329,7 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 | R-6 | Unidades limitadas a **metros y minutos**. |
 | R-7 | La zona de una inmersión es solo el **país**. |
 | R-8 | Solo se comparte en **WhatsApp y Facebook**. |
-| R-9 | **[SUPUESTO]** El MVP forma parte de un proyecto académico, con un plazo y un equipo limitados. |
+| R-9 | El MVP forma parte de un proyecto académico, con un plazo y un equipo limitados. |
 
 ---
 
@@ -275,7 +338,7 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 Con los usuarios que tendrá un proyecto académico, los porcentajes de adopción no son significativos. Por eso **el éxito del MVP se mide por demostración**, y además se recogen métricas básicas que sirven solo de referencia.
 
 ### 9.1 Criterio de éxito: flujos demostrables
-El MVP tiene éxito si **cada uno** de estos flujos lo completa de principio a fin un buceador real sin ayuda. **[SUPUESTO]** Se prueba con al menos **5 buceadores reales**.
+El MVP tiene éxito si **cada uno** de estos flujos lo completa de principio a fin un buceador real sin ayuda. Se prueba con al menos **5 buceadores reales**.
 
 | ID | Flujo |
 |---|---|
