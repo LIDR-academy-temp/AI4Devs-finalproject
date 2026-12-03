@@ -319,6 +319,53 @@ export type SearchMeta = z.infer<typeof searchMetaSchema>
 export const uuidParamSchema = z.object({ id: z.uuid() })
 
 /**
+ * Conectar las estrellas de GitHub de mi cuenta (specs/discovery · «Importar
+ * mis estrellas de GitHub»). El nombre sigue la regla de GitHub: letras,
+ * números y guiones sueltos, sin guion al principio ni al final, hasta 39.
+ * Se acepta con `@` delante o con la URL del perfil, porque es lo que se
+ * copia; se valida antes de llamar a GitHub.
+ */
+export const githubConnectionBodySchema = z
+  .object({
+    username: z
+      .string()
+      .trim()
+      .transform((v) =>
+        v.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '').replace(/^@/, ''),
+      )
+      .transform((v) => v.replace(/\/+$/, ''))
+      .pipe(
+        z
+          .string()
+          .regex(
+            /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i,
+            'No es un usuario de GitHub válido',
+          ),
+      )
+      .describe('Usuario de GitHub: «octocat», «@octocat» o «https://github.com/octocat»'),
+  })
+  .strict()
+export type GitHubConnectionBody = z.infer<typeof githubConnectionBodySchema>
+
+export const GITHUB_SYNC_STATUSES = ['QUEUED', 'SYNCING', 'SYNCED', 'FAILED'] as const
+
+/**
+ * Mi conexión con GitHub. `starredCount` son las estrellas listadas en la
+ * última sincronización e `importedCount` las que entraron nuevas en mi
+ * biblioteca; `truncated` dice que había más que el tope. `failed` no trae el
+ * error interno: solo que falló y que se reintenta.
+ */
+export const githubConnectionSchema = z.object({
+  username: z.string(),
+  status: z.enum(GITHUB_SYNC_STATUSES),
+  starredCount: z.number().int().nullable(),
+  importedCount: z.number().int().nullable(),
+  truncated: z.boolean(),
+  lastSyncedAt: z.iso.datetime().nullable(),
+})
+export type GitHubConnection = z.infer<typeof githubConnectionSchema>
+
+/**
  * Traduce un fallo de Zod a la forma de error del proyecto: un elemento por
  * campo, con `rule` estable. Todos los campos a la vez, no solo el primero.
  */

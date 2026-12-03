@@ -1,5 +1,10 @@
-import { GitHubRateLimitError, RepositoryNotFoundError } from '@rgm/shared'
-import type { GitHubProvider, GitHubRepositoryData } from './provider'
+import { GitHubRateLimitError, GitHubUserNotFoundError, RepositoryNotFoundError } from '@rgm/shared'
+import type {
+  GitHubProvider,
+  GitHubRepositoryData,
+  GitHubRepositorySummary,
+  StarredList,
+} from './provider'
 
 /**
  * `GitHubProvider` sin red, para pruebas y para desarrollar sin token
@@ -7,9 +12,13 @@ import type { GitHubProvider, GitHubRepositoryData } from './provider'
  * 429: lo que la spec necesita para cada escenario. Cuenta las llamadas para
  * que una prueba pueda afirmar que un repositorio guardado por dos cuentas
  * se pidió a GitHub **una** vez (specs/repositories · «Segunda cuenta»).
+ *
+ * Usuarios: `ada-gh` tiene estrella en los tres repositorios grabados,
+ * `nadie` no existe y `limite` choca con el límite de GitHub.
  */
 export class FakeGitHubProvider implements GitHubProvider {
   calls: string[] = []
+  starredCalls: string[] = []
 
   async fetchRepository(owner: string, name: string): Promise<GitHubRepositoryData> {
     const fullName = `${owner}/${name}`.toLowerCase()
@@ -19,6 +28,43 @@ export class FakeGitHubProvider implements GitHubProvider {
     if (!data) throw new RepositoryNotFoundError()
     return structuredClone(data)
   }
+
+  async fetchUserLogin(username: string): Promise<string> {
+    return userLogin(username)
+  }
+
+  async listStarred(username: string, max: number): Promise<StarredList> {
+    const login = userLogin(username)
+    this.starredCalls.push(login.toLowerCase())
+    const all = (STARRED[login.toLowerCase()] ?? []).map((fullName) => summary(FIXTURES[fullName]!))
+    return { repositories: all.slice(0, max), truncated: all.length > max }
+  }
+}
+
+const USERS: Record<string, string> = { 'ada-gh': 'Ada-GH' }
+
+/** Del más reciente al más antiguo, como los lista GitHub. */
+export const STARRED: Record<string, string[]> = {
+  'ada-gh': ['langchain-ai/langgraph', 'pgvector/pgvector', 'antirez/kilo'],
+}
+
+function userLogin(username: string): string {
+  const key = username.toLowerCase()
+  if (key === 'limite') throw new GitHubRateLimitError()
+  const login = USERS[key]
+  if (!login) throw new GitHubUserNotFoundError()
+  return login
+}
+
+function summary(data: GitHubRepositoryData): GitHubRepositorySummary {
+  const {
+    readme: _r,
+    languages: _l,
+    latestRelease: _lr,
+    latestReleaseAt: _la,
+    ...rest
+  } = structuredClone(data)
+  return rest
 }
 
 const day = (iso: string) => new Date(iso)

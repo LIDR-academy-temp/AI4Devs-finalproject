@@ -302,6 +302,22 @@ const CATALOGO = [
       ],
     ],
   },
+  {
+    // RGM-15, specs/discovery · «La conexión es de la cuenta»: el usuario de
+    // GitHub de una persona y el estado de su sincronización no los lee otra.
+    id: 'ADR-0014',
+    que: 'otra cuenta lee la conexión con GitHub de la primera que conectó',
+    fichero: 'apps/web/src/modules/discovery/github-connection.ts',
+    cambios: [
+      ['    .where(eq(githubConnections.userId, userId))\n    .limit(1)\n', '    .limit(1)\n'],
+    ],
+    muerden: [
+      [
+        pruebas('apps/web/tests/github-connection'),
+        'la conexión es de la cuenta: otra cuenta lee null y no puede desconectarla',
+      ],
+    ],
+  },
 ]
 
 // ---------------------------------------------------------------------------

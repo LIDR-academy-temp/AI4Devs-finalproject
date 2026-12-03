@@ -35,14 +35,36 @@ export type GitHubRepositoryData = {
 }
 
 /**
+ * Lo que GitHub da de un repositorio en un listado (estrellas de un usuario,
+ * búsqueda): la metadata del propio repositorio, sin README, lenguajes ni
+ * release, que piden una llamada más cada uno.
+ */
+export type GitHubRepositorySummary = Omit<
+  GitHubRepositoryData,
+  'readme' | 'languages' | 'latestRelease' | 'latestReleaseAt'
+>
+
+/** Los repositorios con estrella de un usuario, del más reciente al más antiguo. */
+export type StarredList = {
+  repositories: GitHubRepositorySummary[]
+  /** Hay más estrellas que el tope pedido y no se listaron. */
+  truncated: boolean
+}
+
+/**
  * El único punto por el que el sistema habla con GitHub. Se llama siempre
- * con `owner/name` ya normalizado, nunca con una URL del usuario
- * (specs/repositories · «Nunca se sigue una URL del usuario»).
+ * con `owner/name` o un nombre de usuario ya validados, nunca con una URL del
+ * usuario (specs/repositories · «Nunca se sigue una URL del usuario»).
  *
  * Errores tipados que puede lanzar: `RepositoryNotFoundError` (404 o
- * privado) y `GitHubRateLimitError` (403/429 por límite, con la ventana
- * leída de las cabeceras).
+ * privado), `GitHubUserNotFoundError` (usuario inexistente) y
+ * `GitHubRateLimitError` (403/429 por límite, con la ventana leída de las
+ * cabeceras).
  */
 export interface GitHubProvider {
   fetchRepository(owner: string, name: string): Promise<GitHubRepositoryData>
+  /** El login de un usuario de GitHub tal como lo escribe GitHub; lanza si no existe. */
+  fetchUserLogin(username: string): Promise<string>
+  /** Sus repositorios públicos con estrella, hasta `max`. */
+  listStarred(username: string, max: number): Promise<StarredList>
 }

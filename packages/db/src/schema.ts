@@ -107,6 +107,7 @@ export const JOB_TYPE_VALUES = [
   'GENERATE_EMBEDDING',
   'REFRESH_REPOSITORY',
   'BULK_IMPORT',
+  'SYNC_GITHUB_STARS',
 ] as const
 
 export const JOB_STATUS_VALUES = ['QUEUED', 'PROCESSING', 'COMPLETED', 'FAILED'] as const
@@ -287,6 +288,30 @@ export const backgroundJobs = pgTable(
       .where(sql`${t.status} in ('QUEUED', 'PROCESSING')`),
   ],
 )
+
+export const GITHUB_SYNC_STATUS_VALUES = ['QUEUED', 'SYNCING', 'SYNCED', 'FAILED'] as const
+
+/**
+ * RGM-15 · el usuario de GitHub cuyas estrellas importa una cuenta
+ * (specs/discovery). Una fila por cuenta, privada como `user_repositories`:
+ * nunca sale a otra cuenta. Dos cuentas pueden conectar el mismo usuario de
+ * GitHub, porque sus estrellas son públicas. No guarda credenciales: el
+ * listado de estrellas es público y se pide con el token del servidor.
+ */
+export const githubConnections = pgTable('github_connections', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  username: text('username').notNull(),
+  status: text('status', { enum: GITHUB_SYNC_STATUS_VALUES }).notNull().default('QUEUED'),
+  starredCount: integer('starred_count'),
+  importedCount: integer('imported_count'),
+  truncated: boolean('truncated').notNull().default(false),
+  lastError: text('last_error'),
+  lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
 
 // ---------------------------------------------------------------------------
 // H4 · taxonomía controlada, tags y uso de IA (docs/taxonomy.md, ADR-0009)

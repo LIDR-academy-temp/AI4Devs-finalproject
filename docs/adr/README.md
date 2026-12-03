@@ -4,7 +4,7 @@ Un ADR por decisión significativa, con contexto, alternativas descartadas, deci
 
 **Un ADR no se edita cuando la decisión cambia**: se crea uno nuevo que lo reemplaza, y el viejo cambia su estado a «Reemplazado por». Sí se edita para registrar una consecuencia descubierta al aplicarlo, con fecha.
 
-Los ADR 0001 a 0005 vienen del Harness-LDIR: registran decisiones que el proyecto de origen tomó después de pagar su ausencia, adaptadas a este stack. Los 0006 a 0011 son las del prompt maestro. El 0012 y el 0013 son de este proyecto.
+Los ADR 0001 a 0005 vienen del Harness-LDIR: registran decisiones que el proyecto de origen tomó después de pagar su ausencia, adaptadas a este stack. Los 0006 a 0011 son las del prompt maestro. Del 0012 en adelante son de este proyecto.
 
 | #                                                                       | Decisión                                                                                        | Estado   |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------- |
@@ -22,3 +22,4 @@ Los ADR 0001 a 0005 vienen del Harness-LDIR: registran decisiones que el proyect
 | [0011](0011-licencia-apache-2.md)                                       | Apache-2.0 con copyright de 2BCORE y marca separada                                             | Aceptada |
 | [0012](0012-dos-repositorios-y-subtree.md)                              | Dos repositorios: el producto como fuente de verdad y el fork académico con `git subtree`       | Aceptada |
 | [0013](0013-sesion-propia-en-vez-de-authjs.md)                          | Sesión propia con token opaco en PostgreSQL, en vez de Auth.js, mientras solo haya credenciales | Aceptada |
+| [0014](0014-descubrimiento-adelantado-sin-oauth.md)                     | Parte de R2 Descubrimiento entra en la entrega final, sin OAuth y sin leer el HTML de GitHub    | Aceptada |
