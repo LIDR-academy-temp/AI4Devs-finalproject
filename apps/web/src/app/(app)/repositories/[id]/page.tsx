@@ -17,10 +17,16 @@ import { getUserRepositoryDetail } from '@/modules/repositories/service'
 
 export const dynamic = 'force-dynamic'
 
-const fecha = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleDateString('es', { year: 'numeric', month: 'short', day: 'numeric' })
-    : '-'
+// `variable`: fechas que dependen de cuándo se mira o de cuándo se guardó, no
+// de GitHub. La regresión visual las tapa (apps/web/e2e/visual.e2e.ts).
+const fecha = (iso: string | null, variable = false) =>
+  iso ? (
+    <time dateTime={iso} data-variable={variable || undefined}>
+      {new Date(iso).toLocaleDateString('es', { year: 'numeric', month: 'short', day: 'numeric' })}
+    </time>
+  ) : (
+    '-'
+  )
 
 function List({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null
@@ -81,18 +87,27 @@ export default async function RepositoryPage({ params }: { params: Promise<{ id:
         </Link>
       </p>
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold break-all">
+        <h1 className="text-2xl font-semibold wrap-anywhere">
           <a href={r.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
             {r.owner} / {r.name}
           </a>
         </h1>
         {r.description ? <p className="mt-1 text-muted">{r.description}</p> : null}
         <p className="mt-2 text-sm">
-          <span aria-label={`${r.stars} estrellas`}>⭐ {formatStars(r.stars)}</span>
-          {r.license ? <span> · {r.license}</span> : null}
-          {r.primaryLanguage ? <span> · {r.primaryLanguage}</span> : null}
-          <span> · Última actividad {relativeTime(r.githubPushedAt)}</span>
-          {r.archived ? <span> · Archivado en GitHub</span> : null}
+          <span aria-label={`${r.stars} estrellas`}>⭐&nbsp;{formatStars(r.stars)}</span>
+          {r.license ? <span>&nbsp;· {r.license}</span> : null}
+          {r.primaryLanguage ? <span>&nbsp;· {r.primaryLanguage}</span> : null}
+          <span>
+            &nbsp;· Última actividad{' '}
+            <time
+              dateTime={r.githubPushedAt ?? undefined}
+              className="whitespace-nowrap"
+              data-variable
+            >
+              {relativeTime(r.githubPushedAt)}
+            </time>
+          </span>
+          {r.archived ? <span>&nbsp;· Archivado en GitHub</span> : null}
         </p>
         {r.topics.length ? (
           <ul className="mt-2 flex flex-wrap gap-1" aria-label="Topics de GitHub">
@@ -157,8 +172,8 @@ export default async function RepositoryPage({ params }: { params: Promise<{ id:
                   </ul>
                 ) : null}
                 <p className="text-xs text-muted">
-                  Análisis de IA del {fecha(a.aiAnalyzedAt)}, compartido por todas las cuentas que
-                  guardan este repositorio.
+                  Análisis de IA del {fecha(a.aiAnalyzedAt, true)}, compartido por todas las cuentas
+                  que guardan este repositorio.
                 </p>
               </div>
             ) : (
@@ -227,16 +242,20 @@ export default async function RepositoryPage({ params }: { params: Promise<{ id:
               <dt className="text-muted">Última release</dt>
               <dd>
                 {r.latestRelease ?? '-'}
-                {r.latestReleaseAt ? ` · ${fecha(r.latestReleaseAt)}` : ''}
+                {r.latestReleaseAt ? (
+                  <>
+                    &nbsp;· <span className="whitespace-nowrap">{fecha(r.latestReleaseAt)}</span>
+                  </>
+                ) : null}
               </dd>
               <dt className="text-muted">Último push</dt>
               <dd>{fecha(r.githubPushedAt)}</dd>
               <dt className="text-muted">Creado en GitHub</dt>
               <dd>{fecha(r.githubCreatedAt)}</dd>
               <dt className="text-muted">Metadata leída</dt>
-              <dd>{fecha(r.metadataRefreshedAt)}</dd>
+              <dd>{fecha(r.metadataRefreshedAt, true)}</dd>
               <dt className="text-muted">Guardado</dt>
-              <dd>{fecha(personal.savedAt)}</dd>
+              <dd>{fecha(personal.savedAt, true)}</dd>
             </dl>
             {languages.length ? (
               <ul className="mt-3 flex flex-col gap-1 text-xs" aria-label="Lenguajes">

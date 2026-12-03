@@ -190,6 +190,63 @@ const CATALOGO = [
     ],
     muerden: [[UPSTREAM, 'el upstream del revisor no existe']],
   },
+  // S12, sistema de diseño (H-29).
+  {
+    id: 'color-fuera-de-tokens',
+    que: 'el botón de peligro vuelve a usar text-white, sin modo oscuro ni contraste medido',
+    fichero: 'apps/web/src/components/ui/button.tsx',
+    cambios: [
+      [
+        "  danger: 'bg-danger text-danger-fg hover:opacity-90',",
+        "  danger: 'bg-danger text-white hover:opacity-90',",
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
+    // Revisión adversarial del bloque S12: la comprobación no miraba el CSS.
+    id: 'color-en-css',
+    que: 'el estilo del README vuelve a llevar un color literal fuera de los tokens',
+    fichero: 'apps/web/src/app/globals.css',
+    cambios: [['  color: var(--color-muted);', '  color: #6b7280;']],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
+    // Revisión adversarial del bloque S12: no veía colores con nombre.
+    id: 'color-con-nombre',
+    que: 'un componente pone un color con nombre en style',
+    fichero: 'apps/web/src/components/app-shell.tsx',
+    cambios: [
+      [
+        '          <span className="truncate" title={email}>',
+        '          <span className="truncate" style={{ color: \'red\' }} title={email}>',
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
+    id: 'theme-color-desfasado',
+    que: 'el color de la barra del navegador deja de ser el fondo en oscuro',
+    fichero: 'apps/web/src/app/layout.tsx',
+    cambios: [["color: '#0b0f17'", "color: '#000000'"]],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
+    id: 'pre-sin-foco',
+    que: 'un bloque de código del README vuelve a no poder recorrerse con el teclado',
+    fichero: 'apps/web/src/components/readme.ts',
+    cambios: [
+      ["createElement('pre', { tabIndex: 0 }, children)", "createElement('pre', {}, children)"],
+    ],
+    muerden: [[pruebas('apps/web/src/components/readme'), 'un bloque de código se puede recorrer']],
+  },
+  {
+    id: 'contraste-acento',
+    que: 'en oscuro, el texto de los botones vuelve a ser blanco sobre el acento (2,5:1)',
+    fichero: 'apps/web/src/app/globals.css',
+    cambios: [['    --color-accent-fg: #0b0f17;', '    --color-accent-fg: #ffffff;']],
+    muerden: [[PLAYWRIGHT, 'las pantallas clave no tienen violaciones graves de accesibilidad']],
+  },
   // Auditoría de seguridad de la Entrega final (S14). Cada defecto se vio en
   // rojo con su prueba antes de arreglarlo; aquí se reintroduce tal cual.
   {

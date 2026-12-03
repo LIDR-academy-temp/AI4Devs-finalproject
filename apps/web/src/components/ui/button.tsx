@@ -5,7 +5,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | '
 const styles: Record<NonNullable<Props['variant']>, string> = {
   primary: 'bg-accent text-accent-fg hover:opacity-90',
   ghost: 'border border-border bg-transparent hover:bg-card',
-  danger: 'bg-danger text-white hover:opacity-90',
+  danger: 'bg-danger text-danger-fg hover:opacity-90',
 }
 
 /** Botón táctil: 44 px de alto mínimo para el móvil (prompt maestro §67). */

@@ -540,6 +540,66 @@ comprobar('Los puertos que publica Docker solo escuchan en 127.0.0.1', () => {
   return `${revisados} puertos, todos en 127.0.0.1`
 })
 
+comprobar('Ningún componente usa un color fuera de los tokens', () => {
+  // S12. Los colores salen de los tokens de `apps/web/src/app/globals.css`, con
+  // su modo oscuro y su contraste medido por axe. Un `text-white` o un `#hex`
+  // en un componente se salta las dos cosas: en oscuro, un `text-white` sobre
+  // el rojo de peligro quedaba por debajo de 3:1 (H-29).
+  //
+  // Se mira el TypeScript y el CSS de `apps/web/src`. En el CSS, un color
+  // literal solo cabe en la definición de un token (`--color-…`). En el
+  // TypeScript no cabe ninguno: ni clases de la paleta de Tailwind, ni `#hex`,
+  // `rgb()` y parecidos, ni colores con nombre en `style`, `fill` o `stroke`.
+  // La única excepción son las dos líneas exactas de `themeColor` del layout,
+  // que Next necesita en literal y tienen que ser `--color-bg` en claro y en
+  // oscuro. Los comentarios se quitan antes de mirar, pero no un `//` dentro de
+  // un atributo (`href="//x"`), que se llevaría la clase de al lado.
+  const paleta =
+    /\b(?:bg|text|border|ring|outline|fill|stroke|from|via|to|divide|placeholder|caret|accent|decoration|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d{2,3})?\b/
+  const literal = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|lab|lch|color-mix)\(/
+  const nombres =
+    'white|black|red|green|blue|gray|grey|yellow|orange|purple|pink|brown|silver|navy|maroon|teal|olive|lime|aqua|fuchsia|gold'
+  const conNombreTs = new RegExp(
+    `\\b(?:color|fill|stroke|background|backgroundColor|borderColor|outlineColor)\\s*[:=]\\s*\\{?\\s*['"](?:${nombres})['"]`,
+    'i',
+  )
+  const conNombreCss = new RegExp(`:\\s*(?:[^;]*\\s)?(?:${nombres})\\s*(?:;|$)`, 'i')
+  const themeColor =
+    /^\s*\{ media: '\(prefers-color-scheme: (?:light|dark)\)', color: '#[0-9a-fA-F]{6}' \},$/
+  const sinComentarios = (texto) =>
+    texto
+      .replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '))
+      .replace(/(^|\s)\/\/.*$/gm, '$1')
+  const sueltos = []
+  const ficheros = ficherosVersionados().filter(
+    (f) => /^apps\/web\/src\/.+\.(tsx?|css)$/.test(f) && !/\.test\.tsx?$/.test(f),
+  )
+  for (const fichero of ficheros) {
+    const css = fichero.endsWith('.css')
+    sinComentarios(leer(fichero))
+      .split('\n')
+      .forEach((linea, i) => {
+        if (css) {
+          if (/^\s*--color-[\w-]+\s*:/.test(linea)) return
+          if (!literal.test(linea) && !conNombreCss.test(linea)) return
+        } else {
+          if (fichero === 'apps/web/src/app/layout.tsx' && themeColor.test(linea)) return
+          if (!paleta.test(linea) && !literal.test(linea) && !conNombreTs.test(linea)) return
+        }
+        sueltos.push(`${fichero}:${i + 1} ${linea.trim().slice(0, 60)}`)
+      })
+  }
+  const css = leer('apps/web/src/app/globals.css')
+  const fondos = [...css.matchAll(/--color-bg:\s*(#[0-9a-fA-F]{3,8})/g)].map((m) => m[1])
+  const tema = [
+    ...leer('apps/web/src/app/layout.tsx').matchAll(/color:\s*'(#[0-9a-fA-F]{3,8})'/g),
+  ].map((m) => m[1])
+  if (fondos.length !== 2 || tema.join() !== fondos.join())
+    sueltos.push(`layout.tsx themeColor ${tema.join(', ')} no es --color-bg ${fondos.join(', ')}`)
+  if (sueltos.length) throw new Error(`colores fuera de los tokens: ${sueltos.join('; ')}`)
+  return `${ficheros.length} ficheros, todos con tokens`
+})
+
 comprobar('Cada hallazgo abierto dice cómo se reproduce y qué lo vigila', () => {
   // Un hallazgo sin reproducción es una sospecha; uno sin vigilante vuelve
   // solo. En el origen volvieron nueve al cambiar de rama. Se exige que cada

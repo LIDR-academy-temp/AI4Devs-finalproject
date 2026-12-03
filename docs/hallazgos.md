@@ -23,36 +23,37 @@ La severidad no se escribe: es un criterio que quien escribe inventa. El orden e
 
 ## Índice
 
-| #    | Hallazgo                                                                                   | Estado                                                                |
-| ---- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| H-01 | CI no puede ejecutar lint, tipos, pruebas ni contrato hasta que exista código              | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                   |
-| H-02 | El hook de formato del harness rompía toda escritura al llegar con placeholders            | Resuelto · `main` 2026-09-14                                          |
-| H-03 | El merge de historias entre producto y fork pisaría `readme.md` en Windows                 | Resuelto · ADR-0012, 2026-09-14                                       |
-| H-04 | Los componentes de `components/ui/` están escritos a mano, no traídos con `shadcn add`     | Deuda aceptada, con fecha de cierre: Entrega final                    |
-| H-05 | Los puertos 5432 y 5433 del host ya estaban ocupados por otros contenedores                | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                   |
-| H-06 | Drizzle envuelve el error del driver y el código SQLSTATE no está en el nivel superior     | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                   |
-| H-07 | El rate limit se evadía rotando `x-forwarded-for`, que cualquiera escribe                  | Resuelto · `fix/RGM-2-rate-limit-por-cuenta` 2026-09-14               |
-| H-08 | La lista aceptaba y documentaba un filtro `category` que no filtraba                       | Resuelto · `fix/RGM-3-filtro-categoria-y-limite-github` 2026-09-14    |
-| H-09 | Todas las capturas de `docs/evidencia/` llevaban el aviso «1 Issue» de Next                | Resuelto · `docs/capturas-produccion` (PR #11) 2026-09-14             |
-| H-10 | El detalle de un repositorio desbordaba en horizontal en móvil con un README con código    | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                   |
-| H-11 | Las pantallas de búsqueda y biblioteca se quedaban con el primero de un parámetro repetido | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                   |
-| H-12 | El grupo único de Dependabot dejaba en rojo 22 actualizaciones por una versión mayor       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
-| H-13 | `pnpm audit` ponía en rojo cualquier push: `next` con tres avisos críticos sin subir       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
-| H-14 | La imagen del worker llevaba las dependencias de desarrollo, con CRITICAL que no usa       | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
-| H-15 | El escaneo de secretos se dejaba saltar desde el propio PR, y daba verde sin escanear      | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
-| H-16 | El revisor adversarial buscaba los PR en la organización del curso que ya no existe        | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
-| H-17 | Un formulario de otro sitio abría la sesión del atacante en el navegador de la víctima     | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
-| H-18 | La base guardaba el token de sesión en claro, y con ella los backups                       | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
-| H-19 | `Secure` en la cookie no tenía prueba, y un `AUTH_URL` en http lo quitaba en producción    | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
-| H-20 | Con IPv6 el límite de altas no limitaba, y los contadores no se borraban nunca             | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
-| H-21 | La API leía entero un cuerpo de cualquier tamaño antes de validarlo                        | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
-| H-22 | El log de un fallo de consulta llevaba sus parámetros: tokens, notas, búsquedas            | Resuelto en la API · `feat/s14-observabilidad-y-seguridad` 2026-12-01 |
-| H-23 | Un README de cualquier tamaño se guardaba entero y se renderizaba en cada visita           | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
-| H-24 | Las páginas no tenían CSP ni HSTS                                                          | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
-| H-25 | El PostgreSQL de desarrollo escuchaba en todas las interfaces con `rgm`/`rgm`              | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
-| H-26 | Los checkouts de CI dejaban el token del job en `.git/config`                              | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
-| H-27 | Cualquiera puede bloquear el acceso de otra cuenta con 11 intentos por minuto              | Deuda aceptada: precio de H-07                                        |
-| H-28 | La lista blanca de las trazas dejaba pasar cualquier atributo `rgm.*` con su valor         | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| #    | Hallazgo                                                                                              | Estado                                                                |
+| ---- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| H-01 | CI no puede ejecutar lint, tipos, pruebas ni contrato hasta que exista código                         | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                   |
+| H-02 | El hook de formato del harness rompía toda escritura al llegar con placeholders                       | Resuelto · `main` 2026-09-14                                          |
+| H-03 | El merge de historias entre producto y fork pisaría `readme.md` en Windows                            | Resuelto · ADR-0012, 2026-09-14                                       |
+| H-04 | Los componentes de `components/ui/` están escritos a mano, no traídos con `shadcn add`                | Deuda aceptada, con fecha de cierre: Entrega final                    |
+| H-05 | Los puertos 5432 y 5433 del host ya estaban ocupados por otros contenedores                           | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                   |
+| H-06 | Drizzle envuelve el error del driver y el código SQLSTATE no está en el nivel superior                | Resuelto · `feat/RGM-2-cuentas-y-sesion` 2026-09-14                   |
+| H-07 | El rate limit se evadía rotando `x-forwarded-for`, que cualquiera escribe                             | Resuelto · `fix/RGM-2-rate-limit-por-cuenta` 2026-09-14               |
+| H-08 | La lista aceptaba y documentaba un filtro `category` que no filtraba                                  | Resuelto · `fix/RGM-3-filtro-categoria-y-limite-github` 2026-09-14    |
+| H-09 | Todas las capturas de `docs/evidencia/` llevaban el aviso «1 Issue» de Next                           | Resuelto · `docs/capturas-produccion` (PR #11) 2026-09-14             |
+| H-10 | El detalle de un repositorio desbordaba en horizontal en móvil con un README con código               | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                   |
+| H-11 | Las pantallas de búsqueda y biblioteca se quedaban con el primero de un parámetro repetido            | Resuelto · `feat/RGM-6-busqueda-hibrida` 2026-09-14                   |
+| H-12 | El grupo único de Dependabot dejaba en rojo 22 actualizaciones por una versión mayor                  | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-13 | `pnpm audit` ponía en rojo cualquier push: `next` con tres avisos críticos sin subir                  | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-14 | La imagen del worker llevaba las dependencias de desarrollo, con CRITICAL que no usa                  | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-15 | El escaneo de secretos se dejaba saltar desde el propio PR, y daba verde sin escanear                 | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-16 | El revisor adversarial buscaba los PR en la organización del curso que ya no existe                   | Resuelto · `ci/s13-cadena-de-suministro` 2026-12-01                   |
+| H-17 | Un formulario de otro sitio abría la sesión del atacante en el navegador de la víctima                | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-18 | La base guardaba el token de sesión en claro, y con ella los backups                                  | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-19 | `Secure` en la cookie no tenía prueba, y un `AUTH_URL` en http lo quitaba en producción               | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-20 | Con IPv6 el límite de altas no limitaba, y los contadores no se borraban nunca                        | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-21 | La API leía entero un cuerpo de cualquier tamaño antes de validarlo                                   | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-22 | El log de un fallo de consulta llevaba sus parámetros: tokens, notas, búsquedas                       | Resuelto en la API · `feat/s14-observabilidad-y-seguridad` 2026-12-01 |
+| H-23 | Un README de cualquier tamaño se guardaba entero y se renderizaba en cada visita                      | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-24 | Las páginas no tenían CSP ni HSTS                                                                     | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-25 | El PostgreSQL de desarrollo escuchaba en todas las interfaces con `rgm`/`rgm`                         | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-26 | Los checkouts de CI dejaban el token del job en `.git/config`                                         | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-27 | Cualquiera puede bloquear el acceso de otra cuenta con 11 intentos por minuto                         | Deuda aceptada: precio de H-07                                        |
+| H-28 | La lista blanca de las trazas dejaba pasar cualquier atributo `rgm.*` con su valor                    | Resuelto · `feat/s14-observabilidad-y-seguridad` 2026-12-01           |
+| H-29 | El acento no llegaba a 4,5:1 en botones y chips, y el código del README no se recorría con el teclado | Resuelto · `feat/s12-sistema-de-diseno` 2026-12-01                    |
 
 ## Plantilla de entrada
 
@@ -537,6 +538,38 @@ El docblock de `packages/shared/src/trazas.ts` prometía lista blanca, y el filt
 **Estado:** Resuelto en `feat/s14-observabilidad-y-seguridad` el 2026-12-01: los atributos propios van uno a uno en `PERMITIDOS`, y `next.span_name` pierde la query como las rutas. En la misma revisión: el span de un trabajo del worker se cierra en un `finally`, para no perder la traza justo cuando `failJob` falla.
 
 **Qué lo vigila:** la prueba de arriba y la entrada `trazas-lista-blanca` de `scripts/mutaciones.mjs`.
+
+## H-29 · El acento no llegaba a 4,5:1 en botones y chips, y el código del README no se recorría con el teclado
+
+**Rama:** `feat/s12-sistema-de-diseno` · **Fecha:** 2026-12-01 · **Origen:** la primera ejecución de axe (`apps/web/e2e/accesibilidad.e2e.ts`)
+
+axe dio violaciones `serious` en las cuatro pantallas clave:
+
+- En oscuro, el texto blanco sobre el acento `#3b82f6` de los botones daba 3,67:1.
+- Los chips de categoría, texto de 12 px sobre `bg-accent/10`, daban 4,48:1 en claro y 4,26:1 en oscuro.
+- El bloque de código del README hace scroll horizontal y no se podía enfocar (`scrollable-region-focusable`).
+
+Además:
+
+- El botón de peligro usaba `text-white` fuera de los tokens: en oscuro, sobre `#f87171`, da 2,77:1. axe no lo vio porque no sale en esas pantallas.
+- El detalle tenía dos `<h1>`, el del repositorio y el `#` del README. Lo destapó la revisión adversarial del bloque, al exigir que cada prueba compruebe que la pantalla cargada es la que dice.
+
+**Cómo se verificó:** la prueba de axe, en rojo con los tokens anteriores, con el contraste exacto de cada nodo en el mensaje, y en verde después, en las cuatro combinaciones de claro u oscuro y escritorio o móvil.
+
+**Reproducción:** `--color-accent-fg: #ffffff` en el bloque oscuro de `apps/web/src/app/globals.css` y ejecutar `pnpm --filter web exec playwright test e2e/accesibilidad.e2e.ts`.
+
+**Daño:** texto por debajo de AA en los botones y chips de todas las pantallas, y un bloque inaccesible con el teclado · **Radio:** 3 sitios: `apps/web/src/app/globals.css` (tokens), `apps/web/src/components/ui/button.tsx`, `apps/web/src/components/readme.ts` · **Reversibilidad:** sí · **Precedencia:** ninguna
+
+**Estado:** Resuelto en `feat/s12-sistema-de-diseno` el 2026-12-01:
+
+- El acento pasa a `#1d4ed8` en claro y a `#60a5fa` en oscuro, con texto oscuro encima (6,70 y 7,54).
+- Token `danger-fg` nuevo.
+- El `<pre>` del README lleva `tabIndex={0}`.
+- Los títulos del README bajan dos niveles.
+
+Los valores medidos están en `docs/sistema-de-diseno.md`.
+
+**Qué lo vigila:** `apps/web/e2e/accesibilidad.e2e.ts`; `readme.test.ts` · «un bloque de código se puede recorrer con el teclado»; la comprobación de tokens del verificador; las entradas `contraste-acento`, `pre-sin-foco` y `color-fuera-de-tokens` de `scripts/mutaciones.mjs`.
 
 ## Procedimiento al cambiar de rama base
 

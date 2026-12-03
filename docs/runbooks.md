@@ -173,16 +173,22 @@ El asunto va como `feat: ...`, `fix(search): ...`, `docs: ...`. Los tipos admiti
 
 ## 6 · Entrega al fork
 
-Procedimiento de [ADR-0012](adr/0012-dos-repositorios-y-subtree.md). En el clon del fork, `C:\Users\renel\claudeWin_workspace\AI4Devs-finalproject`:
+Procedimiento de [ADR-0012](adr/0012-dos-repositorios-y-subtree.md). Hay dos forks, en el mismo clon, `C:\Users\renel\claudeWin_workspace\AI4Devs-finalproject`:
+
+| Entrega                    | Fork (remoto del clon)                          | Upstream (remoto)                                          |
+| -------------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
+| 1 y 2                      | `rene2bcore/AI4Devs-finalproject` (`origin`)    | `LIDR-academy/AI4Devs-finalproject`, que responde 404      |
+| Final, `final-project-RLL` | `rene2bcore/AI4Devs-finalproject-temp` (`temp`) | `LIDR-academy-temp/AI4Devs-finalproject` (`upstream-temp`) |
 
 ```bash
-git switch feature/entrega-N-RLL            # o crearla desde main
+git switch final-project-RLL                # sale de feature/entrega-2-RLL
 git fetch producto
 git subtree pull --prefix=producto producto main    # `add` solo la primera vez
 ls                                          # esperado: readme.md prompts.md producto/
+git push temp final-project-RLL
 ```
 
-Después se rellenan `readme.md` y `prompts.md` de LIDR desde `producto/docs/` y `producto/prompts.md`, sin borrar encabezados ni notas, y se abre el PR hacia `LIDR-academy-temp/AI4Devs-finalproject`. Si `subtree pull` da conflicto es porque alguien tocó `producto/` en el fork: no se toca; los cambios van al producto.
+Después se rellenan `readme.md` y `prompts.md` de LIDR desde `producto/docs/` y `producto/prompts.md`, sin borrar encabezados ni notas, y se abre el PR de `rene2bcore/AI4Devs-finalproject-temp:final-project-RLL` hacia `LIDR-academy-temp/AI4Devs-finalproject`. Si `subtree pull` da conflicto es porque alguien tocó `producto/` en el fork: no se toca; los cambios van al producto.
 
 ---
 

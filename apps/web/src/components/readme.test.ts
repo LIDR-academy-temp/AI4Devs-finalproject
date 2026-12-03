@@ -18,7 +18,8 @@ describe('Readme', () => {
     expect(html).not.toContain('<script')
     expect(html).not.toContain('<iframe')
     expect(html).not.toContain('onerror')
-    expect(html).toContain('<h1>Título</h1>')
+    expect(html).toContain('<h3>Título</h3>')
+    expect(html).not.toContain('<h1')
     expect(html).toContain('<strong>fuerte</strong>')
     expect(html).toMatch(/<a [^>]*href="https:\/\/example.com"[^>]*rel="noopener noreferrer"/)
     expect(html).toContain('<code')
@@ -28,6 +29,10 @@ describe('Readme', () => {
     const html = render('[pulsa](javascript:alert(1)) ![x](javascript:alert(2))\n')
     expect(html).not.toMatch(/javascript:/i)
     expect(html).toContain('pulsa')
+  })
+
+  it('un bloque de código se puede recorrer con el teclado (axe: scrollable-region-focusable)', () => {
+    expect(render('```sh\nuna línea muy larga\n```\n')).toMatch(/<pre tabindex="0">/i)
   })
 
   it('las tablas de GitHub Flavored Markdown se renderizan', () => {
