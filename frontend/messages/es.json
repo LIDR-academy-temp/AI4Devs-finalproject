@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "title": "ScubaLog — En construcción",
+    "description": "Registra tus inmersiones y descubre dónde han buceado otros."
+  },
+  "home": {
+    "appName": "ScubaLog",
+    "heading": "En construcción",
+    "message": "Pronto podrás registrar tus inmersiones y descubrir dónde han buceado otros."
+  },
+  "notFound": {
+    "title": "ScubaLog — Página no encontrada",
+    "heading": "Página no encontrada",
+    "message": "La página que buscas no existe.",
+    "backHome": "Volver al inicio"
+  },
+  "error": {
+    "title": "ScubaLog — Algo ha fallado",
+    "heading": "Algo ha fallado",
+    "message": "No se ha podido mostrar la página.",
+    "retry": "Reintentar"
+  }
+}

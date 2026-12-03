@@ -4,9 +4,9 @@ Aplicación web para que los buceadores registren sus inmersiones, las compartan
 
 ## Estado actual
 
-- Solo hay documentación de producto. **Todavía no hay código.**
+- La **base técnica** está implementada (cambio `add-technical-foundation`, sin archivar): `frontend/` con una página provisional y `backend/` con la comprobación de estado.
+- **Todavía no hay funcionalidad de negocio** ni modelo de datos.
 - El stack está elegido (ver "Stack"). El despliegue está sin decidir.
-- OpenSpec está inicializado, sin especificaciones ni cambios activos.
 
 Actualiza esta sección cuando cambie.
 
@@ -28,6 +28,7 @@ Actualiza esta sección cuando cambie.
 ## Forma de trabajar
 
 - Conversación y documentación en **español**.
+- Identificadores del código en **inglés**.
 - **No asumas: pregunta.** Si tienes que avanzar con una suposición, márcala como `[SUPUESTO]` y dilo en tu respuesta.
 - No amplíes el alcance. Nada que no esté en el PRD entra sin que se confirme.
 - El PRD se queda en **nivel de producto**: sin modelo de datos, endpoints, tipos de campo ni arquitectura. El diseño técnico va en OpenSpec.
@@ -50,13 +51,23 @@ Toda funcionalidad pasa por un cambio de OpenSpec antes de escribir código:
 ## Estructura del repositorio
 
 ```
-docs/prd/    Producto
-openspec/    Especificaciones y cambios
-frontend/    (por crear) Aplicación web
-backend/     (por crear) Servidor
+docs/                 Producto y backlog
+openspec/             Especificaciones y cambios
+frontend/             Aplicación web
+  src/app/            Pantallas (App Router)
+  src/components/ui/  Componentes de shadcn/ui
+  src/i18n/           Idioma de la interfaz
+  messages/           Textos en español (es.json) e inglés (en.json)
+  e2e/                Pruebas en navegador (Playwright y axe)
+  eslint-rules/       Reglas de lint propias
+backend/              Servidor, con la API bajo /api
+  src/                Módulos de NestJS
+  prisma/             Esquema de la base de datos
+  test/               Pruebas de extremo a extremo de la API
+docker-compose.yml    Base de datos local
 ```
 
-El frontend y el backend van **separados, cada uno en su carpeta**.
+El frontend y el backend van **separados, cada uno en su carpeta**, como paquetes de un mismo **workspace de pnpm**.
 
 ## Stack
 
@@ -78,6 +89,61 @@ El frontend y el backend van **separados, cada uno en su carpeta**.
 - Las imágenes **no se sirven desde una carpeta pública**: el backend comprueba los permisos. Sin sesión solo se entrega la primera imagen de una inmersión disponible para su vista previa.
 - La carpeta de imágenes subidas no se versiona.
 - Cambiar o añadir una pieza relevante del stack requiere confirmación.
+
+### Versiones fijadas
+
+| Pieza | Versión | Observación |
+|---|---|---|
+| Node | 24.9 o posterior | |
+| pnpm | 11 | Fijada en `packageManager` |
+| TypeScript | 6.0 | La 7 aún no la admiten las herramientas |
+| Next.js / React | 16 / 19 | |
+| NestJS | 12 | Aplicación en CommonJS. Jest necesita `--experimental-vm-modules` (ya está en los comandos) |
+| Prisma | 7.10 | El cliente se genera en `backend/src/generated/`, que no se versiona |
+| ESLint | 9 | Ya sin soporte; la 10 aún no la admiten los complementos de React |
+| PostgreSQL | 18 | |
+
+## Requisitos previos
+
+- Node 24.9 o posterior.
+- pnpm, activado con `corepack enable pnpm`. Si Node está en `Program Files` y no se quiere usar una consola de administrador, en PowerShell: `corepack enable pnpm --install-directory "$env:APPDATA\npm"`.
+- Docker con Compose.
+
+## Puesta en marcha
+
+Desde la raíz del repositorio:
+
+1. Copiar `.env.example` a `.env` y, si se quiere, cambiar la contraseña en `POSTGRES_PASSWORD` y en `DATABASE_URL`. Hay que hacerlo antes de arrancar la base de datos por primera vez: después la contraseña ya está creada.
+2. `pnpm install` (genera también el cliente de Prisma).
+3. `docker compose up -d --wait` arranca la base de datos. En el equipo de desarrollo actual, ver "Entorno".
+4. `pnpm dev`: la interfaz queda en <http://localhost:3000> y el estado del servidor en <http://localhost:3001/api/health>.
+5. Solo la primera vez, para las pruebas en navegador: `pnpm --filter frontend exec playwright install chromium firefox webkit`.
+
+La base de datos se detiene con `docker compose down`, que conserva los datos.
+
+## Comandos
+
+| Comando en la raíz | Qué hace |
+|---|---|
+| `pnpm dev` | Arranca frontend y backend |
+| `pnpm build` | Construye los dos |
+| `pnpm typecheck` | Comprueba los tipos |
+| `pnpm lint` | ESLint |
+| `pnpm format` / `pnpm format:check` | Formatea o comprueba el formato (no toca la documentación) |
+| `pnpm test` | Jest y Vitest, sin base de datos |
+| `pnpm test:e2e` | API contra la base de datos local, y Playwright con axe (puerto 3100) |
+| `pnpm verify` | Formato, tipos, lint, construcción y todas las pruebas. Necesita la base de datos |
+
+- Tras cambiar `backend/prisma/schema.prisma`: `pnpm --filter backend generate`.
+- No ejecutes `pnpm build` ni `pnpm verify` con `pnpm dev` en marcha: la construcción del backend borra `backend/dist/`.
+- El idioma de la interfaz se lee de la cookie `NEXT_LOCALE` (`es` o `en`); sin ella, inglés.
+- Todo texto visible sale de `frontend/messages/`. Al crear un componente con propiedades que reciben texto, añádelas a `frontend/eslint-rules/no-untranslated-text.mjs`.
+
+## Cobertura de pruebas
+
+- No hay un porcentaje mínimo de cobertura.
+- Cada criterio de aceptación importante tiene su prueba.
+- Los flujos `C-…` se prueban con Playwright.
 
 ## Reglas de producto que no se pueden romper
 
@@ -107,11 +173,11 @@ El detalle y el resto de requisitos están en el PRD.
 
 - Windows 11 con PowerShell 7 y Git Bash.
 - OpenSpec se usa desde su CLI (`openspec`); sus skills están instaladas a nivel de usuario, no en el repositorio.
+- Docker funciona dentro de WSL (Ubuntu), no desde el PATH de Windows. WSL se apaga a los pocos segundos de quedar sin procesos y con él la base de datos, así que se arranca en primer plano, en su propia terminal: `wsl docker compose up`. Se detiene con `Ctrl+C`.
 
 ## Pendiente de definir
 
 - Despliegue y alojamiento. Con las imágenes en local hará falta disco persistente.
 - Proveedor de correo.
 - Origen de los datos geográficos para asignar el país a puntos en el mar (RF-14).
-- Comandos de instalación, arranque, pruebas y lint.
-- Convenciones de código, idioma de los identificadores y cobertura de tests.
+- Resto de convenciones de código.
