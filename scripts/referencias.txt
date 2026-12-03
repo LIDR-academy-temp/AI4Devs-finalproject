@@ -1,0 +1,87 @@
+# Configuración de scripts/verificar-referencias.py (decisión D-91).
+# Una entrada por línea; lo que va después de dos espacios y «#» es comentario.
+
+[vivos]
+# Documentos que se mantienen al día. Toda cita suya tiene que resolver.
+# Las copias de docs/trazabilidad/ son fotos fechadas: no se revisan sus
+# citas, solo que su huella coincida con el índice.
+readme.md
+prompts.md
+CLAUDE.md
+docs/trazabilidad/README.md
+openspec/specs/*/spec.md
+docs/trazabilidad/03-PRD/PRD-MVP-Controlador-de-Tiempo-20261130-v9.md
+.github/workflows/*.yml
+scripts/*.py
+scripts/*.sh
+.claude/hooks/*.py
+docs/revisiones/*-respuesta.md
+docs/revisiones/ticket-deuda-*.md
+# Fuera a propósito: tests/ (sus datos de juguete citan cosas que no existen,
+# para probar que se detectan), el código de la aplicación y las migraciones
+# —que SÍ citan specs, pruebas y rutas en sus cabeceras desde el tramo 5, pero
+# cuyas citas no se revisan todavía: meterlas en el índice es un cambio de
+# alcance que no pidió ningún ticket, y queda anotado como mejora— y
+# los informes del revisor (docs/revisiones/<rama>-ronda<N>.md y sus
+# -corrida<M>.md): no los redactamos, son la opinión de un modelo y pueden
+# citar mal; eso es lo que la respuesta contesta. De docs/revisiones/ son vivas
+# las respuestas y los tickets de deuda (ticket-deuda-*.md): los dos los
+# redactamos nosotros y los mantenemos al día.
+#   Y quedan fuera los informes de la revisión interna (*-revision-interna.md)
+#   por OTRA razón, que hay que distinguir: esos SÍ los redactamos nosotros,
+#   pero son registros FECHADOS. Citan la línea y la cifra que había cuando se
+#   escribieron, y el charter manda no reescribir un registro histórico: la
+#   corrección se anota en la entrada nueva. Un documento vivo promete lo
+#   contrario —que toda cita suya resuelve hoy—, así que las dos cosas no caben
+#   en el mismo archivo. Comprobado el 28/11: metidos en [vivos] dan 10 rotas,
+#   y ocho están en rondas ya cerradas. (Dos de las diez son además un falso
+#   positivo del verificador: lee «Pacific/Auckland» y «Antarctica/Troll» como
+#   rutas. Queda anotado, no corregido: no lo pidió ningún ticket.)
+
+[fuentes]
+# familia: archivos donde se define cada identificador (fila de tabla que empieza por él)
+D: docs/trazabilidad/01-Discovery/discovery-controlador-tiempo.md
+PA: docs/trazabilidad/01-Discovery/discovery-controlador-tiempo.md
+HU: docs/trazabilidad/05-Tickets/Tickets-MVP-Controlador-de-Tiempo-20261130-v6.md, docs/trazabilidad/05-Tickets/Recorte-Entrega-20261203-v7.md
+H: docs/trazabilidad/05-Tickets/Tickets-MVP-Controlador-de-Tiempo-20261130-v6.md, docs/trazabilidad/05-Tickets/Recorte-Entrega-20261203-v7.md
+RF: docs/trazabilidad/03-PRD/PRD-MVP-Controlador-de-Tiempo-20261130-v9.md
+RNF: docs/trazabilidad/03-PRD/PRD-MVP-Controlador-de-Tiempo-20261130-v9.md
+RA: docs/trazabilidad/03-PRD/PRD-MVP-Controlador-de-Tiempo-20261130-v9.md
+R: docs/trazabilidad/03-PRD/PRD-MVP-Controlador-de-Tiempo-20261130-v9.md
+E: docs/trazabilidad/05-Tickets/Tickets-MVP-Controlador-de-Tiempo-20261130-v6.md
+PA-B: docs/trazabilidad/04-Backlog/Backlog-MVP-Controlador-de-Tiempo-20261118-v5.md
+PA-P: docs/trazabilidad/03-PRD/PRD-MVP-Controlador-de-Tiempo-20261130-v9.md, docs/trazabilidad/03-PRD/PRD-MVP-Controlador-de-Tiempo-20261116-v1.md  # los cerrados se definieron en la v1
+CA: docs/trazabilidad/04-Backlog/Backlog-MVP-Controlador-de-Tiempo-20261118-v5.md
+M: docs/trazabilidad/03-PRD/PRD-MVP-Controlador-de-Tiempo-20261130-v9.md
+N: docs/trazabilidad/04-Backlog/Backlog-MVP-Controlador-de-Tiempo-20261118-v5.md
+
+[previstas]
+# ruta  ticket que la crea. Cuando la ruta exista, se saca de aquí.
+# (vacía desde el 29/11/2026: supabase/seed.sql ya existe, la creó H-3)
+
+[no-son-rutas]
+# Texto entre comillas invertidas que parece ruta y no lo es.
+America/Panama  # zona horaria
+feature/entrega-1-JC  # rama de la entrega
+origin/feature/entrega-1-JC  # la misma, en el remoto
+docs/trazabilidad-d91  # rama del PR de trazabilidad
+tramo-2/hu-03.1-organizacion  # rama del tramo 2 (HU-03.1)
+tramo-3/hu-01.1-hu-03.2-usuario-filtro  # rama del tramo 3 (HU-01.1 y HU-03.2)
+tramo-4/hu-01.2-hu-06.1-sesion-aviso  # rama del tramo 4 (HU-01.2 y HU-06.1)
+tramo-5/hu-01.3-hu-02.1-hu-06.2-entrada-roles-regla  # rama del tramo 5 (HU-01.3, HU-02.1 y HU-06.2)
+tramo-6/h-3-hu-02.2-hu-07.1-datos-de-arranque  # rama del tramo 6 (H-3, HU-02.2 y HU-07.1)
+tramo-7/hu-02.4-hu-03.3-hu-07.2-permisos-separacion-reporte  # rama del tramo 7 (HU-02.4, HU-03.3 y HU-07.2)
+tramo-8/hu-06.3-hu-07.3-h-5-h-6-aviso-reporte  # rama del tramo 8 (su nombre lleva h-6, que pasó al tramo 10)
+tramo-9/hu-06.4-hu-07.4-hu-07.5-pantalla-correo  # rama del tramo 9 (HU-06.4, HU-07.4 y HU-07.5)
+refs/pull/1/head  # referencia de git del PR en GitHub
+# Los informes y encargos de las rondas de Thibaut viven en el repositorio de
+# trabajo del advisor, no en este: se citan por su nombre para poder encontrarlos,
+# y no son rutas de aquí.
+thibaut-tramo7-ronda2/revision-thibaut-tramo7-ronda2-20261130.md  # informe de la ronda 2 del tramo 7
+# Ficheros de GoTrue v2.192.0 (el servicio de autenticación), no de este
+# repositorio: los cita D-112 como ancla de versión del paso 8 del control G6.
+internal/models/sessions.go:390  # donde se trunca el segundo del momento de entrada
+internal/models/amr.go:31  # el reloj del que sale ese sello
+internal/tokens/service.go:921  # donde se sella, al emitir un pase nuevo
+internal/tokens/service.go:188  # el grant de renovación, que no vuelve a sellar
+internal/api/token.go:317  # el otro punto que sella: verificación de segundo factor
