@@ -87,24 +87,27 @@ export default async function RepositoryPage({ params }: { params: Promise<{ id:
         </Link>
       </p>
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold break-all">
+        <h1 className="text-2xl font-semibold wrap-anywhere">
           <a href={r.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
             {r.owner} / {r.name}
           </a>
         </h1>
         {r.description ? <p className="mt-1 text-muted">{r.description}</p> : null}
         <p className="mt-2 text-sm">
-          <span aria-label={`${r.stars} estrellas`}>⭐ {formatStars(r.stars)}</span>
-          {r.license ? <span> · {r.license}</span> : null}
-          {r.primaryLanguage ? <span> · {r.primaryLanguage}</span> : null}
+          <span aria-label={`${r.stars} estrellas`}>⭐&nbsp;{formatStars(r.stars)}</span>
+          {r.license ? <span>&nbsp;· {r.license}</span> : null}
+          {r.primaryLanguage ? <span>&nbsp;· {r.primaryLanguage}</span> : null}
           <span>
-            {' '}
-            · Última actividad{' '}
-            <time dateTime={r.githubPushedAt ?? undefined} data-variable>
+            &nbsp;· Última actividad{' '}
+            <time
+              dateTime={r.githubPushedAt ?? undefined}
+              className="whitespace-nowrap"
+              data-variable
+            >
               {relativeTime(r.githubPushedAt)}
             </time>
           </span>
-          {r.archived ? <span> · Archivado en GitHub</span> : null}
+          {r.archived ? <span>&nbsp;· Archivado en GitHub</span> : null}
         </p>
         {r.topics.length ? (
           <ul className="mt-2 flex flex-wrap gap-1" aria-label="Topics de GitHub">
@@ -239,7 +242,11 @@ export default async function RepositoryPage({ params }: { params: Promise<{ id:
               <dt className="text-muted">Última release</dt>
               <dd>
                 {r.latestRelease ?? '-'}
-                {r.latestReleaseAt ? <> · {fecha(r.latestReleaseAt)}</> : null}
+                {r.latestReleaseAt ? (
+                  <>
+                    &nbsp;· <span className="whitespace-nowrap">{fecha(r.latestReleaseAt)}</span>
+                  </>
+                ) : null}
               </dd>
               <dt className="text-muted">Último push</dt>
               <dd>{fecha(r.githubPushedAt)}</dd>

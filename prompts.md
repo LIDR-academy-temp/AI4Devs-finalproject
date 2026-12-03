@@ -204,7 +204,7 @@
   - El acento más oscuro en claro (`#1d4ed8`) y más claro en oscuro (`#60a5fa`), con texto oscuro sobre los botones en oscuro.
   - Líneas base solo de Linux: en Windows la prueba se salta.
   - Inicio y biblioteca son la misma pantalla (`/library`, con el buscador arriba desde RGM-6 · CA-4), así que son 4 pantallas y no 5.
-  - La barra fija de móvil sale a media altura en las capturas de página entera, y se dejó así porque es determinista.
+  - La barra fija de móvil sale a media altura en las capturas de página entera, y se dejó así porque es determinista. Se corrigió el 2026-12-02 al revisar las capturas de CI antes de fijarlas: tapaba contenido, y una línea base con un defecto lo protege. Durante la captura, la barra va al final del documento.
 
   Salieron en rojo, y se arreglaron antes de commitear:
   - `test.skip` con `testInfo` en el callback, que Playwright no pasa.

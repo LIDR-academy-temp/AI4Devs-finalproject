@@ -1,5 +1,17 @@
 /* Solo durante las capturas de `visual.e2e.ts`. */
 
+/* En una captura de página entera, Playwright pinta una barra `fixed` donde
+   acababa la ventana, a media página y encima del contenido. Durante la
+   captura va al final del documento, que es donde la ve quien baja hasta el
+   final. */
+body {
+  position: relative;
+  min-height: 100vh;
+}
+nav[data-barra-movil] {
+  position: absolute;
+}
+
 /* El indicador de desarrollo de Next no es parte de la pantalla. */
 nextjs-portal {
   display: none !important;

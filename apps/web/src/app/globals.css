@@ -45,6 +45,11 @@ body {
   color: var(--color-fg);
 }
 
+/* Sin una palabra sola en la última línea de un párrafo. */
+body {
+  text-wrap: pretty;
+}
+
 /* El README de GitHub renderizado por react-markdown (components/readme.ts):
    Tailwind quita los estilos por defecto y aquí se devuelven los mínimos.
    Sus títulos bajan dos niveles (# es h3): la página ya tiene su h1 y la
