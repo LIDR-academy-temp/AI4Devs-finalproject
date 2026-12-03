@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { DrizzleQueryError, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   backgroundJobs,
@@ -116,6 +116,24 @@ describe('cola de trabajos', () => {
     expect((await processNextJob())?.outcome).toBe('requeued')
     const [job] = await getDb().select().from(backgroundJobs)
     expect(job!.runAfter.getTime()).toBe(ventana.getTime())
+  })
+
+  it('un fallo de consulta deja en last_error la sentencia y la causa, sin sus parámetros (H-30)', async () => {
+    setHandler('PRUEBA', async () => {
+      throw new DrizzleQueryError(
+        'update "repositories" set "readme" = $1 where "id" = $2',
+        ['# README con datos del repositorio', repositoryId],
+        new Error('Connection terminated unexpectedly'),
+      )
+    })
+    await getDb()
+      .insert(backgroundJobs)
+      .values({ type: 'PRUEBA' as never, repositoryId })
+    expect((await processNextJob())?.outcome).toBe('requeued')
+    const [job] = await getDb().select().from(backgroundJobs)
+    expect(job!.lastError).toContain('update "repositories" set "readme" = $1')
+    expect(job!.lastError).toContain('Connection terminated unexpectedly')
+    expect(job!.lastError).not.toContain('README con datos')
   })
 
   it('dos workers no toman el mismo trabajo', async () => {

@@ -55,7 +55,7 @@ Diagramas C4 y el detalle por módulo: [`docs/architecture.md`](docs/architectur
 
 Vertical académica de MVP-R1. Lo que MVP-R1 incluye y esta vertical no, en [`docs/roadmap.md`](docs/roadmap.md).
 
-| Historia                                                                                                        | Jira  | Prioridad   | Estado                                                                    |
+| Historia                                                                                                        | Clave | Prioridad   | Estado                                                                    |
 | --------------------------------------------------------------------------------------------------------------- | ----- | ----------- | ------------------------------------------------------------------------- |
 | [H1 · Cuentas y sesión](docs/backlog/RGM-2-cuentas-y-sesion.md)                                                 | RGM-2 | must-have   | Construida en la Entrega 2 (RGM-9 datos, RGM-10 backend, RGM-11 frontend) |
 | [H2 · Guardar un repositorio por URL con metadata de GitHub](docs/backlog/RGM-3-guardar-repositorio-por-url.md) | RGM-3 | must-have   | Construida en la Entrega 2                                                |
@@ -93,7 +93,7 @@ A mano, en cualquier sistema:
 
 ```bash
 pnpm install --frozen-lockfile
-cp .env.example .env
+cp .env.example .env             # y rellena AUTH_SECRET (ver el comentario del fichero)
 docker compose -f docker/docker-compose.yml up -d postgres
 pnpm db:migrate
 pnpm db:seed
@@ -143,7 +143,7 @@ La lista completa en [`CLAUDE.md`](CLAUDE.md).
 
 ## Flujo de contribución
 
-1. **Una historia empieza en Jira** (`RGM-n`) con la skill `/priority-ticket`, y **una rama por unidad de trabajo** desde `main`: `git switch -c feat/RGM-n-<slug>`. Commitear en `main` lo impide el hook `.githooks/pre-commit`.
+1. **Una rama por unidad de trabajo** desde `main`: `git switch -c feat/<slug>`. Commitear en `main` lo impide el hook `.githooks/pre-commit`.
 2. **Si cambia el comportamiento, primero la spec.** Un delta-spec en `docs/specs/` se revisa antes de escribir código.
 3. **Un bug se reproduce antes de arreglarlo, y deja una prueba.** CI rechaza un commit `fix:` que no toque una prueba, salvo que el mensaje lleve `Sin-prueba: <motivo>`.
 4. **Si tocas Route Handlers, esquemas Zod o serializadores**, en el mismo commit `pnpm openapi:generate` y el README de la capability.
@@ -186,7 +186,7 @@ El fork académico [`rene2bcore/AI4Devs-finalproject`](https://github.com/rene2b
 | 2.6 Tests                                      | [`docs/estrategia-de-pruebas.md`](docs/estrategia-de-pruebas.md), [`docs/traceability.md`](docs/traceability.md), [`scripts/mutaciones.mjs`](scripts/mutaciones.mjs)                                                                                                                                                                            |
 | 3. Modelo de datos                             | [`docs/data-model.md`](docs/data-model.md), [`packages/db/src/schema.ts`](packages/db/src/schema.ts), [`packages/db/migrations/`](packages/db/migrations/)                                                                                                                                                                                      |
 | 4. Especificación de la API                    | [`docs/api/openapi.json`](docs/api/openapi.json) (generado desde Zod), [`docs/api/README.md`](docs/api/README.md)                                                                                                                                                                                                                               |
-| 5. Historias de usuario                        | [`docs/backlog/`](docs/backlog/README.md), Jira `RGM`                                                                                                                                                                                                                                                                                           |
+| 5. Historias de usuario                        | [`docs/backlog/`](docs/backlog/README.md)                                                                                                                                                                                                                                                                                                       |
 | 6. Tickets de trabajo                          | [`docs/backlog/RGM-2-cuentas-y-sesion.md`](docs/backlog/RGM-2-cuentas-y-sesion.md) (RGM-9 datos, RGM-10 backend, RGM-11 frontend)                                                                                                                                                                                                               |
 | 7. Pull requests                               | [#4](https://github.com/rene2bcore/RepoGitHubMind/pull/4) H1, [#6](https://github.com/rene2bcore/RepoGitHubMind/pull/6) H2, [#7](https://github.com/rene2bcore/RepoGitHubMind/pull/7) H3; [#5](https://github.com/rene2bcore/RepoGitHubMind/pull/5) y [#8](https://github.com/rene2bcore/RepoGitHubMind/pull/8) salidos del revisor adversarial |
 | `prompts.md` (máximo 3 prompts por sección)    | [`prompts.md`](prompts.md), con el prompt maestro íntegro como anexo, y [`docs/prompts/00-prompt-maestro.md`](docs/prompts/00-prompt-maestro.md)                                                                                                                                                                                                |

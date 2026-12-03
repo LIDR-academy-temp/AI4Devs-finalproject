@@ -72,13 +72,13 @@ Hasta que exista `package.json`, los jobs `verificar` y `navegador` se omiten y 
 
 ### Lint, tipos, formato, auditoría y pruebas
 
-| Mensaje                                                       | Qué pasó                                                     | Qué hacer                                                                                                                                                                                 |
-| ------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Una prueba en rojo                                            | Lo que dice                                                  | Reproducir en local con `pnpm vitest run <fichero>`. Un bug no se cierra sin reproducirlo                                                                                                 |
-| `recuento de pruebas: CLAUDE.md dice N y el runner ejecutó M` | Se añadió o quitó una prueba y `CLAUDE.md` no se actualizó   | Actualizar total **y desglose** en `CLAUDE.md`. Es el único sitio con el número                                                                                                           |
-| Lint, tipos o formato                                         | Lo que dice                                                  | `pnpm lint`, `pnpm typecheck`, `pnpm format` en local y commitear                                                                                                                         |
-| «Sin vulnerabilidades altas»                                  | `pnpm audit` encontró una alta o crítica                     | Primero relanzar: consulta el registro y puede fallar por red. Si se repite, `pnpm audit --fix` **sin** forzar; si solo se arregla con un salto de versión mayor, se decide y se registra |
-| «El contrato versionado sigue al día»                         | Alguien tocó un Route Handler o un esquema Zod sin regenerar | `pnpm openapi:generate`, revisar el diff de `docs/api/openapi.json`, commitear. Si el diff no era esperado, el cambio de código es el problema                                            |
+| Mensaje                                                       | Qué pasó                                                     | Qué hacer                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Una prueba en rojo                                            | Lo que dice                                                  | Reproducir en local con `pnpm vitest run <fichero>`. Un bug no se cierra sin reproducirlo                                                                                                                                                                |
+| `recuento de pruebas: CLAUDE.md dice N y el runner ejecutó M` | Se añadió o quitó una prueba y `CLAUDE.md` no se actualizó   | Actualizar total **y desglose** en `CLAUDE.md`. Es el único sitio con el número                                                                                                                                                                          |
+| Lint, tipos o formato                                         | Lo que dice                                                  | `pnpm lint`, `pnpm typecheck`, `pnpm format` en local y commitear                                                                                                                                                                                        |
+| «Sin vulnerabilidades altas»                                  | `pnpm audit` encontró una alta o crítica                     | No relanzar: el paso ya reintenta dos veces un 5xx, un 429 o un error de conexión, así que un rojo es un aviso o un fallo que no es de red. `pnpm audit --fix` **sin** forzar; si solo se arregla con un salto de versión mayor, se decide y se registra |
+| «El contrato versionado sigue al día»                         | Alguien tocó un Route Handler o un esquema Zod sin regenerar | `pnpm openapi:generate`, revisar el diff de `docs/api/openapi.json`, commitear. Si el diff no era esperado, el cambio de código es el problema                                                                                                           |
 
 ### Las comprobaciones muerden (R-14)
 
@@ -159,7 +159,7 @@ No se reescribe historial compartido. Se revierte con un commit nuevo: `git reve
 
 ### El hook rechaza el commit: «no se commitea directo en main»
 
-Los cambios no se pierden: `git switch -c feat/RGM-n-<slug>` se los lleva sin commitear. **No** uses `--no-verify`.
+Los cambios no se pierden: `git switch -c feat/<slug>` se los lleva sin commitear. **No** uses `--no-verify`.
 
 ### El hook rechaza el mensaje
 

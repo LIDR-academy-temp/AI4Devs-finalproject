@@ -704,6 +704,34 @@ comprobar('El volcado de depuración va apagado salvo que se encienda', () => {
   return 'apagado'
 })
 
+comprobar('El worker no escribe un error crudo en el log', () => {
+  // H-30. Node imprime un error con todas sus propiedades, y un
+  // `DrizzleQueryError` lleva en `params` los valores de la consulta: README,
+  // análisis, tokens. Un `console.*` del worker que reciba el error tal cual,
+  // como argumento, lo saca entero; tiene que pasar antes por `paraElLog` o
+  // `mensajeSinDatos`, o quedarse en `error.message`.
+  const crudos = []
+  for (const fichero of ficherosVersionados()) {
+    if (!/^apps\/worker\/src\/.+\.ts$/.test(fichero)) continue
+    const texto = leerCodigo(fichero)
+    for (const llamada of texto.matchAll(/console\.(error|warn|log|info)\(/g)) {
+      let nivel = 1
+      let fin = llamada.index + llamada[0].length
+      while (nivel > 0 && fin < texto.length) {
+        if (texto[fin] === '(') nivel += 1
+        if (texto[fin] === ')') nivel -= 1
+        fin += 1
+      }
+      const argumentos = texto.slice(llamada.index + llamada[0].length, fin - 1)
+      if (/(^|,)\s*(error|err|e)\s*(,|$)/.test(argumentos.trim())) {
+        crudos.push(`${fichero} · ${texto.slice(llamada.index, fin).replace(/\s+/g, ' ')}`)
+      }
+    }
+  }
+  if (crudos.length) throw new Error(`error crudo en el log: ${crudos.join(', ')}`)
+  return 'cada error pasa por paraElLog o mensajeSinDatos'
+})
+
 // ---------------------------------------------------------------------------
 // Salida
 // ---------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import {
   INTERNAL_ERROR_BODY,
   NotFoundError,
   ValidationError,
+  paraElLog,
   zodToErrors,
   readEnv,
 } from '@rgm/shared'
@@ -37,28 +38,6 @@ export function handle<C = unknown>(fn: Handler<C>): Handler<C> {
       return Response.json(body, { status: 500 })
     }
   }
-}
-
-/**
- * Lo que va al log de un error inesperado (H-22). Drizzle envuelve todo fallo
- * de consulta en `DrizzleQueryError`, con los parámetros en el mensaje:
- * `Failed query: … params: <token de sesión, notas, términos de búsqueda>`.
- * Al log van la sentencia, que es parametrizada, sin parámetros, la causa
- * con su código, y las líneas de la pila. Nunca los valores.
- */
-function paraElLog(error: unknown): string {
-  if (!(error instanceof Error)) return String(error)
-  const consulta = 'query' in error && typeof error.query === 'string' ? error.query : null
-  const mensaje = consulta ? `Failed query: ${consulta}` : error.message
-  const causa =
-    error.cause instanceof Error
-      ? `\n  causa: ${error.cause.name}${'code' in error.cause ? ` ${String(error.cause.code)}` : ''}: ${error.cause.message}`
-      : ''
-  const pila = (error.stack ?? '')
-    .split('\n')
-    .filter((linea) => linea.trimStart().startsWith('at '))
-    .join('\n')
-  return `${error.name}: ${mensaje}${causa}\n${pila}`
 }
 
 /** Toda respuesta de éxito va envuelta en `{ data }`. */

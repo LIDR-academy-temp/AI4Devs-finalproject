@@ -77,10 +77,11 @@ jobs:
       # formatear un fichero de pruebas y dos README el mismo día.
       - run: pnpm format:check
       # Falla con una vulnerabilidad alta o crítica en cualquier dependencia,
-      # también de desarrollo. Consulta el registro, así que un rojo aquí
-      # puede ser de red; se relanza antes de investigar.
+      # también de desarrollo. Consulta el registro: un 5xx, un 429 o un error
+      # de conexión se reintenta dos veces, y un aviso sale en rojo a la
+      # primera (scripts/auditar-dependencias.mjs).
       - name: Sin vulnerabilidades altas en las dependencias
-        run: pnpm audit --audit-level=high
+        run: node scripts/auditar-dependencias.mjs
       - run: pnpm db:migrate
       # La salida se guarda para contrastar el número de pruebas con CLAUDE.md,
       # que es el único sitio que lo cita. `pipefail` es obligatorio: sin él,
@@ -252,6 +253,9 @@ jobs:
 
       - name: La comprobación de R-08 decide bien
         run: node scripts/probar-fix-con-prueba.mjs
+
+      - name: La auditoría solo reintenta los fallos de red
+        run: node scripts/probar-auditoria.mjs
 
       # El revisor adversarial busca los PR en el repositorio del curso. Si la
       # organización cambia, como pasó con `LIDR-academy`, el revisor sale en

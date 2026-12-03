@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { config } from 'dotenv'
 import { getAIProvider, getEmbeddingProvider } from '@rgm/ai'
 import { closeDb, purgeExpiredSessions } from '@rgm/db'
-import { readEnv } from '@rgm/shared'
+import { paraElLog, readEnv } from '@rgm/shared'
 import { processNextJob } from './jobs'
 
 /**
@@ -61,10 +61,12 @@ async function loop(): Promise<void> {
       nextPurge = Date.now() + PURGE_MS
       await purgeExpiredSessions()
         .then((n) => n && console.log(`worker: ${n} sesiones caducadas borradas`))
-        .catch((error: unknown) => console.error('worker: fallo purgando sesiones', error))
+        .catch((error: unknown) =>
+          console.error('worker: fallo purgando sesiones', paraElLog(error)),
+        )
     }
     const result = await processNextJob().catch((error: unknown) => {
-      console.error('worker: fallo tomando un trabajo', error)
+      console.error('worker: fallo tomando un trabajo', paraElLog(error))
       return null
     })
     if (result) {

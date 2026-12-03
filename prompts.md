@@ -10,18 +10,16 @@
 | ------------------------------- | --------------------- | ------------------------------------------------------------------------------------------ | ---------- |
 | Claude Code (app de escritorio) | claude-fable-5-1      | Sesión interactiva: setup, plan, documentación; después implementación y pruebas           | 2026-09-13 |
 | `claude -p` en CI               | sonnet, effort medium | Revisor adversarial read-only sobre cada PR (`.github/workflows/revision-adversarial.yml`) | 2026-09-14 |
-| MCP de Atlassian                | -                     | Crear y mover tickets de Jira `RGM` desde la sesión (`/priority-ticket`)                   | 2026-09-14 |
 
 ## Configuración del agente
 
-| Pieza                   | Dónde                                                     | Qué hace                                                                          |
-| ----------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Instrucciones           | `CLAUDE.md` (`AGENTS.md` apunta a él)                     | Comandos, arquitectura, modelo conceptual, reglas de proceso con su modo de fallo |
-| Calibración del revisor | `REVIEW.md`                                               | Siete categorías graves, tres menores como máximo, formato del informe            |
-| Subagente               | `.claude/agents/adversarial-reviewer.md`                  | Revisor read-only. El mismo texto en local y en CI                                |
-| Skills                  | `.claude/skills/commit`, `.claude/skills/priority-ticket` | Commit convencional; ticket de mayor prioridad en Jira                            |
-| Hook                    | `.claude/settings.json`                                   | Formatea con Prettier cada fichero que Claude edita, cuando hay `node_modules`    |
-| MCP                     | `.mcp.json`                                               | Atlassian (Jira `RGM` en `ai4devs.atlassian.net`)                                 |
+| Pieza                   | Dónde                                    | Qué hace                                                                          |
+| ----------------------- | ---------------------------------------- | --------------------------------------------------------------------------------- |
+| Instrucciones           | `CLAUDE.md` (`AGENTS.md` apunta a él)    | Comandos, arquitectura, modelo conceptual, reglas de proceso con su modo de fallo |
+| Calibración del revisor | `REVIEW.md`                              | Siete categorías graves, tres menores como máximo, formato del informe            |
+| Subagente               | `.claude/agents/adversarial-reviewer.md` | Revisor read-only. El mismo texto en local y en CI                                |
+| Skills                  | `.claude/skills/commit`                  | Commit convencional                                                               |
+| Hook                    | `.claude/settings.json`                  | Formatea con Prettier cada fichero que Claude edita, cuando hay `node_modules`    |
 
 ## Prompts clave
 
@@ -220,28 +218,69 @@
 
   Los cinco se arreglaron con su prueba o su mutación.
 
+### P-10 · Sin Jira (Entrega final)
+
+- **Fecha:** 2026-12-02
+- **Herramienta y modelo:** Claude Code (app de escritorio), claude-opus-5-5, en el worktree de la Entrega final.
+- **Objetivo:** que el proceso escrito no pida un tablero que ya no se usa.
+- **Prompt:** «quita lo de jira», del autor, después de decidir que las ramas y los PR van sin ticket.
+- **Resultado:**
+  - R-15 queda retirada en `CLAUDE.md`, con su número, para que no se reutilice.
+  - Fuera la skill `/priority-ticket` y el MCP de Atlassian (`.mcp.json`).
+  - Las ramas pasan a `feat/<slug>`. El PR enlaza la historia de `docs/backlog/` que cierra, si cierra una.
+  - `RGM-n` sigue como identificador de las historias en `docs/backlog/`, y la columna «Jira» de las tablas pasa a «Clave».
+  - Las descripciones de los PR #24 y #25 ya no piden crear el ticket.
+- **Ajuste humano:** la decisión es del autor. Las entradas anteriores de este registro que hablan de Jira se dejan como estaban: cuentan lo que pasó.
+
+### P-11 · Evaluación de la búsqueda y la IA sin inventar (S15, Entrega final)
+
+- **Fecha:** 2026-12-01 y 2026-12-02
+- **Herramienta y modelo:** Claude Code (app de escritorio), claude-opus-5-5, en el mismo worktree, sobre la rama del bloque 3.
+- **Objetivo:** aplicar al producto el laboratorio de RAG de S15. El sistema ya recupera con búsqueda híbrida y genera con un modelo. Faltaba medir la recuperación con evals, que el modelo no completara con lo que sabe de su entrenamiento, y que lo que se registra de cada llamada no guardara el README ni la salida del modelo.
+- **Prompt:** el bloque 4 del encargo de P-07, «S15 eval recall@k, prompt anti-invención». Al cerrarlo, el autor pidió dejar S15 sin pendientes y revisar la transcripción de la sesión. De la transcripción salen tres ideas que el producto ya cumplía y una que no:
+  - cumplía: revectorizar al cambiar de modelo de embeddings (`model` y `source_hash` en `repository_embeddings`);
+  - cumplía: temperatura baja para responder pegado al contexto (0,2 en el análisis);
+  - cumplía: no enseñar tokens al usuario (`ai_usage` no sale por la API);
+  - no cumplía: que un modelo sin contexto suficiente contesta desde su entrenamiento. El prompt decía «no inventes», pero no que lo que el modelo sepa del repositorio tampoco vale.
+- **Resultado:**
+  - Evaluación de recall@k: 16 consultas y 24 repositorios, por la API y el worker de verdad, con las variantes de la fusión sobre las mismas listas. La híbrida da recall@10 de 1, frente a 0,9375 solo texto y 0,75 solo vectores. Las `k` de 10 a 100 dan lo mismo; el doble de peso al texto sube recall@3 y recall@5, pero frente a un canal semántico de trigramas, no de un modelo. `docs/ai-architecture.md` lo cuenta así: la fusión queda justificada; `k = 60` no, y los pesos 1:1 se mantienen con ese dato en contra hasta medir con el modelo real.
+  - La regla del prompt: solo la metadata y el README del mensaje, aunque el modelo conozca el repositorio; lo que no consta, vacío y con menos confianza.
+  - `ai_usage` no guarda el README, ni la salida del modelo, ni el prompt: comprobado con una salida del modelo y un README marcados, y con las columnas de la tabla fijadas en la prueba. Los mensajes de error de Zod no copian valores. El único texto del modelo que guarda son las categorías que el catálogo no conoce, a propósito y solo cuando la llamada sale bien.
+  - H-30: el worker guardaba en `last_error` y escribía en el log los parámetros de una consulta fallida. `paraElLog` pasa a `packages/shared` y la usan la web y el worker, y el verificador impide un error crudo en el log del worker.
+  - `pnpm audit` en CI reintenta un 5xx, un 429 o un error de conexión, y nunca un aviso (`scripts/auditar-dependencias.mjs`, probado con 9 salidas escritas con los mensajes de pnpm 10.34).
+  - 6 mutaciones nuevas y la de H-22 movida a su fichero nuevo; todas vistas morder.
+- **Ajuste humano:** pendiente de la revisión del autor. Lo que decidió el agente y queda a revisión:
+  - La evaluación usa el proveedor de embeddings falso, porque CI no tiene clave de IA a propósito. Mide la fusión y la parte léxica, no el modelo.
+  - La regla del prompt se comprueba viajando en el prompt, no en lo que el modelo responde: eso exige el modelo real.
+  - Los umbrales, recall@5 ≥ 0,9 y recall@10 ≥ 0,95, por debajo de la variación medida entre ejecuciones.
+
+  La revisión adversarial local del bloque encontró dos graves y tres menores:
+  - La prueba y esta entrada decían que `ai_usage` no guarda contenido, y guarda las categorías que el catálogo no conoce, que escribe el modelo. Era una decisión documentada en `docs/ai-architecture.md`; lo que mentía era la afirmación, que ahora dice lo que se comprueba.
+  - La documentación decía que la prueba comprueba que la variante de producción da lo mismo que la ruta, y solo comparaba recall@10, que vale 1 en casi todas. Ahora compara el orden consulta a consulta, y la fusión con pesos desempata como producción. Con eso apareció que el doble de peso al texto sale mejor en recall@3 y recall@5.
+  - Los menores: el umbral de recall@5 no queda por encima de solo texto, como decía el comentario; el log del worker de H-30 no tenía quien lo vigilara; y «la forma de pnpm 10» de la prueba de la auditoría no se podía comprobar, y ahora cita de dónde sale cada mensaje.
+
+  Los cinco se arreglaron, con su prueba, su comprobación o su texto.
+
 ## Workflows
 
-| Workflow               | Cuándo                                  | Qué hace                                                                                                                            |
-| ---------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Plan antes de código   | Cada historia                           | El agente propone spec, pruebas y ficheros a tocar; una persona aprueba antes de implementar                                        |
-| `/priority-ticket`     | Al empezar una tarea                    | Trae el ticket `RGM-n` de mayor prioridad en «Por hacer», lo mueve a «En curso» al aprobar el plan y a «En revisión» al abrir el PR |
-| `/commit`              | Al cerrar cada petición                 | Commit convencional desde el diff staged, sin `--no-verify`                                                                         |
-| Revisión adversarial   | En cada push de una rama con PR abierto | Claude lee el diff contra la spec y publica graves y menores. No bloquea                                                            |
-| Catálogo de mutaciones | En cada push                            | Reintroduce defectos ya arreglados y exige que la comprobación que los cubre se ponga en rojo                                       |
-| Subtree al fork        | En cada entrega                         | `git subtree pull --prefix=producto producto main` en la rama de entrega del fork                                                   |
+| Workflow               | Cuándo                                  | Qué hace                                                                                      |
+| ---------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Plan antes de código   | Cada historia                           | El agente propone spec, pruebas y ficheros a tocar; una persona aprueba antes de implementar  |
+| `/commit`              | Al cerrar cada petición                 | Commit convencional desde el diff staged, sin `--no-verify`                                   |
+| Revisión adversarial   | En cada push de una rama con PR abierto | Claude lee el diff contra la spec y publica graves y menores. No bloquea                      |
+| Catálogo de mutaciones | En cada push                            | Reintroduce defectos ya arreglados y exige que la comprobación que los cubre se ponga en rojo |
+| Subtree al fork        | En cada entrega                         | `git subtree pull --prefix=producto producto main` en la rama de entrega del fork             |
 
 ## Reglas que el agente sigue y cómo se comprueban
 
-| Regla                                                | Dónde vive       | Quién la ejecuta                                           |
-| ---------------------------------------------------- | ---------------- | ---------------------------------------------------------- |
-| Rama por unidad de trabajo, nunca en `main`          | `CLAUDE.md` R-01 | `.githooks/pre-commit`                                     |
-| Commit convencional                                  | `CLAUDE.md` R-02 | `.githooks/commit-msg`                                     |
-| Todo `fix:` deja prueba                              | `CLAUDE.md` R-08 | `scripts/fix-con-prueba.mjs` en CI                         |
-| Contrato al día                                      | `CLAUDE.md` R-05 | `pnpm openapi:check` en CI                                 |
-| Documentación contrastada                            | `CLAUDE.md` R-13 | `scripts/verificar-docs.mjs` en CI                         |
-| Una comprobación cuenta cuando se la ha visto fallar | `CLAUDE.md` R-14 | `scripts/mutaciones.mjs` en CI                             |
-| Cada historia empieza y termina en Jira              | `CLAUDE.md` R-15 | `/priority-ticket`; el estado se contrasta en la auditoría |
+| Regla                                                | Dónde vive       | Quién la ejecuta                   |
+| ---------------------------------------------------- | ---------------- | ---------------------------------- |
+| Rama por unidad de trabajo, nunca en `main`          | `CLAUDE.md` R-01 | `.githooks/pre-commit`             |
+| Commit convencional                                  | `CLAUDE.md` R-02 | `.githooks/commit-msg`             |
+| Todo `fix:` deja prueba                              | `CLAUDE.md` R-08 | `scripts/fix-con-prueba.mjs` en CI |
+| Contrato al día                                      | `CLAUDE.md` R-05 | `pnpm openapi:check` en CI         |
+| Documentación contrastada                            | `CLAUDE.md` R-13 | `scripts/verificar-docs.mjs` en CI |
+| Una comprobación cuenta cuando se la ha visto fallar | `CLAUDE.md` R-14 | `scripts/mutaciones.mjs` en CI     |
 
 ## Ajustes humanos transversales
 

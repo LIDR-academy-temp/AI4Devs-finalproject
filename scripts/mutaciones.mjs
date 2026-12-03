@@ -103,6 +103,12 @@ const MENSAJE = {
   args: ['scripts/probar-hook-mensaje.mjs'],
   fallo: /^FALLA\b/,
 }
+const AUDITORIA = {
+  nombre: 'probar-auditoria',
+  cwd: '.',
+  args: ['scripts/probar-auditoria.mjs'],
+  fallo: /^FALLA\b/,
+}
 const FIX = {
   nombre: 'probar-fix-con-prueba',
   cwd: '.',
@@ -189,6 +195,60 @@ const CATALOGO = [
       ],
     ],
     muerden: [[UPSTREAM, 'el upstream del revisor no existe']],
+  },
+  // S15. La evaluación de la búsqueda (apps/web/tests/evaluacion-busqueda.test.ts)
+  // tiene que notar que se pierde un canal: solo texto da recall@10 0,9375.
+  {
+    id: 'busqueda-sin-vectores',
+    que: 'la búsqueda híbrida deja de fusionar la lista de vectores',
+    fichero: 'apps/web/src/modules/search/service.ts',
+    cambios: [
+      [
+        '  const fused = fuseRankings([lexical.map((c) => c.id), semantic.map((c) => c.id)]).slice(',
+        '  const fused = fuseRankings([lexical.map((c) => c.id)]).slice(',
+      ],
+    ],
+    muerden: [
+      [pruebas('apps/web/tests/evaluacion-busqueda'), 'la búsqueda tal cual encuentra lo esperado'],
+    ],
+  },
+  // S15. El análisis sale solo de la metadata y el README, y ai_usage no
+  // guarda el README, la salida del modelo ni el prompt.
+  {
+    id: 'prompt-sin-regla-de-contexto',
+    que: 'el prompt deja de prohibir que el modelo complete con lo que sabe del repositorio',
+    fichero: 'packages/ai/src/prompts/analyze.ts',
+    cambios: [
+      [
+        '- Usa solo la metadata y el README de este mensaje. Aunque conozcas el repositorio o a su autor,',
+        '- Aunque conozcas el repositorio o a su autor,',
+      ],
+    ],
+    muerden: [[pruebas('packages/ai/tests/prompt'), 'prohíbe completar con lo que el modelo sepa']],
+  },
+  {
+    id: 'ai-usage-con-contenido',
+    que: 'ai_usage guarda la salida del modelo cuando no valida',
+    fichero: 'packages/ai/src/analyze.ts',
+    cambios: [
+      [
+        "      error: `salida inválida: ${parsed.issues.join('; ')}`.slice(0, 500),",
+        '      error: `salida inválida: ${completion.content}`.slice(0, 500),',
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/analisis'), 'ai_usage no guarda el README']],
+  },
+  {
+    id: 'auditoria-reintenta-avisos',
+    que: 'la auditoría de dependencias reintenta también un aviso de vulnerabilidad',
+    fichero: 'scripts/auditar-dependencias.mjs',
+    cambios: [
+      [
+        '  if (/vulnerabilit(y|ies) found/i.test(salida)) return false',
+        '  if (false) return false',
+      ],
+    ],
+    muerden: [[AUDITORIA, 'un aviso cuyo título habla de timeouts sigue siendo un aviso']],
   },
   // S12, sistema de diseño (H-29).
   {
@@ -310,14 +370,38 @@ const CATALOGO = [
   {
     id: 'H-22',
     que: 'el log de un fallo de consulta vuelve a llevar sus parámetros',
-    fichero: 'apps/web/src/lib/http.ts',
+    fichero: 'packages/shared/src/log.ts',
     cambios: [
       [
-        '  const mensaje = consulta ? `Failed query: ${consulta}` : error.message',
-        '  const mensaje = error.message',
+        '  return `${error.name}: ${consulta === null ? error.message : `Failed query: ${consulta}`}${',
+        '  return `${error.name}: ${error.message}${',
       ],
     ],
     muerden: [[pruebas('apps/web/tests/errores'), 'el log de un fallo de consulta no lleva']],
+  },
+  {
+    id: 'H-30',
+    que: 'last_error vuelve a guardar los parámetros de un fallo de consulta',
+    fichero: 'packages/db/src/queue.ts',
+    cambios: [
+      [
+        '  const message = mensajeSinDatos(error)',
+        '  const message = error instanceof Error ? error.message : String(error)',
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/cola'), 'un fallo de consulta deja en last_error']],
+  },
+  {
+    id: 'H-30-log',
+    que: 'el worker vuelve a escribir el error entero en el log',
+    fichero: 'apps/worker/src/index.ts',
+    cambios: [
+      [
+        "console.error('worker: fallo tomando un trabajo', paraElLog(error))",
+        "console.error('worker: fallo tomando un trabajo', error)",
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'El worker no escribe un error crudo en el log']],
   },
   {
     id: 'H-23',

@@ -6,11 +6,11 @@ Gracias por leer esto antes de abrir un PR. Las reglas de abajo no son estilo: c
 
 1. Lee [`README.md`](README.md), [`CLAUDE.md`](CLAUDE.md) y el PRD en [`docs/prd.md`](docs/prd.md). El producto está especificado en [`docs/prompts/00-prompt-maestro.md`](docs/prompts/00-prompt-maestro.md); lo que no está ahí ni en el PRD no está acordado.
 2. `pnpm install` activa los hooks de `.githooks/`. Si clonaste sin instalar: `git config core.hooksPath .githooks`.
-3. Toda historia tiene un ticket `RGM-n` en Jira y un fichero en `docs/backlog/`. Si lo que quieres hacer no tiene ticket, abre primero un issue en GitHub y se decide si entra.
+3. Toda historia tiene un fichero en `docs/backlog/`, con su identificador `RGM-n`. Si lo que quieres hacer no tiene historia, abre primero un issue en GitHub y se decide si entra.
 
 ## El ciclo
 
-1. **Una rama por unidad de trabajo**, desde `main`: `git switch -c feat/RGM-n-<slug>`. El hook rechaza commits directos en `main`.
+1. **Una rama por unidad de trabajo**, desde `main`: `git switch -c feat/<slug>`. El hook rechaza commits directos en `main`.
 2. **Si cambia el comportamiento, primero la spec** en `docs/specs/<capability>/spec.md`, en comportamiento observable, con escenarios WHEN/THEN. Se revisa antes de escribir código.
 3. **Pruebas por capa** según [`docs/estrategia-de-pruebas.md`](docs/estrategia-de-pruebas.md): unitaria para reglas de dominio, integración por escenario HTTP contra la base de pruebas, Playwright solo para lo que ninguna otra capa ve.
 4. **Un bug se reproduce antes de arreglarlo, y deja una prueba.** CI rechaza un `fix:` que no toque una prueba, salvo `Sin-prueba: <motivo>` en el mensaje.
