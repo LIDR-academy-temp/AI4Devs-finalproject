@@ -20,7 +20,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde **guardar el his
 | Rol | Qué puede hacer |
 |---|---|
 | **Buceador** (usuario registrado) | Registra sus inmersiones y decide en cada una si es pública o privada. Explora las inmersiones públicas de otros, les da "me gusta", las guarda como favoritas y comparte sus inmersiones públicas. |
-| **Administrador** | Oculta, vuelve a mostrar o elimina inmersiones **públicas**; no puede ver las privadas. Consulta usuarios y los bloquea o desbloquea. El rol lo asigna el equipo fuera de la aplicación. |
+| **Administrador** | Oculta, vuelve a mostrar o elimina inmersiones **públicas**; no puede ver las privadas de otros. Consulta usuarios y los bloquea o desbloquea. El rol lo asigna el equipo fuera de la aplicación. Además puede usar la aplicación como cualquier buceador. |
 | **Visitante** (no registrado) | Se registra o inicia sesión. Solo puede ver la **vista previa pública** (título, primera imagen y país) de una inmersión que le han compartido. |
 
 **Buceador objetivo del MVP:** quien quiere registrar sus inmersiones a partir de ahora. Sin importar logs, un historial largo tendría que introducirse a mano.
@@ -74,7 +74,7 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 
 ### 4.5 Interacción social
 - Dar o quitar **"me gusta"** a inmersiones de otros.
-- Guardar inmersiones de otros como **favoritas** y consultar el listado.
+- Guardar inmersiones de otros como **favoritas** y consultar el listado, con la guardada más recientemente primero. Son privadas. Una inmersión que vuelve a estar disponible reaparece en ellas.
 
 ### 4.6 Compartir
 - Se comparte en **WhatsApp** y **Facebook**. **Solo se comparten las inmersiones propias** que sean públicas y no estén ocultas.
@@ -102,7 +102,7 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Comentarios en las inmersiones.
 - Denunciar inmersiones o usuarios.
 - Notificaciones de cualquier tipo.
-- Que el administrador vea o modere inmersiones privadas.
+- Que el administrador vea o modere las inmersiones privadas de otros usuarios.
 - Dar "me gusta" o guardar como favoritas las propias inmersiones.
 - Campos de temperatura del agua y visibilidad.
 - Unidades imperiales (pies).
@@ -179,6 +179,14 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Buscar un lugar por su nombre en el mapa público.
 - Abrir el punto de una inmersión en Google Maps para saber cómo llegar.
 - Compartir inmersiones de otros usuarios.
+- Filtrar las favoritas por país o título.
+- Consultar un listado de las inmersiones a las que se ha dado "me gusta".
+- Dar "me gusta" con un doble toque en una imagen.
+- Organizar las favoritas en listas.
+- Añadir una nota personal a una favorita.
+- Quitar varias favoritas o vaciar la lista de una vez.
+- Ver las favoritas en un mapa.
+- Ordenar las favoritas por otro criterio, como la fecha de la inmersión o el país.
 
 ---
 

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Producto | ScubaLog |
-| Versión | 1.51 |
+| Versión | 1.56 |
 | Fecha | 2026-12-03 |
 | Autor | Oriol Grau Muñoz |
 | Estado | Supuestos validados |
@@ -36,7 +36,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 | Rol | Descripción |
 |---|---|
 | **Buceador** | Usuario registrado. Registra sus inmersiones, decide en cada una si es pública o privada, explora las inmersiones públicas de otros, les da "me gusta", las guarda como favoritas y comparte las suyas públicas. |
-| **Administrador** | Modera el contenido público: oculta, vuelve a mostrar o elimina inmersiones públicas. Gestiona usuarios: los consulta y los bloquea o desbloquea. **No puede ver las inmersiones privadas.** |
+| **Administrador** | Modera el contenido público: oculta, vuelve a mostrar o elimina inmersiones públicas. Gestiona usuarios: los consulta y los bloquea o desbloquea. **No puede ver las inmersiones privadas de otros.** Además, puede usar la aplicación como cualquier buceador. |
 | **Visitante** | Persona sin sesión iniciada. Solo puede registrarse, iniciar sesión y ver la **vista previa pública** de una inmersión que le han compartido. |
 
 **Buceador objetivo del MVP:** quien quiere registrar sus inmersiones **a partir de ahora**. Como importar logs está fuera del MVP, un buceador con un historial largo tendría que introducirlo a mano. El MVP no está pensado para ese caso.
@@ -95,7 +95,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 - Comentarios en las inmersiones.
 - Denunciar inmersiones o usuarios.
 - Notificaciones de cualquier tipo, incluido avisar al autor de una acción de moderación.
-- Que el administrador vea o modere inmersiones privadas.
+- Que el administrador vea o modere las inmersiones privadas de otros usuarios.
 - Dar "me gusta" o guardar como favoritas las propias inmersiones.
 - Campos de temperatura del agua y visibilidad.
 - Unidades imperiales (pies). Solo hay metros y minutos.
@@ -172,6 +172,14 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 - Buscar un lugar por su nombre en el mapa público.
 - Abrir el punto de una inmersión en Google Maps para saber cómo llegar.
 - Compartir inmersiones de otros usuarios.
+- Filtrar las favoritas por país o título.
+- Consultar un listado de las inmersiones a las que se ha dado "me gusta".
+- Dar "me gusta" con un doble toque en una imagen.
+- Organizar las favoritas en listas.
+- Añadir una nota personal a una favorita.
+- Quitar varias favoritas o vaciar la lista de una vez.
+- Ver las favoritas en un mapa.
+- Ordenar las favoritas por otro criterio, como la fecha de la inmersión o el país.
 
 ---
 
@@ -261,16 +269,16 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 ### E5 — Interacción social
 - **RF-37** El buceador puede dar y quitar **"me gusta"** a una inmersión pública de otro usuario. Cada usuario cuenta como máximo un "me gusta" por inmersión.
 - **RF-38** El contador de "me gusta" de la ficha se actualiza cuando el usuario da o quita su "me gusta".
-- **RF-39** El buceador puede **guardar** una inmersión pública de otro usuario como **favorita** y quitarla de favoritas.
+- **RF-39** El buceador puede **guardar** una inmersión pública de otro usuario como **favorita** y quitarla de favoritas. Las favoritas son **privadas**: nadie ve qué ha guardado otro ni cuántos han guardado una inmersión.
 - **RF-40** El buceador **no puede** dar "me gusta" ni guardar como favoritas sus propias inmersiones.
-- **RF-41** El buceador puede consultar el **listado de sus favoritas**.
+- **RF-41** El buceador puede consultar el **listado de sus favoritas**, que muestra primero la guardada más recientemente.
 - **RF-42** Una inmersión favorita deja de mostrarse en las favoritas en cualquiera de estos casos:
   - pasa a privada;
   - se elimina;
   - se oculta por moderación;
   - su autor está bloqueado.
 
-  Si una inmersión que pasó a privada **vuelve a ser pública**, recupera sus "me gusta", vuelve a mostrarse en las favoritas y sus enlaces compartidos funcionan de nuevo.
+  Si una inmersión que pasó a privada **vuelve a ser pública**, recupera sus "me gusta", vuelve a mostrarse en las favoritas y sus enlaces compartidos funcionan de nuevo. Lo mismo ocurre si el administrador **vuelve a mostrar** una inmersión oculta o si **se desbloquea** a su autor.
 
 ### E6 — Compartir
 - **RF-43** El buceador puede compartir **sus** inmersiones **públicas** en **WhatsApp** y **Facebook**. No puede compartir las de otros usuarios.
@@ -286,11 +294,11 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
   - su autor está bloqueado.
 
 ### E7 — Administración
-- **RF-48** Solo los usuarios con rol **administrador** pueden acceder a las funciones de administración.
+- **RF-48** Solo los usuarios con rol **administrador** pueden acceder a las funciones de administración. El administrador puede **además usar la aplicación como cualquier buceador**: registrar inmersiones, dar "me gusta" y guardar favoritas.
 - **RF-49** El administrador puede **ocultar** cualquier inmersión **pública**. A partir de ese momento ningún otro usuario la ve en el feed, en la búsqueda, en el mapa, en favoritas ni desde un enlace compartido. La inmersión **sigue oculta** aunque su autor la edite, la pase a privada o la vuelva a hacer pública; solo el administrador puede volver a mostrarla.
 - **RF-50** El administrador puede **volver a mostrar** una inmersión que había ocultado.
 - **RF-51** El administrador puede **eliminar** cualquier inmersión **pública**. La eliminación es definitiva.
-- **RF-52** El administrador **no puede ver ni moderar** inmersiones **privadas**.
+- **RF-52** El administrador **no puede ver ni moderar** las inmersiones **privadas de otros usuarios**.
 - **RF-53** El administrador puede **consultar el listado de usuarios** y **bloquear o desbloquear** a cualquiera de ellos.
 - **RF-54** Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran a los demás. Cuando se le desbloquea, vuelven a mostrarse. Los "me gusta" que haya dado **siguen contando**.
 - **RF-62** El rol de administrador lo asigna el equipo **fuera de la aplicación**. Desde la aplicación no se puede dar ni quitar.

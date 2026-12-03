@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-02 |
-| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.51 |
+| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.56 |
 | Estado | Listado inicial, sin criterios de aceptación |
 
 - **HU-xx:** historia dentro del MVP, con los requisitos del PRD que la respaldan.
@@ -230,3 +230,11 @@ Todas están excluidas de forma explícita en el §4.2 del PRD.
 | FA-83 | Como **buceador**, quiero buscar un lugar en el mapa público para ir directamente a una zona. | E4 | **Fuera de alcance MVP** |
 | FA-84 | Como **buceador**, quiero abrir el punto en Google Maps para saber cómo llegar. | E4 | **Fuera de alcance MVP** |
 | FA-85 | Como **buceador**, quiero compartir la inmersión de otro para enseñársela a mis contactos. | E6 | **Fuera de alcance MVP** |
+| FA-86 | Como **buceador**, quiero filtrar mis favoritas por país o título para encontrar las de un destino. | E5 | **Fuera de alcance MVP** |
+| FA-87 | Como **buceador**, quiero ver las inmersiones a las que he dado «me gusta» para volver a ellas. | E5 | **Fuera de alcance MVP** |
+| FA-88 | Como **buceador**, quiero dar «me gusta» con un doble toque en la foto para hacerlo más rápido. | E5 | **Fuera de alcance MVP** |
+| FA-89 | Como **buceador**, quiero organizar mis favoritas en listas para separarlas por viaje. | E5 | **Fuera de alcance MVP** |
+| FA-90 | Como **buceador**, quiero anotar algo en una favorita para recordar por qué la guardé. | E5 | **Fuera de alcance MVP** |
+| FA-91 | Como **buceador**, quiero quitar varias favoritas a la vez para limpiar mi lista más rápido. | E5 | **Fuera de alcance MVP** |
+| FA-92 | Como **buceador**, quiero ver mis favoritas en un mapa para planificar un viaje. | E5 | **Fuera de alcance MVP** |
+| FA-93 | Como **buceador**, quiero ordenar mis favoritas por fecha o país para encontrarlas mejor. | E5 | **Fuera de alcance MVP** |
