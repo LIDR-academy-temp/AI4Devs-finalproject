@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Producto | ScubaLog |
-| Versión | 1.70 |
+| Versión | 1.76 |
 | Fecha | 2026-12-03 |
 | Autor | Oriol Grau Muñoz |
 | Estado | Supuestos validados |
@@ -198,6 +198,11 @@ Los buceadores no tienen un lugar sencillo y centralizado donde:
 - Anotar el motivo al bloquear a un usuario.
 - Buscar o filtrar en el listado de inmersiones ocultas.
 - Traducir a petición del lector un título o unas notas.
+- Descartar de los totales los registros de prueba o automáticos.
+- Desglosar los totales de inmersiones por país, tipo de gas u otro dato.
+- Saber qué inmersiones se comparten más.
+- Saber qué inmersión compartida trajo cada registro.
+- Ofrecer gráficas, acumulados o comparativas entre semanas de los totales.
 
 ---
 
@@ -333,8 +338,11 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
   - registros completados, separados por método (email o Google);
   - inmersiones creadas, separadas en públicas y privadas;
   - veces que se pulsa "compartir", separadas por red social;
-  - registros iniciados desde la vista previa de una inmersión compartida.
-- **RF-60** Los totales por semana de estos eventos se pueden consultar para evaluar el MVP. No hace falta una pantalla para ello dentro de la aplicación.
+  - registros iniciados desde la vista previa de una inmersión compartida: cuando el visitante pulsa para registrarse, una vez por visita. Pulsar para iniciar sesión no cuenta;
+  - registros completados que vienen de una vista previa.
+
+  Cuentan también las acciones de los administradores.
+- **RF-60** Los totales por semana de estos eventos se pueden consultar para evaluar el MVP. No hace falta una pantalla para ello dentro de la aplicación. Las semanas van de **lunes a domingo, en horario UTC**. Los totales **se mantienen** aunque se den de baja cuentas o se eliminen inmersiones, y **no contienen datos personales**.
 
 ---
 
@@ -398,7 +406,7 @@ Son métricas descriptivas, **sin objetivo**, porque la muestra es demasiado peq
 | M-1 | Registros completados por semana, separados por método (email o Google). |
 | M-2 | Inmersiones creadas por semana y % de ellas que son públicas. |
 | M-3 | Veces que se pulsa "compartir" por semana, separadas por red. Mide la intención de compartir: no garantiza que la inmersión llegue a publicarse. |
-| M-4 | Registros iniciados desde la vista previa de una inmersión compartida. |
+| M-4 | Registros iniciados y completados desde la vista previa de una inmersión compartida. |
 
 ### 9.3 Calidad
 | ID | Métrica | Objetivo |

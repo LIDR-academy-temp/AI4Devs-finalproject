@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-03 |
-| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.70 |
-| Estado | Criterios de aceptación revisados de E1 a E8; pendientes de E9. Están en [`../backlog/`](../backlog/) |
+| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.76 |
+| Estado | Criterios de aceptación revisados en todas las épicas (E1 a E9). Están en [`../backlog/`](../backlog/) |
 
 - **HU-xx:** historia dentro del MVP, con los requisitos del PRD que la respaldan.
 - **FA-xx:** historia **fuera de alcance MVP**. No se implementa.
@@ -134,7 +134,7 @@
 | HU-72 | Como **responsable de producto**, quiero que se cuenten los registros por método para saber cómo llegan los usuarios. | RF-59 |
 | HU-73 | Como **responsable de producto**, quiero que se cuenten las inmersiones creadas por visibilidad para saber cuánto contenido público se genera. | RF-59 |
 | HU-74 | Como **responsable de producto**, quiero que se cuenten las veces que se pulsa compartir en cada red para conocer la intención de compartir. | RF-59 |
-| HU-75 | Como **responsable de producto**, quiero que se cuenten los registros iniciados desde una vista previa para saber si compartir atrae usuarios. | RF-59 |
+| HU-75 | Como **responsable de producto**, quiero que se cuenten los registros iniciados y completados desde una vista previa para saber si compartir atrae usuarios. | RF-59 |
 | HU-76 | Como **responsable de producto**, quiero consultar los totales semanales de esos eventos para evaluar el MVP. | RF-60 |
 
 ---
@@ -256,3 +256,8 @@ Todas están excluidas de forma explícita en el §4.2 del PRD.
 | FA-109 | Como **administrador**, quiero anotar por qué bloqueo a un usuario para recordarlo al revisarlo. | E7 | **Fuera de alcance MVP** |
 | FA-110 | Como **administrador**, quiero buscar y filtrar las inmersiones ocultas para encontrar una concreta. | E7 | **Fuera de alcance MVP** |
 | FA-111 | Como **buceador**, quiero un botón para traducir el título o las notas de otro para entenderlos en mi idioma. | E8 | **Fuera de alcance MVP** |
+| FA-112 | Como **responsable de producto**, quiero descartar de los totales las pruebas y los registros automáticos para que las cifras reflejen a usuarios reales. | E9 | **Fuera de alcance MVP** |
+| FA-113 | Como **responsable de producto**, quiero ver los totales de inmersiones por país o gas para conocer mejor el uso. | E9 | **Fuera de alcance MVP** |
+| FA-114 | Como **responsable de producto**, quiero saber qué inmersiones se comparten más para entender qué contenido se difunde. | E9 | **Fuera de alcance MVP** |
+| FA-115 | Como **responsable de producto**, quiero saber qué inmersión compartida trajo cada registro para entender qué contenido atrae. | E9 | **Fuera de alcance MVP** |
+| FA-116 | Como **responsable de producto**, quiero ver gráficas y comparativas de los totales para detectar tendencias de un vistazo. | E9 | **Fuera de alcance MVP** |

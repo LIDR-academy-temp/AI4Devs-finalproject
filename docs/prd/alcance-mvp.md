@@ -91,7 +91,7 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - **Accesibilidad:** WCAG 2.1 AA.
 - **Privacidad:** una inmersión privada solo la ve su autor; ni siquiera el administrador.
 - **Mapas:** Google Maps.
-- **Medición:** se cuentan los registros, las inmersiones creadas, las veces que se pulsa "compartir" y los registros que llegan desde una vista previa.
+- **Medición:** se cuentan los registros, las inmersiones creadas, las veces que se pulsa "compartir" y los registros iniciados y completados desde una vista previa. Los totales son semanales, no contienen datos personales y no bajan al darse de baja o eliminar.
 
 ## 5. NO-alcance (fuera del MVP)
 
@@ -205,6 +205,11 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Anotar el motivo al bloquear a un usuario.
 - Buscar o filtrar en el listado de inmersiones ocultas.
 - Traducir a petición del lector un título o unas notas.
+- Descartar de los totales los registros de prueba o automáticos.
+- Desglosar los totales de inmersiones por país, tipo de gas u otro dato.
+- Saber qué inmersiones se comparten más.
+- Saber qué inmersión compartida trajo cada registro.
+- Ofrecer gráficas, acumulados o comparativas entre semanas de los totales.
 
 ---
 
