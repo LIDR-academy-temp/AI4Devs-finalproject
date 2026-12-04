@@ -22,6 +22,7 @@ Aquí reúno los requisitos de DaSpot, las decisiones que he tomado durante el d
 | [Matriz de seguridad](matriz_seguridad.md) | Cumplimiento de las reglas en los últimos 15 commits |
 | [Seguridad y privacidad](seguridad/README.md) | OWASP, prompts de revisión y estado por grupos |
 | [Modelo de amenazas](seguridad/owasp/alcance-y-modelo-de-amenazas.md) | Activos, actores y superficies que reviso |
+| [Reports de código y arquitectura](reports/README.md) | Tres revisiones independientes, síntesis y plantillas |
 | [Prompts técnicos depurados](../prompts.md) | Contexto, objetivo, restricciones, entregables y validación |
 | [Evidencias de prompts](evidencias-prompts.md) | Historial original y trazabilidad de las decisiones |
 
@@ -34,7 +35,7 @@ Los ADR conservan sus decisiones y estados. Cuando una decisión cambia, su cabe
 - El PRD aún incluye Traccar, mientras ADR-0155 decide retirarlo. La memoria distingue el alcance decidido de la implementación verificada.
 - ADR-0152 define un refactor por etapas: no acredita puertos explícitos ya implementados.
 - La guía de compilación contiene rutas del equipo original y menciones antiguas de plugins; debe leerse junto con las decisiones posteriores. Sus comandos no se han ejecutado en esta entrega.
-- Las revisiones son históricas, no una auditoría nueva. Sus enlaces conservan el acceso a la evidencia completa sin copiar todas las revisiones.
+- Las revisiones incluidas son históricas, no una auditoría nueva. He copiado los tres ciclos de código y arquitectura; los informes individuales de seguridad y las nueve revisiones adversariales no están incluidos completos.
 - Tengo pendiente añadir una demo actualizada. Durante el desarrollo abrí dos PR y después pasé a integrar las ramas en local. El backend de mini webs y su contrato OpenAPI siguen pendientes.
 
-No se han copiado todos los PRD funcionales, los 155 ADR, los informes completos, el backlog, los materiales de voz ni los recursos de promoción. Las referencias a código describen la aplicación de origen: ese código no está en esta entrega.
+No se han copiado todos los PRD funcionales, los 155 ADR, los informes de seguridad, el backlog, los materiales de voz ni los recursos de promoción. Sí he incluido `docs/reports/` con los informes de código y arquitectura, sus síntesis y sus plantillas. Las referencias a código describen la aplicación de origen: ese código no está en esta entrega.

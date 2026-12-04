@@ -588,6 +588,107 @@ Validación:
 - La documentación permite retomar el trabajo sin reconstruir la conversación.
 ```
 
+### Prompt 4. Lanzar una revisión adversarial de la sesión
+
+**Origen:** `docs/prompts-aux.md`, W5; `/cerrar-sesion` y las revisiones RA-001 a RA-009.
+
+```text
+Contexto:
+Acabo de terminar una sesión de DaSpot y necesito comprobarla con una mirada independiente. El revisor no debe confiar en mi explicación ni asumir que el cambio funciona porque las pruebas básicas pasan. Tiene que leer el estado real de la rama, el diff, el PRD, los ADR relacionados, los tests y la documentación que he tocado.
+
+Objetivo:
+Intentar rechazar lo hecho encontrando fallos reproducibles de producto, lógica, datos, pruebas, seguridad, documentación o experiencia de usuario. La revisión juzga el trabajo de esta sesión; no debe fingir que ha auditado toda la aplicación.
+
+Restricciones:
+- Trabaja en solo lectura: no corrijas código, no cambies tests y no borres hallazgos.
+- Cita fichero y línea, escenario de reproducción, impacto y severidad.
+- Distingue un fallo nuevo de un problema que ya estaba abierto en otra revisión.
+- Comprueba también lo que no se ha hecho: migraciones, permisos, estados vacíos, errores, accesibilidad, enlaces, documentación y pruebas de móvil cuando apliquen.
+- Si no puedes comprobar algo, marca «Sin verificar» y explica qué evidencia falta.
+
+Entregables:
+1. Informe `RA-NNN` con veredicto ACEPTADO o RECHAZADO.
+2. Tabla de hallazgos con prioridad, evidencia, riesgo y corrección mínima.
+3. Lista de bloqueos para `docs/antes-de-produccion.md`.
+4. Resumen para `docs/reanudar-sesion.md`, incluyendo decisiones pendientes.
+
+Validación:
+- Cada hallazgo se puede localizar y reproducir a partir del informe.
+- Los hallazgos críticos o altos bloquean el veredicto hasta que se decida qué hacer.
+- El informe no mezcla cambios de otras sesiones ni oculta incertidumbres.
+- La siguiente sesión puede corregirlo sin volver a reconstruir la conversación.
+```
+
+### Prompt 5. Revisar código y arquitectura con agentes independientes
+
+**Origen:** `docs/prompts-aux.md`, `/revision-codigo-arquitectura`; `docs/reports/README.md` y ADR-0152.
+
+```text
+Contexto:
+Necesito revisar el estado real del código frente al PRD, los ADR y las capas declaradas. La revisión debe separar dos preguntas: si el código tiene problemas concretos y si la arquitectura que hemos decidido se conserva en los imports, los casos de uso y los adaptadores.
+
+Objetivo:
+Lanzar dos agentes sin contexto compartido: uno escribe el informe de código y arquitectura; otro solo recibe esos informes y el código, contrasta sus afirmaciones y escribe una síntesis verificable.
+
+Alcance:
+- métricas de tamaño y complejidad, errores, `any`, aserciones y duplicación;
+- principios SOLID, KISS, DRY y YAGNI;
+- capas, imports permitidos, ciclos, puertos y adaptadores;
+- ADR vigentes, decisiones sustituidas y consecuencias pendientes;
+- cobertura de tests, TypeScript, lint y diferencias desde el commit indicado;
+- impacto visible en producto, seguridad, mantenimiento y publicación.
+
+Proceso:
+1. Si se indica `desde <commit>`, usa ese rango; si no, deja claro qué estado has revisado.
+2. El primer agente escribe `code-review.md` y `architecture-review.md` con hallazgos `COD-NNN` y `ARQ-NNN`.
+3. El segundo agente contrasta recuentos, líneas, comandos y referencias; descarta datos que no pueda confirmar.
+4. La síntesis clasifica el estado, el plan por etapas, lo que necesita una decisión y lo que queda fuera de alcance.
+5. No se toca código durante la revisión.
+
+Entregables:
+- `docs/reports/<AAAA-MM-DD>/code-review.md`;
+- `docs/reports/<AAAA-MM-DD>/architecture-review.md`;
+- `docs/reports/<AAAA-MM-DD>/synthesis-review.md`;
+- actualización del índice sin reescribir informes históricos.
+
+Validación:
+- Los tres informes enlazan su anterior, pareja y síntesis.
+- Cada cifra importante tiene comando, fichero y línea o se marca como no verificada.
+- La síntesis confirma las discrepancias del primer agente antes de proponer correcciones.
+- Se aplican los umbrales vigentes: aviso desde 400 líneas, alarma desde 800, como máximo 10 `useState` y 5 `useEffect` por componente.
+```
+
+### Prompt 6. Verificar la síntesis antes de corregir
+
+**Origen:** `docs/reports/README.md`, `adversarial-synthesis-verifier` y los informes de 2026-11-20, 2026-11-22 y 2026-12-03.
+
+```text
+Contexto:
+Tengo un informe de código y otro de arquitectura que pueden contener recuentos incorrectos, conclusiones repetidas o hallazgos que ya estaban resueltos. Antes de abrir tareas o modificar la aplicación necesito una síntesis independiente y trazable.
+
+Objetivo:
+Contrastar cada afirmación importante con el código, Git, tests, PRD y ADR. Quiero una síntesis que me diga qué es cierto, qué discrepa, qué impide publicar y qué corrección tiene más valor.
+
+Método:
+- Lee solo los dos informes, el código y las fuentes de decisión necesarias; no uses la conversación del revisor.
+- Repite los comandos que sustentan métricas, imports, líneas, tests y estado de los commits.
+- Mantén los IDs `COD-NNN` y `ARQ-NNN`; si el mismo problema aparece en ambos informes, enlázalos.
+- Separa correcciones completas, parciales, pendientes, decisiones del usuario y elementos fuera de alcance.
+- No corrijas código ni cambies el veredicto para hacer que los números cuadren.
+
+Entregables:
+1. Veredictos de código y arquitectura con severidad.
+2. Tabla de afirmaciones contrastadas, evidencia y resultado.
+3. Plan de corrección por etapas, empezando por lo que bloquea producción.
+4. Estado de cada hallazgo, decisiones que necesito tomar y pruebas que cerrarán el riesgo.
+
+Validación:
+- La síntesis es reproducible por otra persona con los mismos ficheros y comandos.
+- Las discrepancias quedan explicadas, no escondidas.
+- El índice y la síntesis anterior conservan su histórico.
+- Solo después de esta verificación se crean tickets, ADR o cambios de código.
+```
+
 ## 7. Integración y trazabilidad
 
 ### Prompt 1. Crear tickets desde requisitos y hallazgos

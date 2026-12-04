@@ -134,7 +134,7 @@ flowchart TB
 
 He planteado una arquitectura hexagonal, pero todavía no he completado esa separación. Ahora trabajo por capas, con **puertos mayoritariamente implícitos**: varios casos de uso llaman directamente a sus adaptadores. En ADR-0152 acepto parte de esta deuda hasta publicar y planteo separar ubicación y cámara. Esa decisión no significa que el refactor esté terminado; la revisión del 3 de diciembre aún señala dependencias de Expo y falta de puertos explícitos.
 
-El dominio puro facilita probar asignaciones, recorridos y fechas sin móvil. Los adaptadores concentran almacenamiento y servicios. El coste es más estructura; la deuda actual reduce el aislamiento de pruebas y hace más arriesgados los cambios en la pantalla principal. Fuente: [ADR-0152](docs/adr/0152-capas-reales-y-puertos-implicitos-hasta-publicar.md).
+El dominio puro facilita probar asignaciones, recorridos y fechas sin móvil. Los adaptadores concentran almacenamiento y servicios. El coste es más estructura; la deuda actual reduce el aislamiento de pruebas y hace más arriesgados los cambios en la pantalla principal. Fuente: [ADR-0152](docs/adr/0152-capas-reales-y-puertos-implicitos-hasta-publicar.md). Las comprobaciones independientes están en los [reports de código y arquitectura](docs/reports/README.md).
 
 ### 2.2. Descripción de componentes principales
 
