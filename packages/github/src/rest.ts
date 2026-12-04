@@ -84,6 +84,11 @@ export class RestGitHubProvider implements GitHubProvider {
     }
   }
 
+  async fetchRepositorySummary(owner: string, name: string): Promise<GitHubRepositorySummary> {
+    const url = `${API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`
+    return toSummary((await this.get(url)) as RepoJson)
+  }
+
   async fetchUserLogin(username: string): Promise<string> {
     const user = (await this.get(`${API}/users/${encodeURIComponent(username)}`, userNotFound)) as {
       login: string

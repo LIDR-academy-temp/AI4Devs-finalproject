@@ -8,6 +8,7 @@ import {
   repositoryAnalyses,
   repositoryCategories,
   repositoryTags,
+  starsGained,
   tags,
   upsertRepository,
   userRepositories,
@@ -28,6 +29,7 @@ import {
   type PersonalUpdateBody,
   type Repository,
   type SaveRepositoryBody,
+  type StarsGained,
   type UserRepository,
   type UserRepositoryDetail,
 } from '@rgm/shared'
@@ -241,6 +243,7 @@ type Row = {
     UserRepository['repository'],
     | 'analysis'
     | 'categories'
+    | 'starsGained'
     | 'githubCreatedAt'
     | 'githubUpdatedAt'
     | 'githubPushedAt'
@@ -280,6 +283,7 @@ function toRepository(
   analysis: Partial<Row['analysis']> | null,
   categoryList: Category[],
   tagList: string[],
+  gained: StarsGained | null,
 ): Repository {
   const a = analysis ?? {}
   const status = a.status ?? 'PENDING'
@@ -289,6 +293,7 @@ function toRepository(
   )
   return {
     ...repository,
+    starsGained: gained,
     githubCreatedAt: iso(repository.githubCreatedAt),
     githubUpdatedAt: iso(repository.githubUpdatedAt),
     githubPushedAt: iso(repository.githubPushedAt),
@@ -325,23 +330,24 @@ function toPersonal(personal: Row['personal']): Personal {
   }
 }
 
-function toItem(row: Row, categoryList: Category[], tagList: string[]): UserRepository {
-  return {
-    id: row.id,
-    repository: toRepository(row.repository, row.analysis, categoryList, tagList),
-    personal: toPersonal(row.personal),
-  }
-}
-
-/** Filas a items, con las categorías y los tags de IA de cada repositorio en dos consultas. */
+/**
+ * Filas a items, con las categorías, los tags de IA y las estrellas ganadas
+ * de cada repositorio en tres consultas, no una por fila.
+ */
 async function toItems(db: Database, rows: Row[]): Promise<UserRepository[]> {
-  const labels = await categoriesAndTags(
-    db,
-    rows.map((r) => r.repository.id),
-  )
-  return rows.map((row) =>
-    toItem(row, labels.categories(row.repository.id), labels.tags(row.repository.id)),
-  )
+  const ids = rows.map((r) => r.repository.id)
+  const [labels, gained] = await Promise.all([categoriesAndTags(db, ids), starsGained(db, ids)])
+  return rows.map((row) => ({
+    id: row.id,
+    repository: toRepository(
+      row.repository,
+      row.analysis,
+      labels.categories(row.repository.id),
+      labels.tags(row.repository.id),
+      gained.get(row.repository.id) ?? null,
+    ),
+    personal: toPersonal(row.personal),
+  }))
 }
 
 /**
@@ -358,7 +364,7 @@ export async function loadSearchItems(
 ): Promise<{ id: string | null; repository: Repository; personal: Personal | null }[]> {
   if (!repositoryIds.length) return []
   const db = getDb()
-  const [rows, labels] = await Promise.all([
+  const [rows, labels, gained] = await Promise.all([
     db
       .select(itemColumns)
       .from(repositories)
@@ -372,6 +378,7 @@ export async function loadSearchItems(
       )
       .where(inArray(repositories.id, repositoryIds)),
     categoriesAndTags(db, repositoryIds),
+    starsGained(db, repositoryIds),
   ])
   const byId = new Map(
     (
@@ -392,6 +399,7 @@ export async function loadSearchItems(
           row.analysis,
           labels.categories(repositoryId),
           labels.tags(repositoryId),
+          gained.get(repositoryId) ?? null,
         ),
         personal: row.personal ? toPersonal(row.personal) : null,
       },

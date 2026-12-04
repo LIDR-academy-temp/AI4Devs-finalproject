@@ -15,18 +15,27 @@ import type {
  *
  * Usuarios: `ada-gh` tiene estrella en los tres repositorios grabados,
  * `nadie` no existe y `limite` choca con el límite de GitHub.
+ *
+ * Una prueba puede darle otros datos (`fixtures`) para simular que un
+ * repositorio ganó estrellas o recibió un push desde la última lectura.
  */
 export class FakeGitHubProvider implements GitHubProvider {
   calls: string[] = []
+  summaryCalls: string[] = []
   starredCalls: string[] = []
+
+  constructor(private readonly fixtures: Record<string, GitHubRepositoryData> = FIXTURES) {}
 
   async fetchRepository(owner: string, name: string): Promise<GitHubRepositoryData> {
     const fullName = `${owner}/${name}`.toLowerCase()
     this.calls.push(fullName)
-    if (fullName === 'limite/limite') throw new GitHubRateLimitError()
-    const data = FIXTURES[fullName]
-    if (!data) throw new RepositoryNotFoundError()
-    return structuredClone(data)
+    return structuredClone(this.find(fullName))
+  }
+
+  async fetchRepositorySummary(owner: string, name: string): Promise<GitHubRepositorySummary> {
+    const fullName = `${owner}/${name}`.toLowerCase()
+    this.summaryCalls.push(fullName)
+    return summary(this.find(fullName))
   }
 
   async fetchUserLogin(username: string): Promise<string> {
@@ -36,8 +45,17 @@ export class FakeGitHubProvider implements GitHubProvider {
   async listStarred(username: string, max: number): Promise<StarredList> {
     const login = userLogin(username)
     this.starredCalls.push(login.toLowerCase())
-    const all = (STARRED[login.toLowerCase()] ?? []).map((fullName) => summary(FIXTURES[fullName]!))
+    const all = (STARRED[login.toLowerCase()] ?? []).map((fullName) =>
+      summary(this.fixtures[fullName]!),
+    )
     return { repositories: all.slice(0, max), truncated: all.length > max }
+  }
+
+  private find(fullName: string): GitHubRepositoryData {
+    if (fullName === 'limite/limite') throw new GitHubRateLimitError()
+    const data = this.fixtures[fullName]
+    if (!data) throw new RepositoryNotFoundError()
+    return data
   }
 }
 

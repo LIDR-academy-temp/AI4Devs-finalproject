@@ -3,7 +3,7 @@
 **Identificador:** `RGM-16`
 **Épica:** RGM-1
 **Traza:** prompt maestro §28, §39, §55 (refresh periódico automático, snapshots), adelantado por [ADR-0014](../adr/0014-descubrimiento-adelantado-sin-oauth.md)
-**Prioridad:** should-have · **Entrega:** final · **Spec:** [`specs/discovery`](../specs/discovery/spec.md), sin requisitos todavía
+**Prioridad:** should-have · **Entrega:** final · **Spec:** [`specs/discovery`](../specs/discovery/spec.md), requisitos «Refresco diario», «Estrellas ganadas», «Mis estrellas al día» y «El cupo de GitHub»
 
 ## Historia
 
@@ -33,5 +33,6 @@ ENTONCES se reparte en los días siguientes sin errores visibles y sin bloquear 
 
 ## Fuera de alcance
 
-- Detección de renombrados y borrados (§73): solo se marca lo que GitHub ya no encuentra.
+- Detección de renombrados y borrados (§73): un repositorio que GitHub ya no encuentra conserva sus últimos datos y se vuelve a intentar al día siguiente. Un renombrado sí se sigue, porque se identifica por el id de GitHub.
+- Volver a analizar con IA lo que cambió: el refresco corre solo cada día y no gasta IA; lo decide la persona («Reanalizar») o la caducidad del análisis.
 - Histórico anterior a la primera instantánea: GitHub no lo da.
