@@ -10,7 +10,7 @@ Derivado de los docs 0 (ficha), 1 (producto), 4 (API) y 5 (historias). Las prior
 | Actor | Quién es | Alcance |
 |---|---|---|
 | **Autor** | Miembro del equipo que crea y completa un A3 | Edita su A3 y lo avanza de estado. No puede cerrarlo |
-| **Facilitador** | Líder de equipo o coach Lean, asignado **por A3** | Revisa y aprueba el cierre. Nunca es el autor del mismo A3 |
+| **Facilitador** | Líder de equipo, coach Lean o responsable de calidad, asignado **por A3** | Revisa y aprueba el cierre. Nunca es el autor del mismo A3 |
 | **Administrador de equipo** | Quien crea el equipo | Elige el rubro y genera códigos de invitación |
 | **Miembro (lectura)** | Integrante del equipo sin rol en ese A3 | Ve el A3 en modo lectura |
 | **Responsable de calidad** | Especialización de Autor / Facilitador en los A3 de **No conformidad** | Registra la corrección inmediata y verifica la eficacia |
@@ -55,7 +55,7 @@ flowchart LR
     end
 
     subgraph NC["informes · A3 de No conformidad (P2)"]
-        CU21["CU-21 Registrar origen, norma, requisito<br/>y corrección inmediata"]
+        CU21["⭐ CU-21 Registrar origen, norma, requisito<br/>y corrección inmediata"]
         CU22["CU-22 Verificar la eficacia y cerrar"]
     end
 
@@ -66,7 +66,7 @@ flowchart LR
     end
 
     subgraph CON["conocimiento · F6 A3 similares (P3)"]
-        CU27["⭐ CU-27 Ver A3 similares del equipo"]
+        CU27["CU-27 Ver A3 similares del equipo"]
     end
 
     LLM[["🤖 Proveedor LLM<br/>real o simulado"]]
@@ -88,7 +88,7 @@ flowchart LR
     CU21 -.->|extiende| CU07
 
     classDef estrella fill:#fff4d6,stroke:#d99e00,stroke-width:2px
-    class CU17,CU24,CU27 estrella
+    class CU17,CU21,CU24 estrella
 ```
 
 Líneas punteadas = dependencias entre casos de uso (`requiere`, `extiende`) o salida hacia un sistema externo.
@@ -113,7 +113,7 @@ Líneas punteadas = dependencias entre casos de uso (`requiere`, `extiende`) o s
 |---|---|---|---|---|---|
 | CU-06 | Listar y filtrar A3 del equipo | Miembro | HU-04 | `GET /api/equipos/{id}/informes?estado=&tipo=` | Solo los A3 del propio equipo (previene BOLA) |
 | CU-07 | Crear A3 desde cero o desde plantilla | Autor | HU-04, HU-17 | `POST /api/equipos/{id}/informes` | Nace en Borrador con el creador como autor · título ≥ 5 caracteres |
-| CU-08 | Elegir plantilla de ejemplo | Autor | HU-04 | `GET /api/plantillas?rubro=` | Primero las 6 plantillas del rubro del equipo, el resto debajo |
+| CU-08 | Elegir plantilla de ejemplo | Autor | HU-04 | `GET /api/plantillas?rubro=` | Primero las plantillas del rubro del equipo, el resto debajo (6 en total) |
 | CU-09 | Editar secciones con guardado automático | Autor | HU-05 | `PATCH /api/informes/{id}` | Guarda tras 1 s de inactividad · reintento sin conexión · lectura si no es autor ni facilitador |
 | CU-10 | Registrar métricas | Autor | HU-06 | `PUT /api/informes/{id}/metricas` | Nombre, unidad, **sentido**, línea base, objetivo y resultado · gráfico antes/objetivo/después |
 | CU-16 | Asignar facilitador | Autor / Admin | HU-11 | `PUT /api/informes/{id}/facilitador` | **Nadie facilita su propio A3** |
@@ -136,9 +136,9 @@ Líneas punteadas = dependencias entre casos de uso (`requiere`, `extiende`) o s
 
 | CU | Caso de uso | Actor | HU | Endpoint | Regla clave |
 |---|---|---|---|---|---|
-| CU-21 | Registrar la no conformidad y su corrección inmediata | Responsable de calidad | HU-17 | `PUT /api/informes/{id}/no-conformidad` | Origen, norma y requisito (solo nº de cláusula) · en un A3 de Mejora → 422 |
+| CU-21 ⭐ | Registrar la no conformidad y su corrección inmediata | Responsable de calidad | HU-17 | `PUT /api/informes/{id}/no-conformidad` | Origen, norma y requisito (solo nº de cláusula) · en un A3 de Mejora → 422 |
 | CU-22 | Verificar la eficacia y cerrar | Responsable de calidad (facilitador) | HU-18 | `PUT /api/informes/{id}/verificacion-eficacia` + transición | Sin verificación no cierra · la fecha debe ser posterior a la última acción |
-| CU-23 | Avisar de otra NC abierta sobre el mismo requisito | Sistema | HU-17 esc. 3 | — | Al crear, enlaza la no conformidad abierta del mismo requisito en el equipo |
+| CU-23 | Avisar de otra NC abierta sobre el mismo requisito | Sistema | HU-17 esc. 4 | — | Al crear, enlaza la no conformidad abierta del mismo requisito en el equipo |
 
 > Un **solo agregado** cubre los dos tipos de A3: la No conformidad agrega campos y reglas, no un modelo aparte (ADR-011).
 
@@ -154,7 +154,7 @@ Líneas punteadas = dependencias entre casos de uso (`requiere`, `extiende`) o s
 
 | CU | Caso de uso | Actor | HU | Endpoint | Regla clave |
 |---|---|---|---|---|---|
-| CU-27 ⭐ | Ver A3 similares del equipo | Autor | HU-16 | `GET /api/informes/{id}/similares` | Hasta 3 resultados con similitud ≥ 0,75 · **filtrado siempre por equipo** (LLM08) |
+| CU-27 | Ver A3 similares del equipo | Autor | HU-16 | `GET /api/informes/{id}/similares` | Hasta 3 resultados con similitud ≥ 0,75 · **filtrado siempre por equipo** (LLM08) |
 | CU-28 | Generar embeddings en segundo plano | Sistema | HU-16 esc. 4 | — | Asíncrono al guardar, sin bloquear la edición · índice HNSW en pgvector |
 
 ---
@@ -248,8 +248,8 @@ mindmap
 | HU-13 | Aceptar o descartar observaciones | CU-25 | P2 |
 | HU-14 | Modo demo | CU-26 | P2 |
 | HU-15 | Imprimir en una hoja | CU-20 | P2 |
-| HU-16 ⭐ | A3 similares | CU-27, CU-28 | P3 |
-| HU-17 | Registrar no conformidad | CU-07, CU-21, CU-23 | P2 |
+| HU-16 | A3 similares | CU-27, CU-28 | P3 |
+| HU-17 ⭐ | Registrar no conformidad | CU-07, CU-21, CU-23 | P2 |
 | HU-18 | Verificar eficacia y cerrar | CU-22 | P2 |
 
 **28 casos de uso** cubren las **18 historias** del backlog (66 puntos).

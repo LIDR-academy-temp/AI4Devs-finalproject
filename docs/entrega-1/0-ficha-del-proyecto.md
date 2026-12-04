@@ -179,7 +179,7 @@ Las prioridades indican el orden de construcción y qué se recorta primero si e
 |---|---|---|
 | 1 | Documentación técnica (docs 0–6) | 3 de diciembre de 2026 |
 | 2 | Código funcional: backend, frontend y BD conectados, con el flujo principal operativo | 21 de enero de 2027 |
-| 3 | Entrega final: código + tests + despliegue + `prompts.md` + evidencia de funcionamiento 5 de febrero de 2027 (se usa la fecha de reserva del curso para incluir el A3 de No conformidad completo y la medición de performance) |
+| 3 | Entrega final: código + tests + despliegue + `prompts.md` + evidencia de funcionamiento | 5 de febrero de 2027 (fecha de reserva del curso, para incluir el A3 de No conformidad completo y la medición de performance) |
 
 ### 0.4. URL del proyecto
 

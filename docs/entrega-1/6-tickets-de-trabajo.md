@@ -19,7 +19,7 @@ Un ticket está terminado cuando:
 | — | 21 dic–4 ene | 0 | Fiestas |
 | **It2** | 5–9 ene 2027 (intensiva) | 25 | API del A3, transiciones con historial, presets de rubro, despliegue inicial y pantallas de equipos y A3 |
 | **It3** | 12–16 ene 2027 (intensiva) | 25 | Editor, causa raíz, contramedidas, plantillas y núcleo del coach · ⭐ **hito: flujo completo el 16 de enero** |
-| **It4** | 17–21 ene 2027 | 5 | Indicador de estado y panel del coach · **entrega 2 el 20 de enero** |
+| **It4** | 17–21 ene 2027 | 5 | Indicador de estado y panel del coach · **entrega 2 el 21 de enero** |
 | **It5** | 22–30 ene 2027 | 12 | Prompts y evaluación por rubro, A3 de No conformidad, seguridad y medición de performance |
 | **It6** | 1–5 feb 2027 | ~6 | Tests E2E (incluido el flujo de No conformidad), video y **entrega final el 5 de febrero** |
 
@@ -33,7 +33,9 @@ Un ticket está terminado cuando:
 
 **Decisión:** la ampliación a varios rubros y a no conformidades sumó unas 9 h, así que la entrega final se hace el **5 de febrero**, la fecha de reserva del curso. Así entra todo el MVP P1 + P2, incluido el A3 de No conformidad con sus reglas y la medición de performance. El margen es de solo 1 h, por lo que el orden de recorte de abajo es parte del plan.
 
-**Orden de recorte si una iteración se atrasa:** RA3-T-27 (similares, P3) → RA3-T-23 (vista de impresión) → RA3-T-26 (medición de performance) → RA3-T-30 (No conformidad completa) → coach solo en la sección de causa raíz.
+**Fuera de las 94 h:** RA3-T-27 (similares, P3) y RA3-T-23 (vista de impresión) se hacen solo si sobra tiempo, en ese orden.
+
+**Orden de recorte si una iteración se atrasa:** RA3-T-26 (medición de performance: las cifras quedan como objetivos) → RA3-T-30 (la No conformidad queda en su versión simple: A3 de Mejora con el origen en los antecedentes) → coach solo en la sección de causa raíz.
 
 ## Backlog de tickets
 
@@ -62,12 +64,12 @@ Un ticket está terminado cuando:
 | RA3-T-21 | Frontend | Indicador de estado, avance con lista de faltantes e historial | HU-10, HU-11 | P1 | 2 | It4 | T-10, T-19 |
 | **RA3-T-22** ⭐ | Frontend | **Panel del coach** | HU-12, HU-13 | P2 | 3 | It4 | T-14, T-19 |
 | RA3-T-23 | Frontend | Vista de impresión en una hoja | HU-15 | P2 | 2 | Si sobra tiempo | T-20 |
-| RA3-T-24 | QA | Tests E2E con Playwright (flujos de autora y facilitador) | HU-10 a HU-13 | P1 | 3 | It6 | T-22 |
+| RA3-T-24 | QA | Tests E2E con Playwright (flujo de la autora y flujo del facilitador sobre una No conformidad) | HU-10 a HU-13, HU-17, HU-18 | P1 | 3 | It6 | T-22, T-30 |
 | RA3-T-25 | QA | Tests de seguridad: inyección de prompts, acceso de otro equipo, límites | HU-12 | P1 | 2 | It5 | T-14 |
 | RA3-T-26 | QA | Medición básica de performance con k6 y Lighthouse | — | P2 | 1 | It5 | T-03 |
 | RA3-T-27 | IA | Embeddings asíncronos, búsqueda de similares y panel | HU-16 | **P3** | 6 | Si sobra tiempo | T-05, T-11 |
 | RA3-T-28 | Entrega | Despliegue final, video de la demo, `prompts.md` y README final | — | P1 | 3 | It6 | Todos |
-| **RA3-T-29** | Backend + Frontend | **Presets de rubro como configuración: archivos YAML, carga, `GET /api/rubros` y validación de categorías** | HU-02, HU-08 | P1 | 3 | It2 | T-09 |
+| **RA3-T-29** | Backend + Frontend | **Presets de rubro como configuración: archivos YAML, carga, `GET /api/rubros` y validación de rubros y categorías** | HU-02, HU-08 | P1 | 3 | It2 | T-09 |
 | **RA3-T-30** ⭐ | Backend + Frontend | **A3 de No conformidad: datos, reglas, endpoints y pantalla** | HU-17, HU-18 | P2 | 4 | It5 | T-10, T-19 |
 | RA3-T-31 | IA | Contexto de rubro en los prompts y casos de evaluación por rubro (8 por rubro) | HU-12 | P2 | 1 | It5 | T-15, T-29 |
 
@@ -91,7 +93,7 @@ Un ticket está terminado cuando:
 
 - [ ] `V1__esquema_inicial.sql` crea: `usuario`, `equipo`, `membresia`, `invitacion`, `informe_a3`, `metrica`, `cadena_porques`, `porque`, `causa_ishikawa`, `causa_raiz`, `contramedida`, `contramedida_causa`, `accion_plan` e `historial_estado`.
 - [ ] La extensión `vector` se habilita en esta migración (`CREATE EXTENSION IF NOT EXISTS vector;`), aunque la tabla de embeddings llegue en V3.
-- [ ] `equipo.rubro` e `informe_a3.rubro` con `CHECK` de los 3 rubros. `informe_a3.tipo` con `CHECK` de `MEJORA` y `NO_CONFORMIDAD`.
+- [ ] `equipo.rubro` e `informe_a3.rubro` NOT NULL y **sin** `CHECK`: los valida el dominio contra los presets cargados (ADR-010). `informe_a3.tipo` con `CHECK` de `MEJORA` y `NO_CONFORMIDAD`.
 - [ ] Restricciones incluidas:
   - `UNIQUE` de email sin distinguir mayúsculas (índice sobre `lower(email)`).
   - `UNIQUE (equipo_id, usuario_id)` en `membresia`.

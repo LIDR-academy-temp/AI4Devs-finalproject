@@ -290,7 +290,7 @@ raiza3/
 │       └── print/                   # Vista de impresión
 ├── e2e/                             # Playwright
 ├── docs/
-│   ├── adr/                         # ADR-001 ... ADR-009
+│   ├── adr/                         # ADR-001 ... ADR-011
 │   └── diagramas/
 ├── .github/workflows/               # ci.yml, evaluacion-coach.yml, deploy.yml
 ├── docker-compose.yml               # PostgreSQL + pgvector para desarrollo
@@ -380,7 +380,7 @@ flowchart LR
 ### Flujos E2E
 
 1. **Autor:** iniciar sesión → crear un A3 desde plantilla → pedir revisión al coach → aceptar una observación → avanzar hasta Implementación.
-2. **Facilitador:** iniciar sesión con otro usuario → abrir un A3 en Seguimiento → cerrarlo → verificar que el autor no podía cerrarlo.
+2. **Facilitador, sobre una No conformidad:** iniciar sesión con otro usuario → abrir la No conformidad de ejemplo en Seguimiento → intentar cerrarla sin verificación de eficacia y ver el bloqueo → registrar la verificación → cerrarla → verificar que la autora no podía cerrarla.
 
 ### Ejemplo de test de dominio
 

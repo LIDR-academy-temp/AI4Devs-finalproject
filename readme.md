@@ -194,7 +194,7 @@ Las prioridades indican el orden de construcción y qué se recorta primero si e
 |---|---|---|
 | 1 | Documentación técnica (docs 0–6) | 3 de diciembre de 2026 |
 | 2 | Código funcional: backend, frontend y BD conectados, con el flujo principal operativo | 21 de enero de 2027 |
-| 3 | Entrega final: código + tests + despliegue + `prompts.md` + evidencia de funcionamiento 5 de febrero de 2027 (se usa la fecha de reserva del curso para incluir el A3 de No conformidad completo y la medición de performance) |
+| 3 | Entrega final: código + tests + despliegue + `prompts.md` + evidencia de funcionamiento | 5 de febrero de 2027 (fecha de reserva del curso, para incluir el A3 de No conformidad completo y la medición de performance) |
 
 ### 0.4. URL del proyecto
 
@@ -325,7 +325,7 @@ Reglas adicionales:
 
 | Transición | Condición extra para una No conformidad |
 |---|---|
-| Borrador → Análisis | Origen, norma, requisito y corrección inmediata registrados |
+| Borrador → Análisis | Origen, norma, requisito y corrección inmediata (con su fecha) registrados |
 | Seguimiento → Cerrado | Verificación de eficacia registrada (responsable, fecha y evidencia) |
 
 Correspondencia con los pasos de la acción correctiva (cláusula 10.2 de ISO 9001, 14001 y 45001):
@@ -397,8 +397,8 @@ Seis A3 completos de distintos rubros:
 | 2 | Bugs que llegan a producción | Software | Mejora |
 | 3 | Scrap elevado en la línea de envasado | Industria y agro | Mejora |
 | 4 | Pérdidas de grano en poscosecha | Industria y agro | Mejora |
-| 5 | Reclamos por demoras en las entregas | Gestión y servicios | Mejora |
-| 6 | Equipos de medición sin calibración vigente (auditoría interna, ISO 9001 – 7.1.5) | Gestión y sistemas de gestión | No conformidad |
+| 5 | Reclamos por demoras en las entregas | Gestión, servicios y sistemas de gestión | Mejora |
+| 6 | Equipos de medición sin calibración vigente (auditoría interna, ISO 9001 – 7.1.5) | Gestión, servicios y sistemas de gestión | No conformidad |
 
 Al crear un A3 se sugieren primero las plantillas del rubro del equipo, pero todas están disponibles. Sirven para aprender el método, para la demo y como base para la búsqueda de similares.
 
@@ -838,7 +838,7 @@ raiza3/
 │       └── print/                   # Vista de impresión
 ├── e2e/                             # Playwright
 ├── docs/
-│   ├── adr/                         # ADR-001 ... ADR-009
+│   ├── adr/                         # ADR-001 ... ADR-011
 │   └── diagramas/
 ├── .github/workflows/               # ci.yml, evaluacion-coach.yml, deploy.yml
 ├── docker-compose.yml               # PostgreSQL + pgvector para desarrollo
@@ -928,7 +928,7 @@ flowchart LR
 #### Flujos E2E
 
 1. **Autor:** iniciar sesión → crear un A3 desde plantilla → pedir revisión al coach → aceptar una observación → avanzar hasta Implementación.
-2. **Facilitador:** iniciar sesión con otro usuario → abrir un A3 en Seguimiento → cerrarlo → verificar que el autor no podía cerrarlo.
+2. **Facilitador, sobre una No conformidad:** iniciar sesión con otro usuario → abrir la No conformidad de ejemplo en Seguimiento → intentar cerrarla sin verificación de eficacia y ver el bloqueo → registrar la verificación → cerrarla → verificar que la autora no podía cerrarla.
 
 #### Ejemplo de test de dominio
 
@@ -995,7 +995,7 @@ erDiagram
     EQUIPO {
         uuid id PK
         varchar nombre
-        varchar rubro "SOFTWARE | INDUSTRIA_AGRO | GESTION_SERVICIOS"
+        varchar rubro "codigo de preset, p. ej. SOFTWARE"
         uuid creado_por FK
         timestamptz creado_en
     }
@@ -1171,7 +1171,7 @@ Grupo de personas que comparte sus A3.
 |---|---|---|---|
 | `id` | uuid | PK | Identificador |
 | `nombre` | varchar(100) | NOT NULL | Nombre del equipo |
-| `rubro` | varchar(20) | NOT NULL, CHECK `SOFTWARE`, `INDUSTRIA_AGRO`, `GESTION_SERVICIOS` | Preset de rubro (ver "Presets de rubro" al final) |
+| `rubro` | varchar(20) | NOT NULL. Sin `CHECK`: el dominio valida que sea el código de un preset cargado (ADR-010) | Preset de rubro. Hoy: `SOFTWARE`, `INDUSTRIA_AGRO` o `GESTION_SERVICIOS` (ver "Presets de rubro" al final) |
 | `creado_por` | uuid | FK → `usuario`, NOT NULL | Quien lo creó (queda como ADMIN) |
 | `creado_en` | timestamptz | NOT NULL | Fecha de creación |
 
@@ -1218,7 +1218,7 @@ Raíz del agregado. Contiene las secciones de texto y el estado PDCA.
 | `titulo` | varchar(150) | NOT NULL | Ej.: "Scrap elevado en la línea de envasado" |
 | `tipo` | varchar(15) | NOT NULL, CHECK `MEJORA`, `NO_CONFORMIDAD` | Tipo de A3 |
 | `rubro` | varchar(20) | NOT NULL | Copia del rubro del equipo al crear el A3. Si el equipo cambia de rubro, los A3 existentes conservan sus categorías |
-| `estado` | varchar(15) | CHECK de los 5 estados | Estado PDCA |
+| `estado` | varchar(15) | NOT NULL, DEFAULT `BORRADOR`, CHECK de los 5 estados | Estado PDCA |
 | `antecedentes` | text | | Sección 1 |
 | `situacion_actual` | text | | Sección 2 (texto; las métricas van en `metrica`) |
 | `objetivo_descripcion` | text | | Sección 3 |
@@ -1240,7 +1240,7 @@ Raíz del agregado. Contiene las secciones de texto y el estado PDCA.
 **Restricciones:**
 - `CHECK (facilitador_id IS NULL OR facilitador_id <> autor_id)`: nadie facilita su propio A3. La regla también está en el dominio; la base de datos es la última barrera.
 - `CHECK (estado <> 'CERRADO' OR (decision_cierre IS NOT NULL AND cerrado_en IS NOT NULL))`.
-- `CHECK (tipo = 'NO_CONFORMIDAD' OR num_nonnulls(nc_origen, nc_norma, nc_requisito, nc_correccion_inmediata, eficacia_verificada_por) = 0)`: un A3 de Mejora no tiene datos de No conformidad.
+- `CHECK (tipo = 'NO_CONFORMIDAD' OR num_nonnulls(nc_origen, nc_norma, nc_requisito, nc_correccion_inmediata, nc_correccion_fecha, eficacia_verificada_por, eficacia_fecha, eficacia_evidencia) = 0)`: un A3 de Mejora no tiene datos de No conformidad.
 - `CHECK (tipo <> 'NO_CONFORMIDAD' OR estado <> 'CERRADO' OR (eficacia_verificada_por IS NOT NULL AND eficacia_fecha IS NOT NULL AND eficacia_evidencia IS NOT NULL))`: una No conformidad no se cierra sin verificación de eficacia.
 
 > Los campos `nc_*` y `eficacia_*` viven en la misma tabla porque son 1 a 1 con el A3 y se leen siempre juntos (ADR-011). En el dominio se agrupan en los value objects `DatosNoConformidad` y `VerificacionEficacia`.
@@ -1404,6 +1404,8 @@ Los rubros **no son tablas**: son archivos YAML versionados en `backend/src/main
 | `INDUSTRIA_AGRO` | Industria y agro (6M) | `METODO`, `MANO_DE_OBRA`, `MAQUINA`, `MATERIAL`, `MEDICION`, `MEDIO_AMBIENTE` | Scrap en la línea de envasado · Pérdidas de grano en poscosecha |
 | `GESTION_SERVICIOS` | Gestión, servicios y sistemas de gestión | `POLITICAS`, `PROCEDIMIENTOS`, `PERSONAS`, `INSTALACIONES`, `SISTEMAS_INFORMACION`, `CLIENTES_PROVEEDORES`, `MEDICION` | Reclamos por demoras en las entregas · NC: equipos de medición sin calibración vigente |
 
+**Por qué `rubro` no tiene `CHECK`:** igual que las categorías de Ishikawa, el código de rubro lo valida el dominio contra los presets cargados. Así, agregar un rubro es agregar un archivo YAML, sin migración ni cambios de código (ADR-010).
+
 **Por qué el A3 copia el rubro:** si un equipo cambia de rubro, sus A3 anteriores siguen teniendo causas con las categorías del rubro original. Guardar el rubro en el A3 permite seguir validándolas y mostrándolas bien.
 
 ---
@@ -1493,7 +1495,9 @@ paths:
         rubro del equipo. Si se envía plantillaId, se inicializa con el
         contenido de esa plantilla. Si el tipo es NO_CONFORMIDAD, se deben
         enviar el origen, la norma y el requisito. El usuario autenticado
-        queda como autor.
+        queda como autor. Si ya hay una No conformidad abierta en el equipo
+        sobre el mismo requisito, el A3 se crea igual y la respuesta lo
+        informa en avisos.
       operationId: crearInforme
       tags: [Informes]
       parameters:
@@ -1691,7 +1695,13 @@ components:
 
     Rubro:
       type: string
-      enum: [SOFTWARE, INDUSTRIA_AGRO, GESTION_SERVICIOS]
+      maxLength: 20
+      pattern: '^[A-Z_]+$'
+      description: >
+        Código de un preset de rubro (ver GET /api/rubros). Los rubros son
+        configuración (ADR-010), por eso no se fijan como enum. Valores
+        actuales: SOFTWARE, INDUSTRIA_AGRO, GESTION_SERVICIOS.
+      example: INDUSTRIA_AGRO
 
     DatosNoConformidad:
       type: object
@@ -1759,6 +1769,25 @@ components:
         facilitadorId: { type: string, format: uuid, nullable: true }
         version: { type: integer, format: int64 }
         actualizadoEn: { type: string, format: date-time }
+        avisos:
+          type: array
+          description: >
+            Avisos que no bloquean la operación. Al crear una No conformidad,
+            incluye las no conformidades abiertas del equipo sobre el mismo requisito.
+          items: { $ref: '#/components/schemas/Aviso' }
+
+    Aviso:
+      type: object
+      required: [tipo, mensaje]
+      properties:
+        tipo:
+          type: string
+          enum: [NC_ABIERTA_MISMO_REQUISITO]
+        mensaje: { type: string }
+        informeId:
+          type: string
+          format: uuid
+          description: A3 relacionado (por ejemplo, la no conformidad abierta)
 
     Observacion:
       type: object
@@ -1928,12 +1957,12 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | HU-13 | Coach IA | Aceptar o descartar observaciones | P2 | 2 |
 | HU-14 | Coach IA | Usar la aplicación en modo demo, sin API key | P2 | 2 |
 | HU-15 | Gestión del A3 | Imprimir el A3 en una hoja | P2 | 2 |
-| **HU-16** ⭐ | Conocimiento | **Ver A3 similares del equipo** | P3 | 5 |
-| HU-17 | No conformidad | Registrar una no conformidad con su corrección inmediata | P2 | 5 |
+| HU-16 | Conocimiento | Ver A3 similares del equipo | P3 | 5 |
+| **HU-17** ⭐ | No conformidad | **Registrar una no conformidad con su corrección inmediata** | P2 | 5 |
 | HU-18 | No conformidad | Verificar la eficacia y cerrar una no conformidad | P2 | 3 |
 | | | **Total** | | **66** |
 
-⭐ Historias principales: se detallan con más escenarios porque concentran las reglas del dominio y la IA.
+⭐ Historias principales: se detallan con más escenarios porque concentran las reglas del dominio, el coach de IA y la acción correctiva de un sistema de gestión ISO. Las tres forman parte del MVP comprometido (P1 y P2).
 
 ---
 
@@ -1978,21 +2007,22 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | 7 | Datos personales | la sección incluye un email o un teléfono | la autora pide revisión | envía el texto al proveedor con esos datos enmascarados |
 | 8 | Contexto de rubro | el equipo es de rubro Industria y agro y la situación actual dice "hay mucho desperdicio en la línea" | la autora pide revisión | marca `SIN_METRICA` y pregunta con vocabulario del rubro (por ejemplo, por el porcentaje de scrap por turno) |
 
-#### HU-16 · Ver A3 similares del equipo ⭐
+#### HU-17 · Registrar una no conformidad con su corrección inmediata ⭐
 
 | | |
 |---|---|
-| **Como** | autora de un A3 |
-| **Necesito** | ver A3 anteriores de mi equipo que traten un problema parecido |
-| **Con la finalidad de** | aprovechar lo que ya funcionó y no repetir análisis |
-| **Prioridad / Puntos** | P3 · 5 |
+| **Como** | responsable de calidad |
+| **Necesito** | crear un A3 de tipo No conformidad con su origen, la norma y el requisito afectados, y la corrección inmediata |
+| **Con la finalidad de** | tratar el hallazgo como una acción correctiva completa y no solo corregir el síntoma |
+| **Prioridad / Puntos** | P2 · 5 |
 
 | # | Escenario | En caso que… | Cuando… | El sistema… |
 |---|---|---|---|---|
-| 1 | Hay similares | existe un A3 cerrado del equipo con similitud ≥ 0,75 | la autora guarda la situación actual | muestra hasta 3 A3 similares con su porcentaje de similitud, sus contramedidas y si alcanzaron el objetivo |
-| 2 | No hay similares | ningún A3 del equipo supera 0,75 | la autora guarda la situación actual | no muestra el panel de similares |
-| 3 | Aislamiento entre equipos | otro equipo tiene un A3 casi idéntico | la autora guarda la situación actual | no muestra ese A3 bajo ninguna circunstancia |
-| 4 | Embedding pendiente | el A3 recién guardado todavía no tiene embedding | la autora abre el panel | muestra "Buscando A3 similares…" sin bloquear la edición |
+| 1 | Alta de la no conformidad | elijo el tipo No conformidad, origen "Auditoría interna", norma "ISO 9001" y requisito "7.1.5" | creo el A3 | lo crea en Borrador con esos datos y lo muestra con la etiqueta "No conformidad" en el listado |
+| 2 | Datos obligatorios | elijo el tipo No conformidad y dejo vacío el requisito | intento crear el A3 | no lo crea e indica que el origen, la norma y el requisito son obligatorios |
+| 3 | Corrección inmediata | registro la corrección inmediata con su fecha | guardo | la muestra en el encabezado del A3 y habilita el avance a Análisis (si se cumplen las demás condiciones) |
+| 4 | No conformidad repetida | el requisito tiene otra no conformidad abierta en el mismo equipo | creo el A3 | lo crea igual, avisa que hay una no conformidad abierta sobre el mismo requisito y muestra el enlace |
+| 5 | Datos en un A3 de Mejora | el A3 es de tipo Mejora | intento cargar datos de No conformidad por la API | responde 422: esos datos solo aplican a una No conformidad |
 
 ---
 
@@ -2015,7 +2045,7 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | # | En caso que… | Cuando… | El sistema… |
 |---|---|---|---|
 | 1 | ingreso un nombre válido y elijo el rubro "Industria y agro" | creo el equipo | lo crea con ese rubro y me deja como administradora |
-| 1b | no elegí ningún rubro | intento crear el equipo | pide elegir uno de los 3 rubros disponibles |
+| 1b | no elegí ningún rubro | intento crear el equipo | pide elegir uno de los rubros disponibles |
 | 2 | soy administradora del equipo | genero una invitación | muestra un código con su vencimiento (7 días) y su cantidad de usos |
 | 3 | soy solo miembro | intento generar una invitación | no lo permite |
 
@@ -2129,16 +2159,16 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | 1 | el A3 tiene todas las secciones | abro la vista de impresión | muestra las 7 secciones en una sola hoja apaisada |
 | 2 | estoy en la vista de impresión | imprimo o guardo como PDF desde el navegador | genera una sola página, sin menús ni botones |
 
-#### HU-17 · Registrar una no conformidad con su corrección inmediata
+#### HU-16 · Ver A3 similares del equipo
 
-**Como** responsable de calidad · **necesito** crear un A3 de tipo No conformidad con su origen, la norma y el requisito afectados, y la corrección inmediata · **con la finalidad de** tratar el hallazgo como una acción correctiva completa y no solo corregir el síntoma. · *P2 · 5 puntos*
+**Como** autora de un A3 · **necesito** ver A3 anteriores de mi equipo que traten un problema parecido · **con la finalidad de** aprovechar lo que ya funcionó y no repetir análisis. · *P3 · 5 puntos*
 
 | # | En caso que… | Cuando… | El sistema… |
 |---|---|---|---|
-| 1 | elijo el tipo No conformidad, origen "Auditoría interna", norma "ISO 9001" y requisito "7.1.5" | creo el A3 | lo crea en Borrador con esos datos y lo muestra con la etiqueta "No conformidad" en el listado |
-| 2 | registro la corrección inmediata con su fecha | guardo | la muestra en el encabezado del A3 y habilita el avance a Análisis (si se cumplen las demás condiciones) |
-| 3 | el requisito tiene otra no conformidad abierta en el mismo equipo | creo el A3 | avisa que hay una no conformidad abierta sobre el mismo requisito y muestra el enlace |
-| 4 | el A3 es de tipo Mejora | intento cargar datos de No conformidad por la API | responde 422: esos datos solo aplican a una No conformidad |
+| 1 | existe un A3 cerrado del equipo con similitud ≥ 0,75 | guardo la situación actual | muestra hasta 3 A3 similares con su porcentaje de similitud, sus contramedidas y si alcanzaron el objetivo |
+| 2 | ningún A3 del equipo supera 0,75 | guardo la situación actual | no muestra el panel de similares |
+| 3 | otro equipo tiene un A3 casi idéntico | guardo la situación actual | no muestra ese A3 bajo ninguna circunstancia |
+| 4 | el A3 recién guardado todavía no tiene embedding | abro el panel | muestra "Buscando A3 similares…" sin bloquear la edición |
 
 #### HU-18 · Verificar la eficacia y cerrar una no conformidad
 
@@ -2173,7 +2203,7 @@ Un ticket está terminado cuando:
 | — | 21 dic–4 ene | 0 | Fiestas |
 | **It2** | 5–9 ene 2027 (intensiva) | 25 | API del A3, transiciones con historial, presets de rubro, despliegue inicial y pantallas de equipos y A3 |
 | **It3** | 12–16 ene 2027 (intensiva) | 25 | Editor, causa raíz, contramedidas, plantillas y núcleo del coach · ⭐ **hito: flujo completo el 16 de enero** |
-| **It4** | 17–21 ene 2027 | 5 | Indicador de estado y panel del coach · **entrega 2 el 20 de enero** |
+| **It4** | 17–21 ene 2027 | 5 | Indicador de estado y panel del coach · **entrega 2 el 21 de enero** |
 | **It5** | 22–30 ene 2027 | 12 | Prompts y evaluación por rubro, A3 de No conformidad, seguridad y medición de performance |
 | **It6** | 1–5 feb 2027 | ~6 | Tests E2E (incluido el flujo de No conformidad), video y **entrega final el 5 de febrero** |
 
@@ -2187,7 +2217,9 @@ Un ticket está terminado cuando:
 
 **Decisión:** la ampliación a varios rubros y a no conformidades sumó unas 9 h, así que la entrega final se hace el **5 de febrero**, la fecha de reserva del curso. Así entra todo el MVP P1 + P2, incluido el A3 de No conformidad con sus reglas y la medición de performance. El margen es de solo 1 h, por lo que el orden de recorte de abajo es parte del plan.
 
-**Orden de recorte si una iteración se atrasa:** RA3-T-27 (similares, P3) → RA3-T-23 (vista de impresión) → RA3-T-26 (medición de performance) → RA3-T-30 (No conformidad completa) → coach solo en la sección de causa raíz.
+**Fuera de las 94 h:** RA3-T-27 (similares, P3) y RA3-T-23 (vista de impresión) se hacen solo si sobra tiempo, en ese orden.
+
+**Orden de recorte si una iteración se atrasa:** RA3-T-26 (medición de performance: las cifras quedan como objetivos) → RA3-T-30 (la No conformidad queda en su versión simple: A3 de Mejora con el origen en los antecedentes) → coach solo en la sección de causa raíz.
 
 ### Backlog de tickets
 
@@ -2216,12 +2248,12 @@ Un ticket está terminado cuando:
 | RA3-T-21 | Frontend | Indicador de estado, avance con lista de faltantes e historial | HU-10, HU-11 | P1 | 2 | It4 | T-10, T-19 |
 | **RA3-T-22** ⭐ | Frontend | **Panel del coach** | HU-12, HU-13 | P2 | 3 | It4 | T-14, T-19 |
 | RA3-T-23 | Frontend | Vista de impresión en una hoja | HU-15 | P2 | 2 | Si sobra tiempo | T-20 |
-| RA3-T-24 | QA | Tests E2E con Playwright (flujos de autora y facilitador) | HU-10 a HU-13 | P1 | 3 | It6 | T-22 |
+| RA3-T-24 | QA | Tests E2E con Playwright (flujo de la autora y flujo del facilitador sobre una No conformidad) | HU-10 a HU-13, HU-17, HU-18 | P1 | 3 | It6 | T-22, T-30 |
 | RA3-T-25 | QA | Tests de seguridad: inyección de prompts, acceso de otro equipo, límites | HU-12 | P1 | 2 | It5 | T-14 |
 | RA3-T-26 | QA | Medición básica de performance con k6 y Lighthouse | — | P2 | 1 | It5 | T-03 |
 | RA3-T-27 | IA | Embeddings asíncronos, búsqueda de similares y panel | HU-16 | **P3** | 6 | Si sobra tiempo | T-05, T-11 |
 | RA3-T-28 | Entrega | Despliegue final, video de la demo, `prompts.md` y README final | — | P1 | 3 | It6 | Todos |
-| **RA3-T-29** | Backend + Frontend | **Presets de rubro como configuración: archivos YAML, carga, `GET /api/rubros` y validación de categorías** | HU-02, HU-08 | P1 | 3 | It2 | T-09 |
+| **RA3-T-29** | Backend + Frontend | **Presets de rubro como configuración: archivos YAML, carga, `GET /api/rubros` y validación de rubros y categorías** | HU-02, HU-08 | P1 | 3 | It2 | T-09 |
 | **RA3-T-30** ⭐ | Backend + Frontend | **A3 de No conformidad: datos, reglas, endpoints y pantalla** | HU-17, HU-18 | P2 | 4 | It5 | T-10, T-19 |
 | RA3-T-31 | IA | Contexto de rubro en los prompts y casos de evaluación por rubro (8 por rubro) | HU-12 | P2 | 1 | It5 | T-15, T-29 |
 
@@ -2245,7 +2277,7 @@ Un ticket está terminado cuando:
 
 - [ ] `V1__esquema_inicial.sql` crea: `usuario`, `equipo`, `membresia`, `invitacion`, `informe_a3`, `metrica`, `cadena_porques`, `porque`, `causa_ishikawa`, `causa_raiz`, `contramedida`, `contramedida_causa`, `accion_plan` e `historial_estado`.
 - [ ] La extensión `vector` se habilita en esta migración (`CREATE EXTENSION IF NOT EXISTS vector;`), aunque la tabla de embeddings llegue en V3.
-- [ ] `equipo.rubro` e `informe_a3.rubro` con `CHECK` de los 3 rubros. `informe_a3.tipo` con `CHECK` de `MEJORA` y `NO_CONFORMIDAD`.
+- [ ] `equipo.rubro` e `informe_a3.rubro` NOT NULL y **sin** `CHECK`: los valida el dominio contra los presets cargados (ADR-010). `informe_a3.tipo` con `CHECK` de `MEJORA` y `NO_CONFORMIDAD`.
 - [ ] Restricciones incluidas:
   - `UNIQUE` de email sin distinguir mayúsculas (índice sobre `lower(email)`).
   - `UNIQUE (equipo_id, usuario_id)` en `membresia`.

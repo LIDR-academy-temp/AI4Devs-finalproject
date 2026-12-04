@@ -117,7 +117,7 @@ Reglas adicionales:
 
 | Transición | Condición extra para una No conformidad |
 |---|---|
-| Borrador → Análisis | Origen, norma, requisito y corrección inmediata registrados |
+| Borrador → Análisis | Origen, norma, requisito y corrección inmediata (con su fecha) registrados |
 | Seguimiento → Cerrado | Verificación de eficacia registrada (responsable, fecha y evidencia) |
 
 Correspondencia con los pasos de la acción correctiva (cláusula 10.2 de ISO 9001, 14001 y 45001):
@@ -189,8 +189,8 @@ Seis A3 completos de distintos rubros:
 | 2 | Bugs que llegan a producción | Software | Mejora |
 | 3 | Scrap elevado en la línea de envasado | Industria y agro | Mejora |
 | 4 | Pérdidas de grano en poscosecha | Industria y agro | Mejora |
-| 5 | Reclamos por demoras en las entregas | Gestión y servicios | Mejora |
-| 6 | Equipos de medición sin calibración vigente (auditoría interna, ISO 9001 – 7.1.5) | Gestión y sistemas de gestión | No conformidad |
+| 5 | Reclamos por demoras en las entregas | Gestión, servicios y sistemas de gestión | Mejora |
+| 6 | Equipos de medición sin calibración vigente (auditoría interna, ISO 9001 – 7.1.5) | Gestión, servicios y sistemas de gestión | No conformidad |
 
 Al crear un A3 se sugieren primero las plantillas del rubro del equipo, pero todas están disponibles. Sirven para aprender el método, para la demo y como base para la búsqueda de similares.
 

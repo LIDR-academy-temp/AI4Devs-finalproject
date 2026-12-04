@@ -39,7 +39,7 @@ erDiagram
     EQUIPO {
         uuid id PK
         varchar nombre
-        varchar rubro "SOFTWARE | INDUSTRIA_AGRO | GESTION_SERVICIOS"
+        varchar rubro "codigo de preset, p. ej. SOFTWARE"
         uuid creado_por FK
         timestamptz creado_en
     }
@@ -215,7 +215,7 @@ Grupo de personas que comparte sus A3.
 |---|---|---|---|
 | `id` | uuid | PK | Identificador |
 | `nombre` | varchar(100) | NOT NULL | Nombre del equipo |
-| `rubro` | varchar(20) | NOT NULL, CHECK `SOFTWARE`, `INDUSTRIA_AGRO`, `GESTION_SERVICIOS` | Preset de rubro (ver "Presets de rubro" al final) |
+| `rubro` | varchar(20) | NOT NULL. Sin `CHECK`: el dominio valida que sea el código de un preset cargado (ADR-010) | Preset de rubro. Hoy: `SOFTWARE`, `INDUSTRIA_AGRO` o `GESTION_SERVICIOS` (ver "Presets de rubro" al final) |
 | `creado_por` | uuid | FK → `usuario`, NOT NULL | Quien lo creó (queda como ADMIN) |
 | `creado_en` | timestamptz | NOT NULL | Fecha de creación |
 
@@ -262,7 +262,7 @@ Raíz del agregado. Contiene las secciones de texto y el estado PDCA.
 | `titulo` | varchar(150) | NOT NULL | Ej.: "Scrap elevado en la línea de envasado" |
 | `tipo` | varchar(15) | NOT NULL, CHECK `MEJORA`, `NO_CONFORMIDAD` | Tipo de A3 |
 | `rubro` | varchar(20) | NOT NULL | Copia del rubro del equipo al crear el A3. Si el equipo cambia de rubro, los A3 existentes conservan sus categorías |
-| `estado` | varchar(15) | CHECK de los 5 estados | Estado PDCA |
+| `estado` | varchar(15) | NOT NULL, DEFAULT `BORRADOR`, CHECK de los 5 estados | Estado PDCA |
 | `antecedentes` | text | | Sección 1 |
 | `situacion_actual` | text | | Sección 2 (texto; las métricas van en `metrica`) |
 | `objetivo_descripcion` | text | | Sección 3 |
@@ -284,7 +284,7 @@ Raíz del agregado. Contiene las secciones de texto y el estado PDCA.
 **Restricciones:**
 - `CHECK (facilitador_id IS NULL OR facilitador_id <> autor_id)`: nadie facilita su propio A3. La regla también está en el dominio; la base de datos es la última barrera.
 - `CHECK (estado <> 'CERRADO' OR (decision_cierre IS NOT NULL AND cerrado_en IS NOT NULL))`.
-- `CHECK (tipo = 'NO_CONFORMIDAD' OR num_nonnulls(nc_origen, nc_norma, nc_requisito, nc_correccion_inmediata, eficacia_verificada_por) = 0)`: un A3 de Mejora no tiene datos de No conformidad.
+- `CHECK (tipo = 'NO_CONFORMIDAD' OR num_nonnulls(nc_origen, nc_norma, nc_requisito, nc_correccion_inmediata, nc_correccion_fecha, eficacia_verificada_por, eficacia_fecha, eficacia_evidencia) = 0)`: un A3 de Mejora no tiene datos de No conformidad.
 - `CHECK (tipo <> 'NO_CONFORMIDAD' OR estado <> 'CERRADO' OR (eficacia_verificada_por IS NOT NULL AND eficacia_fecha IS NOT NULL AND eficacia_evidencia IS NOT NULL))`: una No conformidad no se cierra sin verificación de eficacia.
 
 > Los campos `nc_*` y `eficacia_*` viven en la misma tabla porque son 1 a 1 con el A3 y se leen siempre juntos (ADR-011). En el dominio se agrupan en los value objects `DatosNoConformidad` y `VerificacionEficacia`.
@@ -447,5 +447,7 @@ Los rubros **no son tablas**: son archivos YAML versionados en `backend/src/main
 | `SOFTWARE` | Software | `PROCESO`, `PERSONAS`, `HERRAMIENTAS`, `CODIGO_ARQUITECTURA`, `REQUISITOS`, `MEDICION`, `ENTORNO` | PRs que tardan en revisarse · Bugs que llegan a producción |
 | `INDUSTRIA_AGRO` | Industria y agro (6M) | `METODO`, `MANO_DE_OBRA`, `MAQUINA`, `MATERIAL`, `MEDICION`, `MEDIO_AMBIENTE` | Scrap en la línea de envasado · Pérdidas de grano en poscosecha |
 | `GESTION_SERVICIOS` | Gestión, servicios y sistemas de gestión | `POLITICAS`, `PROCEDIMIENTOS`, `PERSONAS`, `INSTALACIONES`, `SISTEMAS_INFORMACION`, `CLIENTES_PROVEEDORES`, `MEDICION` | Reclamos por demoras en las entregas · NC: equipos de medición sin calibración vigente |
+
+**Por qué `rubro` no tiene `CHECK`:** igual que las categorías de Ishikawa, el código de rubro lo valida el dominio contra los presets cargados. Así, agregar un rubro es agregar un archivo YAML, sin migración ni cambios de código (ADR-010).
 
 **Por qué el A3 copia el rubro:** si un equipo cambia de rubro, sus A3 anteriores siguen teniendo causas con las categorías del rubro original. Guardar el rubro en el A3 permite seguir validándolas y mostrándolas bien.

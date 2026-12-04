@@ -83,7 +83,9 @@ paths:
         rubro del equipo. Si se envía plantillaId, se inicializa con el
         contenido de esa plantilla. Si el tipo es NO_CONFORMIDAD, se deben
         enviar el origen, la norma y el requisito. El usuario autenticado
-        queda como autor.
+        queda como autor. Si ya hay una No conformidad abierta en el equipo
+        sobre el mismo requisito, el A3 se crea igual y la respuesta lo
+        informa en avisos.
       operationId: crearInforme
       tags: [Informes]
       parameters:
@@ -281,7 +283,13 @@ components:
 
     Rubro:
       type: string
-      enum: [SOFTWARE, INDUSTRIA_AGRO, GESTION_SERVICIOS]
+      maxLength: 20
+      pattern: '^[A-Z_]+$'
+      description: >
+        Código de un preset de rubro (ver GET /api/rubros). Los rubros son
+        configuración (ADR-010), por eso no se fijan como enum. Valores
+        actuales: SOFTWARE, INDUSTRIA_AGRO, GESTION_SERVICIOS.
+      example: INDUSTRIA_AGRO
 
     DatosNoConformidad:
       type: object
@@ -349,6 +357,25 @@ components:
         facilitadorId: { type: string, format: uuid, nullable: true }
         version: { type: integer, format: int64 }
         actualizadoEn: { type: string, format: date-time }
+        avisos:
+          type: array
+          description: >
+            Avisos que no bloquean la operación. Al crear una No conformidad,
+            incluye las no conformidades abiertas del equipo sobre el mismo requisito.
+          items: { $ref: '#/components/schemas/Aviso' }
+
+    Aviso:
+      type: object
+      required: [tipo, mensaje]
+      properties:
+        tipo:
+          type: string
+          enum: [NC_ABIERTA_MISMO_REQUISITO]
+        mensaje: { type: string }
+        informeId:
+          type: string
+          format: uuid
+          description: A3 relacionado (por ejemplo, la no conformidad abierta)
 
     Observacion:
       type: object

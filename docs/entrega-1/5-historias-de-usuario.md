@@ -28,12 +28,12 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | HU-13 | Coach IA | Aceptar o descartar observaciones | P2 | 2 |
 | HU-14 | Coach IA | Usar la aplicación en modo demo, sin API key | P2 | 2 |
 | HU-15 | Gestión del A3 | Imprimir el A3 en una hoja | P2 | 2 |
-| **HU-16** ⭐ | Conocimiento | **Ver A3 similares del equipo** | P3 | 5 |
-| HU-17 | No conformidad | Registrar una no conformidad con su corrección inmediata | P2 | 5 |
+| HU-16 | Conocimiento | Ver A3 similares del equipo | P3 | 5 |
+| **HU-17** ⭐ | No conformidad | **Registrar una no conformidad con su corrección inmediata** | P2 | 5 |
 | HU-18 | No conformidad | Verificar la eficacia y cerrar una no conformidad | P2 | 3 |
 | | | **Total** | | **66** |
 
-⭐ Historias principales: se detallan con más escenarios porque concentran las reglas del dominio y la IA.
+⭐ Historias principales: se detallan con más escenarios porque concentran las reglas del dominio, el coach de IA y la acción correctiva de un sistema de gestión ISO. Las tres forman parte del MVP comprometido (P1 y P2).
 
 ---
 
@@ -78,21 +78,22 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | 7 | Datos personales | la sección incluye un email o un teléfono | la autora pide revisión | envía el texto al proveedor con esos datos enmascarados |
 | 8 | Contexto de rubro | el equipo es de rubro Industria y agro y la situación actual dice "hay mucho desperdicio en la línea" | la autora pide revisión | marca `SIN_METRICA` y pregunta con vocabulario del rubro (por ejemplo, por el porcentaje de scrap por turno) |
 
-### HU-16 · Ver A3 similares del equipo ⭐
+### HU-17 · Registrar una no conformidad con su corrección inmediata ⭐
 
 | | |
 |---|---|
-| **Como** | autora de un A3 |
-| **Necesito** | ver A3 anteriores de mi equipo que traten un problema parecido |
-| **Con la finalidad de** | aprovechar lo que ya funcionó y no repetir análisis |
-| **Prioridad / Puntos** | P3 · 5 |
+| **Como** | responsable de calidad |
+| **Necesito** | crear un A3 de tipo No conformidad con su origen, la norma y el requisito afectados, y la corrección inmediata |
+| **Con la finalidad de** | tratar el hallazgo como una acción correctiva completa y no solo corregir el síntoma |
+| **Prioridad / Puntos** | P2 · 5 |
 
 | # | Escenario | En caso que… | Cuando… | El sistema… |
 |---|---|---|---|---|
-| 1 | Hay similares | existe un A3 cerrado del equipo con similitud ≥ 0,75 | la autora guarda la situación actual | muestra hasta 3 A3 similares con su porcentaje de similitud, sus contramedidas y si alcanzaron el objetivo |
-| 2 | No hay similares | ningún A3 del equipo supera 0,75 | la autora guarda la situación actual | no muestra el panel de similares |
-| 3 | Aislamiento entre equipos | otro equipo tiene un A3 casi idéntico | la autora guarda la situación actual | no muestra ese A3 bajo ninguna circunstancia |
-| 4 | Embedding pendiente | el A3 recién guardado todavía no tiene embedding | la autora abre el panel | muestra "Buscando A3 similares…" sin bloquear la edición |
+| 1 | Alta de la no conformidad | elijo el tipo No conformidad, origen "Auditoría interna", norma "ISO 9001" y requisito "7.1.5" | creo el A3 | lo crea en Borrador con esos datos y lo muestra con la etiqueta "No conformidad" en el listado |
+| 2 | Datos obligatorios | elijo el tipo No conformidad y dejo vacío el requisito | intento crear el A3 | no lo crea e indica que el origen, la norma y el requisito son obligatorios |
+| 3 | Corrección inmediata | registro la corrección inmediata con su fecha | guardo | la muestra en el encabezado del A3 y habilita el avance a Análisis (si se cumplen las demás condiciones) |
+| 4 | No conformidad repetida | el requisito tiene otra no conformidad abierta en el mismo equipo | creo el A3 | lo crea igual, avisa que hay una no conformidad abierta sobre el mismo requisito y muestra el enlace |
+| 5 | Datos en un A3 de Mejora | el A3 es de tipo Mejora | intento cargar datos de No conformidad por la API | responde 422: esos datos solo aplican a una No conformidad |
 
 ---
 
@@ -115,7 +116,7 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | # | En caso que… | Cuando… | El sistema… |
 |---|---|---|---|
 | 1 | ingreso un nombre válido y elijo el rubro "Industria y agro" | creo el equipo | lo crea con ese rubro y me deja como administradora |
-| 1b | no elegí ningún rubro | intento crear el equipo | pide elegir uno de los 3 rubros disponibles |
+| 1b | no elegí ningún rubro | intento crear el equipo | pide elegir uno de los rubros disponibles |
 | 2 | soy administradora del equipo | genero una invitación | muestra un código con su vencimiento (7 días) y su cantidad de usos |
 | 3 | soy solo miembro | intento generar una invitación | no lo permite |
 
@@ -229,16 +230,16 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | 1 | el A3 tiene todas las secciones | abro la vista de impresión | muestra las 7 secciones en una sola hoja apaisada |
 | 2 | estoy en la vista de impresión | imprimo o guardo como PDF desde el navegador | genera una sola página, sin menús ni botones |
 
-### HU-17 · Registrar una no conformidad con su corrección inmediata
+### HU-16 · Ver A3 similares del equipo
 
-**Como** responsable de calidad · **necesito** crear un A3 de tipo No conformidad con su origen, la norma y el requisito afectados, y la corrección inmediata · **con la finalidad de** tratar el hallazgo como una acción correctiva completa y no solo corregir el síntoma. · *P2 · 5 puntos*
+**Como** autora de un A3 · **necesito** ver A3 anteriores de mi equipo que traten un problema parecido · **con la finalidad de** aprovechar lo que ya funcionó y no repetir análisis. · *P3 · 5 puntos*
 
 | # | En caso que… | Cuando… | El sistema… |
 |---|---|---|---|
-| 1 | elijo el tipo No conformidad, origen "Auditoría interna", norma "ISO 9001" y requisito "7.1.5" | creo el A3 | lo crea en Borrador con esos datos y lo muestra con la etiqueta "No conformidad" en el listado |
-| 2 | registro la corrección inmediata con su fecha | guardo | la muestra en el encabezado del A3 y habilita el avance a Análisis (si se cumplen las demás condiciones) |
-| 3 | el requisito tiene otra no conformidad abierta en el mismo equipo | creo el A3 | avisa que hay una no conformidad abierta sobre el mismo requisito y muestra el enlace |
-| 4 | el A3 es de tipo Mejora | intento cargar datos de No conformidad por la API | responde 422: esos datos solo aplican a una No conformidad |
+| 1 | existe un A3 cerrado del equipo con similitud ≥ 0,75 | guardo la situación actual | muestra hasta 3 A3 similares con su porcentaje de similitud, sus contramedidas y si alcanzaron el objetivo |
+| 2 | ningún A3 del equipo supera 0,75 | guardo la situación actual | no muestra el panel de similares |
+| 3 | otro equipo tiene un A3 casi idéntico | guardo la situación actual | no muestra ese A3 bajo ninguna circunstancia |
+| 4 | el A3 recién guardado todavía no tiene embedding | abro el panel | muestra "Buscando A3 similares…" sin bloquear la edición |
 
 ### HU-18 · Verificar la eficacia y cerrar una no conformidad
 
