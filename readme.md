@@ -866,7 +866,16 @@ Criterios de aceptación principales (6 de 11):
 
 > Documenta 3 de las Pull Requests realizadas durante la ejecución del proyecto
 
-**Pull Request 1**
+**Pull Request 1**: [Entrega 1: PRD, backlog, base técnica y especificaciones del MVP (#31)](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/31)
+
+Primera entrega, de la rama `feature/entrega-1-ogm` a `main`, con 17 commits. Recoge todo lo anterior a implementar funcionalidades:
+
+- **Producto**: el PRD del MVP con sus épicas E1 a E9 y sus requisitos, el alcance, las 79 historias de usuario del MVP y el backlog, con 788 criterios de aceptación.
+- **Base técnica** (cambio `add-technical-foundation`, archivado): el workspace de pnpm con `frontend/` (Next.js) y `backend/` (NestJS y Prisma), PostgreSQL en Docker Compose, la interfaz en español e inglés y las pruebas con Jest, Vitest, Playwright y axe, todo comprobado con `pnpm verify`.
+- **Especificaciones**: los 13 cambios de OpenSpec que especifican todas las épicas del MVP, con 253 tareas. Están aprobados, pero sin implementar.
+- **Asistente y entregables**: `AGENTS.md`, la skill `/commit`, este readme y `prompts.md`.
+
+Todavía no incluye funcionalidad de negocio: se implementará en las siguientes pull requests, un cambio de OpenSpec tras otro.
 
 **Pull Request 2**
 

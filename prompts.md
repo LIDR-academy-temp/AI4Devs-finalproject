@@ -257,10 +257,8 @@ El trabajo técnico está organizado en 13 cambios de OpenSpec, uno o varios por
 
 ### 7. Pull Requests
 
-_Pendiente: todavía no se ha trabajado esta fase._
+**Prompt 1:** descripción de la primera pull request.
 
-**Prompt 1:**
+> prepara el título y la descripción de la PR
 
-**Prompt 2:**
-
-**Prompt 3:**
+**Resultado:** el asistente revisó los 17 commits de la rama frente a `main` y redactó el título y la descripción: resumen, qué incluye cada bloque (producto, base técnica, especificaciones y entregables), cómo probarlo y qué queda pendiente. No creó la pull request: la abrió el usuario, y quedó como la [#31](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/31).
