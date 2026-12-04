@@ -50,6 +50,8 @@ Actualiza la ficha del proyecto para que el proyecto sirva para analizar causas 
 
 ## 2. Arquitectura del Sistema
 
+> **Aclaración:** algunos prompts y respuestas de esta sección corresponden a la **exploración inicial**, un prototipo en .NET 8 con SQLite, SignalR, PBKDF2 e invitaciones por email. El diseño final de RaízA3 usa **Java 21 + Spring Boot 3, PostgreSQL + pgvector, BCrypt e invitaciones por código**, como se documenta en `readme.md` y en `docs/entrega-1/`. Los prompts se conservan tal como se usaron.
+
 ### **2.1. Diagrama de arquitectura:**
 
 **Prompt 1:**
