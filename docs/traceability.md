@@ -8,9 +8,9 @@
 
 | Capability     | Requisitos | Escenarios | Historias | Criterios | Pruebas |                                                                              Cobertura de criterios |
 | -------------- | ---------: | ---------: | --------: | --------: | ------: | --------------------------------------------------------------------------------------------------: |
-| `auth`         |          6 |         16 |         1 |         9 |      20 |                                                        8 de 9 (CA-9 propuesto, sin validar; ver §3) |
+| `auth`         |          6 |         17 |         1 |         9 |      20 |                                                        8 de 9 (CA-9 propuesto, sin validar; ver §3) |
 | `repositories` |          6 |         16 |         2 |        12 |      25 |                                                    H2: 8 de 8 (incluido CA-8, validado); S1: 0 de 4 |
-| `library`      |          6 |         17 |         1 |         9 |      12 |                                                                    9 de 9 (incluido CA-9, validado) |
+| `library`      |          6 |         18 |         1 |         9 |      12 |                                                                    9 de 9 (incluido CA-9, validado) |
 | `ai`           |          9 |         16 |         1 |         9 |      42 |                                                                    9 de 9 (incluido CA-9, validado) |
 | `search`       |          6 |         13 |         2 |        12 |      23 | H5: 9 de 9 (incluido CA-9, validado; «Consulta en lenguaje natural» sin prueba, ver §3); S2: 0 de 3 |
 | transversal    |          - |          - |         - |         - |       8 |                                                                     seguridad y aislamiento, ver §2 |
