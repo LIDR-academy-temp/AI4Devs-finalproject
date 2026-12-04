@@ -33,10 +33,10 @@
 - **When** abre el primero
 - **Then** ya no sirve: solo vale el último
 
-### CA-6 · Contraseña débil — ✅ Aprobado
+### CA-6 · Longitud de la contraseña — ✅ Aprobado
 - **Given** un buceador con un enlace válido
-- **When** elige menos de 8 caracteres
-- **Then** no se cambia y se le explica el mínimo
+- **When** elige una contraseña de menos de 8 o de más de 64 caracteres
+- **Then** no se cambia y se le explica que debe tener de 8 a 64 caracteres
 
 ### CA-7 · Sesiones abiertas — ✅ Aprobado
 - **Given** un buceador con sesión en otros dispositivos

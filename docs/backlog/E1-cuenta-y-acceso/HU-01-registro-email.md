@@ -38,10 +38,10 @@
 - **When** escribe un email sin formato válido
 - **Then** no se crea la cuenta y se le pide que lo corrija
 
-### CA-7 · Contraseña débil — ✅ Aprobado
+### CA-7 · Longitud de la contraseña — ✅ Aprobado
 - **Given** un visitante en el registro
-- **When** elige una contraseña de menos de 8 caracteres
-- **Then** no se crea la cuenta y se le explica el mínimo
+- **When** elige una contraseña de menos de 8 o de más de 64 caracteres
+- **Then** no se crea la cuenta y se le explica que debe tener de 8 a 64 caracteres
 
 ### CA-8 · Mayúsculas y espacios — ✅ Aprobado
 - **Given** una cuenta creada con «ana@correo.com»

@@ -5,8 +5,24 @@ Aplicación web para que los buceadores registren sus inmersiones, las compartan
 ## Estado actual
 
 - La **base técnica** está implementada y archivada (cambio `add-technical-foundation`): `frontend/` con una página provisional y `backend/` con la comprobación de estado. Sus especificaciones están en `openspec/specs/`.
-- **Todavía no hay funcionalidad de negocio** ni modelo de datos.
+- **Todavía no hay funcionalidad de negocio implementada** ni modelo de datos.
+- **Todas las épicas del MVP están especificadas** en 13 cambios de OpenSpec, propuestos y aprobados, en `openspec/changes/`. No están implementados ni archivados. Se implementan en este orden, porque cada uno depende de los anteriores:
+
+  | Épica | Cambios |
+  |---|---|
+  | E1 | `add-email-auth`, `add-google-sign-in`, `add-account-management` |
+  | E2 | `add-dive-records`, `add-dive-photos`, `add-dive-video` |
+  | E3 | `add-my-dives` |
+  | E4 | `add-dive-discovery` |
+  | E5 | `add-social-interactions` |
+  | E6 | `add-dive-sharing` |
+  | E7 | `add-administration` |
+  | E8 | `add-language-preference` |
+  | E9 | `add-usage-metrics` |
+
+- Como ninguno está archivado, cada cambio añade sus requisitos en capacidades nuevas y deja dicho en su `proposal.md` qué amplía de los anteriores. Lo que una épica deja para otra está en la sección «Fuera de este cambio» de su propuesta.
 - El stack está elegido (ver "Stack"). El despliegue está sin decidir.
+- Falta decidir la dirección de contacto que ve un usuario bloqueado (`SUPPORT_EMAIL`, cambio `add-administration`).
 
 Actualiza esta sección cuando cambie.
 
@@ -76,9 +92,9 @@ El frontend y el backend van **separados, cada uno en su carpeta**, como paquete
 | Lenguaje | TypeScript en frontend y backend |
 | Frontend | Next.js (React), solo como frontend; Tailwind CSS, shadcn/ui y next-intl |
 | Backend | NestJS, API REST |
-| Datos | PostgreSQL con Prisma |
+| Datos | PostgreSQL con Prisma. PostGIS para asignar el país a cada inmersión (RF-14), con los países de Natural Earth ajustados a ISO 3166-1 |
 | Autenticación | Propia: Passport para Google, contraseñas con argon2 y sesiones guardadas en la base de datos |
-| Correo | Envío por SMTP (proveedor por decidir) |
+| Correo | SMTP gratuito de Gmail, con contraseña de aplicación, mediante Nodemailer. En desarrollo y en las pruebas, el correo se escribe en el log |
 | Imágenes | **Disco local del backend**, de momento; sharp para procesarlas y una librería aparte para convertir HEIC |
 | Mapas y vídeo | Google Maps (búsqueda y geocodificación); reproductor incrustado de YouTube y Vimeo |
 | Pruebas | Jest (backend), Vitest (frontend), Playwright (flujos `C-…`) y axe (accesibilidad) |
@@ -101,7 +117,7 @@ El frontend y el backend van **separados, cada uno en su carpeta**, como paquete
 | NestJS | 12 | Aplicación en CommonJS. Jest necesita `--experimental-vm-modules` (ya está en los comandos) |
 | Prisma | 7.10 | El cliente se genera en `backend/src/generated/`, que no se versiona |
 | ESLint | 9 | Ya sin soporte; la 10 aún no la admiten los complementos de React |
-| PostgreSQL | 18 | |
+| PostgreSQL | 18 | Con PostGIS 3.5 (imagen `postgis/postgis:18-3.5`) desde el cambio `add-dive-records` |
 
 ## Requisitos previos
 
@@ -178,6 +194,4 @@ El detalle y el resto de requisitos están en el PRD.
 ## Pendiente de definir
 
 - Despliegue y alojamiento. Con las imágenes en local hará falta disco persistente.
-- Proveedor de correo.
-- Origen de los datos geográficos para asignar el país a puntos en el mar (RF-14).
 - Resto de convenciones de código.

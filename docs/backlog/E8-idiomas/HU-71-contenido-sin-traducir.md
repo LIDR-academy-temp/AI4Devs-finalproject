@@ -19,7 +19,7 @@
 - **Then** las notas aparecen tal como se escribieron
 
 ### CA-3 · Lo demás que se escribe — RF-58
-- **Given** un centro de buceo, un compañero, un pie de foto o un nombre visible
+- **Given** un centro de buceo, un compañero o un nombre visible
 - **When** se muestran
 - **Then** aparecen tal como se escribieron
 
