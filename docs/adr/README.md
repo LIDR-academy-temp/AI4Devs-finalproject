@@ -1,6 +1,6 @@
 # Decisiones de arquitectura de DaSpot
 
-Aquí recojo 32 decisiones que explican cómo he construido DaSpot: la tecnología, los spots y las rutas, el mapa, el GPS, la cámara y la exportación. Cada ADR cuenta el problema, la decisión y sus consecuencias.
+Aquí recojo 34 decisiones que explican cómo he construido y documentado DaSpot: la tecnología, los spots y las rutas, el mapa, el GPS, la cámara, la exportación y la estructura SDD. Cada ADR cuenta el problema, la decisión y sus consecuencias.
 
 Algunas decisiones cambiaron durante el desarrollo. En la cabecera de cada documento puede consultar su estado y los ADR que lo amplían o sustituyen. Una decisión aceptada puede tener implementación o pruebas pendientes; lo indico en su estado.
 
@@ -38,6 +38,8 @@ Algunas decisiones cambiaron durante el desarrollo. En la cabecera de cada docum
 | 0152 | [Capas reales y puertos implícitos hasta publicar](0152-capas-reales-y-puertos-implicitos-hasta-publicar.md) |
 | 0153 | [La SpotCam, con su adaptador de cámara; el silencio, por un caso de uso](0153-spotcam-con-adaptador-de-camara.md) |
 | 0155 | [Sin localizadores GPS en la primera versión](0155-sin-localizadores-gps-en-la-primera-version.md) |
+| 0156 | [Especificaciones funcionales en `docs/specs/`](0156-especificaciones-funcionales-en-specs.md) |
+| 0157 | [Historias y tickets como artefactos independientes del SDD](0157-historias-y-tickets-como-artefactos-sdd.md) |
 
 ## Por dónde empezar
 

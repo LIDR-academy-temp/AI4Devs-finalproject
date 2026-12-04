@@ -94,3 +94,5 @@ Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de 
 6. Enlace listo para compartir por WhatsApp o donde se quiera.
 
 
+
+

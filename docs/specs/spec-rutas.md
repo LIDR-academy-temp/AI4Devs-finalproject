@@ -44,3 +44,5 @@ Decidido por el usuario: los tipos de ruta, en la misma rejilla de 4 × 2 que lo
 Pedido por el usuario: en el modo travesía, las flechas parecían ir al revés. Era en las rutas hacia el oeste, donde desde ADR-0046 se invertían para mover el mapa hacia su lado. «El recorrido debe ser temporal por fecha de foto, atrás va a la anterior a la foto actual y adelante o derecha debería ir a la posterior a la actual»: ← siempre la anterior y → la siguiente, también en Cerca.
 
 
+
+

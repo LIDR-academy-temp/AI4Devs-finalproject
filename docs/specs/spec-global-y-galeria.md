@@ -55,3 +55,5 @@ Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de 
 5. **Rapidez.** CUANDO la galería tiene 10.000 fotos ENTONCES la importación termina en 2 minutos o menos en un móvil medio, medida con una versión release. — *Sin medir.*
 
 
+
+

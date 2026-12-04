@@ -49,7 +49,7 @@ La app se organiza alrededor de tres ideas:
 
 DaSpot está pensado para quienes quieren ordenar y recordar sus lugares, celebraciones, viajes y actividades. Puede empezar con las fotos que ya tiene o crear un evento nuevo. También puede añadir fotos sin ubicación o recibidas de otra persona, aunque no aparecerán situadas en el mapa hasta que tengan una posición.
 
-La idea fue creciendo hasta abarcar todo tipo de lugares y eventos. Ese cambio dio lugar al nombre DaSpot y quedó recogido en [ADR-0017](docs/adr/0017-renombrar-a-daspot.md). Las categorías de [spots](docs/prd/spots.md) y los tipos de [rutas](docs/prd/rutas.md) permiten organizar esos distintos usos.
+La idea fue creciendo hasta abarcar todo tipo de lugares y eventos. Ese cambio dio lugar al nombre DaSpot y quedó recogido en [ADR-0017](docs/adr/0017-renombrar-a-daspot.md). Las categorías de [spots](docs/specs/spec-spots.md) y los tipos de [rutas](docs/specs/spec-rutas.md) permiten organizar esos distintos usos.
 
 Quiero comprobar si organizar los recuerdos así resulta útil y hace que volvamos a consultarlos. Las cifras de beta del PRD son una propuesta de validación, no resultados que ya haya conseguido ni un calendario confirmado.
 
@@ -300,13 +300,13 @@ Migraciones hasta v13 controladas mediante `PRAGMA user_version`. [ADR-0020](doc
 
 La versión actual funciona sin un backend propio. Las pantallas llaman a los casos de uso, que trabajan con SQLite y las funciones del dispositivo. Para el mapa y Cerca uso servicios externos.
 
-Para publicar [mini webs](docs/prd/mini-web.md) tengo previsto incorporar un Worker de Cloudflare. Todavía tengo pendiente definir su contrato OpenAPI y desarrollar el backend.
+Para publicar [mini webs](docs/specs/spec-mini-web.md) tengo previsto incorporar un Worker de Cloudflare. Todavía tengo pendiente definir su contrato OpenAPI y desarrollar el backend.
 
 Quedan tres operaciones principales por formalizar: crear una publicación y autorizar subidas tras validar identidad y límites; consultar una publicación por enlace no adivinable; retirar una publicación y sus objetos. Antes de implementarlas se definirán contratos OpenAPI, errores, permisos, idempotencia y límites. No son una API disponible.
 
 ## 5. Historias de usuario
 
-Estas tres historias resumen los usos principales de DaSpot.
+Estas tres historias resumen los usos principales de DaSpot. La lista completa, con una historia por fichero y sus tickets relacionados, está en el [índice de historias](docs/historias/README.md).
 
 ### Historia de usuario 1 — Global (RF-02, Must)
 
@@ -317,7 +317,7 @@ Estas tres historias resumen los usos principales de DaSpot.
 - La importación se realiza por lotes, sin bloquear la interfaz y con continuidad.
 - Objetivo pendiente de medir: 10.000 fotos en dos minutos o menos en release.
 
-Estado: construido, rendimiento pendiente. Fuente: [Global y galería](docs/prd/global-y-galeria.md).
+Estado: construido, rendimiento pendiente. Fuente: [Global y galería](docs/specs/spec-global-y-galeria.md).
 
 ### Historia de usuario 2 — Crear y completar un spot (RF-03/RF-07, Must)
 
@@ -328,7 +328,7 @@ Estado: construido, rendimiento pendiente. Fuente: [Global y galería](docs/prd/
 - La asignación manual prevalece frente a reasignaciones automáticas por GPS.
 - Borrar un spot no borra los originales de la galería; los efectos sobre recorridos requieren el aviso pendiente identificado por las revisiones.
 
-Estado: construido, con incidencias de avisos y borrado. Fuente: [Spots](docs/prd/spots.md).
+Estado: construido, con incidencias de avisos y borrado. Fuente: [Spots](docs/specs/spec-spots.md).
 
 ### Historia de usuario 3 — Registrar una salida (RF-18, Should)
 
@@ -340,11 +340,11 @@ Estado: construido, con incidencias de avisos y borrado. Fuente: [Spots](docs/pr
 - Las fotos con GPS mantienen sus coordenadas; las deducidas no modifican el archivo original.
 - Terminar detiene la grabación; se debe validar pantalla apagada y pérdida de señal.
 
-Estado: construido, validación e incidencias pendientes. Fuente: [Sígueme](docs/prd/sigueme.md).
+Estado: construido, validación e incidencias pendientes. Fuente: [Sígueme](docs/specs/spec-sigueme.md).
 
 ## 6. Tickets de trabajo
 
-Estos son tres trabajos pendientes: uno de backend, otro de interfaz y otro de base de datos. En cada uno detallo el objetivo, los cambios y las comprobaciones necesarias para darlo por terminado.
+Estos son tres trabajos principales: uno de backend, otro de interfaz y otro de base de datos. El backlog completo, con un fichero por ticket y su historia relacionada cuando existe, está en el [índice de tickets](docs/tickets/README.md).
 
 ### Ticket 1 — DOC-BE-01: backend de mini webs
 

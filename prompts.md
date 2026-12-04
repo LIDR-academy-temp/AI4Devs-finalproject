@@ -337,7 +337,7 @@ Validación:
 
 ### Prompt 2. Definir la publicación de mini webs
 
-**Origen:** `docs/prd/mini-web.md` y PRD transversal.
+**Origen:** `docs/specs/spec-mini-web.md` y PRD transversal.
 
 ```text
 Contexto:
@@ -402,7 +402,7 @@ Validación:
 
 ### Prompt 1. Convertir requisitos en historias comprobables
 
-**Origen:** ADR-0119 y documentos funcionales de `docs/prd/`.
+**Origen:** ADR-0119 y documentos funcionales de `docs/specs/`.
 
 ```text
 Contexto:
@@ -463,7 +463,7 @@ Validación:
 
 ### Prompt 3. Integrar SpotCam sin romper el contexto
 
-**Origen:** `docs/prd/spotcam.md`; ADR-0113, ADR-0142 y ADR-0153.
+**Origen en el proyecto fuente:** `docs/prd/spotcam.md`; ADR-0113, ADR-0142 y ADR-0153.
 
 ```text
 Contexto:

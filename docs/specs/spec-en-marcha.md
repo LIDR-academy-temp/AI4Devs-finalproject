@@ -48,3 +48,5 @@ Decidido por el usuario: con un spot o ruta en marcha y estando fuera de él, su
 Decidido por el usuario, al poner en marcha un spot o ruta con solo elegirlo: la ✕ con la marcha en curso, dentro o fuera del spot, la termina y se sigue en el mapa, sin abrir su pantalla. «Terminar», en el texto de la fila, la sigue abriendo. Después, pedido por el usuario: dentro, la primera ✕ solo deja de seguir y el spot o ruta sigue elegido, «porque el usuario puede volver a seguir»; la siguiente ✕ lo deja.
 
 
+
+

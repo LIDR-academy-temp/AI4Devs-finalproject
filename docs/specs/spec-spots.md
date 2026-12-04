@@ -151,10 +151,12 @@ Decidido por el usuario: al mantener pulsado el mapa, la tarjeta dice «Nuevo sp
 
 ### Crear un spot más simple, 2026-12-01 (ADR-0135)
 
-Decidido por el usuario, para simplificar la pantalla: en un spot, al crear y al editar, el mapa ocupa al menos el 45 % del alto de la pantalla (antes, 300); las 8 categorías van en una rejilla de 4 × 2, con el icono encima y el nombre debajo (en dos líneas si no cabe), todas a la vista, sin deslizar; y el radio va en un desplegable como el del diseño, cerrado al abrir, con «Radio», el elegido (150 m de fábrica) y la flecha en su cabecera. La ruta, como estaba, salvo sus tipos, en la misma rejilla (ver [rutas](https://github.com/palices/daspot/blob/develop/docs/prd/rutas.md)). Al probarlo, también en crear y editar una ruta: en el modo claro, el fondo del formulario más oscuro (`#cbd1d8`), para que resalten las tarjetas y se vea el corte con el mapa; en el oscuro, las tarjetas más claras (`#2e415b`).
+Decidido por el usuario, para simplificar la pantalla: en un spot, al crear y al editar, el mapa ocupa al menos el 45 % del alto de la pantalla (antes, 300); las 8 categorías van en una rejilla de 4 × 2, con el icono encima y el nombre debajo (en dos líneas si no cabe), todas a la vista, sin deslizar; y el radio va en un desplegable como el del diseño, cerrado al abrir, con «Radio», el elegido (150 m de fábrica) y la flecha en su cabecera. La ruta, como estaba, salvo sus tipos, en la misma rejilla (ver [spec-rutas.md](spec-rutas.md)). Al probarlo, también en crear y editar una ruta: en el modo claro, el fondo del formulario más oscuro (`#cbd1d8`), para que resalten las tarjetas y se vea el corte con el mapa; en el oscuro, las tarjetas más claras (`#2e415b`).
 
 ### El visor, de lado y con zoom, 2026-12-02 (ADR-0151)
 
 Pedido por el usuario: «esta ventana si se pone en horizontal deberia agrandar la imagen para que quepa pero sin embargo los icomos se quedan donde estan rotando unicamente los textos y el icono de todo paara que se lean horizontalmente. Tambien debe permitir al usuario agrandar o reducir el tamaño de la foto». Decidido por el usuario: el título, girado y pegado al borde que queda arriba, junto al ✕; el zoom, pellizcando (de la foto entera a 5×) y con doble toque (2,5×); los vídeos giran, pero sin zoom.
+
+
 
 

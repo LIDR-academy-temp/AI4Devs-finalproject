@@ -94,3 +94,5 @@ Pedido por el usuario: el diálogo de las huellas y de Foto y Vídeo («DaSpot g
 Pedido por el usuario, para agilizar la app: «Cuando se seleccione una ruta o una spot, automáticamente nos ponemos en modo seguimiento. Es decir, es como si hubiésemos picado las huellas». Decidido por el usuario: elegirlo es tocar su chincheta, su tarjeta o crearlo; con su ventana, salvo que se haya omitido, y Cancelar solo lo deja ver; con otro en marcha, se pregunta si cambiar y, con «No», solo se ve el nuevo. La cámara se abre con un bocadillo sobre su chincheta ([spotcam.md](https://github.com/palices/daspot/blob/develop/docs/prd/spotcam.md)).
 
 
+
+

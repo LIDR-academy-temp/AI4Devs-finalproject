@@ -10,21 +10,21 @@ Con DaSpot puede organizar fotos y vídeos alrededor de lugares, eventos y rutas
 
 ## Dónde está cada función
 
-El PRD está repartido (ADR-0119): aquí, lo que vale para toda la app; cada función, con sus requisitos, sus escenarios (CUANDO… ENTONCES…) y su historial, en su fichero de `docs/prd/`. **Para cambiar algo, busca aquí la función por su nombre, por su RF o por el fichero de código que vas a tocar, y cambia su fichero.** Si el cambio toca también lo de toda la app (privacidad, permisos, rendimiento, modelo de datos), cambia además esa sección de aquí.
+El PRD está repartido (ADR-0119): aquí, lo que vale para toda la app; cada función, con sus requisitos, sus escenarios (CUANDO… ENTONCES…) y su historial, en su especificación de `docs/specs/`. **Para cambiar algo, busca aquí la función por su nombre, por su RF o por el fichero de código que vas a tocar, y cambia su especificación.** Si el cambio toca también lo de toda la app (privacidad, permisos, rendimiento, modelo de datos), cambia además esa sección de aquí.
 
 | Función | Fichero | RF | Código principal |
 | --- | --- | --- | --- |
-| Global y la galería | [global-y-galeria.md](prd/global-y-galeria.md) | RF-01, RF-02 | `importar.ts`, `galeria.ts`, `ImportacionGaleria.tsx`, `PermisoGaleria.tsx` |
-| Spots | [spots.md](prd/spots.md) | RF-03, RF-06, RF-07, RF-08, RF-10 | `asignacion.ts`, `periodos.ts`, `paleta.ts`, `direcciones.ts`, `diario.ts`, `db.ts`, `app/spot/[id].tsx`, `app/spot/editar.tsx`, `app/gestion.tsx`, `LineaTemporal.tsx`, `SelectorGaleria.tsx`, `FiltroFechas.tsx`, `Visor.tsx`, `visor.ts`, `confirmarBorradoSpot.ts`, `confirmarQuitarDelSpot.ts` |
-| Rutas | [rutas.md](https://github.com/palices/daspot/blob/develop/docs/prd/rutas.md) | RF-16 | `asignacion.ts`, `recorrido.ts`, `iconosDeTipo.ts`, `IconoRuta.tsx`, `app/spot/editar.tsx` |
+| Global y la galería | [spec-global-y-galeria.md](specs/spec-global-y-galeria.md) | RF-01, RF-02 | `importar.ts`, `galeria.ts`, `ImportacionGaleria.tsx`, `PermisoGaleria.tsx` |
+| Spots | [spec-spots.md](specs/spec-spots.md) | RF-03, RF-06, RF-07, RF-08, RF-10 | `asignacion.ts`, `periodos.ts`, `paleta.ts`, `direcciones.ts`, `diario.ts`, `db.ts`, `app/spot/[id].tsx`, `app/spot/editar.tsx`, `app/gestion.tsx`, `LineaTemporal.tsx`, `SelectorGaleria.tsx`, `FiltroFechas.tsx`, `Visor.tsx`, `visor.ts`, `confirmarBorradoSpot.ts`, `confirmarQuitarDelSpot.ts` |
+| Rutas | [spec-rutas.md](specs/spec-rutas.md) | RF-16 | `asignacion.ts`, `recorrido.ts`, `iconosDeTipo.ts`, `IconoRuta.tsx`, `app/spot/editar.tsx` |
 | El mapa, su panel y Cerca | [mapa.md](https://github.com/palices/daspot/blob/develop/docs/prd/mapa.md) | RF-05, RF-22 | `app/index.tsx`, `app/mapa.tsx`, `PanelMapa.tsx`, `Inicio.tsx`, `PistaMapa.tsx`, `TemaMapa.tsx`, `FranjaCreditos.tsx`, `encuadre.ts`, `chinchetas.ts`, `marcadoresSpot.ts`, `navegacionMapa.ts`, `parametrosMapa.ts`, `iconosDeTipo.ts`, `cerca.ts`, `alrededor.ts`, `externos.ts`, `Cerca.tsx` |
 | SpotCam | [spotcam.md](https://github.com/palices/daspot/blob/develop/docs/prd/spotcam.md) | RF-04 | `SpotCam.tsx`, `BocadilloCamara.tsx`, `FueraDeUbicacion.tsx`, `diario.ts`, `galeria.ts`, `plugins/withCamaraSinEscaneres.js`, `patches/expo-camera+58.0.14.patch` |
-| En marcha | [en-marcha.md](https://github.com/palices/daspot/blob/develop/docs/prd/en-marcha.md) | RF-17 | `marcha.ts`, `EnMarcha.tsx`, `ControlMarcha.tsx`, `avisosMarcha.ts`, `notificaciones.ts` |
-| «Sígueme» | [sigueme.md](prd/sigueme.md) | RF-18 | `sigueme.ts`, `seguimiento.ts`, `tareas.ts`, `diario.ts`, `SeguimientoGps.tsx`, `avisosSigueme.ts` |
+| En marcha | [spec-en-marcha.md](specs/spec-en-marcha.md) | RF-17 | `marcha.ts`, `EnMarcha.tsx`, `ControlMarcha.tsx`, `avisosMarcha.ts`, `notificaciones.ts` |
+| «Sígueme» | [spec-sigueme.md](specs/spec-sigueme.md) | RF-18 | `sigueme.ts`, `seguimiento.ts`, `tareas.ts`, `diario.ts`, `SeguimientoGps.tsx`, `avisosSigueme.ts` |
 | Localizadores GPS | [localizadores.md](https://github.com/palices/daspot/blob/develop/docs/prd/localizadores.md) | RF-19 | `localizadores.ts`, `traccar.ts`, `Localizadores.tsx` |
 | PDF de una ruta o un spot | [pdf.md](https://github.com/palices/daspot/blob/develop/docs/prd/pdf.md) | RF-20 | `pdfRuta.ts`, `rutaEnPdf.ts`, `pdf.ts`, `iconosPdf.ts`, `logoDaspot.ts`, `avisoPdf.ts`, `scripts/iconos/generar-iconos-pdf.mjs` |
 | Avisos | [avisos.md](https://github.com/palices/daspot/blob/develop/docs/prd/avisos.md) | RF-09, RF-11 | `notificaciones.ts` |
-| Mini web | [mini-web.md](prd/mini-web.md) | RF-12, RF-13, RF-14, RF-15 | — |
+| Mini web | [spec-mini-web.md](specs/spec-mini-web.md) | RF-12, RF-13, RF-14, RF-15 | — |
 | Tutorial y bienvenida | [tutorial.md](https://github.com/palices/daspot/blob/develop/docs/prd/tutorial.md) | RF-21 | `tutorial.ts`, `Tutorial.tsx`, `Bienvenida.tsx`, `PermisoGaleria.tsx`, `Salvavidas.tsx` |
 | Ajustes, aspecto e idioma | [ajustes.md](https://github.com/palices/daspot/blob/develop/docs/prd/ajustes.md) | — | `app/acerca.tsx`, `app/licencias.tsx`, `aspecto.ts`, `Aspecto.tsx`, `SelectorAspecto.tsx`, `idioma.ts`, `Idioma.tsx`, `Marca.tsx`, `logoDaspot.ts`, `textos/es.ts` |
 
@@ -90,23 +90,23 @@ Con el MVP puede consultar la galería, organizar spots y rutas, usar SpotCam y 
 
 **Dentro del MVP** (✓ = ya construido en la app)
 
-- ✓ Acceso a la galería: en [global-y-galeria.md](prd/global-y-galeria.md).
-- Onboarding sin registro: en [global-y-galeria.md](prd/global-y-galeria.md).
-- ✓ **Global, un spot más**: en [global-y-galeria.md](prd/global-y-galeria.md).
-- ✓ **Mis spots**: en [spots.md](prd/spots.md).
-- ✓ **Crear un spot**: en [spots.md](prd/spots.md).
-- ✓ **Crear una ruta**: en [rutas.md](https://github.com/palices/daspot/blob/develop/docs/prd/rutas.md).
-- **«Sígueme»**: en [sigueme.md](prd/sigueme.md).
-- **Seguimiento del GPS**: en [sigueme.md](prd/sigueme.md).
+- ✓ Acceso a la galería: en [spec-global-y-galeria.md](specs/spec-global-y-galeria.md).
+- Onboarding sin registro: en [spec-global-y-galeria.md](specs/spec-global-y-galeria.md).
+- ✓ **Global, un spot más**: en [spec-global-y-galeria.md](specs/spec-global-y-galeria.md).
+- ✓ **Mis spots**: en [spec-spots.md](specs/spec-spots.md).
+- ✓ **Crear un spot**: en [spec-spots.md](specs/spec-spots.md).
+- ✓ **Crear una ruta**: en [spec-rutas.md](specs/spec-rutas.md).
+- **«Sígueme»**: en [spec-sigueme.md](specs/spec-sigueme.md).
+- **Seguimiento del GPS**: en [spec-sigueme.md](specs/spec-sigueme.md).
 - **Localizadores GPS**: en [localizadores.md](https://github.com/palices/daspot/blob/develop/docs/prd/localizadores.md).
 - **Fotos y vídeos desde DaSpot, con la SpotCam**: en [spotcam.md](https://github.com/palices/daspot/blob/develop/docs/prd/spotcam.md).
-- ✓ **Añadir fotos a un spot a mano**: en [spots.md](prd/spots.md).
-- ✓ **Historia de un spot**: en [spots.md](prd/spots.md).
+- ✓ **Añadir fotos a un spot a mano**: en [spec-spots.md](specs/spec-spots.md).
+- ✓ **Historia de un spot**: en [spec-spots.md](specs/spec-spots.md).
 - ✓ **Mapa**: en [mapa.md](https://github.com/palices/daspot/blob/develop/docs/prd/mapa.md).
 - **Reorganización en torno al mapa**: en [mapa.md](https://github.com/palices/daspot/blob/develop/docs/prd/mapa.md).
 - Notificación "hace un año en este spot": en [avisos.md](https://github.com/palices/daspot/blob/develop/docs/prd/avisos.md).
-- **Publicar un spot como mini web**: en [mini-web.md](prd/mini-web.md).
-- **Gestionar publicaciones**: en [mini-web.md](prd/mini-web.md).
+- **Publicar un spot como mini web**: en [spec-mini-web.md](specs/spec-mini-web.md).
+- **Gestionar publicaciones**: en [spec-mini-web.md](specs/spec-mini-web.md).
 
 **Decidido para fase 2 (solo si la beta valida)**
 
@@ -126,24 +126,24 @@ Veintidós historias; las once *Must* son el mínimo para lanzar la beta. La col
 
 | ID | Historia de usuario | Prioridad | Estado | Dónde |
 | --- | --- | --- | --- | --- |
-| RF-01 | Quiero empezar sin registrarme | Must | Parcial: permiso de fotos | [global-y-galeria.md](prd/global-y-galeria.md) |
-| RF-02 | Quiero ver todas mis fotos en el mapa el primer día | Must | Hecho (rendimiento sin medir en release) | [global-y-galeria.md](prd/global-y-galeria.md) |
-| RF-03 | Quiero crear mis spots, sean lugares o eventos | Must | Hecho | [spots.md](prd/spots.md) |
+| RF-01 | Quiero empezar sin registrarme | Must | Parcial: permiso de fotos | [spec-global-y-galeria.md](specs/spec-global-y-galeria.md) |
+| RF-02 | Quiero ver todas mis fotos en el mapa el primer día | Must | Hecho (rendimiento sin medir en release) | [spec-global-y-galeria.md](specs/spec-global-y-galeria.md) |
+| RF-03 | Quiero crear mis spots, sean lugares o eventos | Must | Hecho | [spec-spots.md](specs/spec-spots.md) |
 | RF-04 | Quiero que las fotos que hago en un spot entren solas, sin salir de DaSpot | Must | Hecho en código, sin probar en el móvil | [spotcam.md](https://github.com/palices/daspot/blob/develop/docs/prd/spotcam.md) |
 | RF-05 | Quiero ver mis spots en un mapa | Must | Hecho salvo el mapa offline | [mapa.md](https://github.com/palices/daspot/blob/develop/docs/prd/mapa.md) |
-| RF-06 | Quiero ver la historia de un spot por años | Must | Hecho | [spots.md](prd/spots.md) |
-| RF-07 | Quiero añadir o quitar fotos de un spot a mano | Must | Hecho | [spots.md](prd/spots.md) |
-| RF-08 | Quiero crear un spot desde el mapa | Must | Hecho | [spots.md](prd/spots.md) |
+| RF-06 | Quiero ver la historia de un spot por años | Must | Hecho | [spec-spots.md](specs/spec-spots.md) |
+| RF-07 | Quiero añadir o quitar fotos de un spot a mano | Must | Hecho | [spec-spots.md](specs/spec-spots.md) |
+| RF-08 | Quiero crear un spot desde el mapa | Must | Hecho | [spec-spots.md](specs/spec-spots.md) |
 | RF-09 | Quiero recordar qué hice hace un año | Should | Pendiente | [avisos.md](https://github.com/palices/daspot/blob/develop/docs/prd/avisos.md) |
-| RF-10 | Quiero filtrar por año y tipo de medio | Should | Parcial: año y mes en las fotos de un spot (también Global) y al añadir fotos | [spots.md](prd/spots.md) |
+| RF-10 | Quiero filtrar por año y tipo de medio | Should | Parcial: año y mes en las fotos de un spot (también Global) y al añadir fotos | [spec-spots.md](specs/spec-spots.md) |
 | RF-11 | Quiero saber si mi cámara no guarda la ubicación | Should | Pendiente | [avisos.md](https://github.com/palices/daspot/blob/develop/docs/prd/avisos.md) |
-| RF-12 | Quiero publicar un spot como mini web | Must | Pendiente | [mini-web.md](prd/mini-web.md) |
-| RF-13 | Quiero gestionar lo que he publicado | Must | Pendiente | [mini-web.md](prd/mini-web.md) |
-| RF-14 | Quien recibe el enlace quiere verlo sin instalar nada | Must | Pendiente | [mini-web.md](prd/mini-web.md) |
-| RF-15 | Quiero que la subida no se pierda | Should | Pendiente | [mini-web.md](prd/mini-web.md) |
-| RF-16 | Quiero guardar un recorrido como una ruta | Should | Hecho | [rutas.md](https://github.com/palices/daspot/blob/develop/docs/prd/rutas.md) |
-| RF-17 | Quiero hacer fotos con la cámara normal del móvil durante una salida y que vayan solas a su ruta o spot | Should | Hecho (Android) | [en-marcha.md](https://github.com/palices/daspot/blob/develop/docs/prd/en-marcha.md) |
-| RF-18 | Quiero que DaSpot me siga en una salida o un paseo, aunque no haga fotos | Should | Hecho en código, sin probar en el móvil | [sigueme.md](prd/sigueme.md) |
+| RF-12 | Quiero publicar un spot como mini web | Must | Pendiente | [spec-mini-web.md](specs/spec-mini-web.md) |
+| RF-13 | Quiero gestionar lo que he publicado | Must | Pendiente | [spec-mini-web.md](specs/spec-mini-web.md) |
+| RF-14 | Quien recibe el enlace quiere verlo sin instalar nada | Must | Pendiente | [spec-mini-web.md](specs/spec-mini-web.md) |
+| RF-15 | Quiero que la subida no se pierda | Should | Pendiente | [spec-mini-web.md](specs/spec-mini-web.md) |
+| RF-16 | Quiero guardar un recorrido como una ruta | Should | Hecho | [spec-rutas.md](specs/spec-rutas.md) |
+| RF-17 | Quiero hacer fotos con la cámara normal del móvil durante una salida y que vayan solas a su ruta o spot | Should | Hecho (Android) | [spec-en-marcha.md](specs/spec-en-marcha.md) |
+| RF-18 | Quiero que DaSpot me siga en una salida o un paseo, aunque no haga fotos | Should | Hecho en código, sin probar en el móvil | [spec-sigueme.md](specs/spec-sigueme.md) |
 | RF-19 | Quiero seguir en el mapa un localizador GPS (de mi hijo, mi perro, mi coche) | Could | Hecho en código, sin probar en el móvil | [localizadores.md](https://github.com/palices/daspot/blob/develop/docs/prd/localizadores.md) |
 | RF-20 | Quiero un PDF de una ruta o un spot para guardarlo o compartirlo | Could | Hecho (probado en el S25, en rutas y spots, con las miniaturas cuadradas) | [pdf.md](https://github.com/palices/daspot/blob/develop/docs/prd/pdf.md) |
 | RF-21 | Quiero aprender a usar DaSpot la primera vez, tocando sus botones de verdad | Should | Hecho en código, sin probar en el móvil | [tutorial.md](https://github.com/palices/daspot/blob/develop/docs/prd/tutorial.md) |
@@ -171,7 +171,7 @@ flowchart LR
 
 En cada salida o evento el usuario abre el spot y hace la foto con la SpotCam, sin salir de DaSpot. La foto se guarda en la galería, en el álbum DaSpot, y entra directamente en ese spot, con su ubicación real, aunque el evento se haya movido fuera del radio.
 
-**Publicar un spot:** paso a paso, en [mini-web.md](prd/mini-web.md).
+**Publicar un spot:** paso a paso, en [spec-mini-web.md](specs/spec-mini-web.md).
 
 ## Modelo de datos
 
