@@ -528,7 +528,7 @@ Entregables:
 
 ### Prompt 2. Aplicar OWASP MASVS y privacidad
 
-**Origen:** ADR-0055, ADR-0120 y `docs/seguridad/owasp/`.
+**Origen:** ADR-0055, ADR-0120 y `docs/seguridad/owasp/` del origen. En esta entrega lo he dejado en [seguridad y privacidad](docs/seguridad/README.md), con la [matriz de seguridad](docs/matriz_seguridad.md) y los documentos OWASP seleccionados.
 
 ```text
 Contexto:
@@ -557,6 +557,7 @@ Validación:
 - Revisión completa cada 15 días como máximo.
 - Revisión por grupos después de tocar permisos, red, almacenamiento, enlaces o dependencias.
 - Actualizar el índice y cerrar el hallazgo solo con evidencia.
+- Relacionar cada hallazgo con la matriz de seguridad y con la lista de antes de producción cuando pueda bloquear una release.
 ```
 
 ### Prompt 3. Cerrar una rama con evidencia

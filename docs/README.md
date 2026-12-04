@@ -19,6 +19,9 @@ Aquí reúno los requisitos de DaSpot, las decisiones que he tomado durante el d
 | [Retirada de Traccar](adr/0155-sin-localizadores-gps-en-la-primera-version.md) | Cambio de alcance más reciente |
 | [Compilar Android](compilar-android.md) | Instalación y despliegue local |
 | [Antes de producción](antes-de-produccion.md) | Riesgos, seguridad y tickets pendientes |
+| [Matriz de seguridad](matriz_seguridad.md) | Cumplimiento de las reglas en los últimos 15 commits |
+| [Seguridad y privacidad](seguridad/README.md) | OWASP, prompts de revisión y estado por grupos |
+| [Modelo de amenazas](seguridad/owasp/alcance-y-modelo-de-amenazas.md) | Activos, actores y superficies que reviso |
 | [Prompts técnicos depurados](../prompts.md) | Contexto, objetivo, restricciones, entregables y validación |
 | [Evidencias de prompts](evidencias-prompts.md) | Historial original y trazabilidad de las decisiones |
 

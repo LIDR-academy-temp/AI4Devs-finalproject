@@ -190,7 +190,7 @@ Por ahora compilo e instalo la app en local, sin EAS. Antes de publicarla me que
 
 Guardo los datos principales en el móvil y uso referencias a la galería para evitar duplicar fotos. La app pide permisos según la función e incluye avisos para Cerca y el PDF. El mapa, las búsquedas y Cerca necesitan comunicarse con servicios externos; por eso también tengo que explicar qué información se envía en cada caso.
 
-Antes de publicar me quedan problemas por resolver: enlaces que pueden abrir la cámara, accesos rápidos que pueden activarse desde otra app, consentimiento de Cerca, avisos del PDF, firma propia, política de privacidad y migraciones. Los tengo recogidos en [antes de producción](docs/antes-de-produccion.md).
+Antes de publicar me quedan problemas por resolver: enlaces que pueden abrir la cámara, accesos rápidos que pueden activarse desde otra app, consentimiento de Cerca, avisos del PDF, firma propia, política de privacidad y migraciones. Los tengo recogidos en [antes de producción](docs/antes-de-produccion.md). También he dejado la [matriz de seguridad](docs/matriz_seguridad.md), el [modelo de amenazas](docs/seguridad/owasp/alcance-y-modelo-de-amenazas.md) y la [lista OWASP antes de publicar](docs/seguridad/owasp/antes-de-publicar.md).
 
 ### 2.6. Tests
 
