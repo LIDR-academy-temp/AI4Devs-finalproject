@@ -12,7 +12,7 @@ Puedes añadir adicionalmente la conversación completa como link o archivo adju
 6. [Tickets de trabajo](#6-tickets-de-trabajo)
 7. [Pull requests](#7-pull-requests)
 
-Los prompts se han usado con **Claude Code** y están copiados tal como se escribieron. El proyecto está en fase de documentación de producto, así que las secciones que dependen del diseño técnico o del código siguen pendientes.
+Los prompts se han usado con **Claude Code** y están copiados tal como se escribieron. El producto está documentado y todas las épicas del MVP están especificadas con OpenSpec, pero todavía no hay funcionalidad implementada. Por eso las secciones que dependen del código, como las pull requests, siguen pendientes.
 
 ---
 
@@ -47,13 +47,17 @@ Los prompts se han usado con **Claude Code** y están copiados tal como se escri
 
 ### **2.1. Diagrama de arquitectura:**
 
-_Pendiente: todavía no se ha trabajado esta fase._
+**Prompt 1:** documentación de la arquitectura en el readme.
 
-**Prompt 1:**
+> corrige el 0.3 y rellena las secciones 2, 3 y 4
 
-**Prompt 2:**
+**Resultado:** las secciones 2, 3 y 4 de [`readme.md`](readme.md), redactadas a partir de los `design.md` de los cambios de OpenSpec. Incluyen un diagrama de arquitectura en mermaid con su patrón, beneficios y sacrificios. En cada apartado se distingue lo implementado (la base técnica) de lo que solo está diseñado.
 
-**Prompt 3:**
+**Prompt 2:** corrección de los diagramas.
+
+> los diagramas no se ven correctamente en el preview del md
+
+**Resultado:** el asistente comprobó los tres diagramas con el analizador oficial de mermaid antes de cambiar nada. Eran correctos: el problema era que el visor de Markdown del editor no dibuja mermaid. Recomendó una extensión para el editor y recordó que GitHub sí los dibuja, así que no hubo que tocar el readme.
 
 ### **2.2. Descripción de componentes principales:**
 
@@ -62,6 +66,18 @@ _Pendiente: todavía no se ha trabajado esta fase._
 > vamos a elegir el stack
 
 **Resultado:** se acordaron las tecnologías de cada capa (frontend, backend, datos, autenticación, correo, imágenes, mapas, pruebas y herramientas). Están recogidas en la sección «Stack» de [`AGENTS.md`](AGENTS.md).
+
+**Prompt 2:** requisitos del acceso con Google, antes de especificarlo.
+
+> para el registro con google que se necesita?
+
+**Resultado:** el asistente explicó qué hace falta: un proyecto en Google Cloud, un cliente OAuth con su dirección de vuelta (`http://localhost:3000/api/auth/google/callback` en local) y el secreto fuera del repositorio. Con eso se especificó el cambio `add-google-sign-in` (Passport con `state` y PKCE).
+
+**Prompt 3:** decisión sobre una pieza del stack que estaba pendiente.
+
+> El proveedor de correo sera google smtp gratuito
+
+**Resultado:** el correo pasó a enviarse por el SMTP gratuito de Gmail con Nodemailer y una contraseña de aplicación. En desarrollo y en las pruebas se escribe en el log. Se reflejó en el diseño de `add-account-management` (variables `MAIL_TRANSPORT`, `SMTP_*` y `MAIL_FROM`) y en el stack de `AGENTS.md`, donde dejó de estar pendiente.
 
 ### **2.3. Descripción de alto nivel del proyecto y estructura de ficheros**
 
@@ -91,6 +107,18 @@ _Pendiente: todavía no se ha trabajado esta fase._
 
 **Resultado:** las imágenes se guardan en el disco del backend, detrás de una capa propia para poder cambiar de almacenamiento. El despliegue sigue sin decidir y necesitará disco persistente.
 
+**Prompt 2:** propuesta de la base técnica.
+
+> acepto la excepción, prepara la propuesta de la base técnica
+
+**Resultado:** antes, a la pregunta «que falta en el proyecto para empazar con openspec?», el asistente revisó la configuración y las herramientas instaladas. Propuso empezar por una base técnica sin funcionalidad y avisó de que no cubría ningún `RF-…`, como pide `AGENTS.md`. Aceptada esa excepción, preparó el cambio `add-technical-foundation`: workspace de pnpm con `frontend/` y `backend/`, PostgreSQL en Docker Compose, Prisma, lint, pruebas y comprobación de estado. Justificó cada versión que no era la más nueva (TypeScript 6, Prisma 7.10, ESLint 9).
+
+**Prompt 3:** implementación de la base técnica.
+
+> apruebo la propuesta, aplícala
+
+**Resultado:** la base técnica implementada y `pnpm verify` sin errores, también en una copia limpia del repositorio. El asistente dejó sin marcar la única tarea que no había podido comprobar del todo (arrancar con `pnpm dev`) hasta que el usuario la probó. También documentó lo que había encontrado: Docker solo funciona dentro de WSL, y Jest necesita una opción experimental de Node con NestJS 12.
+
 ### **2.5. Seguridad**
 
 **Prompt 1:** caducidad de la sesión.
@@ -105,39 +133,67 @@ _Pendiente: todavía no se ha trabajado esta fase._
 
 **Resultado:** respuesta a una pregunta del asistente; la regla quedó en el requisito RF-8 del PRD.
 
+**Prompt 3:** longitud de la contraseña, corregida tras la recomendación del asistente.
+
+> supuesto 2. máximo contraseña 12 caracteres
+
+> mínimo 8 máximo 64
+
+**Resultado:** ante el primer prompt, el asistente recomendó no limitar la contraseña a 12 caracteres, porque impide usar frases de contraseña y gestores de contraseñas y va contra la guía NIST SP 800-63B. Se decidió de 8 a 64 caracteres, y se actualizaron la especificación de `add-email-auth` y los criterios de HU-01 y HU-09.
+
 ### **2.6. Tests**
 
-_Pendiente: todavía no se ha trabajado esta fase._
+**Prompt 1:** verificación de la base técnica contra su especificación.
 
-**Prompt 1:**
+> sí, lanza la verificación
 
-**Prompt 2:**
+**Resultado:** el asistente comparó lo implementado con las especificaciones del cambio y encontró tres avisos: la página de dirección inexistente salía siempre en inglés, un texto que faltaba en los ficheros de idioma no hacía fallar nada y el lint dejaba pasar textos sin traducir en condiciones y atributos.
 
-**Prompt 3:**
+**Prompt 2:** corrección de los hallazgos.
+
+> corrigelos
+
+**Resultado:** páginas de error traducidas, comprobación de tipos de los textos con next-intl y una regla de ESLint propia (`no-untranslated-text`) con su prueba de 21 casos. La base técnica quedó con 30 de 30 tareas, `pnpm verify` sin errores y 102 pruebas en navegador. Después se archivó con «sí, archívalo».
+
+Para el resto de funcionalidades, cada cambio de OpenSpec define en su `tasks.md` cómo se verifica cada tarea (Jest, Vitest, Playwright y axe).
 
 ---
 
 ### 3. Modelo de Datos
 
-_Pendiente: todavía no se ha trabajado esta fase._
+**Prompt 1:** primera especificación técnica, donde nace el modelo de datos.
 
-**Prompt 1:**
+> sí, lanza la propuesta de E1-a
 
-**Prompt 2:**
+**Resultado:** el cambio `add-email-auth`, con propuesta, especificaciones, diseño y tareas. Su diseño define las primeras tablas (`User`, `Session` y `LoginThrottle`). Cada épica posterior añadió las suyas a partir de lo anterior, hasta las 11 tablas del MVP.
 
-**Prompt 3:**
+**Prompt 2:** decisión que cambió el modelo, como respuesta a un supuesto del asistente.
+
+> supuesto 1 que se vea como se escribio
+
+**Resultado:** el nombre de usuario se muestra tal como se escribió, pero es único sin distinguir mayúsculas. Por eso `User` guarda `username` tal cual y `usernameKey` en minúsculas con la restricción `UNIQUE`.
+
+**Prompt 3:** el modelo en el readme.
+
+> corrige el 0.3 y rellena las secciones 2, 3 y 4
+
+**Resultado:** el diagrama entidad-relación en mermaid con las claves y restricciones de las 11 tablas, y la descripción de cada entidad, reunidos desde los diseños de los 13 cambios.
 
 ---
 
 ### 4. Especificación de la API
 
-_Pendiente: todavía no se ha trabajado esta fase._
+**Prompt 1:** la API en el readme.
 
-**Prompt 1:**
+> corrige el 0.3 y rellena las secciones 2, 3 y 4
 
-**Prompt 2:**
+**Resultado:** tres rutas del ciclo principal en OpenAPI 3.1 (`POST /api/dives`, `GET /api/feed` y `POST /api/dives/{id}/share`), con ejemplos. El asistente comprobó que el YAML se lee sin errores. Al no estar fijado en los diseños el formato del cuerpo de los errores, lo marcó como supuesto.
 
-**Prompt 3:**
+**Prompt 2:** corrección derivada de esa revisión.
+
+> sí, arregla los dos puntos
+
+**Resultado:** el formato de los errores (`{ code, fields?, reason? }`) quedó fijado para toda la API en el diseño de `add-email-auth`, con una tarea para un filtro de excepciones global que nunca devuelve mensajes ni trazas internas. Se aprovechó para quitar los «pies de foto», que el PRD deja fuera del MVP, de la especificación de idiomas y de HU-71.
 
 ---
 
@@ -177,13 +233,25 @@ _Pendiente: todavía no se ha trabajado esta fase._
 
 ### 6. Tickets de Trabajo
 
-Todavía no hay tickets técnicos. El único trabajo hecho en esta fase es la organización del backlog.
+El trabajo técnico está organizado en 13 cambios de OpenSpec, uno o varios por épica. Cada uno tiene su `tasks.md` con las tareas y la forma de verificar cada una, que hacen de tickets.
 
 **Prompt 1:** estructura del backlog.
 
 > vamos a construir el backlog, en docs/backlog crea una carpeta para cada epica
 
 **Resultado:** nueve carpetas, una por épica, cada una con un índice de sus historias.
+
+**Prompt 2:** arranque de la especificación técnica.
+
+> sí, lanza la propuesta de E1-a
+
+**Resultado:** el primer cambio, `add-email-auth`, con sus 34 tareas. Después se repitió épica por épica, revisando las decisiones y los supuestos de cada propuesta antes de seguir («las decisiones son correctas, sigue con E2»). El resultado son 13 cambios y 253 tareas, todos válidos con `openspec validate --strict`.
+
+**Prompt 3:** límite del alcance de la fase.
+
+> en esta fase solo definiremos las specs
+
+**Resultado:** el asistente dejó de ofrecer la implementación y lo guardó en su memoria para las siguientes sesiones. Todos los cambios se propusieron sin tocar el código del producto.
 
 ---
 
