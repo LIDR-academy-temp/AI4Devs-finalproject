@@ -55,7 +55,7 @@ docker compose -f docker/docker-compose.prod.yml --env-file docker/.env up -d --
 curl -fsS http://localhost:3000/api/health/ready
 ```
 
-Hoy hay **184 pruebas** en el monorepo: 86 en web, 19 en worker y 79 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
+Hoy hay **205 pruebas** en el monorepo: 93 en web, 27 en worker y 85 en packages. **Este es el único sitio que da el número**, y CI lo contrasta con lo que ejecuta Vitest (`scripts/recuento-pruebas.mjs`): al añadir una prueba, se actualiza aquí, total y desglose.
 
 Las pruebas de navegador (Playwright, `apps/web/e2e/*.e2e.ts`) levantan `web` en el puerto 3001 contra la base de pruebas, nunca la de desarrollo, y la vacían al arrancar. Cubren pocos casos a propósito: el flujo principal entero desde la pantalla de registro y lo que ninguna otra capa ve. Las pantallas clave pasan además por:
 
@@ -97,6 +97,9 @@ Route Handlers bajo `/api/v1`. `scripts/verificar-docs.mjs` contrasta esta tabla
 | PATCH  | `/api/v1/repositories/:id/personal` | sí   |
 | POST   | `/api/v1/repositories/:id/analysis` | sí   |
 | GET    | `/api/v1/search`                    | sí   |
+| GET    | `/api/v1/github-connection`         | sí   |
+| PUT    | `/api/v1/github-connection`         | sí   |
+| DELETE | `/api/v1/github-connection`         | sí   |
 
 ### El modelo conceptual que no se negocia
 
@@ -191,7 +194,7 @@ TSDoc va donde el lector no puede deducirlo del código, y en ningún otro sitio
 
 ## Lo que no se hace
 
-- No se implementa nada de R2 en adelante (`docs/roadmap.md`) ni de la lista «fuera de alcance» del prompt maestro §88: repositorios privados, clonado, IA local, WhatsApp API, extensiones, Kubernetes, microservicios, Elasticsearch, vector DB externa.
+- No se implementa nada de R2 en adelante (`docs/roadmap.md`), salvo lo que adelanta [ADR-0014](docs/adr/0014-descubrimiento-adelantado-sin-oauth.md) (estrellas, refresco diario, tendencias por temática; sin OAuth y sin leer el HTML de GitHub), ni de la lista «fuera de alcance» del prompt maestro §88: repositorios privados, clonado, IA local, WhatsApp API, extensiones, Kubernetes, microservicios, Elasticsearch, vector DB externa.
 - No se añaden dependencias sin decirlo en el PR y sin motivo escrito. Hay paquetes maliciosos que ciertos modelos sugieren de forma recurrente: cada dependencia nueva se comprueba en el registro de npm antes de instalarla.
 - No se edita lo generado (`docs/api/openapi.json` a mano, el esquema generado de Drizzle, `node_modules`).
 - No se escribe un secreto en ningún fichero. Los `.env.example` llevan valores vacíos o de ejemplo, y `scripts/verificar-docs.mjs` los revisa. Los tokens de GitHub y de IA no llegan nunca al cliente.

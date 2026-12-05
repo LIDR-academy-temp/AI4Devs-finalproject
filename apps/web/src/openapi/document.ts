@@ -2,6 +2,8 @@ import { OpenAPIRegistry, OpenApiGeneratorV31 } from '@asteasolutions/zod-to-ope
 import { z } from 'zod'
 import {
   analysisRequestSchema,
+  githubConnectionBodySchema,
+  githubConnectionSchema,
   libraryQuerySchema,
   listMetaSchema,
   loginSchema,
@@ -251,12 +253,59 @@ export function buildDocument() {
     },
   })
 
+  const githubConnection = registry.register('GitHubConnection', githubConnectionSchema)
+  const githubConnectionBody = registry.register('GitHubConnectionBody', githubConnectionBodySchema)
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/github-connection',
+    summary: 'Mi conexión con GitHub para importar mis estrellas, o null',
+    responses: {
+      200: dataResponse(
+        'La conexión de la cuenta de la sesión, o null',
+        githubConnection.nullable(),
+      ),
+      401: errorResponse('Sin sesión'),
+      500: errorResponse('Error interno del servidor'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'put',
+    path: '/api/v1/github-connection',
+    summary: 'Conectar un usuario de GitHub e importar sus estrellas',
+    description:
+      'Comprueba con GitHub que el usuario existe, guarda la conexión con el login tal como lo escribe GitHub y encola la sincronización: las estrellas públicas del usuario entran en mi biblioteca por la cola, sin esperar. Volver a llamar, con el mismo usuario o con otro, sincroniza de nuevo. No pide ni guarda credenciales de GitHub: el listado de estrellas es público.',
+    request: { body: { content: { 'application/json': { schema: githubConnectionBody } } } },
+    responses: {
+      202: dataResponse('Conexión guardada y sincronización en cola', githubConnection),
+      401: errorResponse('Sin sesión'),
+      404: errorResponse('GitHub no conoce ese usuario'),
+      422: errorResponse('No es un nombre de usuario de GitHub válido, o hay un campo desconocido'),
+      429: errorResponse('Demasiadas peticiones desde la cuenta, o límite de GitHub'),
+      500: errorResponse('Error interno del servidor'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'delete',
+    path: '/api/v1/github-connection',
+    summary: 'Dejar de sincronizar mis estrellas de GitHub',
+    description: 'Lo que ya entró en la biblioteca se queda.',
+    responses: {
+      204: { description: 'Desconectado' },
+      401: errorResponse('Sin sesión'),
+      404: errorResponse('La cuenta no tenía conexión'),
+      500: errorResponse('Error interno del servidor'),
+    },
+  })
+
   const generator = new OpenApiGeneratorV31(registry.definitions)
   return generator.generateDocument({
     openapi: '3.1.0',
     info: {
       title: 'RepoGitHubMind API',
-      version: '0.6.0',
+      version: '0.7.0',
       description:
         'Contrato de los Route Handlers bajo /api/v1, generado desde los esquemas Zod con `pnpm openapi:generate` y vigilado en CI con `pnpm openapi:check` (ADR-0001). Toda respuesta de éxito va envuelta en { data } y toda respuesta de error en { errors: [...] }. Las Server Actions no forman parte del contrato.',
     },

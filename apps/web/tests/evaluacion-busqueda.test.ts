@@ -7,7 +7,12 @@ import {
   setEmbeddingProvider,
 } from '@rgm/ai'
 import { closeDb, getDb } from '@rgm/db'
-import { setGitHubProvider, type GitHubProvider, type GitHubRepositoryData } from '@rgm/github'
+import {
+  setGitHubProvider,
+  type GitHubProvider,
+  type GitHubRepositoryData,
+  type StarredList,
+} from '@rgm/github'
 import {
   RRF_K,
   fuseRankings,
@@ -16,7 +21,12 @@ import {
   semanticCandidates,
   type SearchScope,
 } from '@rgm/search'
-import { RepositoryNotFoundError, resetEnvCache, type SearchResult } from '@rgm/shared'
+import {
+  GitHubUserNotFoundError,
+  RepositoryNotFoundError,
+  resetEnvCache,
+  type SearchResult,
+} from '@rgm/shared'
 import { POST as save } from '@/app/api/v1/repositories/route'
 import { GET as search } from '@/app/api/v1/search/route'
 import { configureRateLimit } from '@/lib/rate-limit'
@@ -75,6 +85,12 @@ class GitHubDelCorpus implements GitHubProvider {
     const indice = CORPUS.findIndex((e) => e.fullName === `${owner}/${name}`.toLowerCase())
     if (indice < 0) throw new RepositoryNotFoundError()
     return datosDeGitHub(CORPUS[indice]!, indice)
+  }
+  async fetchUserLogin(): Promise<string> {
+    throw new GitHubUserNotFoundError()
+  }
+  async listStarred(): Promise<StarredList> {
+    return { repositories: [], truncated: false }
   }
 }
 

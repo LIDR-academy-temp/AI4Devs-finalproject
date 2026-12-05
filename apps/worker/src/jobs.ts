@@ -2,6 +2,7 @@ import { SpanStatusCode, trace } from '@rgm/shared/otel'
 import { claimJob, completeJob, failJob, type Job } from '@rgm/db'
 import { analyzeRepositoryJob } from './analyze'
 import { generateEmbeddingJob } from './embed'
+import { importRepositoryJob, syncGitHubStarsJob } from './stars'
 
 export type JobResult = { job: Job; outcome: 'completed' | 'requeued' | 'failed' }
 
@@ -15,6 +16,8 @@ type Handler = (job: Job) => Promise<unknown>
 const handlers: Record<string, Handler> = {
   ANALYZE_REPOSITORY: (job) => analyzeRepositoryJob(job),
   GENERATE_EMBEDDING: (job) => generateEmbeddingJob(job),
+  SYNC_GITHUB_STARS: (job) => syncGitHubStarsJob(job),
+  IMPORT_REPOSITORY: (job) => importRepositoryJob(job),
 }
 
 /**

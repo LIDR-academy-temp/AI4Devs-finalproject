@@ -3,9 +3,14 @@ import { FakeGitHubProvider } from './fake'
 import type { GitHubProvider } from './provider'
 import { RestGitHubProvider } from './rest'
 
-export type { GitHubProvider, GitHubRepositoryData } from './provider'
+export type {
+  GitHubProvider,
+  GitHubRepositoryData,
+  GitHubRepositorySummary,
+  StarredList,
+} from './provider'
 export { RestGitHubProvider } from './rest'
-export { FakeGitHubProvider, FIXTURES } from './fake'
+export { FakeGitHubProvider, FIXTURES, STARRED } from './fake'
 
 let provider: GitHubProvider | null = null
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-> MVP-R1 entero es el objetivo del producto ([prompt maestro](prompts/00-prompt-maestro.md) §54 y §87). La entrega académica construye una **vertical** de MVP-R1 ([`prd.md`](prd.md)). Esta página dice qué queda de MVP-R1 después de la vertical, y qué viene después. Nada de R2 en adelante se implementa antes de terminar MVP-R1 (§55).
+> MVP-R1 entero es el objetivo del producto ([prompt maestro](prompts/00-prompt-maestro.md) §54 y §87). La entrega académica construye una **vertical** de MVP-R1 ([`prd.md`](prd.md)). Esta página dice qué queda de MVP-R1 después de la vertical, y qué viene después. Nada de R2 en adelante se implementa antes de terminar MVP-R1 (§55), salvo las tres piezas de R2 que adelanta [ADR-0014](adr/0014-descubrimiento-adelantado-sin-oauth.md).
 
 ## MVP-R1: la vertical académica y lo que queda
 
@@ -36,6 +36,8 @@ Las fases son las del §89 del maestro. Las historias, las de `docs/backlog/`.
 La Definition of Done de MVP-R1 son los 30 puntos del §87. La vertical cubre los puntos 1 a 14 y 17 a 21, más el 28 y el 29; los demás quedan aquí.
 
 ## R2 · Descubrimiento
+
+Adelantado a la entrega final ([ADR-0014](adr/0014-descubrimiento-adelantado-sin-oauth.md)): importar las estrellas por nombre de usuario, sin OAuth (RGM-15, hecho); refresco diario con instantáneas de estrellas (RGM-16); tendencias por temática con GitHub Search (RGM-17). El resto, aquí:
 
 GitHub OAuth y Google; importar las estrellas de GitHub; recomendaciones externas y descubrimiento con GitHub Search construido desde topics, palabras clave, lenguaje y categorías (no existe un endpoint oficial de «similares», §27); colecciones inteligentes; refresh periódico automático; repositorios en tendencia; ranking avanzado de recomendaciones; Share Target de la PWA donde el sistema lo permita (§55).
 

@@ -9,10 +9,11 @@ import {
   repositoryCategories,
   repositoryTags,
   tags,
+  upsertRepository,
   userRepositories,
   type Database,
 } from '@rgm/db'
-import { getGitHubProvider, type GitHubRepositoryData } from '@rgm/github'
+import { getGitHubProvider } from '@rgm/github'
 import { refreshSearchVector } from '@rgm/search'
 import {
   NotFoundError,
@@ -55,7 +56,7 @@ export async function saveRepository(
   let repositoryId = await findRepositoryId(db, ref.fullName)
   if (!repositoryId) {
     const data = await getGitHubProvider().fetchRepository(ref.owner, ref.name)
-    repositoryId = await upsertRepository(db, data)
+    repositoryId = (await upsertRepository(db, data)).id
     // Buscable por coincidencia léxica desde ya, sin esperar a la IA
     // (specs/search · «Sin embedding todavía»).
     await refreshSearchVector(db, repositoryId)
@@ -80,27 +81,6 @@ async function findRepositoryId(db: Database, fullName: string): Promise<string 
     .where(eq(repositories.fullName, fullName))
     .limit(1)
   return row?.id ?? null
-}
-
-/**
- * Inserta o refresca por el id de GitHub, que es el identificador estable:
- * un repositorio renombrado sigue siendo el mismo. La carrera de dos cuentas
- * guardando lo mismo a la vez la resuelve el índice único, no el código.
- */
-async function upsertRepository(db: Database, data: GitHubRepositoryData): Promise<string> {
-  const now = new Date()
-  const values = { ...data, metadataRefreshedAt: now }
-  const { githubRepositoryId, ...refresh } = values
-  const [row] = await db
-    .insert(repositories)
-    .values(values)
-    .onConflictDoUpdate({
-      target: repositories.githubRepositoryId,
-      set: { ...refresh, updatedAt: now },
-    })
-    .returning({ id: repositories.id })
-  if (!row) throw new Error('el alta del repositorio no devolvió la fila')
-  return row.id
 }
 
 /**
