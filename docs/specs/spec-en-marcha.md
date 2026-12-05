@@ -1,5 +1,10 @@
 # En marcha
 
+- **Capacidad:** En marcha
+- **RF:** RF-17
+- **Historias:** HU-03, HU-11
+- **Tickets:** DOC-FE-07
+
 Un spot o una ruta en marcha: lo que se haga con la cámara del móvil entra en él por la hora.
 
 Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de aquí, se corrige el código; si se decide algo que lo contradice, primero se cambia aquí y después el código. Lo que vale para toda la app (privacidad, permisos, rendimiento, modelo de datos, arquitectura) está en el PRD.
@@ -46,7 +51,3 @@ Decidido por el usuario: con un spot o ruta en marcha y estando fuera de él, su
 ### La ✕ termina y se sigue en el mapa, 2026-12-02 (ADR-0142)
 
 Decidido por el usuario, al poner en marcha un spot o ruta con solo elegirlo: la ✕ con la marcha en curso, dentro o fuera del spot, la termina y se sigue en el mapa, sin abrir su pantalla. «Terminar», en el texto de la fila, la sigue abriendo. Después, pedido por el usuario: dentro, la primera ✕ solo deja de seguir y el spot o ruta sigue elegido, «porque el usuario puede volver a seguir»; la siguiente ✕ lo deja.
-
-
-
-

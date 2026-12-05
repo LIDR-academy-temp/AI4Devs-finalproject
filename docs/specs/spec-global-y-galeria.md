@@ -1,5 +1,10 @@
 # Global y la galería
 
+- **Capacidad:** Global y galería
+- **RF:** RF-02
+- **Historias:** HU-01
+- **Tickets:** DOC-PERF-01, DOC-QA-01, DOC-DB-01
+
 Empezar sin registro, el permiso de las fotos y Global, el spot que reúne toda la galería.
 
 Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de aquí, se corrige el código; si se decide algo que lo contradice, primero se cambia aquí y después el código. Lo que vale para toda la app (privacidad, permisos, rendimiento, modelo de datos, arquitectura) está en el PRD.
@@ -53,7 +58,3 @@ Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de 
 3. **Fotos nuevas.** CUANDO se vuelve a DaSpot después de hacer fotos fuera de la app ENTONCES las nuevas entran en Global. — *Comprobación:* en el móvil.
 4. **Global en el mapa.** CUANDO se elige Global ENTONCES el mapa enseña todas sus fotos con ubicación, agrupadas al alejar; sin elegirlo, no se ven. — *Comprobación:* en el móvil.
 5. **Rapidez.** CUANDO la galería tiene 10.000 fotos ENTONCES la importación termina en 2 minutos o menos en un móvil medio, medida con una versión release. — *Sin medir.*
-
-
-
-

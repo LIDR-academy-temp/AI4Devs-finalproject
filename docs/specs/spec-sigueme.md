@@ -1,5 +1,10 @@
 # «Sígueme»
 
+- **Capacidad:** Sígueme
+- **RF:** RF-18
+- **Historias:** HU-03, HU-06, HU-11
+- **Tickets:** DOC-GPS-01, DOC-FE-07
+
 Grabar con el GPS el recorrido de una salida o un paseo, y situar por la hora las fotos sin ubicación.
 
 Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de aquí, se corrige el código; si se decide algo que lo contradice, primero se cambia aquí y después el código. Lo que vale para toda la app (privacidad, permisos, rendimiento, modelo de datos, arquitectura) está en el PRD.
@@ -92,7 +97,3 @@ Pedido por el usuario: el diálogo de las huellas y de Foto y Vídeo («DaSpot g
 ### Elegir un spot o ruta lo pone en marcha, 2026-12-02 (ADR-0142)
 
 Pedido por el usuario, para agilizar la app: «Cuando se seleccione una ruta o una spot, automáticamente nos ponemos en modo seguimiento. Es decir, es como si hubiésemos picado las huellas». Decidido por el usuario: elegirlo es tocar su chincheta, su tarjeta o crearlo; con su ventana, salvo que se haya omitido, y Cancelar solo lo deja ver; con otro en marcha, se pregunta si cambiar y, con «No», solo se ve el nuevo. La cámara se abre con un bocadillo sobre su chincheta ([spotcam.md](https://github.com/palices/daspot/blob/develop/docs/prd/spotcam.md)).
-
-
-
-

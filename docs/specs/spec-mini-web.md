@@ -1,5 +1,10 @@
 # Mini web
 
+- **Capacidad:** Mini web
+- **RF:** RF-12–RF-15
+- **Historias:** —
+- **Tickets:** DOC-BE-01
+
 Publicar un spot como mini web, gestionar lo publicado y verlo sin instalar nada.
 
 Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de aquí, se corrige el código; si se decide algo que lo contradice, primero se cambia aquí y después el código. Lo que vale para toda la app (privacidad, permisos, rendimiento, modelo de datos, arquitectura) está en el PRD.
@@ -92,7 +97,3 @@ Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de 
 4. La primera vez, confirmar el email con el código que llega por correo.
 5. La app comprime y sube los archivos con una barra de progreso.
 6. Enlace listo para compartir por WhatsApp o donde se quiera.
-
-
-
-

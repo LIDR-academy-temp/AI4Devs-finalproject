@@ -1,5 +1,10 @@
 # Rutas
 
+- **Capacidad:** Rutas
+- **RF:** RF-16
+- **Historias:** HU-07
+- **Tickets:** DOC-FE-04
+
 Recorridos largos (una salida en bici, una caminata) con su tipo, su salida y sus fotos unidas por una línea.
 
 Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de aquí, se corrige el código; si se decide algo que lo contradice, primero se cambia aquí y después el código. Lo que vale para toda la app (privacidad, permisos, rendimiento, modelo de datos, arquitectura) está en el PRD.
@@ -42,7 +47,3 @@ Decidido por el usuario: los tipos de ruta, en la misma rejilla de 4 × 2 que lo
 ### Las flechas, siempre por la hora, 2026-12-02 (ADR-0147)
 
 Pedido por el usuario: en el modo travesía, las flechas parecían ir al revés. Era en las rutas hacia el oeste, donde desde ADR-0046 se invertían para mover el mapa hacia su lado. «El recorrido debe ser temporal por fecha de foto, atrás va a la anterior a la foto actual y adelante o derecha debería ir a la posterior a la actual»: ← siempre la anterior y → la siguiente, también en Cerca.
-
-
-
-

@@ -2,6 +2,8 @@
 
 Estas especificaciones detallan cada capacidad de DaSpot. El documento transversal sigue siendo el [PRD](../prd.md); aquí quedan los escenarios, estados y decisiones propios de cada función.
 
+Cada spec empieza con su ficha de trazabilidad: **Capacidad**, **RF**, **Historias** y **Tickets**. Así se puede pasar del comportamiento a la necesidad de producto y al trabajo verificable sin inferir la relación por el nombre del archivo.
+
 | Especificación | Alcance |
 | --- | --- |
 | [Global y galería](spec-global-y-galeria.md) | RF-01 y RF-02 |

@@ -1,5 +1,10 @@
 # Spots
 
+- **Capacidad:** Spots
+- **RF:** RF-03, RF-06, RF-07, RF-08, RF-10
+- **Historias:** HU-02
+- **Tickets:** DOC-FE-02, DOC-DB-01
+
 Crear, editar y borrar spots (también desde el mapa), su diseño, su historia por años y visitas, y añadir o quitar fotos a mano.
 
 Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de aquí, se corrige el código; si se decide algo que lo contradice, primero se cambia aquí y después el código. Lo que vale para toda la app (privacidad, permisos, rendimiento, modelo de datos, arquitectura) está en el PRD.
@@ -156,7 +161,3 @@ Decidido por el usuario, para simplificar la pantalla: en un spot, al crear y al
 ### El visor, de lado y con zoom, 2026-12-02 (ADR-0151)
 
 Pedido por el usuario: «esta ventana si se pone en horizontal deberia agrandar la imagen para que quepa pero sin embargo los icomos se quedan donde estan rotando unicamente los textos y el icono de todo paara que se lean horizontalmente. Tambien debe permitir al usuario agrandar o reducir el tamaño de la foto». Decidido por el usuario: el título, girado y pegado al borde que queda arriba, junto al ✕; el zoom, pellizcando (de la foto entera a 5×) y con doble toque (2,5×); los vídeos giran, pero sin zoom.
-
-
-
-
