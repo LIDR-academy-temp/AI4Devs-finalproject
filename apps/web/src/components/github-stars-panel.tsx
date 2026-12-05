@@ -14,7 +14,8 @@ import { Input } from '@/components/ui/input'
 /**
  * «Tus estrellas de GitHub» (specs/discovery · «Importar mis estrellas de
  * GitHub»). Sin conexión, pide el usuario; conectada, dice cuántas estrellas
- * hay y cuántas entraron nuevas, y deja sincronizar o desconectar. Mientras
+ * hay y cuántas entraron nuevas, que las nuevas entran solas cada día (el
+ * refresco diario del worker), y deja sincronizar o desconectar. Mientras
  * la sincronización está en cola o en curso, la página se vuelve a leer sola
  * y las tarjetas aparecen sin recargar.
  */
@@ -102,6 +103,9 @@ export function GitHubStarsPanel({ connection }: { connection: GitHubConnection 
                 ? 'No se pudo sincronizar. Se reintentará; también puedes sincronizar ahora.'
                 : `${connection.starredCount ?? 0} ${connection.starredCount === 1 ? 'estrella' : 'estrellas'} · ${connection.importedCount ?? 0} ${connection.importedCount === 1 ? 'nueva' : 'nuevas'} en tu biblioteca · sincronizado ${relativeTime(connection.lastSyncedAt)}`}
           </p>
+          {connection.status === 'SYNCED' ? (
+            <p className="text-sm text-muted">Las estrellas nuevas entran solas una vez al día.</p>
+          ) : null}
           {connection.truncated && !syncing ? (
             <p className="text-sm text-muted">
               Tienes más de {connection.starredCount} estrellas: se importan las más recientes.

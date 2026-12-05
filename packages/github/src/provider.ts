@@ -63,6 +63,11 @@ export type StarredList = {
  */
 export interface GitHubProvider {
   fetchRepository(owner: string, name: string): Promise<GitHubRepositoryData>
+  /**
+   * La metadata del propio repositorio en **una** llamada, sin README,
+   * lenguajes ni release: lo que el refresco diario pide de cada repositorio.
+   */
+  fetchRepositorySummary(owner: string, name: string): Promise<GitHubRepositorySummary>
   /** El login de un usuario de GitHub tal como lo escribe GitHub; lanza si no existe. */
   fetchUserLogin(username: string): Promise<string>
   /** Sus repositorios públicos con estrella, hasta `max`. */

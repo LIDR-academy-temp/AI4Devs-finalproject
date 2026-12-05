@@ -108,6 +108,18 @@ export type Analysis = z.infer<typeof analysisSchema>
 export const categorySchema = z.object({ slug: z.string(), name: z.string(), path: z.string() })
 export type Category = z.infer<typeof categorySchema>
 
+/**
+ * Estrellas ganadas (o perdidas, en negativo) en los últimos `days` días, de
+ * 1 a 7, según las fotos diarias del sistema (specs/discovery · «Estrellas
+ * ganadas»). Null si no hay dos días de fotos o si la última tiene más de un
+ * día.
+ */
+export const starsGainedSchema = z.object({
+  stars: z.number().int(),
+  days: z.number().int().min(1).max(7),
+})
+export type StarsGained = z.infer<typeof starsGainedSchema>
+
 export const repositorySchema = z.object({
   id: z.uuid(),
   fullName: z.string(),
@@ -120,6 +132,7 @@ export const repositorySchema = z.object({
   license: z.string().nullable(),
   topics: z.array(z.string()),
   stars: z.number().int(),
+  starsGained: starsGainedSchema.nullable(),
   forks: z.number().int(),
   openIssues: z.number().int(),
   archived: z.boolean(),

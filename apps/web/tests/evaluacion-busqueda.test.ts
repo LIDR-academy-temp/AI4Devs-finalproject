@@ -11,6 +11,7 @@ import {
   setGitHubProvider,
   type GitHubProvider,
   type GitHubRepositoryData,
+  type GitHubRepositorySummary,
   type StarredList,
 } from '@rgm/github'
 import {
@@ -85,6 +86,16 @@ class GitHubDelCorpus implements GitHubProvider {
     const indice = CORPUS.findIndex((e) => e.fullName === `${owner}/${name}`.toLowerCase())
     if (indice < 0) throw new RepositoryNotFoundError()
     return datosDeGitHub(CORPUS[indice]!, indice)
+  }
+  async fetchRepositorySummary(owner: string, name: string): Promise<GitHubRepositorySummary> {
+    const {
+      readme: _r,
+      languages: _l,
+      latestRelease: _lr,
+      latestReleaseAt: _la,
+      ...resumen
+    } = await this.fetchRepository(owner, name)
+    return resumen
   }
   async fetchUserLogin(): Promise<string> {
     throw new GitHubUserNotFoundError()

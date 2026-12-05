@@ -1,5 +1,11 @@
 import Link from 'next/link'
-import type { AbandonmentRisk, AbandonmentRiskSource, Analysis, UserRepository } from '@rgm/shared'
+import type {
+  AbandonmentRisk,
+  AbandonmentRiskSource,
+  Analysis,
+  StarsGained,
+  UserRepository,
+} from '@rgm/shared'
 import { AnalysisRetry } from '@/components/analysis-status'
 import { Card } from '@/components/ui/card'
 import { PersonalControls } from '@/components/personal-controls'
@@ -10,6 +16,20 @@ export function formatStars(n: number): string {
   const k = n / 1000
   const text = k < 100 ? k.toFixed(1).replace(/\.0$/, '') : String(Math.round(k))
   return `${text}k`
+}
+
+/**
+ * «+120 estrellas en 7 días», «−3 estrellas en 2 días», «+1 estrella en 1
+ * día» (specs/discovery · «Estrellas ganadas»).
+ */
+export function starsGainedText({ stars, days }: StarsGained): string {
+  const amount = Math.abs(stars)
+  return `${stars < 0 ? '−' : '+'}${formatStars(amount)} ${amount === 1 ? 'estrella' : 'estrellas'} en ${days} ${days === 1 ? 'día' : 'días'}`
+}
+
+/** Lo que crece, en el color de acento; lo que se queda igual o baja, atenuado. */
+export function starsGainedClass({ stars }: StarsGained): string {
+  return stars > 0 ? 'text-accent' : 'text-muted'
 }
 
 /** «hace 2 días», «hace 3 meses». Sin librería: cuatro escalas bastan. */
@@ -66,7 +86,8 @@ export function riskText(analysis: Pick<Analysis, 'abandonmentRisk' | 'abandonme
 
 /**
  * Tarjeta compacta (specs/library · «Tarjeta compacta»), en este orden:
- * nombre, resumen o descripción, `⭐ · licencia · lenguaje`, categorías,
+ * nombre, resumen o descripción, `⭐ · licencia · lenguaje`, estrellas
+ * ganadas, categorías,
  * última actividad y estado personal. El resumen de IA sustituye a la
  * descripción cuando existe; mientras no, la tarjeta lo dice, y si falló
  * ofrece reintentar. Madurez y riesgo de abandono van etiquetados como
@@ -103,6 +124,11 @@ export function RepositoryCard({ item }: { item: UserRepository }) {
         {r.license ? <span>&nbsp;· {r.license}</span> : null}
         {r.primaryLanguage ? <span>&nbsp;· {r.primaryLanguage}</span> : null}
       </p>
+      {r.starsGained ? (
+        <p className={`text-xs ${starsGainedClass(r.starsGained)}`}>
+          {starsGainedText(r.starsGained)}
+        </p>
+      ) : null}
       {r.categories.length ? (
         <ul className="flex flex-wrap gap-1" aria-label="Categorías">
           {r.categories.map((c) => (

@@ -96,6 +96,20 @@ describe('RestGitHubProvider', () => {
     expect(data.latestReleaseAt).toBeNull()
   })
 
+  it('el resumen para el refresco diario es una sola llamada, sin README, lenguajes ni release', async () => {
+    const { fetchImpl, calls } = fakeFetch({
+      '/repos/pgvector/pgvector': () => Response.json(REPO),
+    })
+    const data = await new RestGitHubProvider({ fetchImpl }).fetchRepositorySummary(
+      'pgvector',
+      'pgvector',
+    )
+    expect(calls.map((c) => new URL(c.url).pathname)).toEqual(['/repos/pgvector/pgvector'])
+    expect(data).toMatchObject({ fullName: 'pgvector/pgvector', stars: 19400 })
+    expect(data.githubPushedAt?.toISOString()).toBe('2026-09-11T08:00:00.000Z')
+    expect(data).not.toHaveProperty('readme')
+  })
+
   it('una licencia NOASSERTION se guarda como desconocida', async () => {
     const { fetchImpl } = fakeFetch({
       '/repos/pgvector/pgvector': () =>

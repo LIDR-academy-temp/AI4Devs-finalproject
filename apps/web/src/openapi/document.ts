@@ -305,7 +305,7 @@ export function buildDocument() {
     openapi: '3.1.0',
     info: {
       title: 'RepoGitHubMind API',
-      version: '0.7.0',
+      version: '0.8.0',
       description:
         'Contrato de los Route Handlers bajo /api/v1, generado desde los esquemas Zod con `pnpm openapi:generate` y vigilado en CI con `pnpm openapi:check` (ADR-0001). Toda respuesta de éxito va envuelta en { data } y toda respuesta de error en { errors: [...] }. Las Server Actions no forman parte del contrato.',
     },

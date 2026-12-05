@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   customType,
+  date,
   index,
   integer,
   jsonb,
@@ -193,6 +194,30 @@ export const repositoryEmbeddings = pgTable('repository_embeddings', {
   sourceHash: text('source_hash').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+/**
+ * RGM-16 · una foto al día de las cifras de GitHub de un repositorio global,
+ * para saber cuántas estrellas ganó (specs/discovery · «Estrellas ganadas»).
+ * La escribe `upsertRepository` cada vez que trae datos de GitHub: varias
+ * lecturas el mismo día dejan la última. El día es `current_date` de la base,
+ * en UTC. GitHub no da el histórico: la primera foto es la del primer día que
+ * el sistema conoce el repositorio.
+ */
+export const repositorySnapshots = pgTable(
+  'repository_snapshots',
+  {
+    repositoryId: uuid('repository_id')
+      .notNull()
+      .references(() => repositories.id, { onDelete: 'cascade' }),
+    capturedOn: date('captured_on')
+      .notNull()
+      .default(sql`current_date`),
+    stars: integer('stars').notNull(),
+    forks: integer('forks').notNull(),
+    openIssues: integer('open_issues').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.repositoryId, t.capturedOn] })],
+)
 
 /** Un análisis vigente por repositorio, reutilizado por todas las cuentas (ADR-0009). */
 export const repositoryAnalyses = pgTable('repository_analyses', {

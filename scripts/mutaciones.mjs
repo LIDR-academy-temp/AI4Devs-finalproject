@@ -712,6 +712,56 @@ const CATALOGO = [
       ],
     ],
   },
+  // RGM-16, specs/discovery · «Refresco diario», «Estrellas ganadas» y «El
+  // cupo de GitHub»: el refresco gasta el cupo del token del servidor, y las
+  // estrellas ganadas no deben contar como de esta semana las de otra.
+  {
+    id: 'RGM-16-una-llamada',
+    que: 'el refresco pide README, lenguajes y release aunque no haya habido push',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [
+      [
+        '      changed ? await github.fetchRepository(summary.owner, summary.name) : summary,',
+        '      await github.fetchRepository(summary.owner, summary.name),',
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/refresco'), 'sin push nuevo, una sola llamada a GitHub']],
+  },
+  {
+    id: 'RGM-16-solo-lo-guardado',
+    que: 'el programador refresca también lo que nadie tiene en su biblioteca',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [
+      ['      and exists (select 1 from user_repositories ur where ur.repository_id = r.id)\n', ''],
+    ],
+    muerden: [
+      [pruebas('apps/worker/tests/refresco'), 'encola lo que alguien guarda y lleva más de un día'],
+    ],
+  },
+  {
+    id: 'RGM-16-una-vez-al-dia',
+    que: 'el programador vuelve a pedir cada diez minutos lo que GitHub ya no encontró',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [
+      [
+        "          and j.updated_at > now() - interval '1 day'",
+        "          and j.status in ('QUEUED', 'PROCESSING')",
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/refresco'), 'lo que se intentó en las últimas 24 horas']],
+  },
+  {
+    id: 'RGM-16-fotos-viejas',
+    que: 'las estrellas ganadas de una semana antigua salen como si fueran de esta',
+    fichero: 'packages/db/src/repositories.ts',
+    cambios: [
+      [
+        '    where ultima.captured_on >= current_date - 1\n      and primera.captured_on',
+        '    where primera.captured_on',
+      ],
+    ],
+    muerden: [[pruebas('packages/db/tests/fotos'), 'con la última de hace más de un día']],
+  },
 ]
 
 // ---------------------------------------------------------------------------
