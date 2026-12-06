@@ -1,6 +1,6 @@
 # ADR-0157: Historias y tickets como artefactos independientes del SDD
 
-- **Estado:** Aceptada
+- **Estado:** Sustituida por [ADR-0158](0158-un-fichero-por-rf-y-tickets-con-una-sola-trazabilidad.md) (sin HU: el RF es la historia, en su fichero de `docs/requisitos/`; los tickets dicen su RF en un solo sitio)
 - **Fecha:** 2026-12-04
 - **Amplía:** ADR-0156 (especificaciones funcionales en `docs/specs/`)
 

@@ -1,6 +1,6 @@
 # ADR-0119: El PRD, repartido por funciones y con escenarios
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada. Sustituida en parte por [ADR-0156](0156-especificaciones-funcionales-en-specs.md) (cada función, en `docs/specs/spec-<función>.md`) y por [ADR-0158](0158-un-fichero-por-rf-y-tickets-con-una-sola-trazabilidad.md) (cada RF, en su fichero de `docs/requisitos/`)
 - **Fecha:** 2026-11-27
 - **PRD:** «Dónde está cada función» (`docs/prd.md`) y `docs/prd/`
 

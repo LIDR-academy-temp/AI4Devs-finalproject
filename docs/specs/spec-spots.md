@@ -1,7 +1,6 @@
 # Spots
 
 - **Capacidad:** Spots
-- **RF:** RF-03, RF-06, RF-07, RF-08, RF-10
 
 Crear, editar y borrar spots (también desde el mapa), su diseño, su historia por años y visitas, y añadir o quitar fotos a mano.
 
@@ -18,101 +17,13 @@ Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de 
 - ✓ **Añadir fotos a un spot a mano:** desde la galería, filtrando por año y mes si se quiere, aunque no tengan ubicación, se hicieran en otro sitio o sean de otra persona; conservan su ubicación real y el GPS deja de decidir por ellas. También se pueden quitar, una a una o en selección múltiple (manteniendo pulsada una foto), siempre avisando de que no se borran del móvil.
 - ✓ **Historia de un spot:** línea temporal por año y visita (mismo spot y día), con filtro para ver todas, las de un año o las de un mes; fotos y vídeos a pantalla completa. Con el móvil de lado, la foto o el vídeo giran y llenan la pantalla, y los botones se quedan en su sitio girando sus iconos y textos; las fotos se agrandan pellizcando o con doble toque (ADR-0151).
 
-## RF-03. Quiero crear mis spots, sean lugares o eventos
+## Requisitos
 
-- **Prioridad:** Must
-- **Estado:** Hecho
-
-**Criterios de aceptación**
-
-- Nombre, categoría opcional (Cumpleaños, Fiesta, Visita, Actividad, Deporte, Concierto, Viaje u Otra, con su icono donde va el del tipo de una ruta), punto (posición actual ajustable o punto pulsado en el mapa, con la dirección de la chincheta arriba al abrir y al pararse el mapa, al crear y al editar) y radio de 50–500 m (150 m por defecto, también en una píldora sobre el mapa)
-- en un spot, el mapa ocupa al menos el 45 % del alto de la pantalla; las 8 categorías se ven todas a la vez, sin deslizar, en una rejilla de 4 × 2 con el icono encima y el nombre debajo; y el radio va en un desplegable, cerrado al abrir, con el elegido en su cabecera (ADR-0135)
-- en el mapa de crear y editar (spot y ruta), sin la brújula de MapLibre, que quedaba bajo la casilla de buscar (ADR-0137)
-- en crear y editar (spot y ruta), las tarjetas se distinguen bien del fondo del formulario: en el modo claro, tarjetas blancas sobre un gris medio, que marca también el corte con el mapa; en el oscuro, tarjetas más claras que el fondo (ADR-0135)
-- editar y borrar sin perder fotos
-- al crear, mover o borrar un spot, las fotos asignadas por GPS se recolocan
-- al borrarlo, las que entraron en él a mano, desde el spot o por la marcha quedan solo en Global y ningún spot nuevo las recoge
-
-**Escenarios**
-
-1. **Crear con lo de fábrica.** CUANDO se crea un spot poniendo solo el nombre ENTONCES queda en la posición actual (o la del mapa, si se ha movido), con 150 m de radio y sin categoría. — *Comprobación:* en el móvil.
-2. **El radio.** CUANDO se abre crear o editar un spot ENTONCES el radio está plegado, con el elegido en su cabecera (150 m al crear); CUANDO se abre ENTONCES se elige entre 50, 100, 150, 300 y 500 m, y el elegido se ve en la cabecera y en una píldora sobre el mapa. — *Comprobación:* en el móvil.
-3. **La categoría.** CUANDO se abre crear o editar un spot ENTONCES las 8 categorías se ven a la vez, en dos filas de 4, sin deslizar; CUANDO se elige una (Cumpleaños, Fiesta, Visita, Actividad, Deporte, Concierto, Viaje u Otra) ENTONCES su icono sale donde sale el del tipo de una ruta, también en su chincheta. — *Comprobación:* `tests/iconosDeTipo.test.ts` («hay icono para cada tipo de ruta y cada categoría de spot») y en el móvil.
-4. **La dirección.** CUANDO se abre crear o editar, y cada vez que el mapa se para ENTONCES la casilla de arriba dice la dirección de la chincheta. — *Comprobación:* `tests/direcciones.test.ts` (el texto de la dirección) y en el móvil.
-5. **Las fotos se recolocan.** CUANDO se crea, se mueve o se borra un spot ENTONCES cada foto asignada por GPS pasa al spot cuyo radio la contiene (el de centro más cercano si hay varios) o, si no cae en ninguno, se queda solo en Global. — *Comprobación:* `tests/asignacion.test.ts` («spotParaPunto»).
-6. **Borrar no pierde fotos.** CUANDO se borra un spot ENTONCES sus fotos siguen en Global y en la galería; las que entraron a mano, desde el spot o por la marcha quedan solo en Global y ningún spot nuevo las recoge por GPS. — *Comprobación:* en el móvil (ADR-0103).
-
-## RF-06. Quiero ver la historia de un spot por años
-
-- **Prioridad:** Must
-- **Estado:** Hecho
-
-**Criterios de aceptación**
-
-- Línea temporal por año y visita
-- fotos y vídeos a pantalla completa
-- con el móvil de lado (la app sigue en vertical), la foto o el vídeo giran y se agrandan para llenar la pantalla; los botones (✕, contador, flechas y los de abajo) se quedan en su sitio y solo giran sus iconos y textos, como en la SpotCam; el título (spot o ruta y fecha) va girado, pegado al borde que queda arriba, entre la fila de arriba y la flecha del medio, centrado; deslizar pasa de foto también de lado (ADR-0151)
-- las fotos se agrandan pellizcando, de la foto entera a 5× (sin bajar de la foto entera), o con doble toque (2,5× donde se toca, o vuelta a la foto entera); agrandada, se mueve con un dedo hasta su borde y deslizar no pasa de foto; las flechas sí, y vuelven a la foto entera. Los vídeos no se agrandan (ADR-0151)
-- al bajar, las acciones quedan fijas arriba con el botón de inicio
-- indicador lateral de la posición que no estorba
-
-**Escenarios**
-
-1. **Por años y visitas.** CUANDO se abre la pantalla de un spot ENTONCES sus fotos y vídeos salen por año y, dentro, por visita (el mismo spot en el mismo día local). — *Comprobación:* `tests/asignacion.test.ts` («claveDia») y `tests/periodos.test.ts` («periodosDe»).
-2. **A pantalla completa.** CUANDO se toca una foto o un vídeo ENTONCES se abre a pantalla completa. — *Comprobación:* en el móvil.
-3. **Al bajar.** CUANDO se baja por la historia ENTONCES las acciones quedan fijas arriba, con el botón de inicio, y un indicador lateral marca la posición sin estorbar. — *Comprobación:* en el móvil.
-4. **De lado.** CUANDO, con una foto o un vídeo a pantalla completa, se pone el móvil de lado (a un lado o al otro) ENTONCES la foto o el vídeo giran y llenan la pantalla, los botones siguen en su sitio con sus iconos y textos derechos para quien mira y el título va pegado al borde de arriba; boca abajo o casi plano, nada cambia. — *Comprobación:* `tests/visor.test.ts` («giroPorGravedad», «enLoGirado») y en el móvil.
-5. **Agrandar una foto.** CUANDO se pellizca una foto ENTONCES se agranda o se reduce entre la foto entera y 5×, con lo de debajo de los dedos quieto; CUANDO se toca dos veces seguidas ENTONCES se acerca a 2,5× donde se toca o, si ya estaba agrandada, vuelve a la foto entera; agrandada, se mueve con un dedo sin dejar ver negro por donde sobresale. — *Comprobación:* `tests/visor.test.ts` («Zoom de la foto») y en el móvil.
-
-## RF-07. Quiero añadir o quitar fotos de un spot a mano
-
-- **Prioridad:** Must
-- **Estado:** Hecho
-
-**Criterios de aceptación**
-
-- Selector de la galería
-- sirven fotos sin ubicación, de otros sitios o de otras personas
-- conservan su ubicación real
-- el GPS no las vuelve a mover
-- quitar una foto con su botón (en la miniatura o en el visor) o varias en selección múltiple (mantener pulsada), sin borrarlas nunca del móvil
-
-**Escenarios**
-
-1. **Añadir de la galería.** CUANDO se añaden fotos desde el selector de la galería ENTONCES sirven aunque no tengan ubicación, se hicieran en otro sitio o sean de otra persona, y conservan su ubicación real. — *Comprobación:* en el móvil.
-2. **El GPS ya no decide.** CUANDO se crea, se mueve o se borra otro spot ENTONCES las fotos añadidas a mano no se mueven. — *Comprobación:* en el móvil (`asignado_a_mano`).
-3. **Quitar.** CUANDO se quita una foto (con su botón, en la miniatura o en el visor) o varias (manteniendo pulsada una) ENTONCES salen del spot y un aviso dice que no se borran del móvil. — *Comprobación:* en el móvil.
-
-## RF-08. Quiero crear un spot desde el mapa
-
-- **Prioridad:** Must
-- **Estado:** Hecho
-
-**Criterios de aceptación**
-
-- Mantener pulsado un punto propone «Nuevo spot o ruta aquí», con «Crear spot» y «Crear ruta» lado a lado (ADR-0111)
-- el formulario parte de ese punto (el de la salida, en una ruta) y, al guardar, se vuelve al mapa con el spot nuevo elegido, sin abrir la galería (como al crear con «Nuevo spot» o «Nueva ruta», ADR-0110)
-
-**Escenarios**
-
-1. **Mantener pulsado.** CUANDO se mantiene pulsado un punto del mapa ENTONCES sale «Nuevo spot o ruta aquí», con «Crear spot» y «Crear ruta» lado a lado. — *Comprobación:* en el móvil.
-2. **El formulario.** CUANDO se elige uno de los dos ENTONCES el formulario parte de ese punto (en una ruta, el de la salida). — *Comprobación:* en el móvil.
-3. **Al guardar.** CUANDO se guarda ENTONCES se vuelve al mapa con el spot o la ruta nuevos elegidos, sin abrir la galería. — *Comprobación:* en el móvil.
-
-## RF-10. Quiero filtrar por año y tipo de medio
-
-- **Prioridad:** Should
-- **Estado:** Parcial: año y mes en las fotos de un spot (también Global) y al añadir fotos
-
-**Criterios de aceptación**
-
-- Filtros en mapa y ficha
-
-**Escenarios**
-
-1. **Por año y mes en un spot.** CUANDO se filtran las fotos de un spot (también Global) por un año, o por un año y un mes ENTONCES solo salen las de ese periodo; sin filtro, todas. — *Comprobación:* `tests/periodos.test.ts` («enPeriodo»).
-2. **Al añadir fotos.** CUANDO se añaden fotos a mano ENTONCES también se pueden filtrar por año y mes. — *Comprobación:* en el móvil.
-3. **En el mapa y por tipo de medio.** CUANDO se filtra en el mapa, o por fotos o vídeos ENTONCES solo sale lo filtrado. — *Pendiente.*
+- [RF-03](../requisitos/rf-03-crear-spots.md): Quiero crear mis spots, sean lugares o eventos · Must · Hecho
+- [RF-06](../requisitos/rf-06-historia-de-un-spot.md): Quiero ver la historia de un spot por años · Must · Hecho
+- [RF-07](../requisitos/rf-07-anadir-o-quitar-fotos-a-mano.md): Quiero añadir o quitar fotos de un spot a mano · Must · Hecho
+- [RF-08](../requisitos/rf-08-crear-un-spot-desde-el-mapa.md): Quiero crear un spot desde el mapa · Must · Hecho
+- [RF-10](../requisitos/rf-10-filtrar-por-ano-y-tipo.md): Quiero filtrar por año y tipo de medio · Should · Parcial: año y mes en las fotos de un spot (también Global) y al añadir fotos
 
 ## Historial
 
@@ -159,44 +70,3 @@ Decidido por el usuario, para simplificar la pantalla: en un spot, al crear y al
 ### El visor, de lado y con zoom, 2026-12-02 (ADR-0151)
 
 Pedido por el usuario: «esta ventana si se pone en horizontal deberia agrandar la imagen para que quepa pero sin embargo los icomos se quedan donde estan rotando unicamente los textos y el icono de todo paara que se lean horizontalmente. Tambien debe permitir al usuario agrandar o reducir el tamaño de la foto». Decidido por el usuario: el título, girado y pegado al borde que queda arriba, junto al ✕; el zoom, pellizcando (de la foto entera a 5×) y con doble toque (2,5×); los vídeos giran, pero sin zoom.
-
-
-## Historias y tickets relacionados
-
-### RF-03 / RF-07
-
-#### HU-02 — Crear y completar un spot
-
-**Como** persona que visita un lugar o celebra un evento, **quiero** crear un spot y añadir fotos, **para** consultar su historia aunque parte del evento ocurra fuera del radio.
-
-**Criterios de aceptación**
-
-- Crear registra nombre, punto y radio.
-- Añadir una foto a mano conserva sus coordenadas reales.
-- La asignación manual prevalece frente a la automática por GPS.
-- Borrar un spot no borra los originales de la galería.
-
-**Estado:** construido; quedan comprobaciones de avisos y borrado. **RF:** RF-03/RF-07. **Fuente:** `docs/specs/spec-spots.md`.
-
-**Tickets relacionados**
-
-- [DOC-FE-02](../tickets/doc-fe-02-sincronizar-mapa-y-panel.md)
-- [DOC-DB-01](../tickets/doc-db-01-migraciones-sqlite-recuperables.md)
-
-### RF-06
-
-#### HU-08 — Ampliar una foto en el visor
-
-**Como** persona que revisa sus recuerdos, **quiero** ampliar una foto con un gesto de pellizco, **para** ver detalles sin salir del visor.
-
-**Criterios de aceptación**
-
-- El pellizco funciona desde el primer dedo, sin necesitar doble toque.
-- La lista no se queda con el gesto antes que la foto.
-- Deslizar sigue permitiendo pasar de una foto a otra.
-
-**Estado:** corregido y comprobado en el S25. **Fuente:** P38.
-
-**Tickets relacionados**
-
-- [DOC-FE-05](../tickets/doc-fe-05-coordinar-gestos-del-visor.md)

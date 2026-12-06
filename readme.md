@@ -306,7 +306,7 @@ Quedan tres operaciones principales por formalizar: crear una publicación y aut
 
 ## 5. Historias de usuario
 
-Estas tres historias resumen los usos principales de DaSpot. La lista completa, con una historia por fichero y sus tickets relacionados, está en el [índice de historias](docs/historias/README.md).
+Estas tres historias resumen los usos principales de DaSpot. Cada RF es una historia de usuario y tiene su propio fichero en [docs/requisitos/](docs/requisitos/), con su prioridad, su estado, sus criterios, sus escenarios y sus tickets. La lista completa está en la [tabla de requisitos funcionales del PRD](docs/prd.md#requisitos-funcionales).
 
 ### Historia de usuario 1 — Global (RF-02, Must)
 
@@ -317,7 +317,7 @@ Estas tres historias resumen los usos principales de DaSpot. La lista completa, 
 - La importación se realiza por lotes, sin bloquear la interfaz y con continuidad.
 - Objetivo pendiente de medir: 10.000 fotos en dos minutos o menos en release.
 
-Estado: construido, rendimiento pendiente. Fuente: [Global y galería](docs/specs/spec-global-y-galeria.md).
+Estado: construido, rendimiento pendiente. Fuente: [RF-02](docs/requisitos/rf-02-global-en-el-mapa.md), de la capacidad [Global y galería](docs/specs/spec-global-y-galeria.md).
 
 ### Historia de usuario 2 — Crear y completar un spot (RF-03/RF-07, Must)
 
@@ -328,7 +328,7 @@ Estado: construido, rendimiento pendiente. Fuente: [Global y galería](docs/spec
 - La asignación manual prevalece frente a reasignaciones automáticas por GPS.
 - Borrar un spot no borra los originales de la galería; los efectos sobre recorridos requieren el aviso pendiente identificado por las revisiones.
 
-Estado: construido, con incidencias de avisos y borrado. Fuente: [Spots](docs/specs/spec-spots.md).
+Estado: construido, con incidencias de avisos y borrado. Fuente: [RF-03](docs/requisitos/rf-03-crear-spots.md) y [RF-07](docs/requisitos/rf-07-anadir-o-quitar-fotos-a-mano.md), de la capacidad [Spots](docs/specs/spec-spots.md).
 
 ### Historia de usuario 3 — Registrar una salida (RF-18, Should)
 
@@ -340,11 +340,11 @@ Estado: construido, con incidencias de avisos y borrado. Fuente: [Spots](docs/sp
 - Las fotos con GPS mantienen sus coordenadas; las deducidas no modifican el archivo original.
 - Terminar detiene la grabación; se debe validar pantalla apagada y pérdida de señal.
 
-Estado: construido, validación e incidencias pendientes. Fuente: [Sígueme](docs/specs/spec-sigueme.md).
+Estado: construido, validación e incidencias pendientes. Fuente: [RF-18](docs/requisitos/rf-18-sigueme.md), de la capacidad [Sígueme](docs/specs/spec-sigueme.md).
 
 ## 6. Tickets de trabajo
 
-Estos son tres trabajos principales: uno de backend, otro de interfaz y otro de base de datos. El backlog completo, con un fichero por ticket y su historia relacionada cuando existe, está en el [índice de tickets](docs/tickets/README.md).
+Estos son tres trabajos principales: uno de backend, otro de interfaz y otro de base de datos. El backlog completo, con un fichero por ticket que dice a qué RF sirve (o si es transversal) y en qué estado está, está en el [índice de tickets](docs/tickets/README.md).
 
 ### Ticket 1 — DOC-BE-01: backend de mini webs
 

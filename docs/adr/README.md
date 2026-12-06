@@ -40,6 +40,7 @@ Algunas decisiones cambiaron durante el desarrollo. En la cabecera de cada docum
 | 0155 | [Sin localizadores GPS en la primera versión](0155-sin-localizadores-gps-en-la-primera-version.md) |
 | 0156 | [Especificaciones funcionales en `docs/specs/`](0156-especificaciones-funcionales-en-specs.md) |
 | 0157 | [Historias y tickets como artefactos independientes del SDD](0157-historias-y-tickets-como-artefactos-sdd.md) |
+| 0158 | [Un fichero por RF y tickets con una sola trazabilidad](0158-un-fichero-por-rf-y-tickets-con-una-sola-trazabilidad.md) |
 
 ## Por dónde empezar
 

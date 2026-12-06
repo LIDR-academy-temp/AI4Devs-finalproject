@@ -1,6 +1,6 @@
 # ADR-0156: Especificaciones funcionales en `docs/specs/`
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada. Sustituida en parte por [ADR-0158](0158-un-fichero-por-rf-y-tickets-con-una-sola-trazabilidad.md): los RF salen de las specs a `docs/requisitos/`, sin `docs/historias-usuario.md` ni `docs/tickets.md`
 - **Fecha:** 2026-12-04
 - **Amplía:** [ADR-0119](0119-prd-repartido-por-funciones.md), que mantiene el PRD repartido por funciones
 
