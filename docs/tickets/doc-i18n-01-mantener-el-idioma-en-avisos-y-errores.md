@@ -1,5 +1,10 @@
 # DOC-I18N-01 — Mantener el idioma en avisos y errores
 
+**Trazabilidad canónica**
+
+- **Spec:** Trabajo transversal
+- **RF:** —
+
 **Historia:** HU-10 · **Origen:** P23 y ADR-0081 · **Estado:** corregido en código; validación móvil pendiente.
 
 **Objetivo:** evitar que Fast Refresh o una recarga restablezcan los avisos al castellano.

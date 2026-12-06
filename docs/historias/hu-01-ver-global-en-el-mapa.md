@@ -1,17 +1,8 @@
 # HU-01 — Ver Global en el mapa
 
-**Como** persona con fotos geolocalizadas, **quiero** verlas en el mapa al conceder acceso a la galería, **para** recuperar recuerdos sin mantener álbumes manuales.
+La definición completa está en [spec-global-y-galeria.md](../specs/spec-global-y-galeria.md), dentro de **RF-02**. Los tickets relacionados se consultan en esa misma sección de la spec.
 
-**Criterios de aceptación**
-
-- La app indexa los medios sin duplicar los originales.
-- Global pinta solo los medios con ubicación conocida.
-- La importación se hace por lotes, se puede reanudar y no bloquea la interfaz.
-- En release se mide la importación de 10.000 fotos.
-
-**Estado:** construido; rendimiento pendiente de medir en release. **RF:** RF-02. **Fuente:** `docs/specs/spec-global-y-galeria.md`.
-
-## Tickets relacionados
+**Tickets relacionados**
 
 - [DOC-PERF-01](../tickets/doc-perf-01-medir-memoria-de-global-en-release.md)
 - [DOC-QA-01](../tickets/doc-qa-01-cerrar-diagnosticos-de-ubicacion-de-medios.md)

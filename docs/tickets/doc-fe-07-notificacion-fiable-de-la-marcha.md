@@ -1,5 +1,10 @@
 # DOC-FE-07 — Notificación fiable de la marcha
 
+**Trazabilidad canónica**
+
+- **Spec:** [spec-sigueme.md](../specs/spec-sigueme.md)
+- **RF:** RF-18
+
 **Historia:** HU-11 · **Origen:** P20 y P27 · **Estado:** implementado; casos Android pendientes de cerrar.
 
 **Objetivo:** que retirar una notificación no se confunda con detener la grabación.

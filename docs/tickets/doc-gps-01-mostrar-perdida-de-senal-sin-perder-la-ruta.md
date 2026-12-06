@@ -1,5 +1,10 @@
 # DOC-GPS-01 — Mostrar pérdida de señal sin perder la ruta
 
+**Trazabilidad canónica**
+
+- **Spec:** [spec-sigueme.md](../specs/spec-sigueme.md)
+- **RF:** RF-18
+
 **Historia:** HU-06 · **Origen:** P26, P30 y ADR-0107 · **Estado:** implementado; falta cerrar comprobación del aviso.
 
 **Objetivo:** separar una pérdida de señal de una interrupción de la grabación.

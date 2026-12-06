@@ -2,8 +2,6 @@
 
 - **Capacidad:** Sígueme
 - **RF:** RF-18
-- **Historias:** HU-03, HU-06, HU-11
-- **Tickets:** DOC-GPS-01, DOC-FE-07
 
 Grabar con el GPS el recorrido de una salida o un paseo, y situar por la hora las fotos sin ubicación.
 
@@ -97,3 +95,59 @@ Pedido por el usuario: el diálogo de las huellas y de Foto y Vídeo («DaSpot g
 ### Elegir un spot o ruta lo pone en marcha, 2026-12-02 (ADR-0142)
 
 Pedido por el usuario, para agilizar la app: «Cuando se seleccione una ruta o una spot, automáticamente nos ponemos en modo seguimiento. Es decir, es como si hubiésemos picado las huellas». Decidido por el usuario: elegirlo es tocar su chincheta, su tarjeta o crearlo; con su ventana, salvo que se haya omitido, y Cancelar solo lo deja ver; con otro en marcha, se pregunta si cambiar y, con «No», solo se ve el nuevo. La cámara se abre con un bocadillo sobre su chincheta ([spotcam.md](https://github.com/palices/daspot/blob/develop/docs/prd/spotcam.md)).
+
+
+## Historias y tickets relacionados
+
+### RF-18
+
+#### HU-03 — Registrar una salida
+
+**Como** persona que hace una ruta, **quiero** grabar mi recorrido incluso sin fotos, **para** recordar por dónde pasé y situar los medios que carecen de GPS.
+
+**Criterios de aceptación**
+
+- La marcha empieza solo con permiso y ubicación disponibles.
+- La app explica qué hacer si el GPS está apagado o no hay permiso.
+- Se conservan posiciones según el nivel elegido.
+- Terminar la marcha guarda la línea y sitúa los medios que corresponda.
+- Se comprueba pantalla apagada y pérdida de señal.
+
+**Estado:** construido en código; falta validación completa en móvil. **RF:** RF-18. **Fuente:** `docs/specs/spec-sigueme.md`.
+
+**Tickets relacionados**
+
+- [DOC-GPS-01](../tickets/doc-gps-01-mostrar-perdida-de-senal-sin-perder-la-ruta.md)
+
+#### HU-06 — Entender una ruta con pérdida de señal GPS
+
+**Como** persona que graba una salida, **quiero** distinguir un tramo sin señal de una grabación perdida, **para** interpretar correctamente mi recorrido.
+
+**Criterios de aceptación**
+
+- Las posiciones siguen guardándose aunque tengan poca precisión.
+- El tramo sin señal aparece con el estilo acordado.
+- El panel avisa mientras la última señal sea insuficiente.
+- La línea no inventa una precisión que el móvil no tenía.
+
+**Estado:** implementado; falta confirmar todos los avisos en móvil. **Fuentes:** P26 y P30; ADR-0107.
+
+**Tickets relacionados**
+
+- [DOC-GPS-01](../tickets/doc-gps-01-mostrar-perdida-de-senal-sin-perder-la-ruta.md)
+
+#### HU-11 — Ver y recuperar el estado de una marcha
+
+**Como** persona que tiene una marcha activa, **quiero** ver una notificación fiable y entender qué ocurre si la retiro, **para** no pensar que el recorrido se ha detenido.
+
+**Criterios de aceptación**
+
+- La notificación aparece en la pantalla de bloqueo cuando el sistema lo permite.
+- Borrarla no detiene la grabación.
+- DaSpot la repone al abrirse o al volver a entrar en el modo de seguimiento.
+
+**Estado:** comportamiento implementado; falta comprobar todos los casos en móvil. **Fuentes:** P20 y P27.
+
+**Tickets relacionados**
+
+- [DOC-FE-07](../tickets/doc-fe-07-notificacion-fiable-de-la-marcha.md)

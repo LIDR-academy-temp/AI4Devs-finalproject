@@ -1,5 +1,10 @@
 # DOC-DB-01 — Migraciones SQLite recuperables
 
+**Trazabilidad canónica**
+
+- **Spec:** Trabajo transversal
+- **RF:** —
+
 **Tipo:** base de datos · **Estado:** pendiente y bloqueante · **Origen:** ADR-0020, RA-001 y RA-002.
 
 **Objetivo:** evitar que una interrupción de migración impida arrancar o provoque pérdida de datos.

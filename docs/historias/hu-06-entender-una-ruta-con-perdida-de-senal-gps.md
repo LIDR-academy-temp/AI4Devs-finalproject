@@ -1,16 +1,7 @@
 # HU-06 — Entender una ruta con pérdida de señal GPS
 
-**Como** persona que graba una salida, **quiero** distinguir un tramo sin señal de una grabación perdida, **para** interpretar correctamente mi recorrido.
+La definición completa está en [spec-sigueme.md](../specs/spec-sigueme.md), dentro de **RF-18**. Los tickets relacionados se consultan en esa misma sección de la spec.
 
-**Criterios de aceptación**
-
-- Las posiciones siguen guardándose aunque tengan poca precisión.
-- El tramo sin señal aparece con el estilo acordado.
-- El panel avisa mientras la última señal sea insuficiente.
-- La línea no inventa una precisión que el móvil no tenía.
-
-**Estado:** implementado; falta confirmar todos los avisos en móvil. **Fuentes:** P26 y P30; ADR-0107.
-
-## Tickets relacionados
+**Tickets relacionados**
 
 - [DOC-GPS-01](../tickets/doc-gps-01-mostrar-perdida-de-senal-sin-perder-la-ruta.md)

@@ -1,5 +1,10 @@
 # DOC-FE-01 — Consentimiento de Cerca revocable
 
+**Trazabilidad canónica**
+
+- **Spec:** spec-mapa.md (fuera de esta copia)
+- **RF:** RF-05
+
 **Tipo:** frontend · **Estado:** pendiente y bloqueante · **Origen:** S22/S26, matriz de seguridad.
 
 **Objetivo:** explicar qué servicios reciben consultas de Cerca y permitir retirar la autorización.

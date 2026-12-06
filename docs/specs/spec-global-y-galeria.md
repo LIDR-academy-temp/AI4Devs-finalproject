@@ -2,8 +2,6 @@
 
 - **Capacidad:** Global y galería
 - **RF:** RF-02
-- **Historias:** HU-01
-- **Tickets:** DOC-PERF-01, DOC-QA-01, DOC-DB-01
 
 Empezar sin registro, el permiso de las fotos y Global, el spot que reúne toda la galería.
 
@@ -58,3 +56,27 @@ Parte del [PRD](../prd.md), que manda (ADR-0119): si el código no cumple lo de 
 3. **Fotos nuevas.** CUANDO se vuelve a DaSpot después de hacer fotos fuera de la app ENTONCES las nuevas entran en Global. — *Comprobación:* en el móvil.
 4. **Global en el mapa.** CUANDO se elige Global ENTONCES el mapa enseña todas sus fotos con ubicación, agrupadas al alejar; sin elegirlo, no se ven. — *Comprobación:* en el móvil.
 5. **Rapidez.** CUANDO la galería tiene 10.000 fotos ENTONCES la importación termina en 2 minutos o menos en un móvil medio, medida con una versión release. — *Sin medir.*
+
+
+## Historias y tickets relacionados
+
+### RF-02
+
+#### HU-01 — Ver Global en el mapa
+
+**Como** persona con fotos geolocalizadas, **quiero** verlas en el mapa al conceder acceso a la galería, **para** recuperar recuerdos sin mantener álbumes manuales.
+
+**Criterios de aceptación**
+
+- La app indexa los medios sin duplicar los originales.
+- Global pinta solo los medios con ubicación conocida.
+- La importación se hace por lotes, se puede reanudar y no bloquea la interfaz.
+- En release se mide la importación de 10.000 fotos.
+
+**Estado:** construido; rendimiento pendiente de medir en release. **RF:** RF-02. **Fuente:** `docs/specs/spec-global-y-galeria.md`.
+
+**Tickets relacionados**
+
+- [DOC-PERF-01](../tickets/doc-perf-01-medir-memoria-de-global-en-release.md)
+- [DOC-QA-01](../tickets/doc-qa-01-cerrar-diagnosticos-de-ubicacion-de-medios.md)
+- [DOC-DB-01](../tickets/doc-db-01-migraciones-sqlite-recuperables.md)

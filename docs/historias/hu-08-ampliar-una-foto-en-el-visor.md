@@ -1,15 +1,7 @@
 # HU-08 — Ampliar una foto en el visor
 
-**Como** persona que revisa sus recuerdos, **quiero** ampliar una foto con un gesto de pellizco, **para** ver detalles sin salir del visor.
+La definición completa está en [spec-spots.md](../specs/spec-spots.md), dentro de **RF-06**. Los tickets relacionados se consultan en esa misma sección de la spec.
 
-**Criterios de aceptación**
-
-- El pellizco funciona desde el primer dedo, sin necesitar doble toque.
-- La lista no se queda con el gesto antes que la foto.
-- Deslizar sigue permitiendo pasar de una foto a otra.
-
-**Estado:** corregido y comprobado en el S25. **Fuente:** P38.
-
-## Tickets relacionados
+**Tickets relacionados**
 
 - [DOC-FE-05](../tickets/doc-fe-05-coordinar-gestos-del-visor.md)

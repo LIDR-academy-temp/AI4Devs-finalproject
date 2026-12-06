@@ -1,6 +1,6 @@
 # Tickets de trabajo
 
-Cada ticket tiene su propio fichero dentro de [tickets/](tickets/). El ticket concreta el trabajo, la validación y la evidencia; la historia aporta el valor de producto cuando existe una relación directa.
+Cada ticket tiene su propio fichero dentro de [tickets/](tickets/). El ticket concreta el trabajo, la validación y la evidencia; debajo del RF de cada spec queda enlazado cuando existe una relación directa. Los tickets transversales se mantienen fuera de una historia concreta.
 
 | ID | Ticket | Historia relacionada | Fichero |
 | --- | --- | --- | --- |

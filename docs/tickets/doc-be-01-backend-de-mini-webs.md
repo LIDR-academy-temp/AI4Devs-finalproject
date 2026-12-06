@@ -1,5 +1,10 @@
 # DOC-BE-01 — Backend de mini webs
 
+**Trazabilidad canónica**
+
+- **Spec:** [spec-mini-web.md](../specs/spec-mini-web.md)
+- **RF:** RF-12 a RF-15
+
 **Tipo:** backend · **Estado:** pendiente · **Prioridad:** alta · **Origen:** RF-12 a RF-15 y `docs/specs/spec-mini-web.md`.
 
 **Objetivo:** publicar un spot sin instalar la app receptora.

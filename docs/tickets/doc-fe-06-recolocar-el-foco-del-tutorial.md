@@ -1,5 +1,10 @@
 # DOC-FE-06 — Recolocar el foco del tutorial
 
+**Trazabilidad canónica**
+
+- **Spec:** spec-tutorial.md (fuera de esta copia)
+- **RF:** RF-21
+
 **Historia:** HU-09 · **Origen:** P37 y RF-21 · **Estado:** cerrado y comprobado en S25.
 
 **Objetivo:** colocar burbuja y foco sobre la miniatura real del mapa.

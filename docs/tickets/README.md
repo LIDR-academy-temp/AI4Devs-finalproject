@@ -1,6 +1,6 @@
 # Tickets de trabajo
 
-Un ticket concreta una unidad de trabajo verificable. Puede depender de una historia o ser transversal cuando afecta a varias capacidades, a la infraestructura o a la calidad del proyecto.
+Un ticket concreta una unidad de trabajo verificable. Se enlaza debajo del RF que lo origina cuando existe una relación directa; si afecta a varias capacidades, se mantiene como trabajo transversal.
 
 | ID | Ticket | Fichero |
 | --- | --- | --- |

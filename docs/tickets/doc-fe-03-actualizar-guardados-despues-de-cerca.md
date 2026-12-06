@@ -1,5 +1,10 @@
 # DOC-FE-03 — Actualizar Guardados después de Cerca
 
+**Trazabilidad canónica**
+
+- **Spec:** spec-mapa.md (fuera de esta copia)
+- **RF:** RF-05
+
 **Historia:** HU-05 · **Origen:** P36 · **Estado:** corregido en código; validación móvil pendiente.
 
 **Objetivo:** actualizar la lista de Guardados inmediatamente después de escribir en SQLite.

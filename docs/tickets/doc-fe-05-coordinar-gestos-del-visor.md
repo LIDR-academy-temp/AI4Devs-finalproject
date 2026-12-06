@@ -1,5 +1,10 @@
 # DOC-FE-05 — Coordinar gestos del visor
 
+**Trazabilidad canónica**
+
+- **Spec:** [spec-spots.md](../specs/spec-spots.md)
+- **RF:** RF-06
+
 **Historia:** HU-08 · **Origen:** P38 · **Estado:** cerrado y comprobado en S25.
 
 **Objetivo:** evitar que la lista nativa robe el pellizco o el arrastre de la foto.

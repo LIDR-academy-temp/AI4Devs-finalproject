@@ -1,5 +1,10 @@
 # DOC-FE-02 — Sincronizar mapa y panel
 
+**Trazabilidad canónica**
+
+- **Spec:** [spec-spots.md](../specs/spec-spots.md)
+- **RF:** RF-03 / RF-08
+
 **Historia:** HU-04 · **Origen:** P28, P29, P31 y P35 · **Estado:** parcialmente validado.
 
 **Objetivo:** que crear, editar, borrar, guardar o terminar una marcha actualice todas las vistas sin reiniciar.

@@ -2,8 +2,6 @@
 
 - **Capacidad:** Spots
 - **RF:** RF-03, RF-06, RF-07, RF-08, RF-10
-- **Historias:** HU-02
-- **Tickets:** DOC-FE-02, DOC-DB-01
 
 Crear, editar y borrar spots (también desde el mapa), su diseño, su historia por años y visitas, y añadir o quitar fotos a mano.
 
@@ -161,3 +159,44 @@ Decidido por el usuario, para simplificar la pantalla: en un spot, al crear y al
 ### El visor, de lado y con zoom, 2026-12-02 (ADR-0151)
 
 Pedido por el usuario: «esta ventana si se pone en horizontal deberia agrandar la imagen para que quepa pero sin embargo los icomos se quedan donde estan rotando unicamente los textos y el icono de todo paara que se lean horizontalmente. Tambien debe permitir al usuario agrandar o reducir el tamaño de la foto». Decidido por el usuario: el título, girado y pegado al borde que queda arriba, junto al ✕; el zoom, pellizcando (de la foto entera a 5×) y con doble toque (2,5×); los vídeos giran, pero sin zoom.
+
+
+## Historias y tickets relacionados
+
+### RF-03 / RF-07
+
+#### HU-02 — Crear y completar un spot
+
+**Como** persona que visita un lugar o celebra un evento, **quiero** crear un spot y añadir fotos, **para** consultar su historia aunque parte del evento ocurra fuera del radio.
+
+**Criterios de aceptación**
+
+- Crear registra nombre, punto y radio.
+- Añadir una foto a mano conserva sus coordenadas reales.
+- La asignación manual prevalece frente a la automática por GPS.
+- Borrar un spot no borra los originales de la galería.
+
+**Estado:** construido; quedan comprobaciones de avisos y borrado. **RF:** RF-03/RF-07. **Fuente:** `docs/specs/spec-spots.md`.
+
+**Tickets relacionados**
+
+- [DOC-FE-02](../tickets/doc-fe-02-sincronizar-mapa-y-panel.md)
+- [DOC-DB-01](../tickets/doc-db-01-migraciones-sqlite-recuperables.md)
+
+### RF-06
+
+#### HU-08 — Ampliar una foto en el visor
+
+**Como** persona que revisa sus recuerdos, **quiero** ampliar una foto con un gesto de pellizco, **para** ver detalles sin salir del visor.
+
+**Criterios de aceptación**
+
+- El pellizco funciona desde el primer dedo, sin necesitar doble toque.
+- La lista no se queda con el gesto antes que la foto.
+- Deslizar sigue permitiendo pasar de una foto a otra.
+
+**Estado:** corregido y comprobado en el S25. **Fuente:** P38.
+
+**Tickets relacionados**
+
+- [DOC-FE-05](../tickets/doc-fe-05-coordinar-gestos-del-visor.md)
