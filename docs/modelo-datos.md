@@ -263,7 +263,7 @@ Las cuentas se crean **solo por consola** (`server user create`); no hay registr
 | `target_on` | `date` | NOT NULL | **Fecha de medición:** `replenish_on` al registrar la venta. Los recálculos no la tocan; una corrección de la venta la vuelve a calcular solo si todavía no entró en la ventana de aviso (`hoy < target_on − 3`) ([ADR-0008](adr/0008-medicion-con-grupo-de-control.md)) |
 | `coverage_version` | `integer` | NOT NULL, default `1` | Sube cuando una mascota deja la bolsa; un aviso vale para una versión |
 | `is_initial` | `boolean` | NOT NULL, default `false` | "Última compra" del alta (RF-15): no suma montos ni entra en la medición |
-| `client_request_id` | `uuid` | NULL, UNIQUE | Un reintento con el mismo id y los mismos datos devuelve la venta existente; con otros datos, `409` |
+| `client_request_id` | `uuid` | NULL, UNIQUE | Un reintento con el mismo id y los mismos datos devuelve la venta existente; con otros datos, `409`. Es **obligatorio en `POST /sales`** (lo genera la pantalla en cada intento); admite `NULL` solo para la "última compra" inicial (`is_initial`), que se crea junto con la mascota y no pasa por ese endpoint |
 | `created_at` | `timestamptz` | NOT NULL | |
 
 Índices: `(replenish_on)`, `(target_on)`, `(customer_id, sold_on)`.

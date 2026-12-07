@@ -6,53 +6,80 @@
 
 ## Backlog completo
 
-| ID | Tipo | Título | Historia | Prioridad | Hito | Puntos | Depende de |
-|---|---|---|---|---|---|---|---|
-| T-OPS-01 | Infra | Repo, Makefile, CI (incluye "toda ruta del router está en el contrato"), Dockerfile, Fly con `release_command` y `/healthz` | — | M | A | 5 | — |
-| T-DB-01 | Base de datos | Esquema inicial | HU-02, HU-04, HU-05, HU-07, HU-08, HU-13 | M | A | 8 | T-OPS-01 |
-| T-BE-00 | Backend | Entrar y salir, sesiones, límite de intentos, roles y comando de consola para cuentas | HU-01 | M | A | 3 | T-DB-01 |
-| T-BE-03 | Backend | Clientes y mascotas: alta, edición, búsqueda (`/customers/search`), teléfono normalizado (`/phones/normalize`), aceptaciones con respaldo, alta y baja de avisos (`/consent-events`) y sorteo del grupo de control | HU-02, HU-13 | M | A | 5 | T-DB-01 |
-| T-BE-04 | Backend | Productos y tabla de gramos (superposición, huecos, rango abierto) | HU-04 | M | A | 3 | T-DB-01 |
-| T-BE-01 | Backend | Registrar una venta: cobertura por mascota, arrastre confirmado, orden de eventos, idempotencia | HU-05, HU-03 | M | A | 13 | T-BE-03, T-BE-04 |
-| T-BE-02 | Backend | Avisos del día y registro de avisado o descartado | HU-07 | M | A | 3 | T-BE-01 |
-| T-BE-06 | Backend | Panel de efecto: cohorte, bootstrap por cliente, tres estados, plata solo confirmada, riesgo | HU-08 | M | A | 8 | T-BE-02 |
-| T-BE-12 | Full stack | Configuración del local (margen, precio de referencia, fecha de cierre, grupo de control y su liberación con `/settings/release-holdout`, texto de consentimiento) | HU-15 | M | A | 3 | T-BE-00 |
-| T-FE-00 | Frontend | Base de la SPA: rutas, entrada, `lib/api.ts`, manejo de errores y roles | HU-01 | M | A | 3 | T-BE-00 |
-| T-FE-02 | Frontend | Clientes y mascotas (aceptación del tratamiento y de avisos, con texto y medio) | HU-02, HU-03 | M | A | 5 | T-BE-03 |
-| T-FE-03 | Frontend | Catálogo con carga manual de la tabla | HU-04 | M | A | 3 | T-BE-04 |
-| T-FE-04 | Frontend | Nueva venta (peso editable, gramos en línea, pregunta de arrastre, desglose del total) | HU-05 | M | A | 5 | T-BE-01 |
-| T-FE-01 | Frontend | Pantalla "Avisos del día" con botón de WhatsApp | HU-07 | M | A | 5 | T-BE-02 |
-| T-FE-05 | Frontend | Panel de efecto y clientes en riesgo | HU-08 | M | A | 3 | T-BE-06 |
-| T-DATA-01 | Datos | Datos de ejemplo **inventados**, con un piloto simulado para que el panel muestre los tres estados | — | M | A | 2 | T-BE-01 |
-| T-BE-05 | Full stack | Recalcular desde hoy: ajuste de gramos, cambio de peso y baja de mascota (back y pantallas), con `sale_recalcs` | HU-06, HU-02 | M | B | 5 | T-BE-01 |
-| T-BE-10 | Full stack | Corregir y borrar la última venta, restaurando desde `sale_recalcs` | HU-12 | M | B | 5 | T-BE-05 |
-| T-BE-07 | Full stack | Privacidad: pantalla de baja y nuevo consentimiento, exportar, borrar datos, comando de retención y aviso si deja de correr | HU-13 | M | B | 5 | T-BE-03 |
-| T-BE-08 | Full stack | Demanda prevista | HU-09 | M | B | 3 | T-BE-01 |
-| T-OPS-02 | Infra | Restauración de la base probada (con los borrados vueltos a aplicar), máquina programada de retención, modo demo con `server go-live` y checklist legal visible en el sistema | HU-13, HU-15 | M | B | 2 | T-BE-07 |
-| T-BE-11 | Full stack | Importación CSV con vista previa y declaración de respaldo | HU-14 | S | — | 5 | T-BE-03 |
-| T-BE-09 | Full stack | Tabla con foto: extracción, controles y pantalla de revisión, más el eval | HU-10 | S | — | 8 | T-BE-04 |
-| T-QA-01 | QA | E2E del flujo principal (Playwright) | HU-01, HU-05, HU-07 | S | — | 3 | T-FE-01 |
-| T-FE-06 | Full stack | Editar la plantilla del mensaje | HU-11 | C | — | 2 | T-BE-02 |
+| ID | Tipo | Título | Historia | Prioridad | Hito | Puntos (MVP completo) | Corte del máster (h) | Depende de |
+|---|---|---|---|---|---|---|---|---|
+| T-OPS-01 | Infra | Repo, Makefile, CI (incluye "toda ruta del router está en el contrato"), Dockerfile, Fly con `release_command` y `/healthz` | — | M | A | 5 | 2 | — |
+| T-DB-01 | Base de datos | Esquema inicial | HU-02, HU-04, HU-05, HU-07, HU-08, HU-13 | M | A | 8 | 3 | T-OPS-01 |
+| T-BE-00 | Backend | Entrar y salir, sesiones, límite de intentos, roles y comando de consola para cuentas | HU-01 | M | A | 3 | 2 | T-DB-01 |
+| T-BE-03 | Backend | Clientes y mascotas: alta, edición, búsqueda (`/customers/search`), teléfono normalizado (`/phones/normalize`), aceptaciones con respaldo, alta y baja de avisos (`/consent-events`) y sorteo del grupo de control | HU-02, HU-13 | M | A | 5 | 3 | T-DB-01 |
+| T-BE-04 | Backend | Productos y tabla de gramos (superposición, huecos, rango abierto) | HU-04 | M | A | 3 | 1 | T-DB-01 |
+| T-BE-01 | Backend | Registrar una venta: cobertura por mascota, arrastre confirmado, orden de eventos, idempotencia | HU-05, HU-03 | M | A | 13 | 5 | T-BE-03, T-BE-04 |
+| T-BE-02 | Backend | Avisos del día y registro de avisado o descartado | HU-07 | M | A | 3 | 2 | T-BE-01 |
+| T-BE-06 | Backend | Panel de efecto: cohorte, bootstrap por cliente, tres estados, plata solo confirmada, riesgo | HU-08 | M | A | 8 | 2 | T-BE-02 |
+| T-BE-12 | Full stack | Configuración del local (margen, precio de referencia, fecha de cierre, grupo de control y su liberación con `/settings/release-holdout`, texto de consentimiento) | HU-15 | M | B | 3 | — | T-BE-00 |
+| T-FE-00 | Frontend | Base de la SPA: rutas, entrada, `lib/api.ts`, manejo de errores y roles | HU-01 | M | A | 3 | 1 | T-BE-00 |
+| T-FE-02 | Frontend | Clientes y mascotas (aceptación del tratamiento y de avisos, con texto y medio) | HU-02, HU-03 | M | A | 5 | 2 | T-BE-03 |
+| T-FE-03 | Frontend | Catálogo con carga manual de la tabla | HU-04 | M | A | 3 | 1 | T-BE-04 |
+| T-FE-04 | Frontend | Nueva venta (peso editable, gramos en línea, pregunta de arrastre, desglose del total) | HU-05 | M | A | 5 | 2 | T-BE-01 |
+| T-FE-01 | Frontend | Pantalla "Avisos del día" con botón de WhatsApp | HU-07 | M | A | 5 | 2 | T-BE-02 |
+| T-FE-05 | Frontend | Panel de efecto y clientes en riesgo | HU-08 | M | A | 3 | 1 | T-BE-06 |
+| T-DATA-01 | Datos | Datos de ejemplo **inventados**, con un piloto simulado para que el panel muestre los tres estados | — | M | A | 2 | 1 | T-BE-01 |
+| T-BE-05 | Full stack | Recalcular desde hoy: ajuste de gramos, cambio de peso y baja de mascota (back y pantallas), con `sale_recalcs` | HU-06, HU-02 | M | B | 5 | — | T-BE-01 |
+| T-BE-10 | Full stack | Corregir y borrar la última venta, restaurando desde `sale_recalcs` | HU-12 | M | B | 5 | — | T-BE-05 |
+| T-BE-07 | Full stack | Privacidad: pantalla de baja y nuevo consentimiento, exportar, borrar datos, comando de retención y aviso si deja de correr | HU-13 | M | B | 5 | — | T-BE-03 |
+| T-BE-08 | Full stack | Demanda prevista | HU-09 | M | B | 3 | — | T-BE-01 |
+| T-OPS-02 | Infra | Restauración de la base probada (con los borrados vueltos a aplicar), máquina programada de retención, modo demo con `server go-live` y checklist legal visible en el sistema | HU-13, HU-15 | M | B | 2 | — | T-BE-07 |
+| T-BE-11 | Full stack | Importación CSV con vista previa y declaración de respaldo | HU-14 | S | — | 5 | — | T-BE-03 |
+| T-BE-09 | Full stack | Tabla con foto: extracción, controles y pantalla de revisión, más el eval | HU-10 | S | — | 8 | — | T-BE-04 |
+| T-QA-01 | QA | E2E del flujo principal (Playwright) | HU-01, HU-05, HU-07 | S | A | 3 | 1 | T-FE-01 |
+| T-FE-06 | Full stack | Editar la plantilla del mensaje | HU-11 | C | — | 2 | — | T-BE-02 |
 
-**Totales:** Must **97 puntos (≈ 97 h)** · Should 16 · Could 2. La estimación anterior de unas 30 horas ([ADR-0001](adr/0001-go-liviano-sin-orm.md)) era solo del backend y anterior a las revisiones; esta es la que vale para planificar.
+**Totales del MVP completo:** Must **97 puntos (≈ 97 h)** · Should 16 · Could 2. Es lo que hace falta para el **piloto con datos reales** del PRD §4, no para el máster.
+
+## Corte del máster (≈ 30 h)
+
+El proyecto final del máster estima **unas 30 horas** de dedicación. El backlog completo no entra, así que la entrega del máster es un **corte de ≈ 31 h** (columna "Corte del máster"): el flujo principal de punta a punta, **solo con datos inventados**, con tests unitarios, de integración y un E2E, desplegado en Fly.io. Todo lo demás es el **Hito B** y se construye después del máster, antes de cargar datos reales.
 
 **Dos hitos:**
-- **Hito A · demo del máster (77 puntos):** se vende, se avisa y se mide, con **datos inventados**. Demuestra el producto completo de punta a punta, incluido el panel con grupo de control sobre un piloto simulado.
-- **Hito B · listo para el piloto con datos reales (20 puntos):** recálculos, corrección de ventas, privacidad completa, demanda prevista y operación. **Sin el Hito B no se cargan datos reales de clientes**, aunque el Hito A esté en producción: la compuerta es la tabla de verificación de privacidad de [`arquitectura.md`](arquitectura.md) §6, con todos sus tests en verde (las filas de funciones Should que no se construyan no aplican), y el paso se hace con `server go-live`. Hasta entonces la instalación muestra el cartel de modo demo.
+- **Hito A · entrega del máster (≈ 31 h):** cargar clientes y productos, vender, avisar por WhatsApp y ver el panel de efecto en versión simplificada, sobre un piloto simulado con datos inventados.
+- **Hito B · antes del piloto con datos reales:** el resto de los tickets Must (recálculos, corrección de ventas, privacidad completa, roles, configuración, demanda prevista, operación) y lo que se recortó dentro de los tickets del Hito A. **Sin el Hito B no se cargan datos reales de clientes**: la compuerta es la tabla de verificación de privacidad de [`arquitectura.md`](arquitectura.md) §6, con todos sus tests en verde, y el paso se hace con `server go-live`. Hasta entonces la instalación muestra el cartel de modo demo.
 
-**Orden de construcción del Hito A (esqueleto que camina primero):** T-OPS-01 → T-DB-01 → T-BE-00 → T-FE-00 → T-BE-03 → T-FE-02 → T-BE-04 → T-FE-03 → T-BE-01 → T-FE-04 → T-BE-02 → T-FE-01. Con eso ya se puede cargar clientes y productos, vender y avisar; después T-DATA-01, T-BE-12, T-BE-06 y T-FE-05 (medición).
+**Qué se recorta dentro de cada ticket del Hito A** (va al Hito B):
 
-**Si no alcanza el tiempo:** se cortan las Should y Could, en este orden: T-FE-06, T-BE-09 (la carga manual alcanza), T-QA-01, T-BE-11. **Nada del Must se corta:** si el plazo no alcanza para el Hito B, se entrega el Hito A y se declara que el sistema no está listo para datos reales.
+| Ticket | En el máster | Queda para el Hito B |
+|---|---|---|
+| T-OPS-01 | Repo, Makefile, CI con lint y tests, Dockerfile y despliegue en Fly con `/healthz` | El chequeo de CI "toda ruta del router está en el contrato" |
+| T-DB-01 | Las 13 tablas y sus restricciones, con los tests de las restricciones que usa el Hito A | Tests de las restricciones de funciones del Hito B (baja de mascotas, `sale_recalcs`) |
+| T-BE-00 | Entrar y salir, sesiones, límite de intentos y `server user create` | Roles (dueño y empleado), reset y desactivación de cuentas |
+| T-BE-03 | Alta, edición y búsqueda; teléfono normalizado; aceptación del tratamiento y de avisos con medio y versión; baja de avisos; sorteo del grupo de control | Edición de mascotas fuera del alta (cambio de peso y baja: T-BE-05) |
+| T-BE-04 | Productos y tabla de gramos manual con sus validaciones | — |
+| T-BE-01 | Venta con cálculo, cobertura por mascota, gramos en línea (`grams_required`), última compra inicial, orden de eventos e idempotencia | La **pregunta de arrastre**: en el máster nunca se arrastra (es la respuesta por defecto, "No, se le terminó", del [ADR-0011](adr/0011-cobertura-por-mascota-y-arrastre.md)); los tests de propiedades y de concurrencia |
+| T-BE-02 | Avisos del día, avisado y descartado | — |
+| T-BE-06 | Panel **simplificado**: bolsas y tasa de venta no perdida de cada grupo, la diferencia en puntos marcada siempre como **"provisorio"**, y clientes en riesgo | Bootstrap por cliente, intervalo del 95 %, tres estados, efecto mínimo y plata atribuible ([ADR-0008](adr/0008-medicion-con-grupo-de-control.md)) |
+| T-FE-00, T-FE-02, T-FE-03, T-FE-04, T-FE-01, T-FE-05 | Las pantallas de lo anterior, pensadas para celular | Pantallas de roles y de la pregunta de arrastre |
+| T-DATA-01 | Datos inventados con un piloto simulado | — |
+| T-QA-01 | Un E2E del flujo principal: entrar → cargar cliente → vender → ver el aviso → marcar avisado | — |
 
-**Relación con H0:** para el máster, el Hito A se construye igual (es la entrega académica, con datos inventados). El **piloto con datos reales** (Hito B y fase 1 del PRD §4) solo arranca si las entrevistas de H0 dan el resultado esperado.
+**Por qué este corte y no otro:**
+- **Mantiene la propuesta de valor visible:** se vende, se avisa y se ve el efecto contra el grupo de control (aunque sin intervalo).
+- **Lo que se recorta es seguro de recortar con datos inventados:** los derechos del cliente (exportar, borrar, retención), los roles y la restauración solo importan con datos reales, y el paso a datos reales está bloqueado hasta el Hito B.
+- **No obliga a cambiar el diseño:** el esquema se crea completo, y lo que se agrega en el Hito B se suma sin migraciones que rompan nada.
 
-**Definition of Ready:** los 4 tickets detallados abajo son los del esqueleto principal; cada uno de los demás se detalla con el mismo formato (contexto, alcance, errores, criterios, tests) **antes de empezarlo**, y la historia y el modelo de datos ya fijan sus reglas.
+**Orden de construcción del Hito A (esqueleto que camina primero):** T-OPS-01 → T-DB-01 → T-BE-00 → T-FE-00 → T-BE-03 → T-FE-02 → T-BE-04 → T-FE-03 → T-BE-01 → T-FE-04 → T-BE-02 → T-FE-01 → T-DATA-01 → T-BE-06 → T-FE-05 → T-QA-01.
+
+**Si el tiempo no alcanza ni para el corte:** se recorta en este orden T-QA-01 (se reemplaza por una prueba manual documentada), T-FE-05 y T-BE-06 (el panel se muestra solo con los datos simulados por consulta) y la normalización del teléfono queda con los casos básicos. Nunca se recortan los filtros de consentimiento y grupo de control de Avisos del día.
+
+**Relación con H0:** el Hito A se construye igual, porque es la entrega académica con datos inventados. El **piloto con datos reales** (Hito B y fase 1 del PRD §4) solo arranca si las entrevistas de H0 dan el resultado esperado.
+
+**Definition of Ready:** los 4 tickets detallados abajo son los del esqueleto principal, y cada uno indica qué entra en el corte del máster. Cada uno de los demás se detalla con el mismo formato (contexto, alcance, errores, criterios, tests) **antes de empezarlo**; la historia y el modelo de datos ya fijan sus reglas.
 
 ---
 
 ## T-DB-01 · Esquema inicial
 
 **Tipo:** base de datos · **Historias:** HU-02, HU-04, HU-05, HU-07, HU-08, HU-13 · **Prioridad:** Must · **Estimación:** 8 puntos · **Depende de:** T-OPS-01
+> **Corte del máster (3 h):** se crean las 13 tablas completas; se testean las restricciones que usa el Hito A. Las de funciones del Hito B (baja de mascotas, `sale_recalcs`) se testean en el Hito B.
+
 
 ### Contexto
 Todas las funcionalidades del MVP se apoyan en estas tablas. Cuatro decisiones de producto tienen que quedar en el esquema: **una venta puede ser para varias mascotas** y la cobertura se lleva **por mascota**, con una sola bolsa activa por mascota ([ADR-0011](adr/0011-cobertura-por-mascota-y-arrastre.md)); **cada producto tiene una tabla de gramos por rango de peso**; cada cliente se sortea **una vez** al grupo de control y cada venta guarda su **fecha de medición inmutable** ([ADR-0008](adr/0008-medicion-con-grupo-de-control.md)); y los clientes tienen **consentimiento con respaldo, baja y borrado** ([ADR-0010](adr/0010-privacidad-de-los-clientes-del-local.md)).
@@ -95,6 +122,8 @@ Integración en Go contra PostgreSQL real (`testcontainers-go`): uno por criteri
 ## T-BE-01 · Registrar una venta: cobertura por mascota, arrastre confirmado, orden de eventos, idempotencia
 
 **Tipo:** backend · **Historias:** HU-05, HU-03 · **Prioridad:** Must · **Estimación:** 13 puntos · **Depende de:** T-BE-03, T-BE-04
+> **Corte del máster (5 h):** cálculo, cobertura por mascota, gramos en línea, última compra inicial, orden de eventos e idempotencia. **Sin pregunta de arrastre:** la vista previa no devuelve `carry_question` y `carry_confirmed` se ignora (nunca se arrastra, que es la respuesta por defecto del [ADR-0011](adr/0011-cobertura-por-mascota-y-arrastre.md)). Los tests de propiedades y de concurrencia pasan al Hito B; se mantienen los unitarios de `replenish` y los de integración de la tabla de errores.
+
 
 ### Contexto
 Es el corazón del producto: cada venta deja calculada la fecha en que se termina la bolsa y su fecha de medición, y puede cambiar las bolsas anteriores de esas mascotas ([ADR-0011](adr/0011-cobertura-por-mascota-y-arrastre.md)). De esas fechas dependen los avisos, el panel y la demanda prevista.
@@ -186,6 +215,8 @@ Endpoint al día en `docs/api/openapi.yaml`.
 ## T-BE-02 · Avisos del día y registro de avisado o descartado
 
 **Tipo:** backend · **Historia:** HU-07 · **Prioridad:** Must · **Estimación:** 3 puntos · **Depende de:** T-BE-01
+> **Corte del máster (2 h):** completo.
+
 
 ### Contexto
 Es lo que el dueño abre todos los días. Tiene que respetar el consentimiento, el grupo de control y la zona horaria, y no dejar registrar avisos sobre bolsas que no corresponden.
@@ -215,6 +246,8 @@ Integración con base real y reloj inyectado: cada borde de la ventana (−8, �
 ## T-FE-01 · Pantalla "Avisos del día" con botón de WhatsApp
 
 **Tipo:** frontend · **Historia:** HU-07 · **Prioridad:** Must · **Estimación:** 5 puntos · **Depende de:** T-BE-02
+> **Corte del máster (2 h):** completo.
+
 
 ### Contexto
 Es la pantalla que el dueño abre todos los días: si no es rápida y clara en el celular, el producto no se usa (métrica de uso diario del PRD). Es la pantalla de inicio después de entrar.

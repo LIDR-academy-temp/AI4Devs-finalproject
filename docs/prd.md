@@ -1,8 +1,9 @@
 # PRD · Reponé a tiempo (MVP)
 
-> **Estado:** v2.1 · 2026-12-05 · Autor: Israel Axel Zeromski
+> **Estado:** v2.2 · 2026-12-07 · Autor: Israel Axel Zeromski
 > Documento de producto: define **qué** se construye y **por qué**. El **cómo** técnico está en [`arquitectura.md`](arquitectura.md), [`modelo-datos.md`](modelo-datos.md), [`api/openapi.yaml`](api/openapi.yaml) y los [ADR](adr/README.md).
 > **Cambios de la v2.0 y v2.1** (después de dos rondas de revisión interdisciplinaria de documentación, QA y desarrollo): la métrica de valor se mide contra un **grupo de control de clientes**, con fecha de medición congelada y plata solo si el efecto está confirmado (§9, [ADR-0008](adr/0008-medicion-con-grupo-de-control.md)); se agregan **privacidad y consentimiento** (§8, [ADR-0010](adr/0010-privacidad-de-los-clientes-del-local.md)); el acceso pasa a ser **sin registro público** ([ADR-0009](adr/0009-una-instalacion-por-local-sin-registro-publico.md)); el cálculo pasa a ser **por mascota**, con arrastre de lo que quedaba solo si el dueño lo confirma ([ADR-0011](adr/0011-cobertura-por-mascota-y-arrastre.md)); se agrega un **plan de validación con criterios de corte** (§4).
+> **Cambios de la v2.2:** se deja explícito el **techo del efecto** que puede medir el piloto (§4), y se define el **corte del máster** (§5.1).
 > Los plazos (3, 7, 14 y 30 días) y el porcentaje del grupo de control son valores iniciales configurables.
 
 ## 1. El problema
@@ -64,6 +65,8 @@ Un sistema que, a partir de las ventas de alimento que el local registra en el m
 
 **Qué puede detectar, con números honestos:** una bolsa entra en la medición si su fecha estimada más 30 días cae dentro del piloto, así que en 24 semanas cuentan las ventas de los primeros ~100 días. Con ~80 clientes con consentimiento (~40 por grupo) y bolsas de 30 a 50 días, son unas 200 bolsas (~100 por grupo). Con un retorno base del orden del 75 % y el intervalo corregido por cliente, el intervalo del 95 % mide unos **± 14 puntos**: la fase 1 confirma, **con un 80 % de probabilidad, efectos de unos 20 puntos o más** (con 15 puntos, más o menos la mitad de las veces) y no puede descartar el producto. (Con 16 semanas serían ~100 bolsas y ± 18 puntos: por eso el piloto dura 24.)
 
+**El techo del efecto, dicho claro:** con un retorno base del orden del 75 %, el efecto máximo posible es de **25 puntos** (que vuelvan todos los avisados). La fase 1 solo confirma efectos de unos 20 puntos o más, es decir, **casi el techo**: en la práctica, solo si avisar hace volver a casi todos. Con un efecto realista (5 a 15 puntos), lo esperable es que la fase 1 termine **no concluyente**, y eso **no es un fracaso**: es la razón de la fase 2. Además, el 75 % es un supuesto: si las entrevistas de H0 o las primeras semanas muestran otro retorno base, se recalcula lo que el piloto puede detectar antes de seguir.
+
 **Fase 2 y final definido:** si la fase 1 termina no concluyente, la fase 2 suma 2 o 3 locales durante **como máximo 24 semanas más**, con su propia fecha de cierre fijada de antemano y la medición combinada. Si al cierre de la fase 2 sigue no concluyente, **la medición termina**: el producto puede seguir vendiéndose por H3 (el dueño decide con el estimado y su rango a la vista), pero nunca se afirma en la comunicación comercial que los avisos recuperan ventas.
 
 **Efecto mínimo que paga el producto:** precio mensual ÷ (bolsas avisables por mes × precio por bolsa × margen). Ejemplo: con 100 bolsas avisables por mes, $45.000 por bolsa y 25 % de margen, cada punto de efecto es una bolsa extra por mes y $11.250 de ganancia; un precio equivalente a $20.000 se paga con **2 puntos**. Es decir: el producto puede pagarse con efectos que un solo local no alcanza a medir. Por eso la fase 1 sirve para confirmar un efecto grande y la decisión comercial de un resultado no concluyente la toma H3 (el dueño ve el estimado y su rango, y decide si paga) mientras la fase 2 mide con más locales.
@@ -81,6 +84,10 @@ Un sistema que, a partir de las ventas de alimento que el local registra en el m
 | E7 | **Efecto de los avisos** | Panel que compara el retorno de los avisables contra el **grupo de control de clientes**, con el monto y la ganancia atribuibles (solo con efecto confirmado) y los clientes en riesgo. |
 | E8 | **Demanda prevista** | Cuántas bolsas de cada producto se espera que compren los clientes registrados en las próximas 2 semanas. |
 | E9 | **Privacidad** | Consentimiento con respaldo, baja de avisos, borrado a pedido, exportación de los datos de un cliente, retención limitada y roles. |
+
+### 5.1 Corte de la entrega del máster
+
+Este PRD define el MVP para un **piloto con datos reales**, que se estima en ≈ 97 horas de trabajo. El proyecto final del máster estima **unas 30 horas**, así que la entrega del máster construye un **corte de ≈ 31 h**, siempre con **datos inventados**: E1 (sin roles), E2 (sin importación CSV ni baja de mascotas), E3 (solo carga manual), E4 y E5 (sin la pregunta de arrastre ni los recálculos fuera de una venta), E6 completo y E7 **simplificado** (tasas por grupo y diferencia marcada como "provisorio", sin intervalo ni plata atribuible). E8, E9 y el resto quedan para antes del piloto: son justamente los que solo importan con datos reales, y el paso a datos reales está bloqueado hasta tenerlos. El detalle por ticket está en [`tickets.md`](tickets.md#corte-del-máster--30-h).
 
 ## 6. No-alcance (y por qué)
 

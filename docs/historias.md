@@ -5,6 +5,8 @@
 > Prioridad MoSCoW: **M** = Must (sin esto no hay MVP), **S** = Should (entra si alcanza el tiempo), **C** = Could.
 > Las ⭐ son las tres historias principales que se documentan en el README.
 
+> **Corte del máster (≈ 30 h):** se construyen HU-01 (sin roles), HU-02 (sin baja ni cambio de peso fuera de una venta), HU-03, HU-04, HU-05 (sin la pregunta de arrastre), HU-07 y HU-08 (panel simplificado, sin intervalo ni plata). El resto queda para antes del piloto con datos reales ([`tickets.md`](tickets.md#corte-del-máster--30-h)). Las prioridades de abajo son las del MVP completo.
+
 ## Resumen
 
 | ID | Historia | Épica | Prioridad | Requisitos |

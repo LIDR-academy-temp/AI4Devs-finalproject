@@ -173,7 +173,7 @@ Cada garantía tiene un control concreto y un test que la prueba. **Compuerta pa
 |---|---|---|---|
 | Sin sesión no se recibe ningún dato | Middleware de sesión en todas las rutas salvo entrar y `/healthz` | `TestHU01_SinSesionNingunaRutaDevuelveDatos` (recorre las rutas del contrato) | T-BE-00 · A |
 | No hay registro público; una cuenta desactivada no entra; 10 intentos fallidos bloquean | Cuentas por consola, `disabled_at`, límite de intentos | `TestHU01_NoExisteRegistro`, `TestHU01_CuentaDesactivadaNoEntra`, `TestHU01_LimiteDeIntentos` | T-BE-00 · A |
-| Solo el dueño exporta, borra, importa y configura | Middleware de rol | `TestHU01_EmpleadoRecibe403EnRutasDeDueño` (recorre las rutas marcadas) | T-BE-00 · A |
+| Solo el dueño exporta, borra, importa y configura | Middleware de rol | `TestHU01_EmpleadoRecibe403EnRutasDeDueño` (recorre las rutas marcadas) | T-BE-00 · B |
 
 **Consentimiento y avisos**
 
@@ -194,7 +194,7 @@ Cada garantía tiene un control concreto y un test que la prueba. **Compuerta pa
 |---|---|---|---|
 | Ninguna respuesta tiene un campo de grupo de control ni de fecha de medición | Los tipos de respuesta no tienen esos campos | `TestPrivacidad_NingunaRespuestaTieneCamposDeMedicion` (recorre las rutas del contrato). **Límite declarado:** el dueño puede deducir quién está en control porque nunca aparece en Avisos ([ADR-0008](adr/0008-medicion-con-grupo-de-control.md)) | T-BE-06 · A |
 | Una venta nueva o un recálculo no cambian la fecha de medición de ninguna bolsa | Solo dos consultas de `db/queries/` escriben `target_on`: el alta y la corrección temprana | `TestHU05_VentaNuevaNoCambiaFechaDeMedicionDeOtrasBolsas`, `TestHU06_RecalcularNoCambiaFechaDeMedicion`, `TestHU12_FechaDeMedicionFijaDesdeLaVentanaDeAviso` y un chequeo de CI sobre qué consultas nombran `target_on` | T-BE-01 · A; T-BE-05, T-BE-10 · B |
-| Liberar el grupo de control no borra la asignación original | `holdout_released_on`; `customers.holdout` no se actualiza | `TestHU15_LiberarControlNoCambiaElReporteDelPiloto` | T-BE-12 · A |
+| Liberar el grupo de control no borra la asignación original | `holdout_released_on`; `customers.holdout` no se actualiza | `TestHU15_LiberarControlNoCambiaElReporteDelPiloto` | T-BE-12 · B |
 
 **Datos del cliente**
 
@@ -216,7 +216,7 @@ Cada garantía tiene un control concreto y un test que la prueba. **Compuerta pa
 | A la IA solo llega la foto de la bolsa | La interfaz del adaptador de `extraction` recibe solo bytes de imagen; el paquete no importa `customers`, `sales` ni `db` | `TestHU10_AdaptadorSoloRecibeImagen` y una regla de `golangci-lint` (`depguard`) sobre los imports del paquete | T-BE-09 |
 | La foto llega a la IA sin ubicación ni metadatos, venga de donde venga | El servidor vuelve a codificar la imagen antes de enviarla | `TestHU10_ServidorQuitaMetadatosAntesDeEnviar` (una foto con GPS en el EXIF sale sin EXIF) | T-BE-09 |
 
-**Qué queda sin probar en el Hito A:** exportar, borrar, retención, restauración y el paso a datos reales son del Hito B. Por eso el Hito A corre solo en modo demo. La baja de avisos sí está en el Hito A, porque el mensaje ya promete "respondé BAJA".
+**Qué queda sin probar en el Hito A** (la entrega del máster, ≈ 30 h, [`tickets.md`](tickets.md#corte-del-máster--30-h)): roles, configuración del local, exportar, borrar, retención, restauración y el paso a datos reales son del Hito B. Por eso el Hito A corre solo en modo demo, con datos inventados. La baja de avisos sí está en el Hito A, porque el mensaje ya promete "respondé BAJA".
 
 ## 7. Tests
 

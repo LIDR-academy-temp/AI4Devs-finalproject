@@ -301,3 +301,29 @@ El precio de la venta es por la venta pero deberia verse que incluye el total/ve
 **Prompt 2:**
 
 **Prompt 3:**
+
+---
+
+## Revisión de la documentación y recorte del alcance
+
+**Prompt 1:** validar la documentación
+
+*Modelo:* Claude Opus 5.5. *Herramienta:* Claude Code (app de escritorio, comando `/verify`).
+
+```
+hace una revision y valida las ultimas modificaciones sobre la documentacion
+```
+
+**Qué salió:** chequeos automáticos de enlaces, anclas, IDs (RF, RNF, HU, tickets, ADR), YAML y referencias del OpenAPI, columnas contra el modelo de datos, rutas contra el contrato y README contra `docs/`: todo coherente. Dos hallazgos de fondo: con un retorno base del 75 % el efecto máximo es de 25 puntos y el piloto solo confirma efectos de unos 20, y el alcance Must (≈ 97 h) triplicaba las ≈ 30 h del proyecto final.
+
+**Prompt 2:** cerrar los hallazgos y acotar el alcance
+
+```
+subi todo a mi repo. luego resolve los hallazgos. respecto al alcance, acotalo al tiempo de trabajo correspondiente
+```
+
+```
+a la pregunta Ajusto el PRD para dejar explícito el techo del efecto del piloto?. Realiza el ajuste
+```
+
+**Qué salió:** PRD v2.2 con el **techo del efecto** explícito (§4) y el **corte del máster** (§5.1). En `tickets.md`, una columna con las horas del corte y una tabla de qué entra y qué no en cada ticket: **≈ 31 h** con el flujo principal de punta a punta, siempre con datos inventados. Afuera quedan la pregunta de arrastre, el intervalo y la plata del panel, los roles, la configuración, la privacidad completa, los recálculos, la corrección de ventas, la demanda prevista, el CSV y la foto con IA, que son las funciones que solo importan antes de cargar datos reales. También quedó aclarado en el modelo por qué `client_request_id` admite `NULL`.

@@ -46,7 +46,7 @@ El alimento para mascotas es una **compra que se repite**: cada cliente vuelve c
 
 **Para quién:** el dueño o encargado de un pet shop chico (un local, de una a tres personas atendiendo), que es quien lo usa y quien lo pagaría. El cliente del local no usa la app: recibe el aviso por WhatsApp, **solo si aceptó recibirlo**.
 
-**Qué valor aporta, y cómo se demuestra:** avisar a tiempo para recuperar ventas que hoy se pierden, y mostrar **cuántas ventas de más trajeron los avisos** comparando contra un **grupo de control**: la mitad de los clientes, sorteados una vez, que durante el piloto no recibe avisos (lo mismo que recibe hoy) ([ADR-0008](docs/adr/0008-medicion-con-grupo-de-control.md)). La fecha de medición queda congelada y la plata solo se muestra si el efecto está **confirmado**: el número mide el efecto del sistema y no la lealtad de clientes que habrían vuelto igual. El PRD define 5 entrevistas antes de construir y un piloto de 24 semanas con tres salidas explícitas (confirmado, descartado o no concluyente), con fecha de cierre fija, lo que puede detectar un solo local (con un 80 % de probabilidad, efectos de unos 20 puntos o más; no alcanza para descartar el producto) y una fase 2 con varios locales y final definido. Detalle en el [PRD](docs/prd.md#4-hipótesis-y-plan-de-validación).
+**Qué valor aporta, y cómo se demuestra:** avisar a tiempo para recuperar ventas que hoy se pierden, y mostrar **cuántas ventas de más trajeron los avisos** comparando contra un **grupo de control**: la mitad de los clientes, sorteados una vez, que durante el piloto no recibe avisos (lo mismo que recibe hoy) ([ADR-0008](docs/adr/0008-medicion-con-grupo-de-control.md)). La fecha de medición queda congelada y la plata solo se muestra si el efecto está **confirmado**: el número mide el efecto del sistema y no la lealtad de clientes que habrían vuelto igual. El PRD define 5 entrevistas antes de construir y un piloto de 24 semanas con tres salidas explícitas (confirmado, descartado o no concluyente), con fecha de cierre fija, lo que puede detectar un solo local (con un 80 % de probabilidad, efectos de unos 20 puntos o más, casi el techo de 25 que permite un retorno base del 75 %; lo esperable es un resultado no concluyente, y no alcanza para descartar el producto) y una fase 2 con varios locales y final definido. Detalle en el [PRD](docs/prd.md#4-hipótesis-y-plan-de-validación).
 
 **Privacidad desde el diseño:** sin registro público y con roles; avisos solo con consentimiento con respaldo (medio y versión del texto); baja de avisos; exportación y borrado a pedido (seudonimización, con su alcance declarado); retención de 24 meses; logs sin datos personales; ningún dato de clientes va a la IA. Se dice con claridad adónde viajan los datos: a la infraestructura que los aloja (Brasil) y al WhatsApp del local al enviar cada aviso ([ADR-0010](docs/adr/0010-privacidad-de-los-clientes-del-local.md)).
 
@@ -59,6 +59,8 @@ El alimento para mascotas es una **compra que se repite**: cada cliente vuelve c
 - **Efecto de los avisos:** ventas no perdidas de los avisables contra las del grupo de control, el **efecto con su intervalo de confianza** y su estado (confirmado, descartado o no concluyente); el monto y la ganancia atribuibles **solo si está confirmado**; y los clientes en riesgo. Si no hay datos suficientes, lo dice.
 - **Demanda prevista:** cuántas bolsas de cada producto van a pedir los clientes registrados en los próximos 14 días (sin descontar el stock).
 - **Privacidad y configuración:** baja y nuevo consentimiento con historial, exportación y borrado de los datos de un cliente, retención automática, roles (dueño y empleado), margen del local y grupo de control configurables.
+
+**Qué entra en la entrega del máster (≈ 30 h).** Lo anterior es el MVP completo para un piloto con datos reales (Must ≈ 97 h). La entrega del máster es un **corte de ≈ 31 h**, siempre con **datos inventados**: clientes y mascotas con consentimiento y grupo de control, catálogo con tabla manual, ventas con cobertura por mascota (sin la pregunta de arrastre), Avisos del día con WhatsApp, y el panel de efecto **simplificado** (tasas por grupo y diferencia marcada como "provisorio", sin intervalo ni plata). La carga con foto e IA, la importación CSV, la demanda prevista, los recálculos, la corrección de ventas, los roles, la configuración y los derechos de privacidad quedan para después, antes de cargar datos reales. Detalle y motivos en [`docs/tickets.md`](docs/tickets.md#corte-del-máster--30-h).
 
 **Fuera del MVP, a propósito:** pagos y facturación, envío automático por la API de WhatsApp, integración con el punto de venta, app nativa, varios locales por instalación, control de stock, alimentación mixta y tablas por edad, y recordatorios de salud. Cada exclusión tiene su motivo en el [PRD](docs/prd.md#6-no-alcance-y-por-qué).
 
@@ -266,7 +268,7 @@ Cada garantía tiene un control concreto y un test que la prueba. **Compuerta pa
 |---|---|---|---|
 | Sin sesión no se recibe ningún dato | Middleware de sesión en todas las rutas salvo entrar y `/healthz` | `TestHU01_SinSesionNingunaRutaDevuelveDatos` (recorre las rutas del contrato) | T-BE-00 · A |
 | No hay registro público; una cuenta desactivada no entra; 10 intentos fallidos bloquean | Cuentas por consola, `disabled_at`, límite de intentos | `TestHU01_NoExisteRegistro`, `TestHU01_CuentaDesactivadaNoEntra`, `TestHU01_LimiteDeIntentos` | T-BE-00 · A |
-| Solo el dueño exporta, borra, importa y configura | Middleware de rol | `TestHU01_EmpleadoRecibe403EnRutasDeDueño` (recorre las rutas marcadas) | T-BE-00 · A |
+| Solo el dueño exporta, borra, importa y configura | Middleware de rol | `TestHU01_EmpleadoRecibe403EnRutasDeDueño` (recorre las rutas marcadas) | T-BE-00 · B |
 
 **Consentimiento y avisos**
 
@@ -287,7 +289,7 @@ Cada garantía tiene un control concreto y un test que la prueba. **Compuerta pa
 |---|---|---|---|
 | Ninguna respuesta tiene un campo de grupo de control ni de fecha de medición | Los tipos de respuesta no tienen esos campos | `TestPrivacidad_NingunaRespuestaTieneCamposDeMedicion` (recorre las rutas del contrato). **Límite declarado:** el dueño puede deducir quién está en control porque nunca aparece en Avisos ([ADR-0008](docs/adr/0008-medicion-con-grupo-de-control.md)) | T-BE-06 · A |
 | Una venta nueva o un recálculo no cambian la fecha de medición de ninguna bolsa | Solo dos consultas de `db/queries/` escriben `target_on`: el alta y la corrección temprana | `TestHU05_VentaNuevaNoCambiaFechaDeMedicionDeOtrasBolsas`, `TestHU06_RecalcularNoCambiaFechaDeMedicion`, `TestHU12_FechaDeMedicionFijaDesdeLaVentanaDeAviso` y un chequeo de CI sobre qué consultas nombran `target_on` | T-BE-01 · A; T-BE-05, T-BE-10 · B |
-| Liberar el grupo de control no borra la asignación original | `holdout_released_on`; `customers.holdout` no se actualiza | `TestHU15_LiberarControlNoCambiaElReporteDelPiloto` | T-BE-12 · A |
+| Liberar el grupo de control no borra la asignación original | `holdout_released_on`; `customers.holdout` no se actualiza | `TestHU15_LiberarControlNoCambiaElReporteDelPiloto` | T-BE-12 · B |
 
 **Datos del cliente**
 
@@ -309,7 +311,7 @@ Cada garantía tiene un control concreto y un test que la prueba. **Compuerta pa
 | A la IA solo llega la foto de la bolsa | La interfaz del adaptador de `extraction` recibe solo bytes de imagen; el paquete no importa `customers`, `sales` ni `db` | `TestHU10_AdaptadorSoloRecibeImagen` y una regla de `golangci-lint` (`depguard`) sobre los imports del paquete | T-BE-09 |
 | La foto llega a la IA sin ubicación ni metadatos, venga de donde venga | El servidor vuelve a codificar la imagen antes de enviarla | `TestHU10_ServidorQuitaMetadatosAntesDeEnviar` (una foto con GPS en el EXIF sale sin EXIF) | T-BE-09 |
 
-**Qué queda sin probar en el Hito A:** exportar, borrar, retención, restauración y el paso a datos reales son del Hito B. Por eso el Hito A corre solo en modo demo. La baja de avisos sí está en el Hito A, porque el mensaje ya promete "respondé BAJA".
+**Qué queda sin probar en el Hito A** (la entrega del máster, ≈ 30 h, [`tickets.md`](docs/tickets.md#corte-del-máster--30-h)): roles, configuración del local, exportar, borrar, retención, restauración y el paso a datos reales son del Hito B. Por eso el Hito A corre solo en modo demo, con datos inventados. La baja de avisos sí está en el Hito A, porque el mensaje ya promete "respondé BAJA".
 
 ### **2.6. Tests**
 
@@ -930,7 +932,7 @@ Las tres historias principales del MVP. El backlog completo (15 historias con pr
 
 ## 6. Tickets de Trabajo
 
-Uno de base de datos, uno de backend y uno de frontend, copiados de [`docs/tickets.md`](docs/tickets.md), donde también está el backlog completo estimado (Must ≈ 97 puntos, en dos hitos) y el orden de construcción.
+Uno de base de datos, uno de backend y uno de frontend, copiados de [`docs/tickets.md`](docs/tickets.md), donde también está el backlog completo estimado (Must ≈ 97 puntos), el **corte del máster (≈ 31 h)** y el orden de construcción. Cada ticket indica qué parte entra en el corte.
 
 > Tickets derivados de [`historias.md`](docs/historias.md). Cada uno cuelga de una historia y trae lo necesario para hacerlo de punta a punta sin volver a preguntar.
 > **Stack:** Go 1.24 · `net/http` + `chi` · PostgreSQL 16 · `pgx` + `sqlc` · migraciones con `goose` · React 19 + Vite + TypeScript en el front.
@@ -941,6 +943,8 @@ Uno de base de datos, uno de backend y uno de frontend, copiados de [`docs/ticke
 #### T-DB-01 · Esquema inicial
 
 **Tipo:** base de datos · **Historias:** HU-02, HU-04, HU-05, HU-07, HU-08, HU-13 · **Prioridad:** Must · **Estimación:** 8 puntos · **Depende de:** T-OPS-01
+> **Corte del máster (3 h):** se crean las 13 tablas completas; se testean las restricciones que usa el Hito A. Las de funciones del Hito B (baja de mascotas, `sale_recalcs`) se testean en el Hito B.
+
 
 ##### Contexto
 Todas las funcionalidades del MVP se apoyan en estas tablas. Cuatro decisiones de producto tienen que quedar en el esquema: **una venta puede ser para varias mascotas** y la cobertura se lleva **por mascota**, con una sola bolsa activa por mascota ([ADR-0011](docs/adr/0011-cobertura-por-mascota-y-arrastre.md)); **cada producto tiene una tabla de gramos por rango de peso**; cada cliente se sortea **una vez** al grupo de control y cada venta guarda su **fecha de medición inmutable** ([ADR-0008](docs/adr/0008-medicion-con-grupo-de-control.md)); y los clientes tienen **consentimiento con respaldo, baja y borrado** ([ADR-0010](docs/adr/0010-privacidad-de-los-clientes-del-local.md)).
@@ -983,6 +987,8 @@ Integración en Go contra PostgreSQL real (`testcontainers-go`): uno por criteri
 #### T-BE-01 · Registrar una venta: cobertura por mascota, arrastre confirmado, orden de eventos, idempotencia
 
 **Tipo:** backend · **Historias:** HU-05, HU-03 · **Prioridad:** Must · **Estimación:** 13 puntos · **Depende de:** T-BE-03, T-BE-04
+> **Corte del máster (5 h):** cálculo, cobertura por mascota, gramos en línea, última compra inicial, orden de eventos e idempotencia. **Sin pregunta de arrastre:** la vista previa no devuelve `carry_question` y `carry_confirmed` se ignora (nunca se arrastra, que es la respuesta por defecto del [ADR-0011](docs/adr/0011-cobertura-por-mascota-y-arrastre.md)). Los tests de propiedades y de concurrencia pasan al Hito B; se mantienen los unitarios de `replenish` y los de integración de la tabla de errores.
+
 
 ##### Contexto
 Es el corazón del producto: cada venta deja calculada la fecha en que se termina la bolsa y su fecha de medición, y puede cambiar las bolsas anteriores de esas mascotas ([ADR-0011](docs/adr/0011-cobertura-por-mascota-y-arrastre.md)). De esas fechas dependen los avisos, el panel y la demanda prevista.
@@ -1074,6 +1080,8 @@ Endpoint al día en `docs/api/openapi.yaml`.
 #### T-FE-01 · Pantalla "Avisos del día" con botón de WhatsApp
 
 **Tipo:** frontend · **Historia:** HU-07 · **Prioridad:** Must · **Estimación:** 5 puntos · **Depende de:** T-BE-02
+> **Corte del máster (2 h):** completo.
+
 
 ##### Contexto
 Es la pantalla que el dueño abre todos los días: si no es rápida y clara en el celular, el producto no se usa (métrica de uso diario del PRD). Es la pantalla de inicio después de entrar.
