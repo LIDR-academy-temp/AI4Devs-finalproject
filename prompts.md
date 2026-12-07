@@ -140,9 +140,7 @@ Crea la arquitectura, modelo de datos y finalmente el ADR
 
 **Qué salió:** en `docs/arquitectura.md`, dos paquetes nuevos de dominio (`clock`, el reloj inyectable del que sale "hoy", y `privacy`), roles de dueño y empleado, la tabla con todas las rutas de la API y una instalación por local, con las cuentas creadas por consola ([ADR-0009](docs/adr/0009-una-instalacion-por-local-sin-registro-publico.md)).
 
-**Prompt 2:**
-
-**Prompt 3:**
+*Esta sección se resolvió con un solo prompt, el de la revisión de la propuesta; no hubo prompts 2 ni 3.*
 
 ### **2.3. Descripción de alto nivel del proyecto y estructura de ficheros**
 
@@ -168,9 +166,7 @@ Armá un CLAUDE.md para este repo: stack Go + PostgreSQL + [front], estructura d
 
 **Qué salió:** migraciones como paso de despliegue (antes corrían al arrancar la app), `/healthz`, una máquina programada para la retención, restauración de la base probada antes del piloto (volviendo a aplicar los borrados), un chequeo de CI que falla si una ruta no está en el contrato y el **modo demo**: una instalación nueva muestra un cartel fijo y pasa a datos reales solo con `server go-live`.
 
-**Prompt 2:**
-
-**Prompt 3:**
+*Esta sección se resolvió con un solo prompt, el de la revisión de la propuesta; no hubo prompts 2 ni 3.*
 
 ### **2.5. Seguridad**
 
@@ -184,9 +180,7 @@ Armá un CLAUDE.md para este repo: stack Go + PostgreSQL + [front], estructura d
 
 También sumó una regla de privacidad a `CLAUDE.md`, que ahora tiene cuatro.
 
-**Prompt 2:**
-
-**Prompt 3:**
+*Esta sección se resolvió con un solo prompt, el de la revisión de la propuesta; no hubo prompts 2 ni 3.*
 
 ### **2.6. Tests**
 
@@ -194,9 +188,7 @@ También sumó una regla de privacidad a `CLAUDE.md`, que ahora tiene cuatro.
 
 **Qué salió:** una tabla con 24 garantías de privacidad, cada una con su control, el test que la prueba, el ticket y el hito; funciona como compuerta para cargar el primer cliente real. Además, tests de propiedades para el cálculo (una sola bolsa activa por mascota, el remanente nunca crece, deshacer restaura), reloj y azar inyectados en los tests de la API, y un umbral para activar la lectura con IA (80 % de tablas correctas y ningún error sin marcar). No hay código en esta entrega: los tests están especificados, no escritos.
 
-**Prompt 2:**
-
-**Prompt 3:**
+*Esta sección se resolvió con un solo prompt, el de la revisión de la propuesta; no hubo prompts 2 ni 3.*
 
 ---
 
@@ -296,11 +288,7 @@ El precio de la venta es por la venta pero deberia verse que incluye el total/ve
 
 ### 7. Pull Requests
 
-**Prompt 1:**
-
-**Prompt 2:**
-
-**Prompt 3:**
+*En la entrega 1 todavía no hubo pull requests: no hay código y la documentación se subió en dos commits directos a la rama de la entrega. Los prompts de esta sección se documentan a partir de la entrega 2, con los primeros PR de código.*
 
 ---
 
