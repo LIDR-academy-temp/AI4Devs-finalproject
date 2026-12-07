@@ -57,7 +57,7 @@ Invoca un equipo experto interdisiplinario donde se tenga un agente experto en r
 - **Cálculo:** cobertura por mascota, para que ninguna quede sin aviso ([ADR-0011](docs/adr/0011-cobertura-por-mascota-y-arrastre.md)); teléfonos normalizados ([ADR-0012](docs/adr/0012-telefonos-normalizados-con-libphonenumber.md)); controles sobre la tabla leída por IA ([ADR-0013](docs/adr/0013-controles-sobre-la-tabla-leida-por-ia.md)).
 - **Plan de validación honesto:** hipótesis H0 a H3 con criterio para seguir o replantear, y lo que un solo local puede y no puede demostrar.
 
-*Límite de esta fase:* el objetivo nunca quedó marcado como cumplido. La verificación automática del `/goal` siguió pidiendo tres cosas que el agente no puede hacer: las 5 entrevistas a dueños de pet shops, la revisión legal y código que pruebe la privacidad. Lo que hay es una propuesta documentada y revisada, no validada con clientes.
+*Límite de esta fase:* el objetivo nunca quedó marcado como cumplido. La verificación automática del `/goal` siguió pidiendo dos cosas que el agente no puede hacer: la revisión legal y código que pruebe la privacidad. Lo que hay es una propuesta documentada y revisada, que se valida con clientes en el piloto.
 
 **Prompt 3:** cerrar la fase
 
@@ -65,7 +65,7 @@ Invoca un equipo experto interdisiplinario donde se tenga un agente experto en r
 terminaste?
 ```
 
-*Decisiones en las preguntas del agente:* "Cerrar acá" (doy por buena la propuesta documentada para la entrega 1; las entrevistas y la revisión legal quedan a mi cargo) y "Sí, alinealo" (corregir dos contradicciones que los revisores encontraron en `CLAUDE.md`, que el agente no había tocado por ser mi archivo de instrucciones).
+*Decisiones en las preguntas del agente:* "Cerrar acá" (doy por buena la propuesta documentada para la entrega 1; la revisión legal queda a mi cargo) y "Sí, alinealo" (corregir dos contradicciones que los revisores encontraron en `CLAUDE.md`, que el agente no había tocado por ser mi archivo de instrucciones).
 
 **Qué salió:** el contrato de la API completo, la tabla que dice cómo se verifica cada garantía de privacidad y `CLAUDE.md` alineado con el ADR-0008 (la fecha de medición solo se recalcula al corregir una venta antes de la ventana de aviso) y con los errores `403` y `409` del contrato.
 
