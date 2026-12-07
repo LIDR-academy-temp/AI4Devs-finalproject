@@ -69,7 +69,7 @@ El proyecto final del máster estima **unas 30 horas** de dedicación. El backlo
 
 **Si el tiempo no alcanza ni para el corte:** se recorta en este orden T-QA-01 (se reemplaza por una prueba manual documentada), T-FE-05 y T-BE-06 (el panel se muestra solo con los datos simulados por consulta) y la normalización del teléfono queda con los casos básicos. Nunca se recortan los filtros de consentimiento y grupo de control de Avisos del día.
 
-**Relación con H0:** el Hito A se construye igual, porque es la entrega académica con datos inventados. El **piloto con datos reales** (Hito B y fase 1 del PRD §4) solo arranca si las entrevistas de H0 dan el resultado esperado.
+**Relación con H0:** el Hito A se construye igual, porque es la entrega académica con datos inventados. El **piloto con datos reales** (Hito B y fase 1 del PRD §4) solo arranca con un local que cumpla H0.
 
 **Definition of Ready:** los 4 tickets detallados abajo son los del esqueleto principal, y cada uno indica qué entra en el corte del máster. Cada uno de los demás se detalla con el mismo formato (contexto, alcance, errores, criterios, tests) **antes de empezarlo**; la historia y el modelo de datos ya fijan sus reglas.
 
