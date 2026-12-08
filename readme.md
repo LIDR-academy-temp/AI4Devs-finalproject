@@ -13,13 +13,13 @@
 
 > **Cómo está organizado este fork.** El producto vive en el repositorio [`rene2bcore/RepoGitHubMind`](https://github.com/rene2bcore/RepoGitHubMind), que es la fuente de verdad, y entra en este fork bajo [`producto/`](producto/) con `git subtree` en cada entrega ([ADR-0012](producto/docs/adr/0012-dos-repositorios-y-subtree.md)). Este `readme.md` resume y enlaza; el detalle está en [`producto/docs/`](producto/docs/). Los estándares de proceso (specs, trazabilidad, ADR, CI con verificación de documentación y catálogo de mutaciones, revisor adversarial) vienen del Harness-LDIR y están descritos en [`producto/CLAUDE.md`](producto/CLAUDE.md).
 >
-> **Estado a 2026-12-07, Entrega final**, sobre `main` en [`f75d2ff`](https://github.com/rene2bcore/RepoGitHubMind/commit/f75d2ff):
+> **Estado a 2026-12-08, Entrega final**, sobre `main` en [`33224ed`](https://github.com/rene2bcore/RepoGitHubMind/commit/33224ed), el commit desplegado:
 >
 > - **Las cinco historias must-have**, construidas y fusionadas desde la Entrega 2: cuentas y sesión (H1), guardar un repositorio por URL con su metadata de GitHub, cola y worker (H2), mi biblioteca privada (H3), análisis de IA cacheado por repositorio con taxonomía controlada y coste registrado (H4), y búsqueda híbrida en lenguaje natural con PostgreSQL FTS, pgvector y RRF (H5).
 > - **Dos historias de descubrimiento adelantadas de R2** a petición del autor ([ADR-0014](producto/docs/adr/0014-descubrimiento-adelantado-sin-oauth.md)): importar las estrellas de GitHub de una cuenta (RGM-15) y refresco diario con estrellas ganadas (RGM-16). La tercera, tendencias por temática (RGM-17), está en el [PR #33](https://github.com/rene2bcore/RepoGitHubMind/pull/33), en pausa hasta después de esta entrega.
 > - **Endurecimiento de la Entrega final**: sistema de diseño con axe y regresión visual (S12), cadena de suministro en CI (S13), observabilidad y auditoría de seguridad (S14), y evaluación de la búsqueda (S15).
-> - **Cifras**: 217 pruebas de Vitest; flujo E2E a escritorio y en móvil con dos cuentas y el worker real, más accesibilidad y 16 capturas de regresión visual; contrato de 13 rutas generado desde Zod (versión 0.8.0); catálogo de 55 mutaciones; 20 comprobaciones de la documentación contra el código; revisor adversarial en cada PR.
-> - **Producción**: imágenes Docker de web y worker construidas, escaneadas con Trivy y arrancadas en CI. **[PENDIENTE-DESPLIEGUE: estado del despliegue en el VPS, con fecha y URL]**
+> - **Cifras**: 222 pruebas de Vitest; flujo E2E a escritorio y en móvil con dos cuentas y el worker real, más accesibilidad y 16 capturas de regresión visual; contrato de 13 rutas generado desde Zod (versión 0.8.0); catálogo de 62 mutaciones; 21 comprobaciones de la documentación contra el código; revisor adversarial en cada PR.
+> - **Producción**: en https://githubmind.2bcores.com desde el 2026-12-08, con `main` en `33224ed` y las migraciones hasta la `0010`, en un VPS de Hostinger que comparte con otras aplicaciones, detrás de un Cloudflare Tunnel. Las mismas imágenes de web y worker se construyen, se escanean con Trivy y se arrancan en CI en cada push. Sin `AI_API_KEY` ni `GITHUB_TOKEN` en el servidor, producción todavía no hace análisis de IA y el refresco diario está apagado. **[PENDIENTE-DESPLIEGUE: `GITHUB_TOKEN` y `AI_API_KEY` en producción]**
 >
 > Las should-have S1 y S2 quedan en el roadmap ([`PA-5`](producto/docs/prd.md#10-puntos-abiertos)).
 
@@ -39,7 +39,7 @@ Biblioteca personal y buscable de repositorios públicos de GitHub. Se pega una 
 
 ### **0.4. URL del proyecto:**
 
-**[PENDIENTE-DESPLIEGUE: URL pública, p. ej. https://githubmind.2bcores.com]**
+https://githubmind.2bcores.com
 
 Cuenta de demostración, con repositorios ya guardados y analizados para recorrer el flujo sin esperar a la IA:
 
@@ -143,7 +143,7 @@ cd RepoGitHubMind
 pnpm install --frozen-lockfile                               # instala el monorepo y activa los hooks de git
 cp .env.example .env                                         # AUTH_SECRET obligatorio (openssl rand -base64 32); GITHUB_FAKE=1 y AI_FAKE=1 para probar sin red ni clave
 docker compose -f docker/docker-compose.yml up -d postgres   # PostgreSQL 16 con pgvector en localhost:5434, dos bases: desarrollo y pruebas
-pnpm db:migrate                                              # migraciones 0000 a 0008 de Drizzle
+pnpm db:migrate                                              # migraciones 0000 a 0010 de Drizzle
 pnpm db:seed                                                 # taxonomía y usuario de desarrollo dev@repogithubmind.local / desarrollo123
 pnpm dev                                                     # web en http://localhost:3000 y worker a la vez (pnpm dev:web / dev:worker)
 ```
@@ -152,7 +152,7 @@ Con IA real: `AI_FAKE=0`, `AI_PROVIDER=openrouter` y una clave de OpenRouter en 
 
 GitHub sin `GITHUB_TOKEN` permite 60 peticiones por hora y cada guardado gasta cuatro. Con un token fino de solo lectura sobre repositorios públicos son 5 000, y además se enciende el refresco diario de D2: sin token, el worker lo deja apagado y lo dice al arrancar. Con `GITHUB_FAKE=1` no hay red y hay tres repositorios grabados. Las trazas de OpenTelemetry son opcionales: `docker compose -f docker/docker-compose.yml --profile observabilidad up -d otel-collector` y `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`.
 
-Pruebas: `pnpm test` (Vitest, 217 pruebas contra la base de pruebas, ninguna llama a GitHub ni a la IA) y `pnpm test:e2e` (Playwright; la primera vez `pnpm --filter web exec playwright install chromium`; las capturas de regresión visual solo corren en Linux, que es donde están sus líneas base). Con GNU Make (macOS, Linux, WSL): `make setup` y `make start`. Variables de entorno, todas documentadas y sin valores reales, en [`producto/.env.example`](producto/.env.example).
+Pruebas: `pnpm test` (Vitest, 222 pruebas contra la base de pruebas, ninguna llama a GitHub ni a la IA) y `pnpm test:e2e` (Playwright; la primera vez `pnpm --filter web exec playwright install chromium`; las capturas de regresión visual solo corren en Linux, que es donde están sus líneas base). Con GNU Make (macOS, Linux, WSL): `make setup` y `make start`. Variables de entorno, todas documentadas y sin valores reales, en [`producto/.env.example`](producto/.env.example).
 
 El stack de producción en local, el mismo que corre en el servidor y en el job `imagenes` de CI:
 
@@ -228,7 +228,7 @@ RepoGitHubMind/
                     src/lib/ (http, sesión, rate limit, cliente de la API), src/components/, src/openapi/ (genera el contrato),
                     tests/ (integración y evaluación de la búsqueda), e2e/ (flujo, accesibilidad y regresión visual), scripts/ (contrato y capturas)
   apps/worker/      Proceso Node: análisis, embeddings, estrellas, refresco diario y su programador, purga de sesiones, tests/
-  packages/db/      Esquema Drizzle, migraciones 0000 a 0008, seeds, cola, fotos diarias, cliente por entorno
+  packages/db/      Esquema Drizzle, migraciones 0000 a 0010, seeds, cola, fotos diarias, cliente por entorno
   packages/github/  GitHubProvider real y falso
   packages/ai/      AIProvider y EmbeddingProvider, registro, OpenRouter y falsos, prompts, esquema de salida, heurística, mapeo de taxonomía
   packages/search/  Texto semántico, documento léxico, listas léxica y vectorial, RRF, explicación
@@ -244,8 +244,6 @@ RepoGitHubMind/
   .githooks/        pre-commit (rama) y commit-msg (convencional)
 ```
 
-**[PENDIENTE-DESPLIEGUE: `deploy/` entra en `main` con el PR de RGM-14; confirmar antes del `git subtree pull` final]**
-
 Las dependencias van en una sola dirección: `apps/*` usan `packages/*`, y ningún paquete conoce a las aplicaciones. `packages/shared` solo depende de la configuración compartida; `packages/search` usa `packages/ai` y `packages/db`. Las reglas que el código no explica solo (identidad desde la sesión, IA cacheada por repositorio, búsqueda que no mezcla cuentas) están en [`producto/CLAUDE.md`](producto/CLAUDE.md).
 
 ### **2.4. Infraestructura y despliegue**
@@ -254,10 +252,11 @@ Las dependencias van en una sola dirección: `apps/*` usan `packages/*`, y ning�
 
 ```mermaid
 flowchart LR
-    u[Navegador] -->|HTTPS| edge["Entrada pública<br/>PENDIENTE-DESPLIEGUE"]
-    subgraph vps["VPS Ubuntu 24.04 en Hostinger"]
-        subgraph compose["docker-compose.prod.yml"]
-            web["web :3000<br/>publicada solo en 127.0.0.1"]
+    u[Navegador] -->|HTTPS| edge["Cloudflare<br/>githubmind.2bcores.com<br/>termina TLS"]
+    subgraph vps["VPS Ubuntu 24.04 en Hostinger, compartido con otras aplicaciones"]
+        subgraph compose["docker-compose.prod.yml, proyecto repogithubmind"]
+            cf["cloudflared<br/>túnel repogithubmind"]
+            web["web :3000<br/>en el host solo 127.0.0.1:3100"]
             wk[worker]
             mig["migrate<br/>migraciones y taxonomía, antes de arrancar"]
             pg[("postgres 16 + pgvector<br/>sin puerto publicado")]
@@ -265,31 +264,37 @@ flowchart LR
             wk --> pg
             mig --> pg
         end
-        bk["backups<br/>PENDIENTE-DESPLIEGUE"] --> pg
+        bk["deploy/backup.sh<br/>pg_dump, solo copia local"] --> pg
     end
-    edge --> web
+    edge -->|túnel saliente, ningún puerto abierto| cf
+    cf -->|web:3000| web
     web -->|HTTPS| gh[GitHub REST API]
     wk -->|HTTPS| gh
     web -->|HTTPS| or[OpenRouter]
     wk -->|HTTPS| or
     subgraph ci["GitHub Actions"]
-        ver["Verificación, en cada push<br/>código, 217 pruebas, contrato, Playwright, secretos, documentación, mutaciones"]
+        ver["Verificación, en cada push<br/>código, 222 pruebas, contrato, Playwright, secretos, documentación, mutaciones"]
         img["imagenes<br/>construye web y worker, Trivy, y levanta el stack de producción"]
         dep["Desplegar, manual<br/>solo main, environment produccion con aprobación"]
     end
-    dep -->|SSH como rgm<br/>deploy/desplegar.sh| compose
+    op[Despliegue a mano por SSH] -->|deploy/desplegar.sh| compose
+    dep -.->|SSH como rgm<br/>sin usar todavía en el VPS compartido| compose
 ```
 
-**Imágenes y stack** (en `main`, probados en CI): `docker/Dockerfile.web` construye Next.js con `output: standalone` sobre `node:24-slim` y corre como usuario sin privilegios; `docker/Dockerfile.worker` ejecuta el worker con `tsx`. `docker/docker-compose.prod.yml` levanta `postgres` sin puerto publicado, `migrate` (migraciones y seed de la taxonomía, una vez, y web y worker no arrancan hasta que termina bien), `web` publicada solo en `127.0.0.1` y `worker`; `cloudflared` queda como perfil opcional `tunnel`. La web expone `/api/health` (el proceso vive) y `/api/health/ready` (llega a la base; `503` sin detalle si no). En producción `GITHUB_FAKE` y `AI_FAKE` están fijados a `0` en el propio compose, y los secretos viven solo en `docker/.env` del servidor con permisos `600`. Ahí va también `GITHUB_TOKEN`, un token fino de GitHub de solo lectura sobre repositorios públicos: sin él, el refresco diario y la sincronización diaria de estrellas quedan apagados.
+**Imágenes y stack** (en `main`, probados en CI): `docker/Dockerfile.web` construye Next.js con `output: standalone` sobre `node:24-slim` y corre como usuario sin privilegios; `docker/Dockerfile.worker` ejecuta el worker con `tsx`. `docker/docker-compose.prod.yml` levanta `postgres` sin puerto publicado, `migrate` (migraciones y seed de la taxonomía, una vez, y web y worker no arrancan hasta que termina bien), `web` publicada solo en `127.0.0.1` y `worker`; `cloudflared` va en el perfil `tunnel`, que es el que usa producción, y lleva el tráfico del túnel a `web:3000`. La web expone `/api/health` (el proceso vive) y `/api/health/ready` (llega a la base; `503` sin detalle si no). En producción `GITHUB_FAKE` y `AI_FAKE` están fijados a `0` en el propio compose, y los secretos viven solo en `docker/.env` del servidor con permisos `600`. Ahí va también `GITHUB_TOKEN`, un token fino de GitHub de solo lectura sobre repositorios públicos: sin él, el refresco diario y la sincronización diaria de estrellas quedan apagados.
 
 **Proceso de despliegue:**
 
 1. Cada push a una rama con PR pasa `Verificación`, y su job `imagenes` construye las dos imágenes, las escanea con Trivy (corta con un CRITICAL sin excepción declarada), levanta `docker-compose.prod.yml` y exige `/api/health/ready` en `200`. Una imagen que no arranca no llega a `main`.
-2. Solo se despliega `main`, y solo a mano: el workflow `Desplegar en el VPS` (`.github/workflows/desplegar.yml`, S13) se lanza con `workflow_dispatch`, en el environment `produccion`, y antes de conectar comprueba por la API que ese environment pide aprobación. Entra por SSH como el usuario `rgm`, con una clave dedicada y la huella del servidor fijada, y ejecuta `deploy/desplegar.sh`: backup de la base si ya existe, trae el commit, construye, levanta con `up --wait` y comprueba `/api/health/ready`; con un commit como argumento sirve de vuelta atrás.
-3. **[PENDIENTE-DESPLIEGUE: cómo entra el tráfico y quién termina TLS, endurecimiento aplicado (SSH solo con clave, firewall, fail2ban, actualizaciones automáticas), fecha del primer despliegue y resultado de `/api/health/ready` en la URL pública]**
-4. **[PENDIENTE-DESPLIEGUE: backups, con su frecuencia y retención, si hay copia fuera del VPS, y la fecha de la última restauración de prueba con OK]**
+2. Solo se despliega `main`, y solo a mano: el workflow `Desplegar en el VPS` (`.github/workflows/desplegar.yml`, S13) se lanza con `workflow_dispatch`, en el environment `produccion`, y antes de conectar comprueba por la API que ese environment pide aprobación. Entra por SSH como el usuario `rgm`, con una clave dedicada y la huella del servidor fijada, y ejecuta `deploy/desplegar.sh`: backup de la base si ya existe, trae el commit, construye, levanta con `up --wait` y comprueba `/api/health/ready`; con un commit como argumento sirve de vuelta atrás. En el VPS compartido este workflow todavía no sirve: entra como `rgm` en `/opt/repogithubmind`, y faltan ese usuario y los secretos `VPS_HOST`, `VPS_SSH_KEY` y `VPS_KNOWN_HOSTS` del environment. El primer despliegue se hizo a mano por SSH con el mismo `deploy/desplegar.sh`.
+3. **Primer despliegue, el 2026-12-08**, por Rene López con Claude Code: primero `974158a`, la rama de RGM-14, como prueba, y después `main` en `33224ed`, con las migraciones hasta la `0010`. No falló. Antes de lanzarlo salieron cuatro ajustes: el puerto 3000 estaba ocupado (`WEB_PORT=3100`); `deploy/preparar-vps.sh` no se puede usar en un VPS compartido; el túnel no tenía ingress (`TUNNEL_URL=http://web:3000`); y el `prune` de imágenes era de todo el servidor, y ahora es solo de este proyecto.
+   - **Entrada y TLS**: el VPS lo comparten otras aplicaciones que ya usan los puertos 80, 443 y 3000, así que no se abrió ningún puerto. El tráfico entra por el Cloudflare Tunnel `repogithubmind`, creado con `cloudflared tunnel create` y enrutado a `githubmind.2bcores.com` con `cloudflared tunnel route dns`. Cloudflare termina TLS, y `cloudflared`, dentro del proyecto compose, lo manda a `web:3000`, que en el host escucha solo en `127.0.0.1:3100`. La regla de rate limiting de Cloudflare todavía no está creada.
+   - **Aislamiento**: red, volumen y contenedores son del proyecto compose `repogithubmind`, con límites de memoria y CPU por servicio para que un pico suyo no tumbe a las otras aplicaciones. La contraseña de la base, `AUTH_SECRET` y el token del túnel se generaron en el VPS y se escribieron en `docker/.env`, con permisos `600`, sin pasar por la pantalla ni por el chat.
+   - **Endurecimiento**: en la URL pública las respuestas llevan `Content-Security-Policy` con nonce, `Strict-Transport-Security: max-age=31536000`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` y `Referrer-Policy: strict-origin-when-cross-origin`. El del sistema (SSH solo con clave, firewall, actualizaciones automáticas) no lo aplica este proyecto: en un VPS compartido le toca a quien lo administra, y `deploy/preparar-vps.sh` no se ejecutó.
+   - **Comprobación**: `/api/health/ready` en `https://githubmind.2bcores.com` responde `200` con `{"status":"ok","database":"ok"}` (2026-12-08).
+4. **Backups**: `deploy/backup.sh` hace `pg_dump` a `backups/` del VPS, y `desplegar.sh` hace uno `predespliegue` antes de migrar. Retención: 7 diarios, 4 semanales, 3 mensuales y 3 predespliegue. **Solo hay copia local**: no hay bucket ni credenciales de Cloudflare R2, así que perder el VPS se lleva la base y sus backups, y aun así el script sale con 0. Queda abierto como H-36, en el [PR #38](https://github.com/rene2bcore/RepoGitHubMind/pull/38). Restauración de prueba con `deploy/restaurar.sh` el 2026-12-08, sobre el despliegue de prueba: OK, con 9 migraciones en el dump y la base todavía sin cuentas. El script restaura en una base aparte, cuenta las filas, exige migraciones registradas y la borra; no arranca `web` contra ella. Lo previsto es un backup diario a las 03:30 UTC y la restauración de prueba los lunes a las 04:15 UTC. **[PENDIENTE-DESPLIEGUE: `crontab` de backups y de restauración de prueba instalado en el VPS, con su fecha]**
 
-Guía completa: [`producto/docs/deployment-hostinger.md`](producto/docs/deployment-hostinger.md). Nada depende de Vercel. `deploy/` y la guía al día entran en `main` con el PR de RGM-14.
+Guía completa: [`producto/docs/deployment-hostinger.md`](producto/docs/deployment-hostinger.md). `deploy/` entró en `main` con el [PR #36](https://github.com/rene2bcore/RepoGitHubMind/pull/36) de RGM-14; el registro del primer despliegue y la sección del VPS compartido de la guía están en el [PR #38](https://github.com/rene2bcore/RepoGitHubMind/pull/38), abierto. Nada depende de Vercel.
 
 **Observabilidad** (S14): lo que se promete y cómo se mide está en [`producto/docs/slo/`](producto/docs/slo/README.md). Son dos objetivos:
 
@@ -301,14 +306,14 @@ Cada objetivo lleva su presupuesto de errores y sus avisos de burn rate. En prod
 **CI en GitHub Actions**, en cada push. `Verificación` bloquea, en siete jobs:
 
 - `codigo`: decide si el push trae código que verificar.
-- `verificar`: lint, tipos, formato, auditoría de dependencias, 217 pruebas con su recuento contrastado con `CLAUDE.md`, y la comparación del contrato.
+- `verificar`: lint, tipos, formato, auditoría de dependencias, 222 pruebas con su recuento contrastado con `CLAUDE.md`, y la comparación del contrato.
 - `navegador`: Playwright a escritorio y en móvil, con axe y regresión visual.
 - `imagenes`: las dos imágenes de producción, con CSP y HSTS comprobados en la imagen y Trivy.
 - `secretos`: gitleaks sobre los commits del PR, con la configuración de la base.
-- `documentacion`: verificador con 20 comprobaciones, pruebas de los hooks y «todo `fix:` deja una prueba».
-- `mutaciones`: catálogo de 55 mutaciones.
+- `documentacion`: verificador con 21 comprobaciones, pruebas de los hooks y «todo `fix:` deja una prueba».
+- `mutaciones`: catálogo de 62 mutaciones.
 
-Las acciones van fijadas por SHA, y pnpm no resuelve versiones de menos de siete días. `Revisión adversarial` no bloquea: Claude lee el diff contra las specs y publica graves y menores en el PR. Encontró graves reales en H1, H2, H4 y H5, y cada uno se reprodujo con una prueba en rojo y se arregló antes de seguir. Los tres graves que encontró en D1 y D2 siguen abiertos (sección 7).
+Las acciones van fijadas por SHA, y pnpm no resuelve versiones de menos de siete días. `Revisión adversarial` no bloquea: Claude lee el diff contra las specs y publica graves y menores en el PR. Encontró graves reales en H1, H2, H4 y H5, y cada uno se reprodujo con una prueba en rojo y se arregló antes de seguir. Los tres graves que encontró en D1 y D2 se corrigieron después en el [PR #37](https://github.com/rene2bcore/RepoGitHubMind/pull/37), cada uno con su prueba o comprobación y su mutación (sección 7).
 
 ### **2.5. Seguridad**
 
@@ -331,17 +336,17 @@ Lo que se protege ante todo son los datos personales de cada cuenta sobre reposi
 | README de GitHub saneado | `react-markdown` con `skipHtml`: sin `script`, `iframe` ni HTML crudo; recortado en 1 MB al guardarlo ([H-23](producto/docs/hallazgos.md)); probado con un README hostil sin navegador y en el E2E |
 | Sin SSRF | Solo se llama a `api.github.com` con `owner/name` normalizado, nunca a la URL tal como llegó; probado en el proveedor con `fetch` grabado |
 | Secretos solo en el servidor | `AUTH_SECRET`, `GITHUB_TOKEN`, `AI_API_KEY`, `POSTGRES_PASSWORD`: en `.env` fuera del repositorio, y en producción en `docker/.env` con permisos `600`, que `deploy/desplegar.sh` comprueba antes de desplegar; el verificador de CI rechaza valores reales en los `.env.example`, y gitleaks revisa los commits de cada PR con la configuración de la base, sin que el PR pueda aflojarla ([H-15](producto/docs/hallazgos.md)) |
-| Contenedores y servidor | PostgreSQL sin puerto publicado en producción; todo puerto que publica Docker escucha solo en `127.0.0.1`, también el PostgreSQL de desarrollo ([H-25](producto/docs/hallazgos.md)); imagen web con usuario sin privilegios; imagen del worker solo con dependencias de producción. **[PENDIENTE-DESPLIEGUE: endurecimiento aplicado de verdad en el VPS]** |
+| Contenedores y servidor | PostgreSQL sin puerto publicado en producción; todo puerto que publica Docker escucha solo en `127.0.0.1`, también el PostgreSQL de desarrollo ([H-25](producto/docs/hallazgos.md)); imagen web con usuario sin privilegios; imagen del worker solo con dependencias de producción. En producción, web solo en `127.0.0.1:3100` y ningún puerto abierto: entra por un Cloudflare Tunnel saliente, con TLS en Cloudflare, y las respuestas llevan CSP con nonce, HSTS de un año y `X-Frame-Options: DENY`. El endurecimiento del sistema del VPS (SSH, firewall, actualizaciones) es de quien administra ese servidor compartido |
 | Cadena de suministro (S13) | Acciones de los workflows fijadas por SHA; ningún checkout de CI guarda la credencial ([H-26](producto/docs/hallazgos.md)); pnpm no resuelve versiones de menos de siete días, y cada excepción lleva motivo y fecha de caducidad que el verificador vigila; `pnpm audit --audit-level=high` corta, y solo reintenta un fallo de red; Trivy corta las imágenes con un CRITICAL; Dependabot semanal con siete días de espera; ninguna dependencia nueva sin comprobarla en el registro de npm |
 | Despliegue | Solo `main`, solo a mano y con aprobación en el environment `produccion`; el workflow comprueba que la aprobación existe antes de conectar, y la huella del servidor va fijada, sin `StrictHostKeyChecking=no` |
 
-La auditoría de seguridad de la Entrega final (S14) la hizo un subagente `security-auditor` de solo lectura sobre todo el repositorio. Encontró hallazgos en 6 de sus 9 controles, que quedaron arreglados como H-17 a H-26, cada uno visto en rojo con su prueba y con su mutación. Queda abierto el [PR #31](https://github.com/rene2bcore/RepoGitHubMind/pull/31) (H-31): un formulario enviado antes de hidratar ponía la contraseña en la URL. La importación `.txt` (S1) no está construida; sus reglas de tamaño y MIME están escritas en la spec para cuando entre. Detalle y qué prueba cubre cada práctica: [`producto/SECURITY.md`](producto/SECURITY.md) y [`producto/docs/traceability.md`](producto/docs/traceability.md).
+La auditoría de seguridad de la Entrega final (S14) la hizo un subagente `security-auditor` de solo lectura sobre todo el repositorio. Encontró hallazgos en 6 de sus 9 controles, que quedaron arreglados como H-17 a H-26, cada uno visto en rojo con su prueba y con su mutación. Después apareció H-31: un formulario enviado antes de hidratar ponía la contraseña en la URL; se corrigió en el [PR #31](https://github.com/rene2bcore/RepoGitHubMind/pull/31). La importación `.txt` (S1) no está construida; sus reglas de tamaño y MIME están escritas en la spec para cuando entre. Detalle y qué prueba cubre cada práctica: [`producto/SECURITY.md`](producto/SECURITY.md) y [`producto/docs/traceability.md`](producto/docs/traceability.md).
 
 ### **2.6. Tests**
 
 > Describe brevemente algunos de los tests realizados
 
-217 pruebas de Vitest (94 en `apps/web`, 33 en `apps/worker`, 90 en `packages/`), Playwright a escritorio y en móvil (el flujo principal, axe y 16 capturas de regresión visual), y un catálogo de 55 mutaciones, todo en CI en cada push. El número vive solo en `producto/CLAUDE.md` y CI lo contrasta con lo que ejecuta el runner. Ninguna prueba llama a GitHub ni a la IA: los proveedores falsos se eligen por entorno. Qué escenario de cada spec cubre cada prueba: [`producto/docs/traceability.md`](producto/docs/traceability.md). Algunas:
+222 pruebas de Vitest (96 en `apps/web`, 36 en `apps/worker`, 90 en `packages/`), Playwright a escritorio y en móvil (el flujo principal, axe y 16 capturas de regresión visual), y un catálogo de 62 mutaciones, todo en CI en cada push. El número vive solo en `producto/CLAUDE.md` y CI lo contrasta con lo que ejecuta el runner. Ninguna prueba llama a GitHub ni a la IA: los proveedores falsos se eligen por entorno. Qué escenario de cada spec cubre cada prueba: [`producto/docs/traceability.md`](producto/docs/traceability.md). Algunas:
 
 - **Integración, contra PostgreSQL real** (`apps/web/tests/`): «un email desconocido responde igual que una contraseña equivocada»; «la carrera de altas la para el índice único y responde 422, no 500»; «rotar la cabecera de dirección no da más intentos contra la misma cuenta (H-07)»; «la segunda cuenta que guarda lo mismo no vuelve a pedirlo a GitHub y solo crea su relación»; «el id de la relación de otra cuenta es 404 al leer y al modificar, igual que uno inexistente».
 - **Búsqueda** (`apps/web/tests/search.test.ts`): «“vectores similares”, sin ninguna palabra en común, encuentra pgvector primero por significado»; «un repositorio recién guardado, sin embedding todavía, aparece por coincidencia léxica; con el proveedor caído o la IA apagada la búsqueda sigue en modo léxico»; «en global, la nota, el estado y el rating de Ada no salen ni se buscan para Grace; en library cada una ve solo lo suyo».
@@ -350,9 +355,9 @@ La auditoría de seguridad de la Entrega final (S14) la hizo un subagente `secur
 - **Descubrimiento** (`apps/web/tests/github-connection.test.ts` y `estrellas-ganadas.test.ts`, `apps/worker/tests/estrellas.test.ts` y `refresco.test.ts`, `packages/db/tests/fotos.test.ts`): «la conexión es de la cuenta: otra cuenta lee null y no puede desconectarla»; las estrellas de una cuenta no entran en la biblioteca de otra, y lo que el corpus ya conocía no se vuelve a pedir a GitHub; el refresco hace una sola llamada si no hubo push y no gasta IA; lo que GitHub no encontró no se vuelve a pedir hasta el día siguiente; las estrellas ganadas no salen con una sola foto ni con una foto de hace más de un día.
 - **Evaluación de la búsqueda** (S15, `apps/web/tests/evaluacion-busqueda.test.ts`): 16 consultas sobre 24 repositorios, por la API y el worker de verdad. La híbrida da recall@10 de 1, frente a 0,9375 solo con texto y 0,75 solo con vectores, y la prueba exige recall@5 ≥ 0,9 y recall@10 ≥ 0,95. Mide la fusión y la parte léxica con el proveedor de embeddings falso, no el modelo: CI no tiene clave de IA a propósito. Otra prueba fija que `ai_usage` no guarda el README, ni el prompt, ni la salida del modelo; lo único escrito por el modelo que guarda, a propósito, son las categorías que el catálogo no conoce.
 - **Navegador** (`apps/web/e2e/`, escritorio y Pixel 7, con el worker real): `flujo.e2e.ts` recorre registrarse, guardar por URL, repetir, rechazar GitLab, ver llegar el análisis, filtrar por categoría, cambiar estado y favorito desde la tarjeta, anotar en el detalle, buscar, comprobar que el README hostil no incrusta nada, salir, volver a entrar, y que una segunda cuenta no ve nada de la primera. `accesibilidad.e2e.ts` exige cero violaciones graves de axe en claro y en oscuro. `visual.e2e.ts` compara 16 capturas (4 pantallas, claro y oscuro, 375 y 1280 px) con líneas base de Linux, que se renuevan desde el artefacto de CI y se revisan a mano antes de fijarlas.
-- **Mutaciones** (`scripts/mutaciones.mjs`, 55): cada comprobación se demuestra reintroduciendo el defecto y viendo el rojo **por su motivo**. Algunas de producto: `ADR-0003` (la suite vuelve a la base de desarrollo), `ADR-0004` (un 500 revela el mensaje), `ADR-0005` (la carrera de altas responde 500), `repositorio-unico` (cada cuenta vuelve a pedir a GitHub), `ADR-0009` (la caché deja de reutilizar el análisis y cada cuenta vuelve a pagar la IA), `busqueda-global-privada` y `busqueda-biblioteca-privada` (la búsqueda cruza datos personales entre cuentas), `ADR-0014` (la conexión con GitHub deja de filtrar por la cuenta), `RGM-16-una-llamada` (el refresco pide el README sin push) y `flujo-principal` (la biblioteca deja de ser privada: muerden la prueba con dos cuentas **y** Playwright). Las de S12 a S15 reintroducen los hallazgos de la auditoría, el contraste original de los tokens y los huecos de la cadena de suministro.
+- **Mutaciones** (`scripts/mutaciones.mjs`, 62): cada comprobación se demuestra reintroduciendo el defecto y viendo el rojo **por su motivo**. Algunas de producto: `ADR-0003` (la suite vuelve a la base de desarrollo), `ADR-0004` (un 500 revela el mensaje), `ADR-0005` (la carrera de altas responde 500), `repositorio-unico` (cada cuenta vuelve a pedir a GitHub), `ADR-0009` (la caché deja de reutilizar el análisis y cada cuenta vuelve a pagar la IA), `busqueda-global-privada` y `busqueda-biblioteca-privada` (la búsqueda cruza datos personales entre cuentas), `ADR-0014` (la conexión con GitHub deja de filtrar por la cuenta), `RGM-16-una-llamada` (el refresco pide el README sin push) y `flujo-principal` (la biblioteca deja de ser privada: muerden la prueba con dos cuentas **y** Playwright). Las de S12 a S15 reintroducen los hallazgos de la auditoría, el contraste original de los tokens y los huecos de la cadena de suministro.
 
-Además, `scripts/verificar-docs.mjs` contrasta la documentación con el código en 20 comprobaciones: la tabla de rutas contra el contrato, los enlaces, los ADR, los `.env.example` sin secretos, las acciones por SHA, las excepciones de Trivy y de pnpm con su fecha, los colores fuera de los tokens, y cada hallazgo abierto con su reproducción, entre otras. Estrategia por capas: [`producto/docs/estrategia-de-pruebas.md`](producto/docs/estrategia-de-pruebas.md).
+Además, `scripts/verificar-docs.mjs` contrasta la documentación con el código en 21 comprobaciones: la tabla de rutas contra el contrato, los enlaces, los ADR, los `.env.example` sin secretos, las acciones por SHA, las excepciones de Trivy y de pnpm con su fecha, los colores fuera de los tokens, cada hallazgo abierto con su reproducción y el diagrama del modelo de datos contra el esquema, entre otras. Estrategia por capas: [`producto/docs/estrategia-de-pruebas.md`](producto/docs/estrategia-de-pruebas.md).
 
 ---
 
@@ -512,7 +517,7 @@ erDiagram
     }
 ```
 
-Versión completa, con todas las columnas: [`producto/docs/data-model.md`](producto/docs/data-model.md). Las dieciséis tablas existen en las migraciones `0000` a `0008` ([`producto/packages/db/migrations/`](producto/packages/db/migrations/)):
+Versión completa, con todas las columnas: [`producto/docs/data-model.md`](producto/docs/data-model.md). Las dieciséis tablas existen en las migraciones `0000` a `0010` ([`producto/packages/db/migrations/`](producto/packages/db/migrations/)):
 
 - `0000`: cuentas y sesiones.
 - `0001`: repositorios, análisis, relaciones privadas y cola.
@@ -523,6 +528,8 @@ Versión completa, con todas las columnas: [`producto/docs/data-model.md`](produ
 - `0006`: borra las sesiones guardadas en claro, porque desde ahí se guarda el SHA-256 del token. Es una pérdida declarada: cada cuenta vuelve a entrar una vez.
 - `0007`: `github_connections` (D1).
 - `0008`: `repository_snapshots` (D2).
+- `0009`: borra las sincronizaciones de estrellas repetidas que esperaban en cola y deja la más antigua de cada cuenta (H-32).
+- `0010`: el índice único que deja una sola sincronización de estrellas en cola por cuenta (H-32).
 
 ### **3.2. Descripción de entidades principales:**
 
@@ -540,7 +547,7 @@ La separación que lo organiza todo: **`repositories` es global** (un repositori
 - **`ai_usage`**: `id uuid PK`; `repository_id uuid FK`; `provider`, `model`, `operation text NOT NULL` (`ANALYSIS | EMBEDDING`); `input_tokens`, `output_tokens int NOT NULL`; `estimated_cost numeric(12,8)`; `success boolean NOT NULL`; `error text`; `unmapped_categories text[]` (lo que la IA propuso fuera del catálogo); `created_at`. Es lo que responde «cuánto cuesta un repositorio».
 - **`github_connections`** (D1): `user_id uuid PK FK users` con borrado en cascada, una conexión por cuenta, y volver a conectar la sustituye; `username text NOT NULL`, el login de GitHub, **sin ninguna credencial**; `status text NOT NULL` en `QUEUED, SYNCING, SYNCED, FAILED`; `starred_count`, `imported_count int`; `truncated boolean` si la cuenta tiene más de 1 000 estrellas, el tope que se lee; `last_error text`; `last_synced_at`, `created_at`, `updated_at`. Es privada como `user_repositories`: toda query filtra por el `user_id` de la sesión ([ADR-0014](producto/docs/adr/0014-descubrimiento-adelantado-sin-oauth.md)).
 - **`repository_snapshots`** (D2): PK compuesta `(repository_id, captured_on)`, con borrado en cascada; `captured_on date` en UTC; `stars`, `forks`, `open_issues int`. Una foto por repositorio y día, que escribe `upsertRepository` en cada lectura de GitHub, y releerlo el mismo día la sustituye. Es global como `repositories`. GitHub no da el histórico, así que empieza el primer día que el sistema conoce el repositorio, y no se purga. De ella sale `starsGained`: la última foto contra la más antigua de los siete días anteriores, y nada si solo hay una foto o la última tiene más de un día.
-- **`background_jobs`**: `id uuid PK`; `type text NOT NULL` en `IMPORT_REPOSITORY, ANALYZE_REPOSITORY, GENERATE_EMBEDDING, REFRESH_REPOSITORY, BULK_IMPORT, SYNC_GITHUB_STARS`; `repository_id uuid FK` nullable, `null` en `SYNC_GITHUB_STARS`, que lleva la cuenta en `payload`; `status text NOT NULL` en `QUEUED, PROCESSING, COMPLETED, FAILED`; `payload jsonb NOT NULL`; `attempts`, `max_attempts int NOT NULL` (3 por defecto); `last_error text`; `run_after timestamptz`; índice `(status, run_after)` y **único parcial** `(type, repository_id)` mientras el trabajo está `QUEUED` o `PROCESSING`, que hace idempotente el encolado. Con `repository_id` nulo el índice no deduplica, y por eso dos conexiones simultáneas de la misma cuenta pueden encolar dos sincronizaciones (grave abierto del revisor, sección 7). Tabla propia, decidida frente a `pg-boss` ([ADR-0010](producto/docs/adr/0010-cola-de-trabajos-en-postgresql.md)); se toma con `FOR UPDATE SKIP LOCKED`.
+- **`background_jobs`**: `id uuid PK`; `type text NOT NULL` en `IMPORT_REPOSITORY, ANALYZE_REPOSITORY, GENERATE_EMBEDDING, REFRESH_REPOSITORY, BULK_IMPORT, SYNC_GITHUB_STARS`; `repository_id uuid FK` nullable, `null` en `SYNC_GITHUB_STARS`, que lleva la cuenta en `payload`; `status text NOT NULL` en `QUEUED, PROCESSING, COMPLETED, FAILED`; `payload jsonb NOT NULL`; `attempts`, `max_attempts int NOT NULL` (3 por defecto); `last_error text`; `run_after timestamptz`; índice `(status, run_after)` y **único parcial** `(type, repository_id)` mientras el trabajo está `QUEUED` o `PROCESSING`, que hace idempotente el encolado. Con `repository_id` nulo ese índice no deduplica, así que `SYNC_GITHUB_STARS` tiene el suyo: único parcial sobre `payload->>'userId'` mientras espera en `QUEUED`, una sincronización en cola por cuenta (H-32, migración `0010`). Tabla propia, decidida frente a `pg-boss` ([ADR-0010](producto/docs/adr/0010-cola-de-trabajos-en-postgresql.md)); se toma con `FOR UPDATE SKIP LOCKED`.
 
 Todas las modificaciones de esquema van por migraciones de Drizzle; nunca SQL manual en producción.
 
@@ -720,7 +727,7 @@ Once commits, 94 ficheros. Migración `0002` con taxonomía, tags y `ai_usage`, 
 
 Quince commits, 70 ficheros. Migraciones `0003` a `0005` (extensión `vector`, `repository_embeddings`, `search_vector` con GIN y el relleno de lo ya guardado); proveedor de embeddings real y falso; `packages/search` con texto semántico y hash, documento léxico, listas léxica y vectorial, RRF y explicación; `GENERATE_EMBEDDING` idempotente; `GET /api/v1/search` y la pantalla de búsqueda; dos mutaciones de privacidad vistas morder; 145 pruebas. La llamada real cambió una decisión: un umbral de similitud de 0,25 escogido a priori habría dejado entrar un resultado irrelevante (0,297), y se subió a 0,32. **El revisor encontró un grave**: las pantallas `/search` y `/library` se quedaban con el primero de un parámetro repetido que la API ya rechazaba (H-11), y un menor, un embedding que podía terminar con un vector viejo; los dos se reprodujeron en rojo antes de arreglarlos. El buscador en la pantalla de inicio (CA-4) entró después en [#14](https://github.com/rene2bcore/RepoGitHubMind/pull/14).
 
-Para producción: [#10](https://github.com/rene2bcore/RepoGitHubMind/pull/10) (health, imágenes de web y worker, `docker-compose.prod.yml` y su prueba en CI), [#11](https://github.com/rene2bcore/RepoGitHubMind/pull/11) (capturas contra la imagen de producción) y **[PENDIENTE-DESPLIEGUE: PR de RGM-14, scripts del servidor y despliegue]**.
+Para producción: [#10](https://github.com/rene2bcore/RepoGitHubMind/pull/10) (health, imágenes de web y worker, `docker-compose.prod.yml` y su prueba en CI), [#11](https://github.com/rene2bcore/RepoGitHubMind/pull/11) (capturas contra la imagen de producción) y [#36](https://github.com/rene2bcore/RepoGitHubMind/pull/36) (RGM-14: scripts del servidor, backups con restauración probada y el workflow de despliegue), que es lo que se desplegó el 2026-12-08. El registro de ese despliegue, en [#38](https://github.com/rene2bcore/RepoGitHubMind/pull/38), sigue abierto.
 
 En la Entrega final, todos fusionados el 2026-12-03 y el 2026-12-05, con CI en verde y el informe del revisor en el PR:
 
@@ -731,17 +738,19 @@ En la Entrega final, todos fusionados el 2026-12-03 y el 2026-12-05, con CI en v
 - [#28](https://github.com/rene2bcore/RepoGitHubMind/pull/28) · D1, importar las estrellas de GitHub.
 - [#32](https://github.com/rene2bcore/RepoGitHubMind/pull/32) · D2, refresco diario y estrellas ganadas.
 
-En S12 a S15 la revisión adversarial corrió en local antes del primer push, con el subagente `adversarial-reviewer`, y sus graves se arreglaron antes de abrir el PR; la de CI no encontró ninguno más. En D1 y D2 corrió la de CI, que encontró tres graves que **siguen abiertos en `main`**:
+En S12 a S15 la revisión adversarial corrió en local antes del primer push, con el subagente `adversarial-reviewer`, y sus graves se arreglaron antes de abrir el PR; la de CI no encontró ninguno más. En D1 y D2 corrió la de CI, que encontró tres graves. Ninguno filtraba datos de otra cuenta, y los tres se corrigieron el 2026-12-08 en el [PR #37](https://github.com/rene2bcore/RepoGitHubMind/pull/37), cada uno con su prueba o comprobación y su mutación:
 
-- Dos `PUT /api/v1/github-connection` simultáneos de la misma cuenta pueden encolar dos sincronizaciones. El índice que hace idempotente la cola no deduplica con `repository_id` nulo.
-- El contrato describe la respuesta de `GET /api/v1/github-connection` sin conexión con un `allOf` que rechaza el `{ "data": null }` que el servidor devuelve.
-- Un comentario del refresco calcula 480 llamadas a GitHub por hora en el peor caso, cuando son 600, y el 14 % del cupo en vez de menos del 10 %.
+- Dos `PUT /api/v1/github-connection` simultáneos de la misma cuenta podían encolar dos sincronizaciones, porque el índice que hace idempotente la cola no deduplica con `repository_id` nulo. Ahora hay un índice único por cuenta para la sincronización que espera, y un reintento que chocaría con otra ya en cola queda `FAILED` (H-32).
+- El contrato describía la respuesta de `GET /api/v1/github-connection` sin conexión con un `allOf` que rechazaba el `{ "data": null }` que el servidor devuelve; ahora es una unión con `null` (H-33).
+- Un comentario del refresco calculaba 480 llamadas a GitHub por hora en el peor caso. Contadas con el proveedor real son 600, y 720 con la sincronización de estrellas, menos del 15 % del cupo; una prueba compara ahora el comentario con las llamadas (H-34).
 
-Ninguno filtra datos de otra cuenta.
+El mismo PR corrigió una deriva que no venía del revisor: el diagrama de `data-model.md` dibujaba una columna `background_jobs.user_id` que el esquema no tiene, y el verificador compara ahora el diagrama con el esquema (H-35).
+
+Fusionados también el 2026-12-08: [#31](https://github.com/rene2bcore/RepoGitHubMind/pull/31) · H-31, la contraseña en la URL si el formulario se envía antes de hidratar; [#35](https://github.com/rene2bcore/RepoGitHubMind/pull/35) · quita la excepción caducada de `cross-spawn` a la edad mínima de pnpm; y [#36](https://github.com/rene2bcore/RepoGitHubMind/pull/36) · RGM-14, el despliegue.
 
 Abiertos a fecha de esta entrega:
 
-- [#31](https://github.com/rene2bcore/RepoGitHubMind/pull/31) · H-31, la contraseña en la URL si el formulario se envía antes de hidratar.
 - [#33](https://github.com/rene2bcore/RepoGitHubMind/pull/33) · D3, tendencias por temática: con sus líneas base visuales renovadas y en pausa hasta después de la entrega.
+- [#38](https://github.com/rene2bcore/RepoGitHubMind/pull/38) · registro del primer despliegue en el VPS compartido y H-36, los backups solo con copia local.
 
 Esta entrega es el PR de `final-project-RLL` hacia [`LIDR-academy-temp/AI4Devs-finalproject`](https://github.com/LIDR-academy-temp/AI4Devs-finalproject), con el producto actualizado bajo `producto/` por `git subtree pull`. Las entregas 1 y 2 se abrieron como PR #322 y #323 en `LIDR-academy/AI4Devs-finalproject`, que ya no está accesible; sus ramas `feature/entrega-1-RLL` y `feature/entrega-2-RLL` siguen en [`rene2bcore/AI4Devs-finalproject`](https://github.com/rene2bcore/AI4Devs-finalproject).
