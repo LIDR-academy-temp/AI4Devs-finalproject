@@ -56,6 +56,12 @@ export class RepositoryNotFoundError extends NotFoundError {
   }
 }
 
+export class GitHubUserNotFoundError extends NotFoundError {
+  constructor() {
+    super('GitHub no conoce ese usuario')
+  }
+}
+
 export class InvalidGitHubUrlError extends ValidationError {
   constructor() {
     super([{ field: 'url', rule: 'githubUrl', message: 'No es una URL de repositorio de GitHub' }])
@@ -69,8 +75,12 @@ export class RateLimitError extends AppError {
   }
 }
 
+/**
+ * `retryAfter` es el fin de la ventana que GitHub declaró: la cola no vuelve
+ * a tomar el trabajo antes de esa fecha.
+ */
 export class GitHubRateLimitError extends RateLimitError {
-  constructor() {
+  constructor(readonly retryAfter?: Date) {
     super('GitHub ha limitado las peticiones; inténtalo más tarde')
   }
 }

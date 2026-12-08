@@ -108,6 +108,18 @@ export type Analysis = z.infer<typeof analysisSchema>
 export const categorySchema = z.object({ slug: z.string(), name: z.string(), path: z.string() })
 export type Category = z.infer<typeof categorySchema>
 
+/**
+ * Estrellas ganadas (o perdidas, en negativo) en los últimos `days` días, de
+ * 1 a 7, según las fotos diarias del sistema (specs/discovery · «Estrellas
+ * ganadas»). Null si no hay dos días de fotos o si la última tiene más de un
+ * día.
+ */
+export const starsGainedSchema = z.object({
+  stars: z.number().int(),
+  days: z.number().int().min(1).max(7),
+})
+export type StarsGained = z.infer<typeof starsGainedSchema>
+
 export const repositorySchema = z.object({
   id: z.uuid(),
   fullName: z.string(),
@@ -120,6 +132,7 @@ export const repositorySchema = z.object({
   license: z.string().nullable(),
   topics: z.array(z.string()),
   stars: z.number().int(),
+  starsGained: starsGainedSchema.nullable(),
   forks: z.number().int(),
   openIssues: z.number().int(),
   archived: z.boolean(),
@@ -317,6 +330,53 @@ export const searchMetaSchema = z.object({
 export type SearchMeta = z.infer<typeof searchMetaSchema>
 
 export const uuidParamSchema = z.object({ id: z.uuid() })
+
+/**
+ * Conectar las estrellas de GitHub de mi cuenta (specs/discovery · «Importar
+ * mis estrellas de GitHub»). El nombre sigue la regla de GitHub: letras,
+ * números y guiones sueltos, sin guion al principio ni al final, hasta 39.
+ * Se acepta con `@` delante o con la URL del perfil, porque es lo que se
+ * copia; se valida antes de llamar a GitHub.
+ */
+export const githubConnectionBodySchema = z
+  .object({
+    username: z
+      .string()
+      .trim()
+      .transform((v) =>
+        v.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '').replace(/^@/, ''),
+      )
+      .transform((v) => v.replace(/\/+$/, ''))
+      .pipe(
+        z
+          .string()
+          .regex(
+            /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i,
+            'No es un usuario de GitHub válido',
+          ),
+      )
+      .describe('Usuario de GitHub: «octocat», «@octocat» o «https://github.com/octocat»'),
+  })
+  .strict()
+export type GitHubConnectionBody = z.infer<typeof githubConnectionBodySchema>
+
+export const GITHUB_SYNC_STATUSES = ['QUEUED', 'SYNCING', 'SYNCED', 'FAILED'] as const
+
+/**
+ * Mi conexión con GitHub. `starredCount` son las estrellas listadas en la
+ * última sincronización e `importedCount` las que entraron nuevas en mi
+ * biblioteca; `truncated` dice que había más que el tope. `failed` no trae el
+ * error interno: solo que falló y que se reintenta.
+ */
+export const githubConnectionSchema = z.object({
+  username: z.string(),
+  status: z.enum(GITHUB_SYNC_STATUSES),
+  starredCount: z.number().int().nullable(),
+  importedCount: z.number().int().nullable(),
+  truncated: z.boolean(),
+  lastSyncedAt: z.iso.datetime().nullable(),
+})
+export type GitHubConnection = z.infer<typeof githubConnectionSchema>
 
 /**
  * Traduce un fallo de Zod a la forma de error del proyecto: un elemento por

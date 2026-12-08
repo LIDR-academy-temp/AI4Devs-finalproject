@@ -1,5 +1,7 @@
 import type {
   AnalysisRequestBody,
+  GitHubConnection,
+  GitHubConnectionBody,
   ListMeta,
   LoginBody,
   PersonalUpdateBody,
@@ -129,5 +131,15 @@ export const api = {
       items: body.data,
       meta: body.meta ?? { total: body.data.length, page: 1, pageSize: 24 },
     }
+  },
+  /** 202: la conexión queda guardada y la sincronización en cola. */
+  connectGitHub: (body: GitHubConnectionBody) =>
+    request<GitHubConnection>('/api/v1/github-connection', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  /** 204 sin cuerpo. */
+  disconnectGitHub: async () => {
+    await requestFull<null>('/api/v1/github-connection', { method: 'DELETE' })
   },
 }

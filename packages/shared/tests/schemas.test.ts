@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { personalUpdateSchema, registerSchema, zodToErrors } from '../src/schemas'
+import {
+  githubConnectionBodySchema,
+  personalUpdateSchema,
+  registerSchema,
+  zodToErrors,
+} from '../src/schemas'
 
 /**
  * specs/auth · «Validación de los datos de registro» y «Varios campos
@@ -62,5 +67,34 @@ describe('personalUpdateSchema', () => {
   })
   it('admite quitar la nota con null', () => {
     expect(personalUpdateSchema.parse({ notes: null })).toEqual({ notes: null })
+  })
+})
+
+/** specs/discovery · «Importar mis estrellas de GitHub»: el usuario se valida antes de llamar a GitHub. */
+describe('githubConnectionBodySchema', () => {
+  it('acepta el usuario tal como se copia: suelto, con @ o con la URL del perfil', () => {
+    for (const username of [
+      'octocat',
+      '@octocat',
+      'https://github.com/octocat/',
+      'github.com/octocat',
+    ])
+      expect(githubConnectionBodySchema.parse({ username }).username).toBe('octocat')
+  })
+
+  it('rechaza lo que GitHub no admite como usuario, sobre el campo username', () => {
+    for (const username of [
+      '',
+      '-ada',
+      'ada-',
+      'ada--lovelace',
+      'ada/repo',
+      'a'.repeat(40),
+      'ada lovelace',
+    ]) {
+      const r = githubConnectionBodySchema.safeParse({ username })
+      expect(r.success, username).toBe(false)
+      if (!r.success) expect(zodToErrors(r.error)[0]?.field).toBe('username')
+    }
   })
 })

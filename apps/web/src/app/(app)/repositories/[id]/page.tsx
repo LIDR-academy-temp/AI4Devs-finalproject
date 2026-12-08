@@ -10,6 +10,8 @@ import {
   RISK_LABELS,
   RISK_SOURCE_LABELS,
   formatStars,
+  starsGainedClass,
+  starsGainedText,
   relativeTime,
 } from '@/components/repository-card'
 import { currentUser } from '@/lib/session'
@@ -95,6 +97,11 @@ export default async function RepositoryPage({ params }: { params: Promise<{ id:
         {r.description ? <p className="mt-1 text-muted">{r.description}</p> : null}
         <p className="mt-2 text-sm">
           <span aria-label={`${r.stars} estrellas`}>⭐&nbsp;{formatStars(r.stars)}</span>
+          {r.starsGained ? (
+            <span className={starsGainedClass(r.starsGained)}>
+              &nbsp;· {starsGainedText(r.starsGained)}
+            </span>
+          ) : null}
           {r.license ? <span>&nbsp;· {r.license}</span> : null}
           {r.primaryLanguage ? <span>&nbsp;· {r.primaryLanguage}</span> : null}
           <span>

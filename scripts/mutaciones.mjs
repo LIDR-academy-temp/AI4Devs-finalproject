@@ -500,11 +500,17 @@ const CATALOGO = [
   },
   {
     // Revisión adversarial del bloque 1: la excepción de cross-spawn prometía
-    // una fecha que nada vigilaba.
+    // una fecha que nada vigilaba. Ya no hay ninguna: la mutación mete una
+    // sin comentario.
     id: 'pnpm-excepcion-sin-fecha',
-    que: 'una excepción a la edad mínima de pnpm se queda sin fecha',
+    que: 'una excepción a la edad mínima de pnpm entra sin fecha ni motivo',
     fichero: 'pnpm-workspace.yaml',
-    cambios: [['# - cross-spawn (hasta 2026-12-06):', '# - cross-spawn:']],
+    cambios: [
+      [
+        'minimumReleaseAge: 10080\n',
+        'minimumReleaseAge: 10080\nminimumReleaseAgeExclude:\n  - cross-spawn\n',
+      ],
+    ],
     muerden: [[VERIFICADOR, 'Toda excepción a la edad mínima de pnpm dice por qué y hasta cuándo']],
   },
   {
@@ -709,6 +715,72 @@ const CATALOGO = [
         'registrarse, guardar un repositorio por URL, anotarlo, salir y volver a entrar',
       ],
     ],
+  },
+  {
+    // RGM-15, specs/discovery · «La conexión es de la cuenta»: el usuario de
+    // GitHub de una persona y el estado de su sincronización no los lee otra.
+    id: 'ADR-0014',
+    que: 'otra cuenta lee la conexión con GitHub de la primera que conectó',
+    fichero: 'apps/web/src/modules/discovery/github-connection.ts',
+    cambios: [
+      ['    .where(eq(githubConnections.userId, userId))\n    .limit(1)\n', '    .limit(1)\n'],
+    ],
+    muerden: [
+      [
+        pruebas('apps/web/tests/github-connection'),
+        'la conexión es de la cuenta: otra cuenta lee null y no puede desconectarla',
+      ],
+    ],
+  },
+  // RGM-16, specs/discovery · «Refresco diario», «Estrellas ganadas» y «El
+  // cupo de GitHub»: el refresco gasta el cupo del token del servidor, y las
+  // estrellas ganadas no deben contar como de esta semana las de otra.
+  {
+    id: 'RGM-16-una-llamada',
+    que: 'el refresco pide README, lenguajes y release aunque no haya habido push',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [
+      [
+        '      changed ? await github.fetchRepository(summary.owner, summary.name) : summary,',
+        '      await github.fetchRepository(summary.owner, summary.name),',
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/refresco'), 'sin push nuevo, una sola llamada a GitHub']],
+  },
+  {
+    id: 'RGM-16-solo-lo-guardado',
+    que: 'el programador refresca también lo que nadie tiene en su biblioteca',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [
+      ['      and exists (select 1 from user_repositories ur where ur.repository_id = r.id)\n', ''],
+    ],
+    muerden: [
+      [pruebas('apps/worker/tests/refresco'), 'encola lo que alguien guarda y lleva más de un día'],
+    ],
+  },
+  {
+    id: 'RGM-16-una-vez-al-dia',
+    que: 'el programador vuelve a pedir cada diez minutos lo que GitHub ya no encontró',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [
+      [
+        "          and j.updated_at > now() - interval '1 day'",
+        "          and j.status in ('QUEUED', 'PROCESSING')",
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/refresco'), 'lo que se intentó en las últimas 24 horas']],
+  },
+  {
+    id: 'RGM-16-fotos-viejas',
+    que: 'las estrellas ganadas de una semana antigua salen como si fueran de esta',
+    fichero: 'packages/db/src/repositories.ts',
+    cambios: [
+      [
+        '    where ultima.captured_on >= current_date - 1\n      and primera.captured_on',
+        '    where primera.captured_on',
+      ],
+    ],
+    muerden: [[pruebas('packages/db/tests/fotos'), 'con la última de hace más de un día']],
   },
 ]
 

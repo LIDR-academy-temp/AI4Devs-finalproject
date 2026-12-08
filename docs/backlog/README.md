@@ -25,6 +25,11 @@ El artefacto que dirige la implementación es el de este repositorio: los criter
 | [**H5** · Búsqueda híbrida en lenguaje natural](RGM-6-busqueda-hibrida.md)                             | RGM-6 | Encontrar lo guardado aunque no recuerde las palabras            | must-have   | -                                                    |
 | [**S1** · Importación masiva desde texto o `.txt`](RGM-7-importacion-masiva.md)                        | RGM-7 | Importar cientos de URLs de golpe                                | should-have | -                                                    |
 | [**S2** · Repositorios similares](RGM-8-repositorios-similares.md)                                     | RGM-8 | Descubrir alternativas sin buscar fuera                          | should-have | -                                                    |
+| [**D1** · Importar mis estrellas de GitHub](RGM-15-importar-estrellas.md)                              | -     | Que la biblioteca se llene con lo que ya marqué en GitHub        | should-have | -                                                    |
+| [**D2** · Refresco diario y estrellas ganadas](RGM-16-refresco-diario.md)                              | -     | Saber qué sigue vivo y qué crece sin abrir GitHub                | should-have | -                                                    |
+| [**D3** · Tendencias por temática y biblioteca agrupada](RGM-17-tendencias-por-tematica.md)            | -     | Enterarme de lo nuevo en mis temas sin buscarlo                  | should-have | -                                                    |
+
+D1 a D3 son R2 adelantado ([ADR-0014](../adr/0014-descubrimiento-adelantado-sin-oauth.md)): su clave `RGM-15` a `RGM-17` es la de la rama y el PR, sin ticket en el tablero.
 
 **Las tres principales** para la sección 5 del readme de LIDR: H2, H3 y H5. Son las que sostienen el flujo que se demuestra; H1 es el andamiaje y H4 es lo que da valor a H5.
 
@@ -60,15 +65,18 @@ Una unidad de trabajo que una persona termina en una sesión, con media jornada 
 
 Respeta a la vez prioridad de producto, dependencias y las fases del prompt maestro §89. **La dependencia manda sobre el impacto**: H1 va primera aunque su impacto sea medio, porque es el sustrato.
 
-| #   | Historia                  | Entrega       | Motivo                                                                            |
-| --- | ------------------------- | ------------- | --------------------------------------------------------------------------------- |
-| 1   | **H1** Cuentas y sesión   | 2             | Phase 1 del maestro. Sin sesión no hay biblioteca privada                         |
-| 2   | **H2** Guardar por URL    | 2             | Phases 2 y 3. Prerrequisito del resto                                             |
-| 3   | **H3** Mi biblioteca      | 2             | Phase 4. Cierra el flujo mínimo demostrable: entrar, guardar, ver, cambiar estado |
-| 4   | **H4** Análisis de IA     | final         | Phases 5 y 6. Da el resumen y las categorías                                      |
-| 5   | **H5** Búsqueda híbrida   | final         | Phase 7. Cierra la promesa central                                                |
-| 6   | **S2** Similares          | final si cabe | Phase 8. Barata sobre H4 y H5                                                     |
-| 7   | **S1** Importación masiva | final si cabe | Phase 9. Exige cola visible y validación de uploads                               |
+| #   | Historia                  | Entrega       | Motivo                                                                                                               |
+| --- | ------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | **H1** Cuentas y sesión   | 2             | Phase 1 del maestro. Sin sesión no hay biblioteca privada                                                            |
+| 2   | **H2** Guardar por URL    | 2             | Phases 2 y 3. Prerrequisito del resto                                                                                |
+| 3   | **H3** Mi biblioteca      | 2             | Phase 4. Cierra el flujo mínimo demostrable: entrar, guardar, ver, cambiar estado                                    |
+| 4   | **H4** Análisis de IA     | final         | Phases 5 y 6. Da el resumen y las categorías                                                                         |
+| 5   | **H5** Búsqueda híbrida   | final         | Phase 7. Cierra la promesa central                                                                                   |
+| 6   | **S2** Similares          | final si cabe | Phase 8. Barata sobre H4 y H5                                                                                        |
+| 7   | **S1** Importación masiva | final si cabe | Phase 9. Exige cola visible y validación de uploads                                                                  |
+| 8   | **D1** Mis estrellas      | final         | R2 adelantado por [ADR-0014](../adr/0014-descubrimiento-adelantado-sin-oauth.md), a petición del autor el 2026-12-02 |
+| 9   | **D2** Refresco diario    | final         | Sobre D1: da las instantáneas que D3 necesita para «+N estrellas»                                                    |
+| 10  | **D3** Tendencias         | final si cabe | Sobre D2 y la taxonomía de H4                                                                                        |
 
 ## Bloqueos transversales
 
