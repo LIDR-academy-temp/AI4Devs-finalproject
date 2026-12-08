@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   customType,
+  date,
   index,
   integer,
   jsonb,
@@ -107,6 +108,7 @@ export const JOB_TYPE_VALUES = [
   'GENERATE_EMBEDDING',
   'REFRESH_REPOSITORY',
   'BULK_IMPORT',
+  'SYNC_GITHUB_STARS',
 ] as const
 
 export const JOB_STATUS_VALUES = ['QUEUED', 'PROCESSING', 'COMPLETED', 'FAILED'] as const
@@ -192,6 +194,30 @@ export const repositoryEmbeddings = pgTable('repository_embeddings', {
   sourceHash: text('source_hash').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+/**
+ * RGM-16 · una foto al día de las cifras de GitHub de un repositorio global,
+ * para saber cuántas estrellas ganó (specs/discovery · «Estrellas ganadas»).
+ * La escribe `upsertRepository` cada vez que trae datos de GitHub: varias
+ * lecturas el mismo día dejan la última. El día es `current_date` de la base,
+ * en UTC. GitHub no da el histórico: la primera foto es la del primer día que
+ * el sistema conoce el repositorio.
+ */
+export const repositorySnapshots = pgTable(
+  'repository_snapshots',
+  {
+    repositoryId: uuid('repository_id')
+      .notNull()
+      .references(() => repositories.id, { onDelete: 'cascade' }),
+    capturedOn: date('captured_on')
+      .notNull()
+      .default(sql`current_date`),
+    stars: integer('stars').notNull(),
+    forks: integer('forks').notNull(),
+    openIssues: integer('open_issues').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.repositoryId, t.capturedOn] })],
+)
 
 /** Un análisis vigente por repositorio, reutilizado por todas las cuentas (ADR-0009). */
 export const repositoryAnalyses = pgTable('repository_analyses', {
@@ -285,8 +311,39 @@ export const backgroundJobs = pgTable(
     uniqueIndex('background_jobs_active_unique')
       .on(t.type, t.repositoryId)
       .where(sql`${t.status} in ('QUEUED', 'PROCESSING')`),
+    // La sincronización de estrellas no lleva repositorio, y con
+    // `repository_id` nulo el índice de arriba no deduplica: este deja una
+    // sola esperando por cuenta. Solo `QUEUED`, porque mientras una se procesa
+    // puede esperar otra que lea el usuario de GitHub vigente.
+    uniqueIndex('background_jobs_stars_sync_queued_unique')
+      .on(sql`(${t.payload}->>'userId')`)
+      .where(sql`${t.type} = 'SYNC_GITHUB_STARS' and ${t.status} = 'QUEUED'`),
   ],
 )
+
+export const GITHUB_SYNC_STATUS_VALUES = ['QUEUED', 'SYNCING', 'SYNCED', 'FAILED'] as const
+
+/**
+ * RGM-15 · el usuario de GitHub cuyas estrellas importa una cuenta
+ * (specs/discovery). Una fila por cuenta, privada como `user_repositories`:
+ * nunca sale a otra cuenta. Dos cuentas pueden conectar el mismo usuario de
+ * GitHub, porque sus estrellas son públicas. No guarda credenciales: el
+ * listado de estrellas es público y se pide con el token del servidor.
+ */
+export const githubConnections = pgTable('github_connections', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  username: text('username').notNull(),
+  status: text('status', { enum: GITHUB_SYNC_STATUS_VALUES }).notNull().default('QUEUED'),
+  starredCount: integer('starred_count'),
+  importedCount: integer('imported_count'),
+  truncated: boolean('truncated').notNull().default(false),
+  lastError: text('last_error'),
+  lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
 
 // ---------------------------------------------------------------------------
 // H4 · taxonomía controlada, tags y uso de IA (docs/taxonomy.md, ADR-0009)

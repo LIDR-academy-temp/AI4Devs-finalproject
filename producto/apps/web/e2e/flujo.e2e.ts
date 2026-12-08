@@ -18,6 +18,11 @@ test('registrarse, guardar un repositorio por URL, anotarlo, salir y volver a en
   page,
 }) => {
   const email = `flujo-${Date.now()}@example.com`
+  // H-24: el flujo entero corre con la CSP puesta, sin ninguna violación.
+  const violaciones: string[] = []
+  page.on('console', (m) => {
+    if (/Content Security Policy/i.test(m.text())) violaciones.push(m.text())
+  })
 
   // 1. Sin sesión, la raíz y la biblioteca llevan al acceso.
   await page.goto('/library')
@@ -217,6 +222,8 @@ test('registrarse, guardar un repositorio por URL, anotarlo, salir y volver a en
   await expect(ajena).not.toContainText('★')
   await ajena.getByRole('link', { name: 'pgvector / pgvector' }).click()
   await expect(page.getByLabel('Notas')).toHaveValue('')
+
+  expect(violaciones).toEqual([])
 })
 
 test('un fallo de acceso no revela si la cuenta existe', async ({ page }) => {
@@ -225,4 +232,25 @@ test('un fallo de acceso no revela si la cuenta existe', async ({ page }) => {
   await page.getByLabel('Contraseña', { exact: true }).fill('loquesea1')
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page.getByText('Email o contraseña incorrectos')).toBeVisible()
+})
+
+test('las páginas y la API llevan sus cabeceras de seguridad (H-24)', async ({ page, request }) => {
+  const pagina = await page.goto('/login')
+  const cabeceras = pagina?.headers() ?? {}
+  const csp = cabeceras['content-security-policy'] ?? ''
+  expect(csp).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+' 'strict-dynamic'/)
+  for (const directiva of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'"]) {
+    expect(csp).toContain(directiva)
+  }
+  expect(cabeceras['strict-transport-security']).toBe('max-age=31536000')
+  expect(cabeceras['x-content-type-options']).toBe('nosniff')
+
+  const otra = await page.goto('/login')
+  expect(otra?.headers()['content-security-policy']).not.toBe(csp)
+
+  const api = await request.get('/api/v1/auth/me')
+  expect(api.headers()['content-security-policy']).toBe(
+    "default-src 'none'; frame-ancestors 'none'",
+  )
+  expect(api.headers()['strict-transport-security']).toBe('max-age=31536000')
 })

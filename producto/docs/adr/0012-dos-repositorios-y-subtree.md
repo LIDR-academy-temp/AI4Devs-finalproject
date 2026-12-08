@@ -4,6 +4,13 @@
 
 Aceptada · 2026-09-14
 
+> **2026-12-01.** La organización `LIDR-academy` responde 404, y el repositorio del curso es ahora `LIDR-academy-temp/AI4Devs-finalproject`. La decisión no cambia; cambian los forks:
+>
+> - La entrega final va a `final-project-RLL` en `rene2bcore/AI4Devs-finalproject-temp`, fork de `LIDR-academy-temp`.
+> - Las entregas 1 y 2 siguen en `rene2bcore/AI4Devs-finalproject`, fork de la organización anterior. Se queda como está porque sus enlaces apuntan allí.
+>
+> El contexto de abajo se escribió con la organización anterior. Los remotos de cada fork están en `docs/runbooks.md` §6.
+
 ## Contexto
 
 LIDR exige hacer fork de `LIDR-academy/AI4Devs-finalproject`, trabajar en ramas `feature/entrega-1-RLL`, `feature/entrega-2-RLL` y `final-project-RLL`, y completar su `readme.md` y `prompts.md` sin borrar campos. El prompt maestro exige que el producto viva primero en un repositorio de 2BCORE, como fuente de verdad, y que el fork se use solo para las entregas (§60 a §63), sin `force push`, sin borrar ramas y sin tocar `upstream`.

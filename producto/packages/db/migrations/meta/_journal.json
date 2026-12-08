@@ -43,6 +43,41 @@
       "when": 1789423251427,
       "tag": "0005_search_backfill",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796181082349,
+      "tag": "0006_sesiones_con_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796259310111,
+      "tag": "0007_github_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796345749303,
+      "tag": "0008_repository_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796705953778,
+      "tag": "0009_sincronizaciones_repetidas",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796705955781,
+      "tag": "0010_una_sincronizacion_en_cola",
+      "breakpoints": true
     }
   ]
 }

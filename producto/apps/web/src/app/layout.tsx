@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
+// Todas las páginas se renderizan por petición: la CSP lleva un nonce nuevo
+// cada vez (`src/proxy.ts`), y una página estática saldría sin él, con sus
+// scripts bloqueados.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'RepoGitHubMind',
   description: 'Tu biblioteca personal y buscable de repositorios de GitHub',

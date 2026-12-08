@@ -383,6 +383,223 @@ comprobar('Toda tubería de un workflow declara pipefail', () => {
   return `${revisados} pasos con tubería, todos con pipefail`
 })
 
+comprobar('Toda acción de un workflow va fijada por SHA, con su versión al lado', () => {
+  // S13, cadena de suministro. Una etiqueta como `@v7` la mueve quien controle
+  // el repositorio de la acción, y el siguiente push ejecuta otro código con
+  // el token del job. Por SHA completo no cambia. El comentario `# v7.0.1` es
+  // lo que lee una persona y lo que Dependabot reescribe al subir el SHA.
+  // `./` es una acción del propio repositorio; `docker://` va por digest.
+  const directorio = join(RAIZ, '.github', 'workflows')
+  const sueltas = []
+  let revisadas = 0
+  for (const fichero of readdirSync(directorio).filter((f) => /\.ya?ml$/.test(f))) {
+    leer(`.github/workflows/${fichero}`)
+      .split('\n')
+      .forEach((linea, i) => {
+        const m = linea.match(/^\s*(?:-\s+)?uses:\s*(\S+)(.*)$/)
+        if (!m) return
+        revisadas++
+        const [, ref, resto] = m
+        if (ref.startsWith('./')) return
+        if (/^docker:\/\/[^@\s]+@sha256:[0-9a-f]{64}$/.test(ref)) return
+        if (
+          /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(ref) &&
+          /^\s+#\s+v\d+\.\d+\.\d+\s*$/.test(resto)
+        )
+          return
+        sueltas.push(`${fichero}:${i + 1} ${ref}`)
+      })
+  }
+  if (!revisadas) throw new Error('no se encontró ningún `uses:`: la lectura dejó de ver algo')
+  if (sueltas.length) throw new Error(`sin fijar por SHA con su versión: ${sueltas.join('; ')}`)
+  return `${revisadas} acciones, todas por SHA`
+})
+
+comprobar('Las imágenes que lanzan los scripts de CI van fijadas por digest', () => {
+  // Trivy, gitleaks y el canario del escaneo se lanzan con `docker run`, y ahí
+  // Dependabot no mira. Por etiqueta, el escáner podría cambiar sin que nadie
+  // lo viera, y el canario dejar de tener los CRITICAL que prueban que el
+  // escaneo muerde.
+  const constantes = {
+    'scripts/escanear-imagenes.sh': 'TRIVY',
+    'scripts/buscar-secretos.sh': 'GITLEAKS',
+    'scripts/probar-escaneo.sh': 'CANARIO',
+  }
+  const malas = []
+  for (const [fichero, nombre] of Object.entries(constantes)) {
+    const m = leer(fichero).match(new RegExp(`^${nombre}='([^']+)'$`, 'm'))
+    if (!m) malas.push(`${fichero} no declara ${nombre}`)
+    else if (!/@sha256:[0-9a-f]{64}$/.test(m[1])) malas.push(`${fichero}: ${nombre}=${m[1]}`)
+  }
+  if (malas.length) throw new Error(`sin digest: ${malas.join('; ')}`)
+  return `${Object.keys(constantes).length} imágenes, todas por digest`
+})
+
+comprobar('Toda excepción de Trivy dice qué paquete, por qué y cuándo caduca', () => {
+  // `.trivyignore.yaml`. Una excepción por CVE a secas taparía el mismo fallo
+  // en cualquier otro paquete: va acotada por `purls` o `paths`. Una sin fecha
+  // se queda para siempre: Trivy deja de aplicarla el día de su
+  // `expired_at`, y desde ese día el job de imágenes vuelve a fallar hasta
+  // que alguien la revise. Más de un año es lo mismo que ninguna fecha. Sin
+  // parser YAML, como el resto del verificador: cada entrada empieza por
+  // `- id:` y sus campos van debajo.
+  const entradas = leer('.trivyignore.yaml')
+    .split(/^\s*-\s+id:\s*/m)
+    .slice(1)
+  const malas = []
+  for (const entrada of entradas) {
+    const id = entrada.split('\n')[0].trim()
+    if (!/^\s+(purls|paths):\s*\n\s+-\s+\S/m.test(entrada))
+      malas.push(`${id} sin acotar a un paquete (purls o paths)`)
+    if (!/^\s+statement:\s*\S/m.test(entrada)) malas.push(`${id} sin motivo (statement)`)
+    const fecha = entrada.match(/^\s+expired_at:\s*(\d{4}-\d{2}-\d{2})\s*$/m)
+    if (!fecha) malas.push(`${id} sin caducidad (expired_at)`)
+    else if (new Date(fecha[1]) - Date.now() > 366 * 24 * 3600 * 1000)
+      malas.push(`${id} caduca a más de un año (${fecha[1]})`)
+  }
+  if (malas.length) throw new Error(malas.join('; '))
+  return entradas.length
+    ? `${entradas.length} excepciones, acotadas, con motivo y fecha`
+    : 'ninguna excepción'
+})
+
+comprobar('Toda excepción a la edad mínima de pnpm dice por qué y hasta cuándo', () => {
+  // `minimumReleaseAge` en pnpm-workspace.yaml: pnpm no resuelve versiones de
+  // menos de siete días. Cada paquete de `minimumReleaseAgeExclude` lleva un
+  // comentario `- paquete (hasta AAAA-MM-DD): motivo`, y pasada la fecha esto
+  // falla hasta que alguien lo quite: una excepción sin vigilante se queda.
+  const texto = leer('pnpm-workspace.yaml')
+  const lista = texto.match(/^minimumReleaseAgeExclude:\s*\n((?:\s+-\s+.+\n?)+)/m)
+  if (!lista) return 'ninguna excepción'
+  const paquetes = [...lista[1].matchAll(/^\s+-\s+(\S+)/gm)].map((m) => m[1])
+  const hoy = new Date().toISOString().slice(0, 10)
+  const malas = []
+  for (const paquete of paquetes) {
+    const escapado = paquete.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+    const nota = texto.match(
+      new RegExp(`^#\\s+-\\s+${escapado}\\s+\\(hasta (\\d{4}-\\d{2}-\\d{2})\\):\\s*\\S`, 'm'),
+    )
+    if (!nota) malas.push(`${paquete} sin motivo ni fecha`)
+    else if (nota[1] < hoy) malas.push(`${paquete} caducó el ${nota[1]}: se quita de la lista`)
+  }
+  if (malas.length) throw new Error(malas.join('; '))
+  return `${paquetes.length} excepciones, con motivo y fecha`
+})
+
+comprobar('Ningún checkout deja la credencial de git en el runner', () => {
+  // Auditoría S14 (9b): `actions/checkout` guarda el token del job en
+  // `.git/config` por defecto. En el job del revisor corre un modelo sobre un
+  // diff que no es de confianza; una inyección que le hiciera leer ese
+  // fichero lo publicaría en el comentario del PR. Ningún job hace push.
+  const directorio = join(RAIZ, '.github', 'workflows')
+  const sinQuitar = []
+  let revisados = 0
+  for (const fichero of readdirSync(directorio).filter((f) => /\.ya?ml$/.test(f))) {
+    const lineas = leer(`.github/workflows/${fichero}`).split('\n')
+    lineas.forEach((linea, i) => {
+      const m = linea.match(/^(\s*)-\s+uses:\s*actions\/checkout@/)
+      if (!m) return
+      revisados++
+      const sangria = `${m[1]}  `
+      const bloque = []
+      for (let j = i + 1; j < lineas.length && lineas[j].startsWith(sangria); j++)
+        bloque.push(lineas[j])
+      if (!bloque.some((l) => /^\s+persist-credentials:\s*false\s*$/.test(l)))
+        sinQuitar.push(`${fichero}:${i + 1}`)
+    })
+  }
+  if (!revisados) throw new Error('no se encontró ningún checkout: la lectura dejó de ver algo')
+  if (sinQuitar.length)
+    throw new Error(`checkout sin persist-credentials: false: ${sinQuitar.join('; ')}`)
+  return `${revisados} checkouts, todos sin credencial persistida`
+})
+
+comprobar('Los puertos que publica Docker solo escuchan en 127.0.0.1', () => {
+  // Auditoría S14 (9a): `'5434:5432'` publica en todas las interfaces, y en
+  // una red compartida cualquiera entraba en la base de desarrollo con
+  // `rgm`/`rgm`. En Linux, Docker además se salta ufw. En producción la web
+  // solo escucha en 127.0.0.1 y entra por Cloudflare Tunnel.
+  const abiertos = []
+  let revisados = 0
+  for (const fichero of readdirSync(join(RAIZ, 'docker')).filter((f) => /\.ya?ml$/.test(f))) {
+    const lineas = leer(`docker/${fichero}`).split('\n')
+    lineas.forEach((linea, i) => {
+      const m = linea.match(/^(\s*)ports:\s*$/)
+      if (!m) return
+      for (let j = i + 1; j < lineas.length; j++) {
+        const item = lineas[j].match(/^\s*-\s*['"]?([^'"\s]+)/)
+        if (!item || lineas[j].search(/\S/) <= m[1].length) break
+        revisados++
+        if (!item[1].startsWith('127.0.0.1:')) abiertos.push(`${fichero}:${j + 1} ${item[1]}`)
+      }
+    })
+  }
+  if (!revisados)
+    throw new Error('no se encontró ningún puerto publicado: la lectura dejó de ver algo')
+  if (abiertos.length) throw new Error(`publicados en todas las interfaces: ${abiertos.join('; ')}`)
+  return `${revisados} puertos, todos en 127.0.0.1`
+})
+
+comprobar('Ningún componente usa un color fuera de los tokens', () => {
+  // S12. Los colores salen de los tokens de `apps/web/src/app/globals.css`, con
+  // su modo oscuro y su contraste medido por axe. Un `text-white` o un `#hex`
+  // en un componente se salta las dos cosas: en oscuro, un `text-white` sobre
+  // el rojo de peligro quedaba por debajo de 3:1 (H-29).
+  //
+  // Se mira el TypeScript y el CSS de `apps/web/src`. En el CSS, un color
+  // literal solo cabe en la definición de un token (`--color-…`). En el
+  // TypeScript no cabe ninguno: ni clases de la paleta de Tailwind, ni `#hex`,
+  // `rgb()` y parecidos, ni colores con nombre en `style`, `fill` o `stroke`.
+  // La única excepción son las dos líneas exactas de `themeColor` del layout,
+  // que Next necesita en literal y tienen que ser `--color-bg` en claro y en
+  // oscuro. Los comentarios se quitan antes de mirar, pero no un `//` dentro de
+  // un atributo (`href="//x"`), que se llevaría la clase de al lado.
+  const paleta =
+    /\b(?:bg|text|border|ring|outline|fill|stroke|from|via|to|divide|placeholder|caret|accent|decoration|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d{2,3})?\b/
+  const literal = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|lab|lch|color-mix)\(/
+  const nombres =
+    'white|black|red|green|blue|gray|grey|yellow|orange|purple|pink|brown|silver|navy|maroon|teal|olive|lime|aqua|fuchsia|gold'
+  const conNombreTs = new RegExp(
+    `\\b(?:color|fill|stroke|background|backgroundColor|borderColor|outlineColor)\\s*[:=]\\s*\\{?\\s*['"](?:${nombres})['"]`,
+    'i',
+  )
+  const conNombreCss = new RegExp(`:\\s*(?:[^;]*\\s)?(?:${nombres})\\s*(?:;|$)`, 'i')
+  const themeColor =
+    /^\s*\{ media: '\(prefers-color-scheme: (?:light|dark)\)', color: '#[0-9a-fA-F]{6}' \},$/
+  const sinComentarios = (texto) =>
+    texto
+      .replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '))
+      .replace(/(^|\s)\/\/.*$/gm, '$1')
+  const sueltos = []
+  const ficheros = ficherosVersionados().filter(
+    (f) => /^apps\/web\/src\/.+\.(tsx?|css)$/.test(f) && !/\.test\.tsx?$/.test(f),
+  )
+  for (const fichero of ficheros) {
+    const css = fichero.endsWith('.css')
+    sinComentarios(leer(fichero))
+      .split('\n')
+      .forEach((linea, i) => {
+        if (css) {
+          if (/^\s*--color-[\w-]+\s*:/.test(linea)) return
+          if (!literal.test(linea) && !conNombreCss.test(linea)) return
+        } else {
+          if (fichero === 'apps/web/src/app/layout.tsx' && themeColor.test(linea)) return
+          if (!paleta.test(linea) && !literal.test(linea) && !conNombreTs.test(linea)) return
+        }
+        sueltos.push(`${fichero}:${i + 1} ${linea.trim().slice(0, 60)}`)
+      })
+  }
+  const css = leer('apps/web/src/app/globals.css')
+  const fondos = [...css.matchAll(/--color-bg:\s*(#[0-9a-fA-F]{3,8})/g)].map((m) => m[1])
+  const tema = [
+    ...leer('apps/web/src/app/layout.tsx').matchAll(/color:\s*'(#[0-9a-fA-F]{3,8})'/g),
+  ].map((m) => m[1])
+  if (fondos.length !== 2 || tema.join() !== fondos.join())
+    sueltos.push(`layout.tsx themeColor ${tema.join(', ')} no es --color-bg ${fondos.join(', ')}`)
+  if (sueltos.length) throw new Error(`colores fuera de los tokens: ${sueltos.join('; ')}`)
+  return `${ficheros.length} ficheros, todos con tokens`
+})
+
 comprobar('Cada hallazgo abierto dice cómo se reproduce y qué lo vigila', () => {
   // Un hallazgo sin reproducción es una sospecha; uno sin vigilante vuelve
   // solo. En el origen volvieron nueve al cambiar de rama. Se exige que cada
@@ -485,6 +702,88 @@ comprobar('El volcado de depuración va apagado salvo que se encienda', () => {
     throw new Error('.env.example no deja DEBUG_HTTP_ERRORS=false')
   }
   return 'apagado'
+})
+
+comprobar('El worker no escribe un error crudo en el log', () => {
+  // H-30. Node imprime un error con todas sus propiedades, y un
+  // `DrizzleQueryError` lleva en `params` los valores de la consulta: README,
+  // análisis, tokens. Un `console.*` del worker que reciba el error tal cual,
+  // como argumento, lo saca entero; tiene que pasar antes por `paraElLog` o
+  // `mensajeSinDatos`, o quedarse en `error.message`.
+  const crudos = []
+  for (const fichero of ficherosVersionados()) {
+    if (!/^apps\/worker\/src\/.+\.ts$/.test(fichero)) continue
+    const texto = leerCodigo(fichero)
+    for (const llamada of texto.matchAll(/console\.(error|warn|log|info)\(/g)) {
+      let nivel = 1
+      let fin = llamada.index + llamada[0].length
+      while (nivel > 0 && fin < texto.length) {
+        if (texto[fin] === '(') nivel += 1
+        if (texto[fin] === ')') nivel -= 1
+        fin += 1
+      }
+      const argumentos = texto.slice(llamada.index + llamada[0].length, fin - 1)
+      if (/(^|,)\s*(error|err|e)\s*(,|$)/.test(argumentos.trim())) {
+        crudos.push(`${fichero} · ${texto.slice(llamada.index, fin).replace(/\s+/g, ' ')}`)
+      }
+    }
+  }
+  if (crudos.length) throw new Error(`error crudo en el log: ${crudos.join(', ')}`)
+  return 'cada error pasa por paraElLog o mensajeSinDatos'
+})
+
+comprobar('El diagrama de data-model.md tiene las tablas y columnas del esquema', () => {
+  // H-35. El diagrama dibujó durante tres historias un `background_jobs.user_id`
+  // que el esquema nunca tuvo, y le faltaba `max_attempts`. Se contrasta cada
+  // tabla de `pgTable` con su bloque del `erDiagram`; una tabla puede quedar
+  // fuera solo si el texto la nombra como «(no dibujada)».
+  const esquema = new Map()
+  for (const trozo of leerCodigo('packages/db/src/schema.ts')
+    .split(/pgTable\(\s*'/)
+    .slice(1)) {
+    const inicio = trozo.indexOf('{')
+    let fin = inicio
+    for (let nivel = 0; fin < trozo.length; fin += 1) {
+      if (trozo[fin] === '{') nivel += 1
+      else if (trozo[fin] === '}' && --nivel === 0) break
+    }
+    const columnas = [...trozo.slice(inicio, fin).matchAll(/^\s+\w+: \w+\(\s*'(\w+)'/gm)]
+    esquema.set(
+      trozo.match(/^(\w+)'/)[1],
+      columnas.map((m) => m[1]),
+    )
+  }
+  if (!esquema.size) throw new Error('no se encuentra ningún pgTable en el esquema')
+
+  const documento = leer('docs/data-model.md')
+  const diagrama = documento.match(/```mermaid\r?\n(erDiagram[\s\S]*?)```/)
+  if (!diagrama) throw new Error('docs/data-model.md no tiene el erDiagram')
+  const dibujadas = new Map()
+  for (const m of diagrama[1].matchAll(/^ {4}(\w+) \{\r?\n([\s\S]*?)^ {4}\}/gm)) {
+    dibujadas.set(
+      m[1],
+      [...m[2].matchAll(/^\s+\S+ (\w+)/gm)].map((c) => c[1]),
+    )
+  }
+  const sinDibujar = new Set([...documento.matchAll(/`(\w+)` \(no dibujada\)/g)].map((m) => m[1]))
+
+  const discrepancias = []
+  for (const [tabla, columnas] of esquema) {
+    const dibujo = dibujadas.get(tabla)
+    if (!dibujo) {
+      if (!sinDibujar.has(tabla)) discrepancias.push(`${tabla} sin dibujar`)
+      continue
+    }
+    const faltan = columnas.filter((c) => !dibujo.includes(c))
+    const sobran = dibujo.filter((c) => !columnas.includes(c))
+    if (faltan.length) discrepancias.push(`${tabla} sin ${faltan.join(', ')}`)
+    if (sobran.length) discrepancias.push(`${tabla} dibuja ${sobran.join(', ')}, que no existe`)
+  }
+  for (const tabla of dibujadas.keys()) {
+    if (!esquema.has(tabla)) discrepancias.push(`${tabla} dibujada y no está en el esquema`)
+  }
+  if (discrepancias.length) throw new Error(discrepancias.join('; '))
+  return `${dibujadas.size} tablas dibujadas, ${sinDibujar.size} fuera a propósito`
 })
 
 // ---------------------------------------------------------------------------

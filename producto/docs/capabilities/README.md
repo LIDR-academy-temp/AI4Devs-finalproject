@@ -9,6 +9,7 @@ Un README por capability, escrito **desde el código** cuando exista: qué rutas
 | `library`      | [`specs/library`](../specs/library/spec.md)           | [`capabilities/library/README.md`](library/README.md)           | Escrito con RGM-4  |
 | `ai`           | [`specs/ai`](../specs/ai/spec.md)                     | [`capabilities/ai/README.md`](ai/README.md)                     | Escrito con RGM-5  |
 | `search`       | [`specs/search`](../specs/search/spec.md)             | [`capabilities/search/README.md`](search/README.md)             | Escrito con RGM-6  |
+| `discovery`    | [`specs/discovery`](../specs/discovery/spec.md)       | [`capabilities/discovery/README.md`](discovery/README.md)       | Escrito con RGM-15 |
 
 ## Plantilla
 

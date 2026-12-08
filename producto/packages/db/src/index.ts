@@ -1,5 +1,13 @@
-export { getDb, closeDb, databaseUrlForEnv, schema, type Database } from './client'
+export {
+  getDb,
+  closeDb,
+  databaseUrlForEnv,
+  isUniqueViolation,
+  schema,
+  type Database,
+} from './client'
 export * from './schema'
 export * from './queue'
 export * from './sessions'
+export * from './repositories'
 export { TAXONOMY, flattenTaxonomy, seedTaxonomy, type TaxonomyEntry } from './taxonomy'

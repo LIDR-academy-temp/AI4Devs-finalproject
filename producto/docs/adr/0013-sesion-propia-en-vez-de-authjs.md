@@ -4,6 +4,12 @@
 
 Aceptada · 2026-09-14
 
+> **2026-12-01, auditoría de seguridad de la Entrega final:**
+>
+> - Lo que este ADR afirmaba sobre CSRF no era cierto. Un formulario de otro origen sí puede enviar un cuerpo que es JSON válido, con `enctype="text/plain"`. Contra el acceso, que no necesita cookie, eso abría la sesión del atacante en el navegador de la víctima (H-17). Desde entonces `parseBody` exige `Content-Type: application/json`, y el navegador no lo manda entre orígenes sin una petición previa CORS que esta API no autoriza.
+> - La tabla `sessions` guarda el SHA-256 del token, no el token (H-18).
+> - `Secure` no depende de «fuera de desarrollo», sino de que `AUTH_URL` sea https. En producción detrás de un proxy, un `AUTH_URL` en http no arranca (H-19).
+
 Reemplaza en parte la elección de Auth.js del prompt maestro §9 y de [`architecture.md`](../architecture.md) para R1. Mantiene las tablas `accounts` y `verification_tokens` que Auth.js necesitará en R2.
 
 ## Contexto

@@ -3,13 +3,17 @@ import { fileURLToPath } from 'node:url'
 import { config } from 'dotenv'
 import { getAIProvider, getEmbeddingProvider } from '@rgm/ai'
 import { closeDb, purgeExpiredSessions } from '@rgm/db'
-import { readEnv } from '@rgm/shared'
+import { paraElLog, readEnv } from '@rgm/shared'
 import { processNextJob } from './jobs'
+import { SCHEDULE_MS, scheduleRefresh } from './refresh'
 
 /**
  * El worker: un proceso Node que consume `background_jobs` (ADR-0010). Sin
  * trabajo, espera `POLL_MS`; con trabajo, encadena hasta vaciar la cola.
- * Cada `PURGE_MS` borra las sesiones caducadas (ADR-0013). Arranca con el
+ * Cada `PURGE_MS` borra las sesiones caducadas (ADR-0013), y cada
+ * `SCHEDULE_MS` encola el refresco diario (specs/discovery · «Refresco
+ * diario»), salvo sin `GITHUB_TOKEN`: sin token GitHub da 60 peticiones por
+ * hora y el refresco se las comería todas. Arranca con el
  * `.env` de la raíz si existe; en el contenedor las variables llegan del
  * entorno y `dotenv` no las pisa.
  *
@@ -24,6 +28,14 @@ const PURGE_MS = 60 * 60 * 1000
 config({ path: join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '.env') })
 const env = readEnv()
 
+// Trazas de OpenTelemetry solo con endpoint; sin él no se carga nada.
+const pararTrazas = env.OTEL_EXPORTER_OTLP_ENDPOINT
+  ? (await import('@rgm/shared/trazas')).iniciarTrazas(
+      'repogithubmind-worker',
+      env.OTEL_EXPORTER_OTLP_ENDPOINT,
+    )
+  : null
+
 let ai = 'apagada'
 if (env.AI_ANALYSIS_ENABLED) {
   try {
@@ -36,6 +48,8 @@ if (env.AI_ANALYSIS_ENABLED) {
   }
 }
 
+const refresco = env.GITHUB_TOKEN || env.GITHUB_FAKE ? 'cada día' : 'apagado (sin GITHUB_TOKEN)'
+
 let stopping = false
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
@@ -46,17 +60,34 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 async function loop(): Promise<void> {
-  console.log(`worker: escuchando la cola (IA ${ai})`)
+  console.log(`worker: escuchando la cola (IA ${ai}; refresco ${refresco})`)
   let nextPurge = 0
+  let nextSchedule = refresco === 'cada día' ? 0 : Infinity
   while (!stopping) {
     if (Date.now() >= nextPurge) {
       nextPurge = Date.now() + PURGE_MS
       await purgeExpiredSessions()
         .then((n) => n && console.log(`worker: ${n} sesiones caducadas borradas`))
-        .catch((error: unknown) => console.error('worker: fallo purgando sesiones', error))
+        .catch((error: unknown) =>
+          console.error('worker: fallo purgando sesiones', paraElLog(error)),
+        )
+    }
+    if (Date.now() >= nextSchedule) {
+      nextSchedule = Date.now() + SCHEDULE_MS
+      await scheduleRefresh()
+        .then(
+          (n) =>
+            (n.repositories || n.connections) &&
+            console.log(
+              `worker: refresco encolado (${n.repositories} repositorios, ${n.connections} conexiones)`,
+            ),
+        )
+        .catch((error: unknown) =>
+          console.error('worker: fallo programando el refresco', paraElLog(error)),
+        )
     }
     const result = await processNextJob().catch((error: unknown) => {
-      console.error('worker: fallo tomando un trabajo', error)
+      console.error('worker: fallo tomando un trabajo', paraElLog(error))
       return null
     })
     if (result) {
@@ -66,6 +97,7 @@ async function loop(): Promise<void> {
     await sleep(POLL_MS)
   }
   await closeDb()
+  await pararTrazas?.()
 }
 
 void loop()

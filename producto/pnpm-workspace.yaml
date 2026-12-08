@@ -1,3 +1,13 @@
 packages:
   - apps/*
   - packages/*
+
+# Cadena de suministro: pnpm no resuelve una versión publicada hace menos de
+# siete días (en minutos). Los paquetes comprometidos suelen retirarse en
+# horas, y siete días es también el `cooldown` de Dependabot. No afecta a
+# `pnpm install --frozen-lockfile`, que solo instala lo que ya está en el
+# lockfile.
+# Una excepción va en `minimumReleaseAgeExclude` con un comentario
+# `- paquete (hasta AAAA-MM-DD): motivo`. Desde esa fecha
+# `scripts/verificar-docs.mjs` falla hasta que alguien la quite.
+minimumReleaseAge: 10080

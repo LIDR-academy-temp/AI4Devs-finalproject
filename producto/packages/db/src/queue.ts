@@ -1,5 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm'
-import { getDb, type Database } from './client'
+import { mensajeSinDatos } from '@rgm/shared'
+import { getDb, isUniqueViolation, type Database } from './client'
 import { backgroundJobs, JOB_TYPE_VALUES } from './schema'
 
 export type JobType = (typeof JOB_TYPE_VALUES)[number]
@@ -12,7 +13,9 @@ export type Job = typeof backgroundJobs.$inferSelect
  *
  * Encolar es idempotente por diseño: el índice único parcial sobre
  * `(type, repository_id)` mientras el trabajo está `QUEUED` o `PROCESSING`
- * hace que un segundo encolado del mismo trabajo no cree otra fila.
+ * hace que un segundo encolado del mismo trabajo no cree otra fila. La
+ * sincronización de estrellas, sin repositorio, se deduplica por la cuenta del
+ * `payload` mientras espera (H-32); el `on conflict` sin objetivo cubre los dos.
  */
 export async function enqueueJob(
   type: JobType,
@@ -66,6 +69,10 @@ export async function completeJob(id: string, db: Database = getDb()): Promise<v
  * respeta esa fecha en vez del backoff. Un error con `retryable: false` (una
  * salida de IA que no validó dos veces, una clave rechazada) queda `FAILED`
  * al primer intento: repetirlo daría lo mismo y costaría otra vez.
+ *
+ * Si al volver a la cola ya espera otro trabajo idéntico (una sincronización
+ * de estrellas encolada mientras esta corría), esta queda `FAILED`: la que
+ * espera hará el mismo trabajo, y el índice único no admite las dos (H-32).
  */
 export async function failJob(
   job: Pick<Job, 'id' | 'attempts' | 'maxAttempts'>,
@@ -73,7 +80,7 @@ export async function failJob(
   retryAfter?: Date,
   db: Database = getDb(),
 ): Promise<'requeued' | 'failed'> {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = mensajeSinDatos(error)
   const permanent =
     error instanceof Error &&
     'retryable' in error &&
@@ -81,13 +88,21 @@ export async function failJob(
   const exhausted = permanent || job.attempts >= job.maxAttempts
   const backoffMs = 30_000 * 2 ** Math.max(0, job.attempts - 1)
   const runAfter = retryAfter ?? new Date(Date.now() + backoffMs)
-  await db
-    .update(backgroundJobs)
-    .set(
-      exhausted
-        ? { status: 'FAILED', lastError: message, updatedAt: new Date() }
-        : { status: 'QUEUED', lastError: message, runAfter, updatedAt: new Date() },
-    )
-    .where(and(eq(backgroundJobs.id, job.id), eq(backgroundJobs.status, 'PROCESSING')))
-  return exhausted ? 'failed' : 'requeued'
+  const processing = and(eq(backgroundJobs.id, job.id), eq(backgroundJobs.status, 'PROCESSING'))
+  const failed = { status: 'FAILED' as const, lastError: message, updatedAt: new Date() }
+  if (exhausted) {
+    await db.update(backgroundJobs).set(failed).where(processing)
+    return 'failed'
+  }
+  try {
+    await db
+      .update(backgroundJobs)
+      .set({ status: 'QUEUED', lastError: message, runAfter, updatedAt: new Date() })
+      .where(processing)
+    return 'requeued'
+  } catch (requeueError) {
+    if (!isUniqueViolation(requeueError)) throw requeueError
+    await db.update(backgroundJobs).set(failed).where(processing)
+    return 'failed'
+  }
 }

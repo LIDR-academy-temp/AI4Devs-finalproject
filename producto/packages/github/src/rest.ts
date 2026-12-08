@@ -1,8 +1,16 @@
-import { GitHubRateLimitError, RepositoryNotFoundError } from '@rgm/shared'
-import type { GitHubProvider, GitHubRepositoryData } from './provider'
+import { GitHubRateLimitError, GitHubUserNotFoundError, RepositoryNotFoundError } from '@rgm/shared'
+import type {
+  GitHubProvider,
+  GitHubRepositoryData,
+  GitHubRepositorySummary,
+  StarredList,
+} from './provider'
 
 const API = 'https://api.github.com'
+const MAX_README_BYTES = 1024 * 1024
 const USER_AGENT = 'RepoGitHubMind (+https://github.com/rene2bcore/RepoGitHubMind)'
+/** El máximo que GitHub admite por página en sus listados. */
+const PAGE_SIZE = 100
 
 type FetchLike = typeof fetch
 
@@ -68,29 +76,51 @@ export class RestGitHubProvider implements GitHubProvider {
     ])
 
     return {
-      githubRepositoryId: repo.id,
-      fullName: repo.full_name.toLowerCase(),
-      owner: repo.owner.login.toLowerCase(),
-      name: repo.name.toLowerCase(),
-      url: repo.html_url,
-      description: repo.description,
-      homepage: repo.homepage || null,
-      primaryLanguage: repo.language,
-      license: normalizeLicense(repo.license?.spdx_id),
-      topics: repo.topics ?? [],
+      ...toSummary(repo),
       languages: languages ?? {},
-      stars: repo.stargazers_count,
-      forks: repo.forks_count,
-      openIssues: repo.open_issues_count,
-      archived: repo.archived,
-      fork: repo.fork,
-      defaultBranch: repo.default_branch,
       readme,
       latestRelease: release?.tag_name ?? release?.name ?? null,
-      githubCreatedAt: toDate(repo.created_at),
-      githubUpdatedAt: toDate(repo.updated_at),
-      githubPushedAt: toDate(repo.pushed_at),
       latestReleaseAt: toDate(release?.published_at ?? null),
+    }
+  }
+
+  async fetchRepositorySummary(owner: string, name: string): Promise<GitHubRepositorySummary> {
+    const url = `${API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`
+    return toSummary((await this.get(url)) as RepoJson)
+  }
+
+  async fetchUserLogin(username: string): Promise<string> {
+    const user = (await this.get(`${API}/users/${encodeURIComponent(username)}`, userNotFound)) as {
+      login: string
+    }
+    return user.login
+  }
+
+  /**
+   * Página a página, de cien en cien, hasta `max` o hasta que GitHub no
+   * anuncie otra página (`Link: rel="next"`). Un usuario inexistente es
+   * `GitHubUserNotFoundError`; un límite a mitad del listado se relanza, no
+   * se devuelve un listado a medias como si fuera completo.
+   */
+  async listStarred(username: string, max: number): Promise<StarredList> {
+    const repositories: GitHubRepositorySummary[] = []
+    const base = `${API}/users/${encodeURIComponent(username)}/starred?per_page=${PAGE_SIZE}`
+    for (let page = 1; ; page += 1) {
+      const res = await this.request(
+        `${base}&page=${page}`,
+        'application/vnd.github+json',
+        userNotFound,
+      )
+      const items = (await res.json()) as RepoJson[]
+      repositories.push(...items.map(toSummary))
+      const hasNext = /rel="next"/.test(res.headers.get('link') ?? '')
+      if (repositories.length >= max) {
+        return {
+          repositories: repositories.slice(0, max),
+          truncated: hasNext || repositories.length > max,
+        }
+      }
+      if (!hasNext || !items.length) return { repositories, truncated: false }
     }
   }
 
@@ -98,18 +128,42 @@ export class RestGitHubProvider implements GitHubProvider {
     return (this.options.now ?? Date.now)()
   }
 
-  private async get(url: string): Promise<unknown> {
-    const res = await this.request(url, 'application/vnd.github+json')
+  private async get(url: string, notFound: () => Error = repositoryNotFound): Promise<unknown> {
+    const res = await this.request(url, 'application/vnd.github+json', notFound)
     return res.json()
   }
 
+  /**
+   * Un README se lee hasta 1 MB y se recorta con un aviso (H-23). GitHub sirve
+   * READMEs de hasta 100 MB, y la web los renderiza en cada visita al
+   * detalle: sin tope, un repositorio basta para ocupar el proceso web.
+   */
   private async getText(url: string, accept: string): Promise<string> {
     const res = await this.request(url, accept)
-    return res.text()
+    if (!res.body) return ''
+    const lector = res.body.getReader()
+    const decodificador = new TextDecoder()
+    let texto = ''
+    let bytes = 0
+    for (;;) {
+      const { done, value } = await lector.read()
+      if (done) return texto + decodificador.decode()
+      const cabe = Math.min(value.byteLength, MAX_README_BYTES - bytes)
+      texto += decodificador.decode(value.subarray(0, cabe), { stream: true })
+      bytes += cabe
+      if (cabe < value.byteLength) {
+        await lector.cancel()
+        return `${texto}\n\n_(README recortado: pasa de 1 MB.)_\n`
+      }
+    }
   }
 
-  private async request(url: string, accept: string): Promise<Response> {
-    if (this.blockedUntil > this.now()) throw new GitHubRateLimitError()
+  private async request(
+    url: string,
+    accept: string,
+    notFound: () => Error = repositoryNotFound,
+  ): Promise<Response> {
+    if (this.blockedUntil > this.now()) throw new GitHubRateLimitError(new Date(this.blockedUntil))
     const headers: Record<string, string> = {
       Accept: accept,
       'X-GitHub-Api-Version': '2022-11-28',
@@ -120,10 +174,37 @@ export class RestGitHubProvider implements GitHubProvider {
     if (res.ok) return res
     if (isRateLimited(res)) {
       this.blockedUntil = resetFrom(res, this.now())
-      throw new GitHubRateLimitError()
+      throw new GitHubRateLimitError(new Date(this.blockedUntil))
     }
-    if (res.status === 404) throw new RepositoryNotFoundError()
+    if (res.status === 404) throw notFound()
     throw new Error(`GitHub respondió ${res.status} a ${new URL(url).pathname}`)
+  }
+}
+
+const repositoryNotFound = () => new RepositoryNotFoundError()
+const userNotFound = () => new GitHubUserNotFoundError()
+
+function toSummary(repo: RepoJson): GitHubRepositorySummary {
+  return {
+    githubRepositoryId: repo.id,
+    fullName: repo.full_name.toLowerCase(),
+    owner: repo.owner.login.toLowerCase(),
+    name: repo.name.toLowerCase(),
+    url: repo.html_url,
+    description: repo.description,
+    homepage: repo.homepage || null,
+    primaryLanguage: repo.language,
+    license: normalizeLicense(repo.license?.spdx_id),
+    topics: repo.topics ?? [],
+    stars: repo.stargazers_count,
+    forks: repo.forks_count,
+    openIssues: repo.open_issues_count,
+    archived: repo.archived,
+    fork: repo.fork,
+    defaultBranch: repo.default_branch,
+    githubCreatedAt: toDate(repo.created_at),
+    githubUpdatedAt: toDate(repo.updated_at),
+    githubPushedAt: toDate(repo.pushed_at),
   }
 }
 
