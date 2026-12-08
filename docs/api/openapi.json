@@ -2459,15 +2459,12 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
+                      "anyOf": [
                         {
                           "$ref": "#/components/schemas/GitHubConnection"
                         },
                         {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
+                          "type": "null"
                         }
                       ]
                     }

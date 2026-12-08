@@ -1,6 +1,6 @@
 # Modelo de datos de RepoGitHubMind
 
-> Derivado del [prompt maestro](prompts/00-prompt-maestro.md) §3, §13, §14, §38 y §69. Describe el esquema de `packages/db/src/schema.ts` y sus migraciones `0000` a `0005` (H1, H2, H4 y H5), que es lo que manda.
+> Derivado del [prompt maestro](prompts/00-prompt-maestro.md) §3, §13, §14, §38 y §69. Describe el esquema de `packages/db/src/schema.ts` y sus migraciones `0000` a `0010`, que es lo que manda. `scripts/verificar-docs.mjs` contrasta las tablas y columnas del diagrama con el esquema.
 
 ## La separación que lo organiza todo
 
@@ -42,7 +42,7 @@ erDiagram
         timestamptz created_at
     }
     sessions {
-        text token PK "opaco, 32 bytes aleatorios"
+        text token PK "SHA-256 del token de la cookie, nunca el token"
         uuid user_id FK
         timestamptz expires_at
         timestamptz created_at
@@ -187,11 +187,11 @@ erDiagram
     background_jobs {
         uuid id PK
         text type "IMPORT_REPOSITORY | ANALYZE_REPOSITORY | GENERATE_EMBEDDING | REFRESH_REPOSITORY | BULK_IMPORT | SYNC_GITHUB_STARS"
-        uuid repository_id FK
-        uuid user_id FK
+        uuid repository_id FK "null en SYNC_GITHUB_STARS"
         text status "QUEUED | PROCESSING | COMPLETED | FAILED"
-        jsonb payload
+        jsonb payload "la cuenta de una sincronizacion va en userId"
         int attempts
+        int max_attempts
         text last_error
         timestamptz run_after
         timestamptz created_at
@@ -199,7 +199,7 @@ erDiagram
     }
 ```
 
-`sessions` guarda las sesiones propias de R1 ([ADR-0013](adr/0013-sesion-propia-en-vez-de-authjs.md)): cerrar sesión borra la fila. `accounts` y `verification_tokens` (no dibujada) tienen la forma que el adaptador de Drizzle para Auth.js exige y se crean ya para no migrar dos veces cuando entren GitHub OAuth y Google en R2; en R1 están vacías. Columnas reales en `packages/db/src/schema.ts` y en `packages/db/migrations/`. Con H2 existen `repositories`, `repository_analyses`, `user_repositories` y `background_jobs` (migración `0001`); con H4, `categories`, `repository_categories`, `tags`, `repository_tags` y `ai_usage` (migración `0002`), con el catálogo sembrado por `packages/db/src/taxonomy.ts` en todos los entornos; con H5, la extensión `vector`, `repository_embeddings` y `repositories.search_vector` con su índice GIN (migraciones `0003` a `0005`). La `0003` y la `0005` son personalizadas (`drizzle-kit generate --custom`): Drizzle no genera `CREATE EXTENSION` ni datos. La `0005` rellena `search_vector` de los repositorios que ya existían, con una copia congelada de `searchDocument()`, y encola `GENERATE_EMBEDDING` para los análisis completados. `search_vector` no es una columna generada porque mezcla el resumen, las categorías y los tags, que viven en otras tablas: lo escribe `refreshSearchVector` (`packages/search/src/document.ts`) al dar de alta el repositorio y al completar su análisis, con la configuración de texto `simple`, porque el documento mezcla inglés y castellano. Con RGM-15, `github_connections` (migración `0007`): el usuario de GitHub de cada cuenta y el estado de la importación de sus estrellas, privada como `user_repositories` y sin ninguna credencial ([ADR-0014](adr/0014-descubrimiento-adelantado-sin-oauth.md)). Con RGM-16, `repository_snapshots` (migración `0008`): una foto al día de las cifras de cada repositorio global, que escribe `upsertRepository` en cada lectura de GitHub y de la que salen las estrellas ganadas. Es global como `repositories`; GitHub no da el histórico, así que empieza el primer día que el sistema conoce el repositorio, y no se purga: son tres enteros por repositorio y día. Si `pg-boss` resulta la cola elegida ([ADR-0010](adr/0010-cola-de-trabajos-en-postgresql.md)), `background_jobs` la sustituye su propio esquema `pgboss` y aquí queda solo la vista de estados que lee la interfaz.
+`sessions` guarda las sesiones propias de R1 ([ADR-0013](adr/0013-sesion-propia-en-vez-de-authjs.md)): cerrar sesión borra la fila. `accounts` y `verification_tokens` (no dibujada) tienen la forma que el adaptador de Drizzle para Auth.js exige y se crean ya para no migrar dos veces cuando entren GitHub OAuth y Google en R2; en R1 están vacías. Columnas reales en `packages/db/src/schema.ts` y en `packages/db/migrations/`. Con H2 existen `repositories`, `repository_analyses`, `user_repositories` y `background_jobs` (migración `0001`); con H4, `categories`, `repository_categories`, `tags`, `repository_tags` y `ai_usage` (migración `0002`), con el catálogo sembrado por `packages/db/src/taxonomy.ts` en todos los entornos; con H5, la extensión `vector`, `repository_embeddings` y `repositories.search_vector` con su índice GIN (migraciones `0003` a `0005`). La `0003` y la `0005` son personalizadas (`drizzle-kit generate --custom`): Drizzle no genera `CREATE EXTENSION` ni datos. La `0005` rellena `search_vector` de los repositorios que ya existían, con una copia congelada de `searchDocument()`, y encola `GENERATE_EMBEDDING` para los análisis completados. `search_vector` no es una columna generada porque mezcla el resumen, las categorías y los tags, que viven en otras tablas: lo escribe `refreshSearchVector` (`packages/search/src/document.ts`) al dar de alta el repositorio y al completar su análisis, con la configuración de texto `simple`, porque el documento mezcla inglés y castellano. Con RGM-15, `github_connections` (migración `0007`): el usuario de GitHub de cada cuenta y el estado de la importación de sus estrellas, privada como `user_repositories` y sin ninguna credencial ([ADR-0014](adr/0014-descubrimiento-adelantado-sin-oauth.md)). Con RGM-16, `repository_snapshots` (migración `0008`): una foto al día de las cifras de cada repositorio global, que escribe `upsertRepository` en cada lectura de GitHub y de la que salen las estrellas ganadas. Es global como `repositories`; GitHub no da el histórico, así que empieza el primer día que el sistema conoce el repositorio, y no se purga: son tres enteros por repositorio y día. La `0006` borra las sesiones de antes de guardar el token con hash (H-18). La `0009` y la `0010` crean el índice único de las sincronizaciones de estrellas en espera, después de dejar una sola por cuenta en una base que ya tuviera repetidas (H-32). La cola es la tabla propia `background_jobs`, no `pg-boss` ([ADR-0010](adr/0010-cola-de-trabajos-en-postgresql.md)).
 
 ## Restricciones e índices
 
@@ -218,6 +218,8 @@ erDiagram
 | `github_connections`    | clave `user_id`, con borrado en cascada                                                                           | Una conexión por cuenta; volver a conectar la sustituye                                                          |
 | `repository_snapshots`  | clave `(repository_id, captured_on)`, con borrado en cascada                                                      | Una foto por repositorio y día; leerlo otra vez el mismo día la sustituye                                        |
 | `background_jobs`       | índice `(status, run_after)`                                                                                      | El worker toma el siguiente trabajo sin escanear                                                                 |
+| `background_jobs`       | único `(type, repository_id)` mientras está `QUEUED` o `PROCESSING`                                               | Encolar dos veces el mismo trabajo deja una sola fila (ADR-0010)                                                 |
+| `background_jobs`       | único `payload->>'userId'` de `SYNC_GITHUB_STARS` mientras está `QUEUED`                                          | Sin repositorio, el índice anterior no deduplica: una sola sincronización esperando por cuenta (H-32)            |
 
 ## Reglas de negocio que viven en el modelo
 
@@ -242,7 +244,7 @@ Las que no se ven en una columna y por eso se documentan. Cada una con su prueba
 - El código del repositorio ni su árbol de ficheros (R3).
 - El archivo `.txt` de importación: se procesa, se extraen las URLs y se descarta (§6).
 - Quién más guardó un repositorio: solo se podrán mostrar agregados anónimos, y no en esta vertical (§4).
-- Snapshots históricos de metadata: llegan con refresh (§39, roadmap).
+- El histórico de la metadata completa: `repository_snapshots` guarda solo las cifras del día (estrellas, forks e issues abiertos).
 
 ## Entornos
 

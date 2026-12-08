@@ -311,6 +311,13 @@ export const backgroundJobs = pgTable(
     uniqueIndex('background_jobs_active_unique')
       .on(t.type, t.repositoryId)
       .where(sql`${t.status} in ('QUEUED', 'PROCESSING')`),
+    // La sincronización de estrellas no lleva repositorio, y con
+    // `repository_id` nulo el índice de arriba no deduplica: este deja una
+    // sola esperando por cuenta. Solo `QUEUED`, porque mientras una se procesa
+    // puede esperar otra que lea el usuario de GitHub vigente.
+    uniqueIndex('background_jobs_stars_sync_queued_unique')
+      .on(sql`(${t.payload}->>'userId')`)
+      .where(sql`${t.type} = 'SYNC_GITHUB_STARS' and ${t.status} = 'QUEUED'`),
   ],
 )
 

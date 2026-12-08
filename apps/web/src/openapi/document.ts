@@ -263,7 +263,7 @@ export function buildDocument() {
     responses: {
       200: dataResponse(
         'La conexión de la cuenta de la sesión, o null',
-        githubConnection.nullable(),
+        z.union([githubConnection, z.null()]),
       ),
       401: errorResponse('Sin sesión'),
       500: errorResponse('Error interno del servidor'),

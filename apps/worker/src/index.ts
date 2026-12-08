@@ -5,7 +5,7 @@ import { getAIProvider, getEmbeddingProvider } from '@rgm/ai'
 import { closeDb, purgeExpiredSessions } from '@rgm/db'
 import { paraElLog, readEnv } from '@rgm/shared'
 import { processNextJob } from './jobs'
-import { scheduleRefresh } from './refresh'
+import { SCHEDULE_MS, scheduleRefresh } from './refresh'
 
 /**
  * El worker: un proceso Node que consume `background_jobs` (ADR-0010). Sin
@@ -24,7 +24,6 @@ import { scheduleRefresh } from './refresh'
  */
 const POLL_MS = 2_000
 const PURGE_MS = 60 * 60 * 1000
-const SCHEDULE_MS = 10 * 60 * 1000
 
 config({ path: join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '.env') })
 const env = readEnv()
