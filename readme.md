@@ -41,7 +41,7 @@ Biblioteca personal y buscable de repositorios públicos de GitHub. Se pega una 
 
 https://githubmind.2bcores.com
 
-Cuenta de demostración, pública a propósito, creada el 2026-12-08 en producción con el registro normal:
+Cuenta de demostración, pública a propósito, creada el 2026-12-08 en producción con el registro normal. Ya tiene tres repositorios guardados y analizados por la IA real (`meilisearch/meilisearch`, `langchain-ai/langgraph` y `pgvector/pgvector`), para recorrer el flujo sin esperar a la IA:
 
 - Email: `demo@githubmind.2bcores.com`
 - Contraseña: `Demo-bb2910870034`
@@ -100,7 +100,20 @@ Lo que MVP-R1 incluye y esta vertical deja para después (refresh individual y U
 
 El recorrido, tal como lo ejecuta Playwright en cada push desde la pantalla de registro (`producto/apps/web/e2e/flujo.e2e.ts`, a escritorio y en Pixel 7, con el worker real procesando la cola). Las capturas de `producto/docs/evidencia/` las genera `producto/apps/web/scripts/capturas.ts` contra la imagen de producción, con los proveedores falsos de GitHub y de IA para que sean reproducibles: por eso el resumen de la tarjeta empieza por «Resumen de prueba».
 
-**[PENDIENTE-DESPLIEGUE: capturas tomadas en la URL de producción con el análisis de IA real: la pantalla de inicio con el buscador y el panel de estrellas, resultados de búsqueda con su «Por qué», el detalle con el análisis completo y «+N estrellas en 7 días»; y el enlace al video de 2-3 minutos si se graba]**
+**En producción con la IA real**: capturas del 2026-12-08 en https://githubmind.2bcores.com, con la cuenta de demostración, OpenRouter y GitHub de verdad.
+
+- Biblioteca a escritorio: el buscador arriba, guardar por URL, importar estrellas, y tres repositorios con su resumen en español, categorías de la taxonomía y las valoraciones de IA y heurística.
+  <img src="evidencia/produccion/prod-01-biblioteca-escritorio.jpg" alt="Biblioteca a escritorio con tres repositorios analizados por la IA" width="720">
+- «vectores en postgres», la métrica de éxito del PRD: encuentra `pgvector/pgvector` y dice por qué.
+  <img src="evidencia/produccion/prod-02-busqueda-vectores-en-postgres.jpg" alt="Búsqueda «vectores en postgres» con pgvector y su «Por qué»" width="720">
+- «motor para buscar en mi web», en lenguaje natural: `meilisearch` primero y `pgvector` después, cada uno con su «Por qué».
+  <img src="evidencia/produccion/prod-03-busqueda-motor-para-buscar-en-mi-web.jpg" alt="Búsqueda «motor para buscar en mi web» con meilisearch y pgvector" width="720">
+- Detalle de `pgvector/pgvector`: resumen, casos de uso, instalación, ventajas y limitaciones del análisis, «Mis datos» y la valoración.
+  <img src="evidencia/produccion/prod-04-detalle-pgvector-analisis-ia.jpg" alt="Detalle de pgvector con el análisis de IA completo" width="720">
+- Biblioteca a 375 px, con la navegación inferior.
+  <img src="evidencia/produccion/prod-05-biblioteca-movil.jpg" alt="Biblioteca en móvil con la navegación inferior" width="280">
+
+«+N estrellas en 7 días» todavía no sale: necesita fotos diarias de dos días distintos, y la primera de producción es del 2026-12-08.
 
 1. Una persona crea una cuenta con email y contraseña y entra directa a su biblioteca vacía, que explica qué es y ofrece pegar la primera URL. Arriba de todo está el buscador: «¿Qué tipo de herramienta necesitas?».
 
