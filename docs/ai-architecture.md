@@ -133,6 +133,29 @@ Se compara solo con vectores del mismo `model`: cambiar `AI_MODEL_EMBEDDING` dej
 
 Con esa cifra, vectorizar mil repositorios de unos 250 tokens cuesta del orden de 0,005 USD, y una búsqueda, menos de una millonésima de dólar.
 
+## Fusión y su evaluación
+
+La búsqueda híbrida fusiona la lista léxica y la semántica con RRF, con `k = 60` y el mismo peso para las dos (`packages/search/src/rrf.ts`). Se evalúa con recall@k en `apps/web/tests/evaluacion-busqueda.test.ts`: 16 consultas sobre 24 repositorios (`apps/web/tests/evaluacion/corpus.ts`), por el camino de verdad (guardar por la API, analizar y vectorizar en el worker, buscar por la ruta) y con los proveedores falsos. La misma prueba recalcula la fusión con otras `k` y otros pesos sobre las mismas listas de candidatos, con el mismo desempate que producción, y comprueba consulta a consulta que la ruta devuelve el mismo orden que `fuseRankings` sobre esas listas.
+
+Medido el 2026-12-02 en cuatro ejecuciones. Donde hay un intervalo, la cifra cambia entre ejecuciones, porque los empates se deshacen por el id, un UUID nuevo en cada una. «Lo mismo que producción» es en cada ejecución, no solo en el intervalo:
+
+| Variante                       | recall@3                | recall@5                | recall@10 |
+| ------------------------------ | ----------------------- | ----------------------- | --------- |
+| Solo texto                     | 0,8125 a 0,875          | 0,9375                  | 0,9375    |
+| Solo vectores                  | 0,75                    | 0,75                    | 0,75      |
+| RRF `k = 60`, 1:1 (producción) | 0,844 a 0,875           | 0,9375 a 1              | 1         |
+| RRF `k` = 10, 30 o 100, 1:1    | lo mismo que producción | lo mismo que producción | 1         |
+| RRF `k = 60`, vectores 1:2     | lo mismo que producción | lo mismo que producción | 1         |
+| RRF `k = 60`, texto 2:1        | 0,875 a 0,9375          | 1                       | 1         |
+
+Lo que justifica y lo que no:
+
+- **La fusión, sí.** Supera a cada canal por separado en recall@10, y quitar el canal de vectores pone la prueba en rojo (mutación `busqueda-sin-vectores`).
+- **`k = 60`, no.** Con este corpus, 10, 30, 60 y 100 dan lo mismo. Se queda en el valor del artículo original porque los datos no dan motivo para moverlo, no porque lo hayan elegido.
+- **Los pesos 1:1 se mantienen, con un dato en contra.** Dar el doble de peso al texto sube recall@3 y recall@5. Pero el canal semántico de la evaluación son los trigramas de `FakeEmbeddingProvider`, que solo da 0,75: favorecer el texto aquí es favorecer al canal que el falso hace mejor, no una conclusión sobre el modelo. Con el modelo real, el canal semántico encuentra lo que no comparte palabras con la consulta, y es ahí donde `k` y los pesos se deciden. Medirlo exige la clave de IA en el entorno de pruebas, que CI no tiene a propósito.
+
+Los umbrales de la prueba, recall@5 ≥ 0,9 y recall@10 ≥ 0,95, quedan por debajo de la variación entre ejecuciones. El de recall@10 queda además por encima de cada canal solo; el de recall@5 no, porque solo texto ya da 0,9375. Se revisan, con su motivo, cuando cambien el corpus o la búsqueda.
+
 ## Coste
 
 Cada llamada escribe una fila en `ai_usage`, también las que fallan o no validan: proveedor, modelo, operación, tokens de entrada y salida, coste que declara el proveedor (null si no lo declara: no se inventa), repositorio, éxito, error y categorías no mapeadas. Es lo que responde «¿cuánto cuesta un repositorio?» con un número y no con una impresión:

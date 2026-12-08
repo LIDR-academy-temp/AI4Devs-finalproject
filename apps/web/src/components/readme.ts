@@ -34,6 +34,20 @@ export function Readme({ markdown }: { markdown: string }) {
               },
               children,
             ),
+          // Un bloque de código ancho hace scroll horizontal, y sin foco no se
+          // recorre con el teclado (axe: scrollable-region-focusable).
+          pre: ({ children }: { children?: ReactNode }) =>
+            createElement('pre', { tabIndex: 0 }, children),
+          // Los títulos del README bajan dos niveles: la página tiene su h1
+          // (el repositorio) y la tarjeta del README su h2. Un `#` del README
+          // como h1 dejaba dos h1 en el detalle.
+          ...Object.fromEntries(
+            (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const).map((tag, i) => [
+              tag,
+              ({ children }: { children?: ReactNode }) =>
+                createElement(`h${Math.min(i + 3, 6)}`, null, children),
+            ]),
+          ),
         },
       },
       markdown,

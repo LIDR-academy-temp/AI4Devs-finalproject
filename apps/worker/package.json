@@ -16,12 +16,12 @@
     "@rgm/search": "workspace:*",
     "@rgm/shared": "workspace:*",
     "dotenv": "^17.4.2",
-    "drizzle-orm": "^0.45.2"
+    "drizzle-orm": "^0.45.2",
+    "tsx": "^4.23.13"
   },
   "devDependencies": {
     "@rgm/config": "workspace:*",
     "@types/node": "^24.13.2",
-    "tsx": "^4.23.13",
     "typescript": "~6.0.3"
   }
 }

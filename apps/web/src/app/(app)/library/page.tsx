@@ -3,6 +3,7 @@ import { ValidationError, libraryQuerySchema, zodToErrors } from '@rgm/shared'
 import { LibraryView } from '@/components/library-view'
 import { repeatedParam } from '@/lib/http'
 import { currentUser } from '@/lib/session'
+import { getGitHubConnection } from '@/modules/discovery/github-connection'
 import { listLibraryCategories, listUserRepositories } from '@/modules/repositories/service'
 
 export const dynamic = 'force-dynamic'
@@ -35,7 +36,10 @@ export default async function LibraryPage({
         .map((e) => `${e.field}: ${e.message}`)
         .join('; ')
 
-  const categories = await listLibraryCategories(user.id)
+  const [categories, github] = await Promise.all([
+    listLibraryCategories(user.id),
+    getGitHubConnection(user.id),
+  ])
   let list
   try {
     list = await listUserRepositories(user.id, query)
@@ -54,6 +58,7 @@ export default async function LibraryPage({
       query={query}
       queryError={queryError}
       categories={categories}
+      github={github}
     />
   )
 }

@@ -72,13 +72,13 @@ Hasta que exista `package.json`, los jobs `verificar` y `navegador` se omiten y 
 
 ### Lint, tipos, formato, auditoría y pruebas
 
-| Mensaje                                                       | Qué pasó                                                     | Qué hacer                                                                                                                                                                                 |
-| ------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Una prueba en rojo                                            | Lo que dice                                                  | Reproducir en local con `pnpm vitest run <fichero>`. Un bug no se cierra sin reproducirlo                                                                                                 |
-| `recuento de pruebas: CLAUDE.md dice N y el runner ejecutó M` | Se añadió o quitó una prueba y `CLAUDE.md` no se actualizó   | Actualizar total **y desglose** en `CLAUDE.md`. Es el único sitio con el número                                                                                                           |
-| Lint, tipos o formato                                         | Lo que dice                                                  | `pnpm lint`, `pnpm typecheck`, `pnpm format` en local y commitear                                                                                                                         |
-| «Sin vulnerabilidades altas»                                  | `pnpm audit` encontró una alta o crítica                     | Primero relanzar: consulta el registro y puede fallar por red. Si se repite, `pnpm audit --fix` **sin** forzar; si solo se arregla con un salto de versión mayor, se decide y se registra |
-| «El contrato versionado sigue al día»                         | Alguien tocó un Route Handler o un esquema Zod sin regenerar | `pnpm openapi:generate`, revisar el diff de `docs/api/openapi.json`, commitear. Si el diff no era esperado, el cambio de código es el problema                                            |
+| Mensaje                                                       | Qué pasó                                                     | Qué hacer                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Una prueba en rojo                                            | Lo que dice                                                  | Reproducir en local con `pnpm vitest run <fichero>`. Un bug no se cierra sin reproducirlo                                                                                                                                                                |
+| `recuento de pruebas: CLAUDE.md dice N y el runner ejecutó M` | Se añadió o quitó una prueba y `CLAUDE.md` no se actualizó   | Actualizar total **y desglose** en `CLAUDE.md`. Es el único sitio con el número                                                                                                                                                                          |
+| Lint, tipos o formato                                         | Lo que dice                                                  | `pnpm lint`, `pnpm typecheck`, `pnpm format` en local y commitear                                                                                                                                                                                        |
+| «Sin vulnerabilidades altas»                                  | `pnpm audit` encontró una alta o crítica                     | No relanzar: el paso ya reintenta dos veces un 5xx, un 429 o un error de conexión, así que un rojo es un aviso o un fallo que no es de red. `pnpm audit --fix` **sin** forzar; si solo se arregla con un salto de versión mayor, se decide y se registra |
+| «El contrato versionado sigue al día»                         | Alguien tocó un Route Handler o un esquema Zod sin regenerar | `pnpm openapi:generate`, revisar el diff de `docs/api/openapi.json`, commitear. Si el diff no era esperado, el cambio de código es el problema                                                                                                           |
 
 ### Las comprobaciones muerden (R-14)
 
@@ -159,7 +159,7 @@ No se reescribe historial compartido. Se revierte con un commit nuevo: `git reve
 
 ### El hook rechaza el commit: «no se commitea directo en main»
 
-Los cambios no se pierden: `git switch -c feat/RGM-n-<slug>` se los lleva sin commitear. **No** uses `--no-verify`.
+Los cambios no se pierden: `git switch -c feat/<slug>` se los lleva sin commitear. **No** uses `--no-verify`.
 
 ### El hook rechaza el mensaje
 
@@ -173,16 +173,22 @@ El asunto va como `feat: ...`, `fix(search): ...`, `docs: ...`. Los tipos admiti
 
 ## 6 · Entrega al fork
 
-Procedimiento de [ADR-0012](adr/0012-dos-repositorios-y-subtree.md). En el clon del fork, `C:\Users\renel\claudeWin_workspace\AI4Devs-finalproject`:
+Procedimiento de [ADR-0012](adr/0012-dos-repositorios-y-subtree.md). Hay dos forks, en el mismo clon, `C:\Users\renel\claudeWin_workspace\AI4Devs-finalproject`:
+
+| Entrega                    | Fork (remoto del clon)                          | Upstream (remoto)                                          |
+| -------------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
+| 1 y 2                      | `rene2bcore/AI4Devs-finalproject` (`origin`)    | `LIDR-academy/AI4Devs-finalproject`, que responde 404      |
+| Final, `final-project-RLL` | `rene2bcore/AI4Devs-finalproject-temp` (`temp`) | `LIDR-academy-temp/AI4Devs-finalproject` (`upstream-temp`) |
 
 ```bash
-git switch feature/entrega-N-RLL            # o crearla desde main
+git switch final-project-RLL                # sale de feature/entrega-2-RLL
 git fetch producto
 git subtree pull --prefix=producto producto main    # `add` solo la primera vez
 ls                                          # esperado: readme.md prompts.md producto/
+git push temp final-project-RLL
 ```
 
-Después se rellenan `readme.md` y `prompts.md` de LIDR desde `producto/docs/` y `producto/prompts.md`, sin borrar encabezados ni notas, y se abre el PR hacia `LIDR-academy/AI4Devs-finalproject`. Si `subtree pull` da conflicto es porque alguien tocó `producto/` en el fork: no se toca; los cambios van al producto.
+Después se rellenan `readme.md` y `prompts.md` de LIDR desde `producto/docs/` y `producto/prompts.md`, sin borrar encabezados ni notas, y se abre el PR de `rene2bcore/AI4Devs-finalproject-temp:final-project-RLL` hacia `LIDR-academy-temp/AI4Devs-finalproject`. Si `subtree pull` da conflicto es porque alguien tocó `producto/` en el fork: no se toca; los cambios van al producto.
 
 ---
 

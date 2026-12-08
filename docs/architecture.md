@@ -29,14 +29,12 @@ C4Context
     Person(dev, "Quien desarrolla", "Escribe specs codigo y pruebas y abre el PR")
     System_Ext(github, "GitHub", "Repositorio fuente de verdad y Actions con la verificacion en cada push")
     System_Ext(anthropic, "Anthropic", "API de Claude que usa el revisor adversarial desde CI")
-    System_Ext(jira, "Jira", "Tablero RGM de seguimiento. No es fuente de verdad")
 
     Rel(usuario, rgm, "Usa desde el navegador", "HTTPS")
     Rel(rgm, githubapi, "Pide metadata con token de solo lectura del servidor", "HTTPS")
     Rel(rgm, ia, "Pide analisis y embeddings desde el worker", "HTTPS")
     Rel(dev, github, "Empuja ramas y abre PR")
     Rel(github, anthropic, "Pide la revision del diff", "claude -p")
-    Rel(dev, jira, "Sigue el trabajo")
 ```
 
 ## Diagrama de contenedores

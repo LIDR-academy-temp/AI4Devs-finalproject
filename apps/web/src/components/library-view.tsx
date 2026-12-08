@@ -3,11 +3,12 @@
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
-import type { Category, LibraryQuery, UserRepository } from '@rgm/shared'
+import type { Category, GitHubConnection, LibraryQuery, UserRepository } from '@rgm/shared'
 import { ApiError, api } from '@/lib/api'
 import { AnalysisPoller } from '@/components/analysis-status'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { GitHubStarsPanel } from '@/components/github-stars-panel'
 import { Input } from '@/components/ui/input'
 import { LibraryFilters } from '@/components/library-filters'
 import { RepositoryCard } from '@/components/repository-card'
@@ -27,12 +28,14 @@ export function LibraryView({
   query,
   queryError,
   categories,
+  github,
 }: {
   initial: UserRepository[]
   total: number
   query: LibraryQuery
   queryError: string | null
   categories: Category[]
+  github: GitHubConnection | null
 }) {
   const router = useRouter()
   const [items, setItems] = useState(initial)
@@ -111,7 +114,7 @@ export function LibraryView({
           minLength={2}
           autoComplete="off"
           placeholder="¿Qué tipo de herramienta necesitas?"
-          className="min-h-12 min-w-0 flex-1 rounded-lg border border-border bg-card px-4 text-base outline-none focus:ring-2 focus:ring-accent sm:text-lg"
+          className="min-h-12 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-base outline-none placeholder:text-sm [&:placeholder-shown::-webkit-search-cancel-button]:hidden focus:ring-2 focus:ring-accent sm:px-4 sm:text-lg sm:placeholder:text-lg"
         />
         <Button type="submit" className="min-h-12 gap-2" aria-label="Buscar">
           <Search size={18} aria-hidden /> <span className="hidden sm:inline">Buscar</span>
@@ -147,6 +150,7 @@ export function LibraryView({
           {notice}
         </p>
       ) : null}
+      <GitHubStarsPanel connection={github} />
 
       {items.length > 0 || filtered ? (
         <LibraryFilters query={query} categories={categories} />
@@ -167,9 +171,9 @@ export function LibraryView({
                 Todavía no has guardado ningún repositorio
               </h2>
               <p className="text-sm text-muted">
-                Esta es tu biblioteca personal de repositorios de GitHub. Pega la URL de uno arriba
-                y lo verás aquí con sus estrellas, su licencia y su última actividad. Nadie más ve
-                lo que guardas ni lo que anotas.
+                Esta es tu biblioteca personal de repositorios de GitHub. Pega la URL de uno arriba,
+                o importa tus estrellas de GitHub, y los verás aquí con sus estrellas, su licencia y
+                su última actividad. Nadie más ve lo que guardas ni lo que anotas.
               </p>
             </>
           )}

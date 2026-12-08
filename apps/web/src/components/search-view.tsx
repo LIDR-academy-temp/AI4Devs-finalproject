@@ -101,7 +101,7 @@ export function SearchView({
           autoFocus={!q}
           autoComplete="off"
           placeholder="¿Qué tipo de herramienta necesitas?"
-          className="min-h-12 min-w-0 flex-1 rounded-lg border border-border bg-card px-4 text-base outline-none focus:ring-2 focus:ring-accent sm:text-lg"
+          className="min-h-12 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-base outline-none placeholder:text-sm [&:placeholder-shown::-webkit-search-cancel-button]:hidden focus:ring-2 focus:ring-accent sm:px-4 sm:text-lg sm:placeholder:text-lg"
         />
         <Button type="submit" className="min-h-12 gap-2" aria-label="Buscar">
           <Search size={18} aria-hidden /> <span className="hidden sm:inline">Buscar</span>
@@ -303,9 +303,12 @@ function SearchResultCard({ item }: { item: SearchResult }) {
   const name = `${r.owner} / ${r.name}`
   return (
     <Card className="flex flex-col gap-1.5 p-4" data-testid="search-result">
-      <p className="flex flex-wrap items-baseline gap-x-1.5 text-sm">
+      <p className="text-sm">
         {item.id ? (
-          <Link href={`/repositories/${item.id}`} className="font-medium break-all hover:underline">
+          <Link
+            href={`/repositories/${item.id}`}
+            className="font-medium wrap-anywhere hover:underline"
+          >
             {name}
           </Link>
         ) : (
@@ -313,20 +316,20 @@ function SearchResultCard({ item }: { item: SearchResult }) {
             href={r.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium break-all hover:underline"
+            className="font-medium wrap-anywhere hover:underline"
           >
             {name}
           </a>
         )}
         {r.categories.length ? (
-          <span className="text-muted">· {r.categories.map((c) => c.name).join(', ')}</span>
+          <span className="text-muted">&nbsp;· {r.categories.map((c) => c.name).join(', ')}</span>
         ) : null}
         <span className="text-muted" aria-label={`${r.stars} estrellas`}>
-          · ⭐ {formatStars(r.stars)}
+          &nbsp;· ⭐&nbsp;{formatStars(r.stars)}
         </span>
-        {r.license ? <span className="text-muted">· {r.license}</span> : null}
+        {r.license ? <span className="text-muted">&nbsp;· {r.license}</span> : null}
         <span className="text-muted" title={`Última actividad ${relativeTime(r.githubPushedAt)}`}>
-          · {activityLabel(r)}
+          &nbsp;· {activityLabel(r)}
         </span>
       </p>
       <p className="text-sm">

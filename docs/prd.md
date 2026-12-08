@@ -56,7 +56,7 @@ Guardar cuesta pegar una URL. A cambio, el sistema obtiene la metadata, resume, 
 
 Una vertical terminada de punta a punta, no el andamiaje amplio de MVP-R1.
 
-| #   | Historia                                                                                                | Jira  | Prioridad   | Qué cubre del maestro    |
+| #   | Historia                                                                                                | Clave | Prioridad   | Qué cubre del maestro    |
 | --- | ------------------------------------------------------------------------------------------------------- | ----- | ----------- | ------------------------ |
 | H1  | Cuentas y sesión: registro con email y contraseña, entrar, salir, sesión que sobrevive a recargar       | RGM-2 | must-have   | §54 Accounts, §41        |
 | H2  | Guardar un repositorio público por URL con su metadata de GitHub, normalizado y sin duplicados globales | RGM-3 | must-have   | §5, §10, §13, §30, §72   |
@@ -66,7 +66,7 @@ Una vertical terminada de punta a punta, no el andamiaje amplio de MVP-R1.
 | S1  | Importación masiva desde texto pegado o archivo `.txt` con preview                                      | RGM-7 | should-have | §6, §7, §42              |
 | S2  | Repositorios similares de mi biblioteca y del corpus global                                             | RGM-8 | should-have | §26, §27                 |
 
-Cinco must-have y dos should-have. Todo lo demás va en la sección 5.
+Cinco must-have y dos should-have. Además, tres historias de R2 adelantadas por [ADR-0014](adr/0014-descubrimiento-adelantado-sin-oauth.md) a petición del autor el 2026-12-02: D1 importar mis estrellas de GitHub (RGM-15), D2 refresco diario con estrellas ganadas (RGM-16) y D3 tendencias por temática (RGM-17), en [`backlog/`](backlog/README.md). Todo lo demás va en la sección 5.
 
 ## 5. Fuera de alcance
 

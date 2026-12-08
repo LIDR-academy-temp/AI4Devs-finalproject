@@ -1,6 +1,6 @@
 # RGM-2 · H1 · Cuentas y sesión
 
-**Identificador:** `RGM-2` · [en Jira](https://ai4devs.atlassian.net/browse/RGM-2)
+**Identificador:** `RGM-2`
 **Épica:** RGM-1 · Guardar y reencontrar repositorios de GitHub
 **Traza:** RF-1, RF-2, RF-3 del [PRD](../prd.md) · Prompt maestro §54 Accounts, §41
 **Prioridad:** must-have · **Entrega:** 2 · **Spec:** [`specs/auth`](../specs/auth/spec.md)
@@ -80,7 +80,7 @@ Cada ticket hereda los criterios de arriba; su Definition of Done es cómo entre
 
 ### RGM-9 · H1.1 · Base de datos: esquema de cuentas y sesiones, migración inicial y base de pruebas aislada
 
-**Capa:** datos · **Talla:** M · [en Jira](https://ai4devs.atlassian.net/browse/RGM-9)
+**Capa:** datos · **Talla:** M · `RGM-9`
 
 **Qué se hace.** `packages/db` con el esquema Drizzle de `users`, `accounts`, `sessions`, `verification_tokens`: `email` único ignorando mayúsculas (índice sobre `lower(email)`), `password_hash`, `role`, fechas. Primera migración con `drizzle-kit` y `pnpm db:migrate`; la extensión `vector` habilitada en la misma migración. `docker/docker-compose.yml` con `postgres` (pgvector) y las dos bases. `.env.example` y `.env.test`. Seed con el usuario de desarrollo y contraseña de ejemplo.
 
@@ -94,7 +94,7 @@ Cada ticket hereda los criterios de arriba; su Definition of Done es cómo entre
 
 ### RGM-10 · H1.2 · Backend: registro con Zod, Auth.js con credenciales, sesión desde el servidor y forma única de error
 
-**Capa:** backend · **Talla:** L · [en Jira](https://ai4devs.atlassian.net/browse/RGM-10)
+**Capa:** backend · **Talla:** L · `RGM-10`
 
 **Qué se hace.** `POST /api/v1/auth/register` con Zod, email en minúsculas, hash con `bcryptjs`, `201 { data }` y sesión abierta. Sesión propia con token opaco en `sessions` y cookie `rgm_session` en vez de Auth.js mientras solo haya credenciales ([ADR-0013](../adr/0013-sesion-propia-en-vez-de-authjs.md)). `getSessionUser(req)` en `apps/web/src/lib/session.ts` como única fuente de identidad. Manejador de errores único ([ADR-0004](../adr/0004-el-volcado-de-depuracion-va-apagado.md)). Contrato desde Zod con `zod-to-openapi` ([ADR-0001](../adr/0001-el-contrato-se-genera-se-versiona-y-se-vigila-la-deriva.md)). Rate limiting en registro y acceso.
 
@@ -109,7 +109,7 @@ Cada ticket hereda los criterios de arriba; su Definition of Done es cómo entre
 
 ### RGM-11 · H1.3 · Frontend: pantallas de registro y acceso, guards de rutas y flujo E2E
 
-**Capa:** frontend · **Talla:** M · [en Jira](https://ai4devs.atlassian.net/browse/RGM-11)
+**Capa:** frontend · **Talla:** M · `RGM-11`
 
 **Qué se hace.** `/register` y `/login` con componentes de `components/ui/` (a mano hasta [H-04](../hallazgos.md)) y los esquemas Zod de `packages/shared`, errores por campo en castellano, estado de envío, mobile first, dark/light/system. Guards de rutas privadas y públicas. `apps/web/src/lib/api.ts` como único punto de contacto. Playwright en `apps/web/e2e/` con `flujo.e2e.ts`: registro, biblioteca vacía, salir, entrar.
 

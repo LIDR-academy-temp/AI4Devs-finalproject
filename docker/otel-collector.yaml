@@ -1,0 +1,20 @@
+# OpenTelemetry Collector de desarrollo (S14). Recibe trazas OTLP por HTTP y
+# las escribe en su log, que se lee con
+#   docker compose -f docker/docker-compose.yml logs -f otel-collector
+# Sirve para ver qué sale de la web y del worker. En producción se añadirá
+# cuando el compose de producción (RGM-14) esté en main.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]

@@ -103,10 +103,39 @@ const MENSAJE = {
   args: ['scripts/probar-hook-mensaje.mjs'],
   fallo: /^FALLA\b/,
 }
+const AUDITORIA = {
+  nombre: 'probar-auditoria',
+  cwd: '.',
+  args: ['scripts/probar-auditoria.mjs'],
+  fallo: /^FALLA\b/,
+}
 const FIX = {
   nombre: 'probar-fix-con-prueba',
   cwd: '.',
   args: ['scripts/probar-fix-con-prueba.mjs'],
+  fallo: /^FALLA\b/,
+}
+// Pregunta a la API de GitHub: necesita red, y en CI usa GITHUB_TOKEN.
+const UPSTREAM = {
+  nombre: 'probar-upstream',
+  cwd: '.',
+  args: ['scripts/probar-upstream.mjs'],
+  fallo: /^FALLA\b/,
+}
+// Las dos de la cadena de suministro necesitan Docker: corren Trivy y gitleaks
+// como contenedores.
+const ESCANEO = {
+  nombre: 'probar-escaneo',
+  cwd: '.',
+  programa: 'bash',
+  args: ['scripts/probar-escaneo.sh'],
+  fallo: /^FALLA\b/,
+}
+const SECRETOS = {
+  nombre: 'probar-secretos',
+  cwd: '.',
+  programa: 'bash',
+  args: ['scripts/probar-secretos.sh'],
   fallo: /^FALLA\b/,
 }
 // ---------------------------------------------------------------------------
@@ -152,6 +181,371 @@ const CATALOGO = [
       ],
     ],
     muerden: [[VERIFICADOR, 'Toda tubería de un workflow declara pipefail']],
+  },
+  {
+    // H-16: la organización del curso pasó a `LIDR-academy-temp` y el revisor
+    // seguía buscando PR en la antigua, que responde 404.
+    id: 'upstream-del-revisor',
+    que: 'el revisor adversarial busca los PR en un repositorio que ya no existe',
+    fichero: '.github/workflows/revision-adversarial.yml',
+    cambios: [
+      [
+        "UPSTREAM: 'LIDR-academy-temp/AI4Devs-finalproject'",
+        "UPSTREAM: 'LIDR-academy/AI4Devs-finalproject'",
+      ],
+    ],
+    muerden: [[UPSTREAM, 'el upstream del revisor no existe']],
+  },
+  // S15. La evaluación de la búsqueda (apps/web/tests/evaluacion-busqueda.test.ts)
+  // tiene que notar que se pierde un canal: solo texto da recall@10 0,9375.
+  {
+    id: 'busqueda-sin-vectores',
+    que: 'la búsqueda híbrida deja de fusionar la lista de vectores',
+    fichero: 'apps/web/src/modules/search/service.ts',
+    cambios: [
+      [
+        '  const fused = fuseRankings([lexical.map((c) => c.id), semantic.map((c) => c.id)]).slice(',
+        '  const fused = fuseRankings([lexical.map((c) => c.id)]).slice(',
+      ],
+    ],
+    muerden: [
+      [pruebas('apps/web/tests/evaluacion-busqueda'), 'la búsqueda tal cual encuentra lo esperado'],
+    ],
+  },
+  // S15. El análisis sale solo de la metadata y el README, y ai_usage no
+  // guarda el README, la salida del modelo ni el prompt.
+  {
+    id: 'prompt-sin-regla-de-contexto',
+    que: 'el prompt deja de prohibir que el modelo complete con lo que sabe del repositorio',
+    fichero: 'packages/ai/src/prompts/analyze.ts',
+    cambios: [
+      [
+        '- Usa solo la metadata y el README de este mensaje. Aunque conozcas el repositorio o a su autor,',
+        '- Aunque conozcas el repositorio o a su autor,',
+      ],
+    ],
+    muerden: [[pruebas('packages/ai/tests/prompt'), 'prohíbe completar con lo que el modelo sepa']],
+  },
+  {
+    id: 'ai-usage-con-contenido',
+    que: 'ai_usage guarda la salida del modelo cuando no valida',
+    fichero: 'packages/ai/src/analyze.ts',
+    cambios: [
+      [
+        "      error: `salida inválida: ${parsed.issues.join('; ')}`.slice(0, 500),",
+        '      error: `salida inválida: ${completion.content}`.slice(0, 500),',
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/analisis'), 'ai_usage no guarda el README']],
+  },
+  {
+    id: 'auditoria-reintenta-avisos',
+    que: 'la auditoría de dependencias reintenta también un aviso de vulnerabilidad',
+    fichero: 'scripts/auditar-dependencias.mjs',
+    cambios: [
+      [
+        '  if (/vulnerabilit(y|ies) found/i.test(salida)) return false',
+        '  if (false) return false',
+      ],
+    ],
+    muerden: [[AUDITORIA, 'un aviso cuyo título habla de timeouts sigue siendo un aviso']],
+  },
+  // S12, sistema de diseño (H-29).
+  {
+    id: 'color-fuera-de-tokens',
+    que: 'el botón de peligro vuelve a usar text-white, sin modo oscuro ni contraste medido',
+    fichero: 'apps/web/src/components/ui/button.tsx',
+    cambios: [
+      [
+        "  danger: 'bg-danger text-danger-fg hover:opacity-90',",
+        "  danger: 'bg-danger text-white hover:opacity-90',",
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
+    // Revisión adversarial del bloque S12: la comprobación no miraba el CSS.
+    id: 'color-en-css',
+    que: 'el estilo del README vuelve a llevar un color literal fuera de los tokens',
+    fichero: 'apps/web/src/app/globals.css',
+    cambios: [['  color: var(--color-muted);', '  color: #6b7280;']],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
+    // Revisión adversarial del bloque S12: no veía colores con nombre.
+    id: 'color-con-nombre',
+    que: 'un componente pone un color con nombre en style',
+    fichero: 'apps/web/src/components/app-shell.tsx',
+    cambios: [
+      [
+        '          <span className="truncate" title={email}>',
+        '          <span className="truncate" style={{ color: \'red\' }} title={email}>',
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
+    id: 'theme-color-desfasado',
+    que: 'el color de la barra del navegador deja de ser el fondo en oscuro',
+    fichero: 'apps/web/src/app/layout.tsx',
+    cambios: [["color: '#0b0f17'", "color: '#000000'"]],
+    muerden: [[VERIFICADOR, 'Ningún componente usa un color fuera de los tokens']],
+  },
+  {
+    id: 'pre-sin-foco',
+    que: 'un bloque de código del README vuelve a no poder recorrerse con el teclado',
+    fichero: 'apps/web/src/components/readme.ts',
+    cambios: [
+      ["createElement('pre', { tabIndex: 0 }, children)", "createElement('pre', {}, children)"],
+    ],
+    muerden: [[pruebas('apps/web/src/components/readme'), 'un bloque de código se puede recorrer']],
+  },
+  {
+    id: 'contraste-acento',
+    que: 'en oscuro, el texto de los botones vuelve a ser blanco sobre el acento (2,5:1)',
+    fichero: 'apps/web/src/app/globals.css',
+    cambios: [['    --color-accent-fg: #0b0f17;', '    --color-accent-fg: #ffffff;']],
+    muerden: [[PLAYWRIGHT, 'las pantallas clave no tienen violaciones graves de accesibilidad']],
+  },
+  // Auditoría de seguridad de la Entrega final (S14). Cada defecto se vio en
+  // rojo con su prueba antes de arreglarlo; aquí se reintroduce tal cual.
+  {
+    id: 'H-17',
+    que: 'el acceso vuelve a aceptar un formulario text/plain de otro sitio (CSRF)',
+    fichero: 'apps/web/src/lib/http.ts',
+    cambios: [["  if (tipo !== 'application/json') {", '  if (false) {']],
+    muerden: [[pruebas('apps/web/tests/auth'), 'un formulario text/plain de otro sitio']],
+  },
+  {
+    id: 'H-18',
+    que: 'la base vuelve a guardar el token de sesión en claro',
+    fichero: 'apps/web/src/lib/session.ts',
+    cambios: [["  return createHash('sha256').update(token).digest('hex')", '  return token']],
+    muerden: [[pruebas('apps/web/tests/auth'), 'la base guarda el token de sesión cifrado']],
+  },
+  {
+    id: 'H-19',
+    que: 'producción detrás de un proxy arranca con AUTH_URL en http y la cookie sin Secure',
+    fichero: 'packages/shared/src/env.ts',
+    cambios: [
+      ["env.TRUST_PROXY && !env.AUTH_URL.startsWith('https://')", 'env.TRUST_PROXY && false'],
+    ],
+    muerden: [[pruebas('packages/shared/tests/env'), 'AUTH_URL en http no arranca']],
+  },
+  {
+    id: 'H-20',
+    que: 'cada IPv6 de un mismo /64 vuelve a tener su propio límite',
+    fichero: 'apps/web/src/lib/http.ts',
+    cambios: [
+      [
+        "  return cabecera ? claveDeDireccion(cabecera) : 'sin-proxy'",
+        "  return cabecera ?? 'sin-proxy'",
+      ],
+    ],
+    muerden: [[pruebas('apps/web/tests/auth'), 'las direcciones IPv6 de un mismo /64']],
+  },
+  {
+    // Revisión adversarial del bloque S14: el docblock prometía lista blanca y
+    // cualquier atributo `rgm.*` pasaba con su valor.
+    id: 'trazas-lista-blanca',
+    que: 'un atributo cualquiera de un span sale de la web con su valor',
+    fichero: 'packages/shared/src/trazas.ts',
+    cambios: [['    if (!PERMITIDOS.has(clave)) continue\n', '']],
+    muerden: [[pruebas('packages/shared/tests/trazas'), 'solo salen los atributos de la lista']],
+  },
+  {
+    id: 'H-20-barrido',
+    que: 'los contadores vencidos del rate limit vuelven a quedarse para siempre',
+    fichero: 'apps/web/src/lib/rate-limit.ts',
+    cambios: [['    for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k)\n', '']],
+    muerden: [[pruebas('apps/web/src/lib/rate-limit'), 'los contadores vencidos se borran']],
+  },
+  {
+    id: 'H-21',
+    que: 'un cuerpo de cualquier tamaño se vuelve a leer entero',
+    fichero: 'apps/web/src/lib/http.ts',
+    cambios: [['const MAX_CUERPO = 64 * 1024', 'const MAX_CUERPO = Infinity']],
+    muerden: [[pruebas('apps/web/tests/auth'), 'un cuerpo de más de 64 KB']],
+  },
+  {
+    id: 'H-22',
+    que: 'el log de un fallo de consulta vuelve a llevar sus parámetros',
+    fichero: 'packages/shared/src/log.ts',
+    cambios: [
+      [
+        '  return `${error.name}: ${consulta === null ? error.message : `Failed query: ${consulta}`}${',
+        '  return `${error.name}: ${error.message}${',
+      ],
+    ],
+    muerden: [[pruebas('apps/web/tests/errores'), 'el log de un fallo de consulta no lleva']],
+  },
+  {
+    id: 'H-30',
+    que: 'last_error vuelve a guardar los parámetros de un fallo de consulta',
+    fichero: 'packages/db/src/queue.ts',
+    cambios: [
+      [
+        '  const message = mensajeSinDatos(error)',
+        '  const message = error instanceof Error ? error.message : String(error)',
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/cola'), 'un fallo de consulta deja en last_error']],
+  },
+  {
+    id: 'H-30-log',
+    que: 'el worker vuelve a escribir el error entero en el log',
+    fichero: 'apps/worker/src/index.ts',
+    cambios: [
+      [
+        "console.error('worker: fallo tomando un trabajo', paraElLog(error))",
+        "console.error('worker: fallo tomando un trabajo', error)",
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'El worker no escribe un error crudo en el log']],
+  },
+  {
+    id: 'H-23',
+    que: 'un README de cualquier tamaño se vuelve a guardar entero',
+    fichero: 'packages/github/src/rest.ts',
+    cambios: [['const MAX_README_BYTES = 1024 * 1024', 'const MAX_README_BYTES = Infinity']],
+    muerden: [[pruebas('packages/github/tests/rest'), 'un README de más de 1 MB']],
+  },
+  {
+    id: 'H-24',
+    que: 'las páginas vuelven a poder enmarcarse en otro sitio',
+    fichero: 'apps/web/src/lib/csp.ts',
+    cambios: [['    "frame-ancestors \'none\'",\n', '']],
+    muerden: [[pruebas('apps/web/src/lib/csp'), 'en producción: scripts solo con el nonce']],
+  },
+  {
+    // Auditoría S14 (9b): el revisor corre un modelo sobre un diff ajeno con
+    // la credencial de git en `.git/config`.
+    id: 'checkout-sin-credencial',
+    que: 'el checkout del revisor vuelve a dejar el token en .git/config',
+    fichero: '.github/workflows/revision-adversarial.yml',
+    cambios: [['          persist-credentials: false\n', '']],
+    muerden: [[VERIFICADOR, 'Ningún checkout deja la credencial de git en el runner']],
+  },
+  {
+    // Auditoría S14 (9a): la base de desarrollo, abierta a la red.
+    id: 'puerto-abierto',
+    que: 'PostgreSQL de desarrollo vuelve a escuchar en todas las interfaces',
+    fichero: 'docker/docker-compose.yml',
+    cambios: [["      - '127.0.0.1:5434:5432'", "      - '5434:5432'"]],
+    muerden: [[VERIFICADOR, 'Los puertos que publica Docker solo escuchan en 127.0.0.1']],
+  },
+  {
+    // S13. Hasta este cambio, todas las acciones iban por etiqueta.
+    id: 'acciones-por-sha',
+    que: 'una acción vuelve a ir por etiqueta, que puede cambiar de código sin avisar',
+    fichero: '.github/workflows/verificacion.yml',
+    cambios: [
+      [
+        'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2',
+        'actions/upload-artifact@v7',
+      ],
+    ],
+    muerden: [
+      [VERIFICADOR, 'Toda acción de un workflow va fijada por SHA, con su versión al lado'],
+    ],
+  },
+  {
+    id: 'escaner-por-digest',
+    que: 'Trivy vuelve a lanzarse por etiqueta',
+    fichero: 'scripts/escanear-imagenes.sh',
+    cambios: [
+      [
+        "TRIVY='aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb'",
+        "TRIVY='aquasec/trivy:0.76.2'",
+      ],
+    ],
+    muerden: [[VERIFICADOR, 'Las imágenes que lanzan los scripts de CI van fijadas por digest']],
+  },
+  {
+    id: 'trivy-umbral',
+    que: 'un CRITICAL en una imagen de producción deja el job en verde',
+    fichero: 'scripts/escanear-imagenes.sh',
+    cambios: [['      criticas=1\n', '      criticas=0\n']],
+    muerden: [[ESCANEO, 'el escaneo no muerde']],
+  },
+  {
+    id: 'trivy-excepcion-sin-fecha',
+    que: 'una excepción de Trivy se queda sin caducidad, y para siempre',
+    fichero: '.trivyignore.yaml',
+    cambios: [['    expired_at: 2027-03-01\n', '']],
+    muerden: [[VERIFICADOR, 'Toda excepción de Trivy dice qué paquete, por qué y cuándo caduca']],
+  },
+  {
+    // Revisión adversarial del bloque 1: por CVE a secas, la excepción de
+    // zlib1g taparía el mismo CVE en cualquier otro paquete.
+    id: 'trivy-excepcion-sin-paquete',
+    que: 'una excepción de Trivy vale para cualquier paquete con ese CVE',
+    fichero: '.trivyignore.yaml',
+    cambios: [['    purls:\n      - pkg:deb/debian/zlib1g\n', '']],
+    muerden: [[VERIFICADOR, 'Toda excepción de Trivy dice qué paquete, por qué y cuándo caduca']],
+  },
+  {
+    // Revisión adversarial del bloque 1: la excepción de cross-spawn prometía
+    // una fecha que nada vigilaba.
+    id: 'pnpm-excepcion-sin-fecha',
+    que: 'una excepción a la edad mínima de pnpm se queda sin fecha',
+    fichero: 'pnpm-workspace.yaml',
+    cambios: [['# - cross-spawn (hasta 2026-12-06):', '# - cross-spawn:']],
+    muerden: [[VERIFICADOR, 'Toda excepción a la edad mínima de pnpm dice por qué y hasta cuándo']],
+  },
+  {
+    // Una excepción de gitleaks que lo deja pasar todo.
+    id: 'gitleaks-excepcion-amplia',
+    que: 'la excepción de las claves de prueba deja pasar cualquier secreto',
+    fichero: '.gitleaks.toml',
+    cambios: [["regexes = ['''^sk-or-v1-(clave-)?de-prueba$''']", "regexes = ['''.*''']"]],
+    muerden: [[SECRETOS, 'el escaneo detecta un token de GitHub']],
+  },
+  {
+    // Sin la excepción, las claves falsas de las pruebas no pasarían: es la
+    // excepción la que las deja pasar, no que gitleaks no las vea.
+    id: 'gitleaks-sin-excepcion',
+    que: 'las claves falsas de las pruebas del proveedor de IA dejan de pasar',
+    fichero: '.gitleaks.toml',
+    cambios: [["regexes = ['''^sk-or-v1-(clave-)?de-prueba$''']", "regexes = ['''^$''']"]],
+    muerden: [[SECRETOS, 'la clave falsa de las pruebas pasa']],
+  },
+  {
+    // Revisión adversarial del bloque 1: nada distinguía la configuración de
+    // la base de la del PR.
+    id: 'gitleaks-config-del-pr',
+    que: 'gitleaks usa el .gitleaks.toml del PR, que puede traer su propia excepción',
+    fichero: 'scripts/buscar-secretos.sh',
+    cambios: [
+      [
+        '  git -C "$repo" show "$base:.gitleaks.toml" > "$trabajo/gitleaks.toml"\n',
+        '  cp "$repo/.gitleaks.toml" "$trabajo/gitleaks.toml"\n',
+      ],
+    ],
+    muerden: [[SECRETOS, 'un PR no se deja pasar ampliando su .gitleaks.toml']],
+  },
+  {
+    // Revisión adversarial del bloque 1, reproducida en rojo antes del arreglo.
+    id: 'gitleaks-allow',
+    que: 'un comentario gitleaks:allow en el PR deja pasar un secreto',
+    fichero: 'scripts/buscar-secretos.sh',
+    cambios: [[' --ignore-gitleaks-allow \\\n', ' \\\n']],
+    muerden: [[SECRETOS, 'un PR no se deja pasar con gitleaks:allow']],
+  },
+  {
+    // Revisión adversarial del bloque 1, reproducida en rojo antes del
+    // arreglo: gitleaks lee el `.gitleaksignore` de la raíz del repositorio,
+    // y con el árbol del PR sacado sería el del PR.
+    id: 'gitleaksignore-del-pr',
+    que: 'un .gitleaksignore en el PR deja pasar un secreto',
+    fichero: 'scripts/buscar-secretos.sh',
+    cambios: [
+      [
+        '    git -C /repo symbolic-ref HEAD refs/heads/head\n',
+        '    git -C /repo checkout -q head\n',
+      ],
+    ],
+    muerden: [[SECRETOS, 'un PR no se deja pasar con un .gitleaksignore']],
   },
   {
     id: 'rutas-documentadas',
@@ -301,6 +695,72 @@ const CATALOGO = [
         'registrarse, guardar un repositorio por URL, anotarlo, salir y volver a entrar',
       ],
     ],
+  },
+  {
+    // RGM-15, specs/discovery · «La conexión es de la cuenta»: el usuario de
+    // GitHub de una persona y el estado de su sincronización no los lee otra.
+    id: 'ADR-0014',
+    que: 'otra cuenta lee la conexión con GitHub de la primera que conectó',
+    fichero: 'apps/web/src/modules/discovery/github-connection.ts',
+    cambios: [
+      ['    .where(eq(githubConnections.userId, userId))\n    .limit(1)\n', '    .limit(1)\n'],
+    ],
+    muerden: [
+      [
+        pruebas('apps/web/tests/github-connection'),
+        'la conexión es de la cuenta: otra cuenta lee null y no puede desconectarla',
+      ],
+    ],
+  },
+  // RGM-16, specs/discovery · «Refresco diario», «Estrellas ganadas» y «El
+  // cupo de GitHub»: el refresco gasta el cupo del token del servidor, y las
+  // estrellas ganadas no deben contar como de esta semana las de otra.
+  {
+    id: 'RGM-16-una-llamada',
+    que: 'el refresco pide README, lenguajes y release aunque no haya habido push',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [
+      [
+        '      changed ? await github.fetchRepository(summary.owner, summary.name) : summary,',
+        '      await github.fetchRepository(summary.owner, summary.name),',
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/refresco'), 'sin push nuevo, una sola llamada a GitHub']],
+  },
+  {
+    id: 'RGM-16-solo-lo-guardado',
+    que: 'el programador refresca también lo que nadie tiene en su biblioteca',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [
+      ['      and exists (select 1 from user_repositories ur where ur.repository_id = r.id)\n', ''],
+    ],
+    muerden: [
+      [pruebas('apps/worker/tests/refresco'), 'encola lo que alguien guarda y lleva más de un día'],
+    ],
+  },
+  {
+    id: 'RGM-16-una-vez-al-dia',
+    que: 'el programador vuelve a pedir cada diez minutos lo que GitHub ya no encontró',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [
+      [
+        "          and j.updated_at > now() - interval '1 day'",
+        "          and j.status in ('QUEUED', 'PROCESSING')",
+      ],
+    ],
+    muerden: [[pruebas('apps/worker/tests/refresco'), 'lo que se intentó en las últimas 24 horas']],
+  },
+  {
+    id: 'RGM-16-fotos-viejas',
+    que: 'las estrellas ganadas de una semana antigua salen como si fueran de esta',
+    fichero: 'packages/db/src/repositories.ts',
+    cambios: [
+      [
+        '    where ultima.captured_on >= current_date - 1\n      and primera.captured_on',
+        '    where primera.captured_on',
+      ],
+    ],
+    muerden: [[pruebas('packages/db/tests/fotos'), 'con la última de hace más de un día']],
   },
 ]
 

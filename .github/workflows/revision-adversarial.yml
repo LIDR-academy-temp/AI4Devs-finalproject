@@ -46,8 +46,9 @@ jobs:
     # toda la noche.
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # El revisor compara contra la base, así que necesita historial.
           fetch-depth: 0
 
@@ -65,7 +66,7 @@ jobs:
           # Se ponen con `gh secret set <NOMBRE> --repo <usuario/repo>`, desde
           # la terminal. Nunca en un fichero.
           TIENE_CREDENCIAL: ${{ (secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '') }}
-          UPSTREAM: 'LIDR-academy/AI4Devs-finalproject'
+          UPSTREAM: 'LIDR-academy-temp/AI4Devs-finalproject'
         run: |
           set -euo pipefail
 
@@ -173,7 +174,7 @@ jobs:
           echo "repo_pr=$repo_pr" >> "$GITHUB_OUTPUT"
           echo "seguir=si" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: steps.puerta.outputs.seguir == 'si'
         with:
           node-version: '24'
