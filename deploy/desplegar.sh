@@ -36,5 +36,7 @@ if grep -qE '^CLOUDFLARE_TUNNEL_TOKEN=.+' docker/.env; then PERFILES=(--profile 
 PUERTO="$(grep -E '^WEB_PORT=' docker/.env | cut -d= -f2)"
 curl -fsS "http://127.0.0.1:${PUERTO:-3000}/api/health/ready"
 echo
-docker image prune -f >/dev/null
+# Solo las imágenes de este proyecto: el VPS es compartido y las imágenes
+# sueltas de otras aplicaciones no son nuestras.
+docker image prune -f --filter label=com.docker.compose.project=repogithubmind >/dev/null
 echo "desplegar: listo en $(git rev-parse --short HEAD)"
