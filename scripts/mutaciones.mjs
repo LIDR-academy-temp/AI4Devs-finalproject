@@ -762,6 +762,80 @@ const CATALOGO = [
     ],
     muerden: [[pruebas('packages/db/tests/fotos'), 'con la última de hace más de un día']],
   },
+  // Revisión adversarial de los PR #28 y #32 (H-32 a H-35).
+  {
+    id: 'H-32-cola-por-cuenta',
+    que: 'encolar solo deduplica por (type, repository_id) y una sincronización de estrellas repetida rompe la petición',
+    fichero: 'packages/db/src/queue.ts',
+    cambios: [
+      [
+        '    .values({ type, repositoryId, payload })\n    .onConflictDoNothing()\n',
+        "    .values({ type, repositoryId, payload })\n    .onConflictDoNothing({\n      target: [backgroundJobs.type, backgroundJobs.repositoryId],\n      where: sql`${backgroundJobs.status} in ('QUEUED', 'PROCESSING')`,\n    })\n",
+      ],
+    ],
+    muerden: [
+      [
+        pruebas('apps/worker/tests/cola'),
+        'la sincronización de estrellas, sin repositorio, deja una sola esperando por cuenta',
+      ],
+      [
+        pruebas('apps/web/tests/github-connection'),
+        'varias conexiones simultáneas de la misma cuenta responden 202',
+      ],
+    ],
+  },
+  {
+    id: 'H-32-reintento',
+    que: 'una sincronización que falla con otra de la misma cuenta esperando se queda PROCESSING para siempre',
+    fichero: 'packages/db/src/queue.ts',
+    cambios: [
+      [
+        '    if (!isUniqueViolation(requeueError)) throw requeueError\n',
+        '    throw requeueError\n',
+      ],
+    ],
+    muerden: [
+      [
+        pruebas('apps/worker/tests/cola'),
+        'si al reintentar ya espera otra sincronización de la misma cuenta',
+      ],
+    ],
+  },
+  {
+    id: 'H-33',
+    que: 'el contrato de GET /api/v1/github-connection rechaza la respuesta sin conexión, { data: null }',
+    fichero: 'apps/web/src/openapi/document.ts',
+    cambios: [
+      ['        z.union([githubConnection, z.null()]),', '        githubConnection.nullable(),'],
+    ],
+    muerden: [
+      [
+        pruebas('apps/web/tests/github-connection'),
+        'el contrato de GET admite la respuesta sin conexión',
+      ],
+    ],
+  },
+  {
+    id: 'H-34',
+    que: 'el comentario del cupo de GitHub vuelve a contar cuatro llamadas por refresco con push',
+    fichero: 'apps/worker/src/refresh.ts',
+    cambios: [['de 120 a 600 llamadas por hora', 'de 120 a 480 llamadas por hora']],
+    muerden: [
+      [
+        pruebas('apps/worker/tests/refresco'),
+        'el cupo que declara el comentario de REFRESH_PER_PASS',
+      ],
+    ],
+  },
+  {
+    id: 'H-35',
+    que: 'el diagrama del modelo de datos vuelve a dibujar un background_jobs.user_id que no existe',
+    fichero: 'docs/data-model.md',
+    cambios: [['        int max_attempts\n', '        uuid user_id FK\n']],
+    muerden: [
+      [VERIFICADOR, 'El diagrama de data-model.md tiene las tablas y columnas del esquema'],
+    ],
+  },
 ]
 
 // ---------------------------------------------------------------------------
