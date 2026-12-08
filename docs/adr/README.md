@@ -1,6 +1,6 @@
 # Decisiones de arquitectura de DaSpot
 
-Aquí recojo 34 decisiones que explican cómo he construido y documentado DaSpot: la tecnología, los spots y las rutas, el mapa, el GPS, la cámara, la exportación y la estructura SDD. Cada ADR cuenta el problema, la decisión y sus consecuencias.
+Aquí recojo 36 decisiones que explican cómo he construido y documentado DaSpot: la tecnología, los spots y las rutas, el mapa, el GPS, la cámara, la exportación y la estructura SDD. Cada ADR cuenta el problema, la decisión y sus consecuencias.
 
 Algunas decisiones cambiaron durante el desarrollo. En la cabecera de cada documento puede consultar su estado y los ADR que lo amplían o sustituyen. Una decisión aceptada puede tener implementación o pruebas pendientes; lo indico en su estado.
 
@@ -35,6 +35,7 @@ Algunas decisiones cambiaron durante el desarrollo. En la cabecera de cada docum
 | 0117 | [PDF también de los spots](0117-pdf-tambien-de-los-spots.md) |
 | 0119 | [El PRD, repartido por funciones y con escenarios](0119-prd-repartido-por-funciones.md) |
 | 0124 | [Tutorial interactivo con coach marks propios](0124-tutorial-interactivo-con-coach-marks-propios.md) |
+| 0133 | [Reglas que fallaban en la matriz de seguridad](0133-reglas-que-fallaban-en-la-matriz-de-seguridad.md) |
 | 0152 | [Capas reales y puertos implícitos hasta publicar](0152-capas-reales-y-puertos-implicitos-hasta-publicar.md) |
 | 0153 | [La SpotCam, con su adaptador de cámara; el silencio, por un caso de uso](0153-spotcam-con-adaptador-de-camara.md) |
 | 0155 | [Sin localizadores GPS en la primera versión](0155-sin-localizadores-gps-en-la-primera-version.md) |
@@ -49,7 +50,7 @@ Algunas decisiones cambiaron durante el desarrollo. En la cabecera de cada docum
 - **Mapa y fuentes externas:** ADR-0010, 0054, 0056, 0067 y 0070.
 - **GPS:** ADR-0082, 0084 y 0107, con grabación, precisión y pérdida de señal.
 - **Captura y PDF:** ADR-0027, 0113, 0114 y 0117.
-- **Calidad:** ADR-0055 y 0119, junto con los [tests creados](../tests.md).
+- **Calidad:** ADR-0055 y 0119, junto con los [tests creados](../tests.md). ADR-0133 recoge las reglas de trabajo que se corrigieron tras la [matriz de seguridad](../matriz_seguridad.md).
 
 He mantenido el contenido de los ADR y sus estados. Los enlaces a decisiones no incluidas llevan al repositorio de DaSpot. Puede consultar la documentación general en el [índice de docs](../README.md).
 

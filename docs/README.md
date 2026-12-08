@@ -12,7 +12,7 @@ He aplicado la nomenclatura propuesta: `docs/prd.md` queda como documento de pro
 
 | Documento | Criterios de la entrega que respalda |
 | --- | --- |
-| [Índice de ADR](adr/README.md) | 35 decisiones sobre tecnología, arquitectura, datos y funciones |
+| [Índice de ADR](adr/README.md) | 36 decisiones sobre tecnología, arquitectura, datos y funciones |
 | [Tests de DaSpot](tests.md) | Los 19 archivos de tests, ejemplos y cómo ejecutarlos |
 | [Requisitos (RF)](prd.md#requisitos-funcionales) | 14 RF, uno por fichero, que son las historias de usuario |
 | [Tickets de trabajo](tickets/README.md) | 15 ficheros, uno por ticket, con validación, su RF y su estado |
