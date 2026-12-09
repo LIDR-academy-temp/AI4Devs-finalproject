@@ -1,0 +1,14 @@
+# DOC-FE-01 — Consentimiento de Cerca revocable
+
+- **RF:** [RF-05](https://github.com/palices/daspot/blob/develop/docs/requisitos/rf-05-ver-los-spots-en-el-mapa.md)
+- **Estado:** pendiente
+- **Tipo:** frontend
+- **Origen:** S22/S26, matriz de seguridad
+
+**Objetivo:** explicar qué servicios reciben consultas de Cerca y permitir retirar la autorización.
+
+**Trabajo:** revisar aviso y tutorial, nombrar proveedores y datos enviados, añadir revocación en Ajustes, impedir precargas sin consentimiento y traducir el flujo.
+
+**Aceptación:** rechazar no lanza consultas; aceptar habilita solo lo explicado; retirar impide nuevas consultas; el tutorial no fuerza la aceptación.
+
+**Validación:** aceptar, rechazar, revocar, reiniciar, recorrer el tutorial y comprobar tráfico real.
