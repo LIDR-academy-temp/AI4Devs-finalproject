@@ -1,0 +1,14 @@
+# Escaneo de secretos con gitleaks (S13): las reglas por defecto, y las
+# excepciones de abajo, cada una con su motivo.
+#
+# En CI se usa la versión de este fichero que hay en la rama base del PR, no
+# la del PR: si no, un PR podría ampliar la excepción que lo deja pasar a él
+# mismo (`scripts/buscar-secretos.sh`).
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Las claves falsas de las pruebas del proveedor de IA (packages/ai/tests): no son claves de OpenRouter, y las pruebas comprueban que no se filtran"
+regexTarget = "secret"
+regexes = ['''^sk-or-v1-(clave-)?de-prueba$''']

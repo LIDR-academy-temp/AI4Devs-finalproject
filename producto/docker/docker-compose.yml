@@ -1,0 +1,39 @@
+# RepoGitHubMind · desarrollo local.
+#
+# `postgres` crea dos bases: `repogithubmind` (desarrollo) y
+# `repogithubmind_test` (pruebas). La suite elige la segunda por construcción
+# (ADR-0003). `web` y `worker` llegan con el perfil `prod` en la Entrega final;
+# en desarrollo corren fuera de Docker con `pnpm dev`.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rgm-postgres
+    environment:
+      POSTGRES_USER: rgm
+      POSTGRES_PASSWORD: rgm
+      POSTGRES_DB: repogithubmind
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - rgm-postgres:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rgm -d repogithubmind']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Solo con `--profile observabilidad`: el collector de OpenTelemetry al que
+  # la web y el worker mandan las trazas si `OTEL_EXPORTER_OTLP_ENDPOINT` es
+  # http://localhost:4318. Solo escucha en 127.0.0.1.
+  otel-collector:
+    image: otel/opentelemetry-collector:0.165.0@sha256:34b24b740c3c88d3467740e8642a397c13898ef76d7295c5425164c482ed1b73
+    container_name: rgm-otel-collector
+    profiles: ['observabilidad']
+    volumes:
+      - ./otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - '127.0.0.1:4318:4318'
+
+volumes:
+  rgm-postgres:

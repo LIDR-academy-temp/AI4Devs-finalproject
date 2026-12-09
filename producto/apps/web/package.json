@@ -1,0 +1,46 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --import ./scripts/env-raiz.mjs node_modules/next/dist/bin/next dev -p 3000",
+    "build": "next build",
+    "start": "node --import ./scripts/env-raiz.mjs node_modules/next/dist/bin/next start -p 3000",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "openapi:generate": "tsx scripts/openapi.ts generate",
+    "openapi:check": "tsx scripts/openapi.ts check"
+  },
+  "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^9.1.0",
+    "@rgm/ai": "workspace:*",
+    "@rgm/db": "workspace:*",
+    "@rgm/github": "workspace:*",
+    "@rgm/search": "workspace:*",
+    "@rgm/shared": "workspace:*",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.2",
+    "lucide-react": "^1.46.0",
+    "next": "^16.4.6",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "~4.14.1",
+    "@playwright/test": "^1.63.0",
+    "@rgm/config": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^24.13.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^17.4.2",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.13",
+    "typescript": "~6.0.3"
+  }
+}
