@@ -504,12 +504,46 @@ de esa misma migración (especificación `aviso-inicio`, «La asignación es coh
 
 Dos correcciones de la ronda 1 de ese tramo, las dos comprobadas contra el motor:
 
-- **Las cuatro funciones auxiliares responden «no» a un argumento nulo**, también a la dirección. La
-  comprobación del argumento va antes que la del rol; al revés, `puedo_ver_asignacion(null)` y
-  `puedo_ver_cliente(null)` devolvían «sí» a quien tuviera el rol `direccion`. Hoy ninguna regla las
-  llama con nulo —las columnas son NOT NULL—, pero son funciones de autorización y una pregunta sin
-  sujeto no puede responder «sí». Caso **N7b** de `tests/base/prueba-usuario-rol.py`; la validación
-  no lo puede fijar, porque corre sin sesión.
+- **Las cuatro funciones auxiliares nunca responden «sí» a un argumento nulo**, tampoco a la
+  dirección, y **no por el mismo mecanismo**. `tengo_rol` y `supervisa_a` son un `EXISTS` que compara
+  el argumento con una columna: con un argumento nulo la comparación nunca es verdadera y no hay fila.
+  `puedo_ver_asignacion` y `puedo_ver_cliente` dirían «sí» a la dirección sin mirar el argumento, y en
+  ellas lo hace cierto la **semántica del `AND`**: la condición es `argumento IS NOT NULL AND (…)`,
+  con un argumento nulo el primer operando es `FALSE`, y `FALSE AND …` es `FALSE` cuando el otro
+  operando da un valor —verdadero, falso o nulo—, en cualquier orden de evaluación. **Si el otro
+  operando lanza un error, el orden sí decide**: el motor no garantiza cuál evalúa primero, y si
+  evaluara antes el que falla, la función se detendría con ese error en vez de responder «no». Ese
+  operando puede fallar: `auth.uid()` convierte a uuid el sujeto del pase de la sesión, y con un
+  sujeto que no lo es `tengo_rol` se detiene —y por la misma razón pueden detenerse `tengo_rol` y
+  `supervisa_a` llamadas por sí solas—. Un pase así no lo emite el servicio de autenticación —sus
+  sujetos son uuid—, pero la base no lo impide. Medido el 08/12/2026 en la base local, con un sujeto
+  `no-es-uuid`: `puedo_ver_asignacion(null)` respondió «no», y con un argumento no nulo se detuvo con
+  `invalid input syntax for type uuid`. Lo medido es el resultado, no el orden en que se evaluó. Lo
+  que se afirma, entonces, es que la respuesta de las cuatro a un argumento nulo es «no» o un error,
+  y las dos niegan el acceso; **nunca «sí»**. Sin el primer operando de las dos últimas, `puedo_ver_asignacion(null)` y `puedo_ver_cliente(null)` devolvían «sí» a quien tuviera
+  el rol `direccion`. Hoy ninguna regla las llama con nulo —las columnas son NOT NULL—, pero son
+  funciones de autorización y una pregunta sin sujeto no puede responder «sí». Caso **N7b** de
+  `tests/base/prueba-usuario-rol.py`; la validación no lo puede fijar, porque corre sin sesión.
+
+  *Corregido el 03/12/2026 (hallazgo 9 de la revisión interna del tramo 5, `H-6`, D-155).* Hasta hoy
+  este párrafo decía que «la comprobación del argumento va antes que la del rol», que explica el
+  resultado por un orden de evaluación que PostgreSQL no garantiza. Los comentarios de la migración
+  `supabase/migrations/20261127140000_usuario_rol.sql` dicen lo mismo —líneas 28, 215 y 258; las dos
+  últimas, dentro del cuerpo de las funciones— y **no se corrigen allí**, porque una migración ya
+  subida no se edita, ni en comentarios. Lo mismo vale para sus líneas 498 a 501: el disparador de
+  `usuario_rol` toma su candado «por lo mismo que en `comprobar_roles_de_asignacion`», y el mecanismo
+  no es el mismo; lo explica el punto siguiente. **Donde esos comentarios contradigan esta
+  especificación, manda la especificación.**
+
+  *Precisado el 08/12/2026 (hallazgo 2 de la ronda 1 del tramo 10).* La corrección del 03/12 decía
+  que `FALSE AND …` es `FALSE` «sea cual sea el otro operando» y que, sin efectos sobre filas
+  guardadas, «el orden no puede cambiar la respuesta». Eso vale cuando el otro operando da un valor,
+  no cuando lanza un error, y no tener efectos sobre filas no impide lanzarlo. El primer párrafo de
+  este punto dice ahora lo que se puede afirmar. El comentario de la migración
+  `supabase/migrations/20261201070000_rol_en_la_asignacion.sql` —líneas 45 a 55, «sea cual sea el
+  otro lado y se evalúe cuando se evalúe»— repite el absoluto, también para
+  `tengo_rol('supervisor') AND a.supervisor_id = (SELECT auth.uid())`, cuyos dos operandos pasan por
+  `auth.uid()`. Tampoco se corrige allí, por la misma razón, y también ahí manda esta especificación.
 - **Los dos disparadores toman el candado con `FOR NO KEY UPDATE`, no con `FOR UPDATE`.** El
   mecanismo **no es el mismo en los dos**, y decirlo como si lo fuera era repetir a nivel de
   especificación un error que ya estaba señalado en el comentario del SQL (hallazgo 9 de la revisión
@@ -681,7 +715,7 @@ tablas, y en los dos no se ve **ninguna** fila, tampoco las propias. **Lo que es
 declarado:** la parte «ni cambia nada» de estos escenarios, porque en esta entrega el privilegio
 corta toda escritura antes de mirar filas —un intento sobre una fila ajena y uno sobre una propia
 fallan igual, con `permission denied`—, así que el caso no distinguiría organizaciones; eso lo
-prueban las 72 celdas de la matriz de HU-02.4, y cuando una tabla admita escritura su ticket agrega
+prueban las celdas de la matriz de HU-02.4, nueve por tabla de negocio, y cuando una tabla admita escritura su ticket agrega
 el caso de cruce al cambiar.
 
 #### Scenario: consulta directa a la base
@@ -788,7 +822,8 @@ suman a la restrictiva de separación, que sigue mandando. La de `usuario` va ap
 `usuario_propio`, porque una migración ya unida no se edita. La columna «Cambia» se cumple por
 permiso, no por regla: `authenticated` solo tiene `SELECT` sobre las cinco, así que todo cambio con
 la sesión de una persona lo rechaza la base (migración `20261127140000_usuario_rol`;
-`tests/base/prueba-usuario-rol.py`, 62 casos).
+`tests/base/prueba-usuario-rol.py`, 62 casos al construirse; **78 de 78** contados el 03/12/2026,
+`H-6`).
 
 **Cuatro funciones auxiliares entran en la lista cerrada de `supabase/comprobaciones/estructura.sql`**
 (`tengo_rol(text)`, `supervisa_a(uuid)`, `puedo_ver_asignacion(uuid)` y `puedo_ver_cliente(uuid)`):
@@ -799,7 +834,8 @@ terminaría nunca. Agregarlas es el cambio que D-74 pide revisar en su ticket.
 *Construido en HU-07.1 (29/11/2026):* las dos filas que faltaban, `parametro` y `no_reportado`, con
 sus dos reglas permisivas de solo lectura, en la misma migración que crea las tablas, por la
 Definition of Done de Migración/DB (migración `20261129011200_no_reportado`;
-`tests/base/prueba-no-reportado.py`, 62 casos). Con ellas llegan el escenario **«el consultor y el
+`tests/base/prueba-no-reportado.py`, 62 casos al construirse; **78 de 78** contados el 03/12/2026).
+Con ellas llegan el escenario **«el consultor y el
 reporte»** y la parte de `parametro` del escenario **«un consultor y los datos de sus compañeros»**,
 que hasta hoy no tenían caso, y la parte de no reportados de los escenarios «un supervisor frente a
 los supervisados de otro», «la dirección ve su organización» y «supervisor con asignación propia»,
@@ -1077,6 +1113,14 @@ sentencias** midan algo —con el privilegio abierto dentro de una transacción 
 celda deja de decir que la cortó el privilegio— y el caso **P5** vuelve a medir que P4 no dejó
 ninguno abierto.
 
+*Al día el 03/12/2026 (D-142, `H-6`):* con `turno_de_ejecucion` (HU-07.3, D-126) las tablas de
+negocio son **nueve**: la matriz tiene **81 celdas** y P4 recorre **27 sentencias**. Los números
+de las notas fechadas de este requisito —72 celdas, ocho tablas, 24 sentencias— son los de su
+fecha y se conservan como historia. P4 ya no escribe su total: lo **calcula** de las tablas del
+catálogo y de las operaciones, para que no caduque con la próxima tabla. Visto el 03/12/2026: daba
+«24 de 24» recorriendo 27; ahora da «27 de 27», y con el control roto a propósito en una sentencia,
+«26 de 27» en rojo.
+
 *Corregido el 30/11/2026 por los hallazgos **B2** y **B4** de la revisión interna del tramo 7.* La
 sentencia de insertar era `insert into t select * from t where false`, que necesita INSERT **y**
 SELECT: medido sobre `public.cliente` con INSERT concedido y SELECT revocado, la celda seguía en
@@ -1161,7 +1205,9 @@ que cierra el hueco de verdad es la parte de celdas de esta misma matriz, en HU-
 más de lo que las celdas hacen: **una operación que nadie descubre no genera ninguna celda**, así
 que las celdas no pueden cerrar el hueco del descubrimiento. Lo que respalda ese hueco son **las
 reglas por rol de la base cuando la acción actúa con la sesión de la persona**, que es como actúan
-todas las construidas: ahí la regla corta sin necesidad de descubrir la acción. Y lo vigila N15.
+todas las construidas que exigen sesión: ahí la regla corta sin necesidad de descubrir la acción.
+*(Precisado el 09/12/2026, revisión interna de la ronda 2 del tramo 10: decía «todas las
+construidas», y la entrada no exige sesión y la ejecución recurrente usa la credencial del sistema.)* Y lo vigila N15.
 Hallazgo 2 de la corrida 1 y 3 de la corrida 2, en las dos.
 
 **Y lo que ese respaldo NO cubre, dicho porque la primera redacción de esta corrección lo callaba:**
@@ -1172,6 +1218,23 @@ secreta puesta en el cliente—, que es un hecho del arranque y no de las reglas
 prevista con esa credencial es la ejecución recurrente, que está en el catálogo como excepción. *Lo
 cazó la revisión interna del paso 7 el 29/11/2026, midiendo `rolbypassrls` en el motor: era la misma
 familia que esta ronda estaba castigando.*
+
+**Lo que falta de la parte de operaciones, declarado el 09/12/2026 (D-158, riesgo aceptado):** el
+primer párrafo de este requisito pide, en cada celda de operación × situación, un caso permitido o
+uno rechazado, y la batería de operaciones **no recorre las celdas**. Prueba que cada operación
+tenga su fila y pase por el lugar de autorización, y prueba la decisión por piezas, con un caso que
+pasa y uno que se rechaza en cada una. Medido ese día en el catálogo: de siete operaciones, tres no pasan por
+la autorización —las dos excepciones, la entrada con dos filas—. De las cuatro que sí pasan, la raíz
+no exige sesión y solo desvía al inicio; «ver el inicio» y «cerrar la sesión» exigen sesión con
+cualquier rol y tienen alcance «ninguno», que quiere decir que la decisión no mira un dato, no que no
+lean ninguno —lo que «ver el inicio» lee lo filtran las reglas de la base—; y la única que depende
+del rol y del alcance es «registrar el aviso». *(Precisado el mismo 09/12/2026 por los hallazgos 3 y
+4 de la ronda 2 de Thibaut sobre el tramo 10: decía «tres más permiten a cualquier rol con sesión sin
+actuar sobre un dato», y la raíz no exige sesión.)* Lo que no se cubre es que dos piezas
+correctas se combinen en un permiso equivocado en una celda concreta. Lo que lo cubre mientras
+tanto, y la característica futura, en «Riesgos aceptados». Lo vio una sospecha de la respuesta a la
+ronda 1 de Thibaut sobre el tramo 10, al corregir el hallazgo 6: hasta ese día ni este requisito ni
+el `readme.md` lo decían.
 
 #### Scenario: operación sin fila
 - **CUANDO** existe una ruta o acción del servidor sin fila en la matriz, o que no pasa por el lugar de autorización
@@ -1209,3 +1272,4 @@ familia que esta ronda estaba castigando.*
 | Si la credencial del sistema cambia el correo de una cuenta en el servicio y no reescribe el usuario, `usuario.correo` queda viejo y la base no lo detecta | D-87, acotado por D-103 | Los correos no se cambian: solo un error de captura, excepcional y una sola vez, y lo corrige la credencial del sistema. La persona no puede cambiar el suyo: la base rechaza la solicitud (D-103; `tests/base/prueba-usuario.py`, caso N9). El sistema no ofrece cambiar el correo, y la base comprueba la coincidencia cada vez que se escribe el usuario |
 | El momento de entrada que usa «Sesión vigente» es un campo del pase que la documentación del servicio no describe; una actualización del servicio podría cambiarlo | D-85 | La prueba P5 lo comprobó en local; en el servicio gestionado se repite al desplegar, fuera de esta entrega (D-145); si el campo falta, la sesión se trata como vencida, nunca como vigente |
 | `sesion_abierta()` mira la hora del inicio de cada consulta: una consulta que empezó antes del fin fijado de la sesión conserva su respuesta hasta terminar | D-102 | La siguiente consulta ya mira la hora nueva (casos N32 y P7 de `tests/base/prueba-acceso-organizacion.py`), y una consulta por la API no dura más de 8 segundos: es el tiempo máximo que la base local trae configurado para `authenticator`, el rol con que entra la API, y para `authenticated` (lo comprueba en cada corrida el caso P9, en la base local; en el servicio gestionado no se ha comprobado). Entra en las características a considerar en versiones futuras (D-48): comprobar ese tiempo máximo en el servicio gestionado, o dejarlo fijado por una migración |
+| La parte de **operaciones** de «Matriz de permisos» no tiene un caso por cada operación y cada situación: una combinación de piezas correctas que dé un permiso equivocado en una celda no la ve ninguna prueba | **D-158** (09/12/2026) | La decisión es una función pura y cada pieza —rol, sesión, alcance sobre el dato, nada por omisión— tiene su positivo y su negativo en `tests/unit/autorizacion.test.ts`; la batería sí exige la fila de toda operación y su paso por el lugar de autorización; las reglas por rol de la base cortan por su cuenta a quien lee o escribe con su sesión, y la credencial del sistema, que las salta, solo la tocan los tres archivos de la ejecución recurrente (caso **N16**, lista exacta de una búsqueda en el texto, que no ve un nombre armado en tiempo de ejecución); la raíz y la entrada no exigen sesión, y para ellas este argumento no vale *(precisado el mismo 09/12/2026, hallazgos 3 y 4 de la ronda 2 de Thibaut sobre el tramo 10: decía «que son todas las operaciones salvo la ejecución recurrente»)*; la prueba de separación y las 81 celdas de escritura cubren la base. El alcance es chico: de las siete operaciones, solo «registrar el aviso» depende del rol y del alcance (medido el 09/12/2026). Entra en las características a considerar en versiones futuras (D-48): la tabla de celdas generada del catálogo y de las nueve situaciones, como las 81 celdas se generan de las tablas |

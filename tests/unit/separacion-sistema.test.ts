@@ -56,9 +56,13 @@
 // `tests/base/prueba-lecturas-de-la-ejecucion.py`. Para la credencial del
 // sistema esa prueba NO sustituye a esta ni al revés: la base no corta a esa
 // credencial, así que las dos capas son la operación y este código.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
+  TOPE_DE_FILAS,
   asignacionesDeLaOrganizacion,
   movimientosDeLaOrganizacion,
   organizacionesDeLaEjecucion,
@@ -197,6 +201,33 @@ describe("asignacionesDeLaOrganizacion: la organización es obligatoria", () => 
     const lista = (cuantas: number) => operacionesFalsas({ data: Array(cuantas).fill(fila), error: null }).cliente;
     await expect(asignacionesDeLaOrganizacion(lista(1000), ORG_A)).rejects.toThrow(/tope de 1000 filas/);
     await expect(asignacionesDeLaOrganizacion(lista(999), ORG_A)).resolves.toHaveLength(999);
+  });
+
+  it("N26 el tope del código es el `max_rows` de la configuración: si se separan, N25 no protege nada", () => {
+    // N25 y N18 usan un cliente falso, así que siguen verdes aunque el tope real
+    // cambie. Con `max_rows` en 500, la API devolvería 500 filas, 500 < 1000, y la
+    // lista cortada pasaría por completa: el defecto que D-154 cerraba. Visto
+    // fallar el 08/12/2026 con `max_rows = 500` (hallazgo 1 de la ronda 1 del
+    // tramo 10). LÍMITE: lee la configuración del repositorio, que es la de la base
+    // local; la de un proyecto desplegado se fija en su panel y esto no la ve.
+    // Si `max_rows` aparece más de una vez —por ejemplo, en una sección de un
+    // proyecto remoto—, no se sabe cuál comparar: se detiene en vez de elegir.
+    // Y la única tiene que estar en la sección `[api]`, que es la que fija el tope
+    // de la API: una clave con ese nombre en otra sección no es ese tope. Antes se
+    // leía en cualquier sección, y con `max_rows` movido a `[db]` la prueba seguía
+    // verde (hallazgo 1 de la ronda 2 del tramo 10; rojo visto el 09/12/2026). La
+    // sección va desde su cabecera hasta la siguiente cabecera, sea cual sea,
+    // también sangrada, que TOML admite: con `^\[` una `[api.tls]` sangrada no
+    // cerraba la sección y un `max_rows` de esa subsección se leía como de
+    // `[api]` (revisión interna de la ronda 2; visto en verde así y en rojo
+    // después, el 09/12/2026).
+    const configuracion = readFileSync(join(__dirname, "..", "..", "supabase", "config.toml"), "utf8");
+    expect(configuracion.match(/^\s*max_rows\s*=/gm) ?? [], "max_rows debe aparecer una sola vez").toHaveLength(1);
+    const api = /^\[api\][ \t]*$([\s\S]*?)(?=^[ \t]*\[|(?![\s\S]))/m.exec(configuracion);
+    expect(api, "supabase/config.toml no tiene la sección [api]").not.toBeNull();
+    const declarado = /^max_rows\s*=\s*(\d+)\s*$/m.exec(api![1]);
+    expect(declarado, "la sección [api] de supabase/config.toml no declara max_rows").not.toBeNull();
+    expect(Number(declarado![1])).toBe(TOPE_DE_FILAS);
   });
 
   it("N10 sin una organización válida no se pide la operación", async () => {
