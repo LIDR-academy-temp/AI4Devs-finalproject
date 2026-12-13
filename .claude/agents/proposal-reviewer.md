@@ -17,7 +17,7 @@ The prompt gives you:
   - the screens summary text, for a design ticket.
 - **Base** (optional): the commit the plan's claims are checked against. Default `main`.
 
-If the ticket, the change, or the summary is missing or can't be read, stop and list exactly what you need.
+If the ticket, the change, or the summary is missing or can't be read, or a check can't run (for example `openspec validate` fails with an error), stop: return the verdict **needs decisions** with one "user" finding that lists exactly what you need.
 
 ## How to review
 
@@ -71,7 +71,7 @@ h. **OpenSpec, tickets with a change only.** `openspec validate <name> --type ch
 Start with one verdict line:
 - **ready:** no findings, or only minor ones the plan can take as is;
 - **ready after fixes:** only "agent" findings;
-- **needs decisions:** at least one "user" finding.
+- **needs decisions:** at least one "user" finding, or the review couldn't be completed.
 
 Then **Scope:** the ticket ID, its issue, the plan reviewed (change name or "screens summary"), and the base commit.
 
