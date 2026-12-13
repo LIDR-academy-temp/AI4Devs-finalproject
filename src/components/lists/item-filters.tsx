@@ -26,7 +26,7 @@ import { StatusIcon, statusColors } from "./status-chip";
 // color when chosen. A status chip at rest wears its status's colors, so it
 // reads like the chips on the items below it. Choosing one changes it at once,
 // with no fade through colors that would read poorly.
-function Chip({
+export function Chip({
   pressed,
   onClick,
   colors,
@@ -55,7 +55,13 @@ function Chip({
   );
 }
 
-function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+export function ChipRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">

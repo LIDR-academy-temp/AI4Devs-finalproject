@@ -2,10 +2,12 @@
 
 import {
   ArrowLeftIcon,
+  CircleCheckIcon,
   EllipsisIcon,
   PencilIcon,
   ShoppingCartIcon,
   Trash2Icon,
+  UndoDotIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,23 +35,28 @@ import {
 import type { ItemAction } from "@/shared/items";
 
 import { useItemRefusal } from "./item-refusals";
+import { PurchaseDialog } from "./purchase-dialog";
 
 // The item page's frame and actions (docs/02-UX-DESIGN.md, sections 2.4 and
 // 2.5; design decision 7): Back, the item's name, the ⋯ menu, the main button,
-// and the delete confirmation. A refused action shows why and refreshes
-// (BR-20, BR-23). The details between come from the server.
+// the secondary actions, and the delete confirmation. The item's buyer marks
+// it as purchased in a sheet or releases it at once (T-12). A refused action
+// shows why and refreshes (BR-20, BR-23). The details between come from the
+// server.
 
 export function ItemActions({
   item,
   backHref,
   main,
   menu,
+  secondary,
   children,
 }: {
   item: { id: string; name: string; listId: string };
   backHref: string;
   main: ItemAction | null;
   menu: readonly ItemAction[];
+  secondary: readonly ItemAction[];
   children: ReactNode;
 }) {
   const t = useTranslations("item");
@@ -60,6 +67,7 @@ export function ItemActions({
 
   const [alert, setAlert] = useState<string>();
   const [confirming, setConfirming] = useState(false);
+  const [purchasing, setPurchasing] = useState(false);
   const [pending, setPending] = useState<ItemAction>();
 
   const editHref = `/items/${item.id}/edit`;
@@ -74,7 +82,20 @@ export function ItemActions({
     );
     setPending(undefined);
     if (result.ok) router.refresh();
-    else setAlert(handleRefusal(result));
+    else setAlert(handleRefusal(result, "reserve"));
+  }
+
+  async function release() {
+    setAlert(undefined);
+    setPending("release");
+    const result = await sendJson(
+      `/items/${item.id}/reservation`,
+      "DELETE",
+      undefined,
+    );
+    setPending(undefined);
+    if (result.ok) router.refresh();
+    else setAlert(handleRefusal(result, "release"));
   }
 
   async function remove() {
@@ -87,7 +108,7 @@ export function ItemActions({
       return;
     }
     setConfirming(false);
-    setAlert(handleRefusal(result));
+    setAlert(handleRefusal(result, "delete"));
   }
 
   return (
@@ -152,6 +173,18 @@ export function ItemActions({
           {t("reserve")}
         </Button>
       )}
+      {main === "purchase" && (
+        <Button
+          onClick={() => {
+            setAlert(undefined);
+            setPurchasing(true);
+          }}
+          disabled={pending !== undefined}
+        >
+          <CircleCheckIcon aria-hidden />
+          {t("purchase")}
+        </Button>
+      )}
       {main === "edit" && (
         <Button asChild>
           <Link href={editHref}>
@@ -159,6 +192,29 @@ export function ItemActions({
             {t("edit")}
           </Link>
         </Button>
+      )}
+
+      {secondary.includes("release") && (
+        <div className="flex flex-wrap justify-center gap-x-4">
+          <Button
+            variant="link"
+            onClick={release}
+            disabled={pending !== undefined}
+            aria-busy={pending === "release"}
+          >
+            <UndoDotIcon aria-hidden />
+            {t("release")}
+          </Button>
+        </div>
+      )}
+
+      {main === "purchase" && (
+        <PurchaseDialog
+          itemId={item.id}
+          open={purchasing}
+          onOpenChange={setPurchasing}
+          onRefused={setAlert}
+        />
       )}
 
       <Dialog open={confirming} onOpenChange={setConfirming}>

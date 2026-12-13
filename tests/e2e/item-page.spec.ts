@@ -1,10 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { seedIds } from "../../scripts/seed-data";
+import { fieldLimits } from "../../src/shared/limits";
 import {
   addMember,
   createItem,
   createPerson,
+  deleteItem,
   expectNoAccessibilityViolations,
   expectNoAccessibilityViolationsAfterRefresh,
   type Language,
@@ -16,9 +18,11 @@ import {
   signUpOnboarded,
 } from "./support";
 
-// The item page for members (docs/02-UX-DESIGN.md, sections 2.4 and 2.5;
-// FR-07, FR-23, BR-19): status, details, notes as plain text, Open in store,
-// the actions for each status, and the "not available" state (BR-13).
+// The item page (docs/02-UX-DESIGN.md, sections 2.4 and 2.5; FR-07, FR-23,
+// BR-19): status, details, notes as plain text, Open in store, the actions for
+// each status, the item buyer's I bought it and Release (FR-24, FR-25), the
+// answers to refused actions (BR-20, BR-23), and the "not available" state
+// (BR-13).
 
 function itemPage(page: Page, language: Language) {
   const t = messages[language];
@@ -28,6 +32,12 @@ function itemPage(page: Page, language: Language) {
     /** The item itself; on desktop the list beside it repeats some text. */
     item: page.getByRole("article"),
     reserve: page.getByRole("button", { name: t.item.reserve }),
+    purchase: page.getByRole("button", { name: t.item.purchase }),
+    release: page.getByRole("button", { name: t.item.release }),
+    purchaseSheet: page.getByRole("dialog", { name: t.item.purchaseTitle }),
+    back: page.getByRole("link", { name: t.item.back }),
+    alert: page.getByRole("main").getByRole("alert"),
+    refresh: page.getByRole("button", { name: t.shell.refresh }),
     moreActions: page.getByRole("button", { name: t.item.moreActions }),
     menuItem: (name: string) => page.getByRole("menuitem", { name }),
     editButton: page.getByRole("link", { name: t.item.edit, exact: true }),
@@ -97,6 +107,239 @@ test.describe("actions", () => {
     await screen.moreActions.click();
     await expect(screen.menuItem(t.item.delete)).toBeVisible();
     await expect(screen.menuItem(t.item.edit)).toHaveCount(0);
+  });
+});
+
+/**
+ * A new member's item, seen by a new buyer of the group, who is signed in at
+ * the end. With `reserve`, the buyer has reserved it.
+ */
+async function buyersItem(
+  page: Page,
+  language: Language,
+  body: Parameters<typeof createItem>[2],
+  { reserve = false } = {},
+) {
+  const { groupId, listId, item } = await newItem(page, language, body);
+  const email = await signUpOnboarded(page, { language });
+  await addMember(email, groupId, "buyer");
+  if (reserve) {
+    const response = await page.request.post(
+      `/api/v1/items/${item.id}/reservation`,
+      { headers: sameOrigin() },
+    );
+    expect(response.ok()).toBe(true);
+  }
+  return { email, groupId, listId, item };
+}
+
+test.describe("buyer actions", () => {
+  test("US-16 a buyer marks their item as purchased with a note", async ({
+    page,
+  }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+    await expect(screen.item).toContainText(t.item.reservedByYou);
+
+    await screen.purchase.click();
+    await screen.purchaseSheet
+      .getByLabel(t.item.purchaseNote)
+      .fill("Bought the generic brand");
+    await screen.purchaseSheet
+      .getByRole("button", { name: t.item.done })
+      .click();
+
+    await expect(screen.purchaseSheet).toHaveCount(0);
+    await expect(screen.item).toContainText(t.item.purchasedByYou);
+    await expect(screen.purchase).toHaveCount(0);
+    await expect(screen.release).toHaveCount(0);
+    const saved = await page.request.get(`/api/v1/items/${item.id}`);
+    expect((await saved.json()).buyerNote).toBe("Bought the generic brand");
+  });
+
+  test("US-15 a buyer releases their reservation", async ({ page }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+
+    await screen.release.click();
+
+    await expect(screen.item).toContainText(screen.t.status.pending);
+    await expect(screen.reserve).toBeVisible();
+    await expect(screen.release).toHaveCount(0);
+  });
+
+  test("BR-32 a buyer note over the limit isn't sent", async ({ page }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+    const max = fieldLimits.note.max;
+
+    await screen.purchase.click();
+    const note = screen.purchaseSheet.getByLabel(t.item.purchaseNote);
+    await note.fill("a".repeat(max - 5));
+    await note.pressSequentially("a".repeat(10));
+
+    await expect(note).toHaveValue("a".repeat(max));
+    await expect(
+      screen.purchaseSheet.getByText(
+        t.fieldMessages.characterCount
+          .replace("{count}", String(max))
+          .replace("{max}", String(max)),
+      ),
+    ).toContainText(t.fieldMessages.limitReached);
+  });
+
+  test("AC-57 a buyer taps Open in store", async ({ page, context }) => {
+    // The store's page is answered here, so the test needs no network.
+    await context.route("https://example.com/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "<title>Store</title>" }),
+    );
+    const { item } = await buyersItem(page, "en", {
+      name: "Shoes",
+      url: "https://example.com/shoes",
+    });
+    await open(page, `/items/${item.id}`);
+    const { t } = itemPage(page, "en");
+
+    const popup = page.waitForEvent("popup");
+    await page
+      .getByRole("link", { name: new RegExp(t.item.openInStore) })
+      .click();
+    const store = await popup;
+
+    await expect(store).toHaveURL("https://example.com/shoes");
+    // The store gets no handle on the app's page.
+    expect(await store.evaluate(() => window.opener)).toBeNull();
+    await expect(page).toHaveURL(`/items/${item.id}`);
+  });
+
+  test("T-12 a buyer goes back from their reserved item", async ({ page }) => {
+    await signInAsSeedUser(page, "juan");
+    const screen = itemPage(page, "es");
+
+    await open(page, `/items/${seedIds.items.reservedByJuan}`);
+    await screen.back.click();
+    await expect(page).toHaveURL("/purchases");
+
+    await open(page, `/items/${seedIds.items.pending}`);
+    await screen.back.click();
+    await expect(page).toHaveURL("/to-buy");
+  });
+});
+
+test.describe("refused actions and Refresh", () => {
+  test("AC-67 Refresh shows a reservation made by another buyer", async ({
+    page,
+  }) => {
+    const { item } = await buyersItem(page, "en", { name: "Shoes" });
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+    await expect(screen.reserve).toBeVisible();
+
+    await setItemStatus(item.id, "reserved", "juan@example.com");
+    await screen.refresh.click();
+
+    await expect(
+      screen.item.getByText(t.item.reservedBy.replace("{name}", "Juan")),
+    ).toBeVisible();
+    await expect(screen.reserve).toHaveCount(0);
+  });
+
+  test("BR-23 I'll buy it on an item someone else has since reserved", async ({
+    page,
+  }) => {
+    const { item } = await buyersItem(page, "en", { name: "Shoes" });
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    await setItemStatus(item.id, "reserved", "juan@example.com");
+    await screen.reserve.click();
+
+    await expect(screen.alert).toContainText(t.errors.ALREADY_RESERVED);
+    await expect(
+      screen.item.getByText(t.item.reservedBy.replace("{name}", "Juan")),
+    ).toBeVisible();
+    await expect(screen.reserve).toHaveCount(0);
+  });
+
+  test("BR-13 I'll buy it on an item a member has since deleted", async ({
+    page,
+  }) => {
+    const { item } = await buyersItem(page, "en", { name: "Shoes" });
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+
+    await deleteItem(item.id);
+    await screen.reserve.click();
+
+    await expect(screen.notAvailable).toBeVisible();
+  });
+
+  test("BR-20 Release on an item that changed meanwhile", async ({ page }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    await setItemStatus(item.id, "pending");
+    await screen.release.click();
+
+    await expect(screen.alert).toContainText(t.errors.ITEM_CHANGED);
+    await expect(screen.item).toContainText(t.status.pending);
+    await expect(screen.reserve).toBeVisible();
+  });
+
+  test("BR-12 an item reserved by someone else after the buyer's reservation was taken", async ({
+    page,
+  }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    await setItemStatus(item.id, "reserved", "juan@example.com");
+    await screen.purchase.click();
+    await screen.purchaseSheet
+      .getByRole("button", { name: t.item.done })
+      .click();
+
+    await expect(screen.alert).toContainText(t.errors.ITEM_CHANGED);
+    await expect(
+      screen.item.getByText(t.item.reservedBy.replace("{name}", "Juan")),
+    ).toBeVisible();
+    await expect(screen.purchase).toHaveCount(0);
+    await expect(screen.release).toHaveCount(0);
   });
 });
 
@@ -355,6 +598,22 @@ test.describe("languages and accessibility", () => {
 
       await open(page, `/items/${unavailable.id}`);
       await expect(screen.editButton).toBeVisible();
+      await expectNoAccessibilityViolations(page);
+
+      // The buyer's reserved item, and the I bought it sheet (T-12).
+      const reserved = await buyersItem(
+        page,
+        language,
+        { name: "Bread", notes: "Sliced" },
+        { reserve: true },
+      );
+      await open(page, `/items/${reserved.item.id}`);
+      await expect(screen.purchase).toBeVisible();
+      await expect(screen.release).toBeVisible();
+      await expectNoAccessibilityViolations(page);
+
+      await screen.purchase.click();
+      await expect(screen.purchaseSheet).toBeVisible();
       await expectNoAccessibilityViolations(page);
     });
 

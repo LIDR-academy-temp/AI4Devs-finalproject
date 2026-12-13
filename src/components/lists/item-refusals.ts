@@ -45,17 +45,31 @@ export function useRefusalMessage() {
   );
 }
 
-/** Returns `handleItemRefusal`, which refreshes when needed and returns the message to show. */
+/**
+ * Actions only the item's buyer takes. A `FORBIDDEN` answer to one of them
+ * means someone else holds the item now, so the screen is out of date
+ * (design decision 5 of the T-12 change).
+ */
+const BUYER_ACTIONS = new Set(["purchase", "release"]);
+
+/**
+ * Returns `handleItemRefusal`, which refreshes when needed and returns the
+ * message to show. `action` names what was refused, such as `release`.
+ */
 export function useItemRefusal() {
   const router = useRouter();
   const tErrors = useTranslations("errors");
   const refusalMessage = useRefusalMessage();
 
   return useCallback(
-    function handleItemRefusal(result: Refusal): string {
+    function handleItemRefusal(result: Refusal, action?: string): string {
       if ("offline" in result) return refusalMessage(result);
       const { code } = result.error;
-      if (CHANGED.has(code)) {
+      const changedHands =
+        code === "FORBIDDEN" &&
+        action !== undefined &&
+        BUYER_ACTIONS.has(action);
+      if (CHANGED.has(code) || changedHands) {
         router.refresh();
         return tErrors("ITEM_CHANGED");
       }

@@ -1,4 +1,4 @@
-import { UserIcon } from "lucide-react";
+import { UserIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -13,16 +13,18 @@ import { ItemStatusChip, StatusIcon, statusColors } from "./status-chip";
 // name when the name would get too narrow to read. An unavailable item has the
 // unavailable surface, since it waits for a member's decision. The open item,
 // beside the list on desktop, has the selected border (DESIGN.md, Border
-// Hierarchy).
+// Hierarchy). My purchases can name the item's group (T-12).
 
 export function ItemCard({
   item,
   userId,
   open,
+  groupName,
 }: {
   item: ItemView;
   userId: string;
   open: boolean;
+  groupName?: string;
 }) {
   const t = useTranslations("item");
   const unavailable = item.status === "unavailable";
@@ -63,6 +65,12 @@ export function ItemCard({
               <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]">
                 <UserIcon className="size-5 shrink-0" aria-hidden />
                 {t("for", { name: item.recipient.name })}
+              </span>
+            )}
+            {groupName && (
+              <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]">
+                <UsersIcon className="size-5 shrink-0" aria-hidden />
+                {groupName}
               </span>
             )}
             <span className="bg-secondary text-secondary-foreground rounded-sm px-2 py-0.5 font-medium">

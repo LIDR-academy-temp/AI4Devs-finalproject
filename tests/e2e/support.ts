@@ -195,25 +195,36 @@ export async function addMember(
 
 /**
  * Changes an item's status as another request would, raising its version
- * (BR-20). The reservation endpoints aren't built yet, so this writes to the
- * test database.
+ * (BR-20): to another status with that buyer, or back to pending with none.
+ * It writes to the test database, so a scenario can change an item while a
+ * screen shows it, without signing in as someone else.
  */
 export async function setItemStatus(
   itemId: string,
-  status: "reserved" | "purchased" | "shipped" | "unavailable",
-  buyerEmail: string,
+  status: "pending" | "reserved" | "purchased" | "shipped" | "unavailable",
+  buyerEmail?: string,
 ) {
   await withTestDatabase(async (db) => {
     await db
       .update(schema.items)
       .set({
         status,
-        buyerId: await userIdOf(db, buyerEmail),
+        buyerId:
+          status === "pending" || buyerEmail === undefined
+            ? null
+            : await userIdOf(db, buyerEmail),
         unavailableNote: status === "unavailable" ? "Out of stock" : null,
         version: sql`${schema.items.version} + 1`,
         updatedAt: new Date(),
       })
       .where(eq(schema.items.id, itemId));
+  });
+}
+
+/** Deletes an item as a member's request would, while a screen shows it. */
+export async function deleteItem(itemId: string) {
+  await withTestDatabase(async (db) => {
+    await db.delete(schema.items).where(eq(schema.items.id, itemId));
   });
 }
 

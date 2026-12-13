@@ -2,15 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import {
   applyFilters,
+  applyToBuyFilters,
   arrangeItems,
+  arrangePurchases,
+  type BuyerItemFacts,
   filterChoices,
+  groupByPerson,
   type ItemFacts,
   itemActions,
+  toBuyChoices,
 } from "../../src/shared/items";
 import type { ItemStatus } from "../../src/shared/requests";
 
-// Lists' order and filters (docs/02-UX-DESIGN.md, section 2.4) and the item
-// page's actions (section 2.5, BR-19).
+// Lists' order and filters, To buy's sections and filters, My purchases'
+// sections (docs/02-UX-DESIGN.md, section 2.4), and the item page's actions
+// (section 2.5, BR-19).
 
 const ana = { id: "user-ana", name: "Ana" };
 const juan = { id: "user-juan", name: "Juan" };
@@ -141,10 +147,163 @@ describe("itemActions", () => {
         secondary: [],
       });
     }
+  });
 
-    // The item's own buyer gets their actions with T-12, even as a member.
+  it("BR-19 which actions the item's buyer has", () => {
+    // The item's buyer marks it as purchased or releases it.
+    expect(itemActions(reservedByJuan, buyer)).toEqual({
+      main: "purchase",
+      menu: [],
+      secondary: ["release"],
+    });
+    // A member who reserved it also keeps Edit (BR-19), with no mode switch.
     expect(
       itemActions(reservedByJuan, { userId: juan.id, isMember: true }),
+    ).toEqual({ main: "purchase", menu: ["edit"], secondary: ["release"] });
+    // Someone else's reservation gives no buyer actions (BR-14).
+    expect(
+      itemActions(reservedByJuan, { userId: "user-luis", isMember: false }),
     ).toEqual({ main: null, menu: [], secondary: [] });
+    expect(itemActions(reservedByJuan, member)).toEqual({
+      main: null,
+      menu: ["edit"],
+      secondary: [],
+    });
+    // Once purchased, the buyer's next step (I shipped it) comes with T-16.
+    expect(itemActions({ status: "purchased", buyer: juan }, buyer)).toEqual({
+      main: null,
+      menu: [],
+      secondary: [],
+    });
+  });
+});
+
+const garcia = { id: "group-garcia", name: "García" };
+const perez = { id: "group-perez", name: "Pérez" };
+const birthday = { id: "list-birthday", name: "Birthday" };
+const medicine = { id: "list-medicine", name: "Medicine" };
+const errands = { id: "list-errands", name: "Errands" };
+
+function buyerItem(
+  id: string,
+  day: number,
+  list: { id: string; name: string },
+  group: { id: string; name: string },
+  extra: Partial<BuyerItemFacts> = {},
+): BuyerItemFacts {
+  return { ...item(id, "pending", day), list, group, ...extra };
+}
+
+describe("groupByPerson", () => {
+  it("FR-21 items grouped by person, with No person last", () => {
+    const otherMom = { id: "person-mom-2", name: "Mom" };
+    const mom = { id: "person-mom-1", name: "Mom" };
+    const items = [
+      buyerItem("no-one", 1, medicine, garcia),
+      buyerItem("anthony-old", 2, birthday, garcia, { recipient: anthony }),
+      buyerItem("abuela", 3, medicine, garcia, { recipient: grandma }),
+      buyerItem("anthony-new", 4, birthday, garcia, { recipient: anthony }),
+      buyerItem("mom-perez", 5, errands, perez, { recipient: otherMom }),
+      buyerItem("mom-garcia", 6, medicine, garcia, { recipient: mom }),
+      buyerItem("no-one-new", 7, errands, perez),
+    ];
+
+    const sections = groupByPerson(items, "es");
+
+    expect(
+      sections.map(({ person, items }) => [
+        person?.id ?? null,
+        items.map(({ id }) => id),
+      ]),
+    ).toEqual([
+      ["person-grandma", ["abuela"]],
+      ["person-anthony", ["anthony-new", "anthony-old"]],
+      // Two people with the same name stay apart, ordered by ID.
+      ["person-mom-1", ["mom-garcia"]],
+      ["person-mom-2", ["mom-perez"]],
+      [null, ["no-one-new", "no-one"]],
+    ]);
+  });
+
+  it("FR-21 no No person section when every item has someone", () => {
+    const sections = groupByPerson(
+      [buyerItem("a", 1, birthday, garcia, { recipient: anthony })],
+      "es",
+    );
+    expect(sections.map(({ person }) => person?.id)).toEqual([
+      "person-anthony",
+    ]);
+  });
+});
+
+describe("toBuyChoices", () => {
+  const items = [
+    buyerItem("a", 1, birthday, garcia),
+    buyerItem("b", 2, medicine, garcia),
+    buyerItem("c", 3, errands, perez),
+  ];
+
+  it("FR-21 the group and list choices", () => {
+    // Two groups: both are offered, and the lists name their group.
+    expect(toBuyChoices(items, "all", "es")).toEqual({
+      groups: [garcia, perez],
+      lists: [
+        { ...birthday, groupName: "García" },
+        { ...medicine, groupName: "García" },
+        { ...errands, groupName: "Pérez" },
+      ],
+    });
+    // One group chosen: only its lists, without the group's name.
+    expect(toBuyChoices(items, garcia.id, "es").lists).toEqual([
+      { ...birthday, groupName: null },
+      { ...medicine, groupName: null },
+    ]);
+  });
+
+  it("FR-21 one group offers no group filter", () => {
+    expect(toBuyChoices(items.slice(0, 2), "all", "es")).toEqual({
+      groups: [],
+      lists: [
+        { ...birthday, groupName: null },
+        { ...medicine, groupName: null },
+      ],
+    });
+  });
+
+  it("FR-21 the group and list filters apply together", () => {
+    const ids = (filters: { groupId: string; listId: string }) =>
+      applyToBuyFilters(items, filters).map(({ id }) => id);
+    expect(ids({ groupId: "all", listId: "all" })).toEqual(["a", "b", "c"]);
+    expect(ids({ groupId: perez.id, listId: "all" })).toEqual(["c"]);
+    expect(ids({ groupId: garcia.id, listId: medicine.id })).toEqual(["b"]);
+    expect(ids({ groupId: perez.id, listId: medicine.id })).toEqual([]);
+  });
+});
+
+describe("arrangePurchases", () => {
+  it("FR-21 reserved items, then purchased items by group", () => {
+    const items = [
+      buyerItem("reserved-old", 1, birthday, garcia, { status: "reserved" }),
+      buyerItem("perez-bought", 2, errands, perez, { status: "purchased" }),
+      buyerItem("garcia-old", 3, medicine, garcia, { status: "purchased" }),
+      buyerItem("reserved-new", 4, errands, perez, { status: "reserved" }),
+      buyerItem("garcia-new", 5, birthday, garcia, { status: "purchased" }),
+    ];
+
+    const { reserved, purchasedByGroup } = arrangePurchases(items, "es");
+
+    expect(reserved.map(({ id }) => id)).toEqual([
+      "reserved-new",
+      "reserved-old",
+    ]);
+    expect(
+      purchasedByGroup.map(({ group, items }) => [
+        group.id,
+        items.map(({ id }) => id),
+      ]),
+    ).toEqual([
+      ["group-garcia", ["garcia-new", "garcia-old"]],
+      ["group-perez", ["perez-bought"]],
+    ]);
   });
 });
