@@ -137,31 +137,6 @@ A user's main screen SHALL be the screen of their first tab, or Profile when the
 - **THEN** it is Lists, To buy, and Profile respectively
 - Verified by a unit test.
 
-### Requirement: Tab screens not built yet show a placeholder
-
-To buy and My purchases SHALL each have a screen at its address, inside the shell, that tells the user the screen is on its way, until the ticket that builds it replaces it. A user who opens the address of a tab they don't have SHALL see the "not available" state (BR-13).
-
-#### Scenario: BR-13 a member who doesn't buy opens To buy
-
-- **GIVEN** a new user who has completed onboarding
-- **WHEN** they open the To buy address directly
-- **THEN** they see the "not available" state, with the header and their navigation
-- Verified by a browser test.
-
-#### Scenario: BR-13 a user who is only a buyer opens Lists
-
-- **GIVEN** the seed user who is only a buyer
-- **WHEN** they open the Lists address directly
-- **THEN** they see the "not available" state
-- Verified by a browser test.
-
-#### Scenario: BR-13 a user who is only a buyer opens Group
-
-- **GIVEN** the seed user who is only a buyer
-- **WHEN** they open the Group address directly
-- **THEN** they see the "not available" state, and nothing about the group's people
-- Verified by a browser test.
-
 ### Requirement: The shell works in both languages and is accessible
 
 All text in the header and navigation, including accessible names, SHALL come from the translation files in the page's language (FR-37). The shell SHALL meet WCAG 2.1 AA: visible focus, keyboard use of every control, touch targets of at least 48 px, and labeled navigation (docs/02-UX-DESIGN.md §2.8).
@@ -182,7 +157,7 @@ All text in the header and navigation, including accessible names, SHALL come fr
 
 #### Scenario: T-05 the shell has no accessibility violations
 
-- **WHEN** Lists, a placeholder tab screen, and the open group selector are checked in Spanish and in English on a phone-size screen
+- **WHEN** Lists, People, and the open group selector are checked in Spanish and in English on a phone-size screen
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
 
@@ -235,3 +210,28 @@ The region that holds the success toast SHALL be named with the translated notif
 - **WHEN** they cancel the invitation and the success toast appears
 - **THEN** screen readers are given the word for a notification in that language followed by the toast's message, and never a message key
 - Verified by a browser test with the scenario's name.
+
+### Requirement: Tab screens open only for users with the tab
+
+Every tab has its screen at its address, inside the shell; with To buy and My purchases (T-12), no tab shows a placeholder any more. A user who opens the address of a tab they don't have SHALL see the "not available" state (BR-13).
+
+#### Scenario: BR-13 a member who doesn't buy opens To buy
+
+- **GIVEN** a new user who has completed onboarding
+- **WHEN** they open the To buy address directly
+- **THEN** they see the "not available" state, with the header and their navigation
+- Verified by a browser test.
+
+#### Scenario: BR-13 a user who is only a buyer opens Lists
+
+- **GIVEN** the seed user who is only a buyer
+- **WHEN** they open the Lists address directly
+- **THEN** they see the "not available" state
+- Verified by a browser test.
+
+#### Scenario: BR-13 a user who is only a buyer opens Group
+
+- **GIVEN** the seed user who is only a buyer
+- **WHEN** they open the Group address directly
+- **THEN** they see the "not available" state, and nothing about the group's people
+- Verified by a browser test.

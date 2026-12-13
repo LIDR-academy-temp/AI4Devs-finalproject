@@ -49,13 +49,13 @@ A user with no active membership SHALL see the "not in any group yet" notice, wi
 - **THEN** they land on My purchases with the "not in any group yet" notice above it, and their only tab is My purchases
 - Verified by a browser test.
 
-### Requirement: Empty states give guidance
+### Requirement: Screens with nothing to show use the shared empty state
 
-Screens with nothing to show SHALL use one shared empty state: an icon, the message from the translation files that says what to do next, and an optional action (docs/02-UX-DESIGN.md §2.7). The shell's placeholder screens SHALL use it.
+Screens with nothing to show SHALL use one shared empty state: an icon, the message from the translation files that says what to do next, and an optional action (docs/02-UX-DESIGN.md §2.7).
 
-#### Scenario: T-05 a placeholder screen uses the empty state
+#### Scenario: T-12 an empty screen uses the empty state
 
-- **GIVEN** the seed user who is only a buyer
+- **GIVEN** a new buyer whose group has no pending items
 - **WHEN** they open To buy
-- **THEN** they see the shared empty state with the placeholder message from the translation files
+- **THEN** they see the shared empty state with To buy's message from the translation files
 - Verified by a browser test.
