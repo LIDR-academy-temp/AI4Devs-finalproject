@@ -104,7 +104,7 @@ spacing:
 
 # Design system: Warm Utilitarian Care
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.6 · **Date:** December 8, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.7 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](readme.md)). This document owns the visual design: tokens, components, and layout. Behavior, screens, and interface text are defined in [UX design](docs/02-UX-DESIGN.md) and the [PRD](docs/01-PRD.md); where they differ from this document or from the Stitch screens, they take precedence.
 
@@ -159,7 +159,7 @@ WhatsApp buttons use `#15803D` with white text (5.0:1), hover `#166534`. The bri
 
 - **Text floor**: All text is at least `16px`, including helper text, character counters, and status chips ([UX §2.1](docs/02-UX-DESIGN.md#21-design-principles)). Paragraphs and list descriptions use `17px` (`body-lg`) to `18px` (`body-xl`).
 - **Headings**: Weights `600` and `700`; `headline-xl-mobile` replaces `headline-xl` below 768px.
-- **Persistent Labels**: Form labels use `label-lg` (`16px`, semibold), always visible above the field. Required fields are marked with `*`.
+- **Persistent Labels**: Form labels use `label-lg` (`16px`, semibold), always visible above the field. Required fields are marked with `*` after the label, hidden from screen readers, which hear the field's own required state instead.
 
 ## Layout & Spacing
 
@@ -279,8 +279,7 @@ Built in `src/components/ui/dropdown-menu.tsx` on the Dropdown Menu primitive in
 
 ### Alerts & Callouts
 - **Form Alert** (`src/components/form-alert.tsx`): A message about the whole form, such as a failed save, at the top of the form: `#FEF2F2` surface, `1.5px` `#FCA5A5` border, `#991B1B` `body-md` text after a warning triangle, `12px` radius, `16px` padding. Screen readers announce it when it appears. Field errors stay under their field ([Input Fields & Selectors](#input-fields--selectors)).
-- **Information Callout**: Text that explains and never changes, on `#EFF6FF` with `#1E3A8A` text after an info icon, `12px` radius, `16px` padding. Profile shows one under the WhatsApp number in `body-md`, and Welcome one in `body-lg` when sign-in is unavailable.
-- **Help Callout** (One last step): The WhatsApp number's help text on `#ECFDF5` with `#065F46` text after a message icon, `8px` radius, `12px 16px` padding, `body-md` text.
+- **Information Callout**: Text that explains and never changes, on `#EFF6FF` with `#1E3A8A` text after an info icon, `12px` radius, `16px` padding. One last step and Profile show one under the WhatsApp number in `body-md`, and Welcome one in `body-lg` when sign-in is unavailable.
 - **Saved Confirmation** (Profile): Once the WhatsApp number is saved, a check icon and the saved message appear beside the Save button in `#065F46`, in a region screen readers announce.
 
 ### Product Tile

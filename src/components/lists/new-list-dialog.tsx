@@ -106,12 +106,15 @@ export function NewListDialog({
         <form onSubmit={create} noValidate className="flex flex-col gap-5">
           {alert && <FormAlert>{alert}</FormAlert>}
           <div className="flex flex-col gap-2">
-            <Label htmlFor={`${id}-name`}>{t("listName")}</Label>
+            <Label htmlFor={`${id}-name`} required>
+              {t("listName")}
+            </Label>
             <Input
               ref={input}
               id={`${id}-name`}
               value={name}
               maxLength={max}
+              required
               autoComplete="off"
               aria-invalid={error ? true : undefined}
               aria-describedby={

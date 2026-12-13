@@ -364,3 +364,26 @@ export async function waitUntilHydrated(locator: Locator) {
     )
     .toBe(true);
 }
+
+/**
+ * Checks a required field (DESIGN.md, Persistent Labels): its label shows `*`
+ * after the text, screen readers hear only `name` and not the mark, and the
+ * field itself is required, through `required` or, on a checkbox, `aria-required`.
+ */
+export async function expectRequiredField(field: Locator, name: string) {
+  const id = await field.getAttribute("id");
+  expect(id).toBeTruthy();
+  const label = field.page().locator(`label[for="${id}"]`);
+  await expect(label).toHaveText(new RegExp(`\\s\\*$`));
+  await expect(
+    label.locator('[aria-hidden="true"]').filter({ hasText: /^\*$/ }),
+  ).toBeVisible();
+  await expect(field).toHaveAccessibleName(name);
+  expect(
+    await field.evaluate(
+      (element) =>
+        (element as HTMLInputElement).required === true ||
+        element.getAttribute("aria-required") === "true",
+    ),
+  ).toBe(true);
+}

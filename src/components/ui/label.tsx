@@ -5,11 +5,15 @@ import type { ComponentProps } from "react";
 
 import { cn } from "./utils";
 
-// Labels stay visible above their field, in label-lg (DESIGN.md).
+// Labels stay visible above their field, in label-lg, and a required field's
+// label ends in `*`, hidden from screen readers, which hear the field's own
+// required state instead (DESIGN.md, Persistent Labels).
 export function Label({
   className,
+  required,
+  children,
   ...props
-}: ComponentProps<typeof LabelPrimitive.Root>) {
+}: ComponentProps<typeof LabelPrimitive.Root> & { required?: boolean }) {
   return (
     <LabelPrimitive.Root
       data-slot="label"
@@ -18,6 +22,14 @@ export function Label({
         className,
       )}
       {...props}
-    />
+    >
+      {required ? (
+        <span>
+          {children} <span aria-hidden>*</span>
+        </span>
+      ) : (
+        children
+      )}
+    </LabelPrimitive.Root>
   );
 }

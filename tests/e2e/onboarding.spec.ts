@@ -6,6 +6,7 @@ import {
   chooseLanguage,
   collectHydrationErrors,
   expectNoAccessibilityViolations,
+  expectRequiredField,
   type Language,
   messages,
   newEmail,
@@ -186,6 +187,19 @@ test("T-04 a failed save keeps what the user entered", async ({ page }) => {
 });
 
 for (const language of ["en", "es"] as const) {
+  test(`T-38 the age and terms box is marked required (${language})`, async ({
+    page,
+  }) => {
+    await chooseLanguage(page, language);
+    await signInAs(page);
+    await page.goto("/onboarding");
+
+    await expectRequiredField(
+      form(page, language).terms,
+      messages[language].onboarding.acceptsTerms,
+    );
+  });
+
   test(`T-04 One last step has no accessibility violations (${language})`, async ({
     page,
   }) => {
