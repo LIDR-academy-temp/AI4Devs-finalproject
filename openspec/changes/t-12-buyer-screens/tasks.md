@@ -49,4 +49,4 @@
 
 - [x] 8.1 Update `design/screens.md`: To buy and My purchases rows (route, components, "T-12 → T-29" and "T-12 → T-30", Fit, Status Placeholder), the item page row's tickets ("T-10, T-12 → T-26"), new state rows for both loading screens, both empty states, and the I bought it sheet, and remove the sheet from "Not matched". Bump the version and date. Verify with `npm run check:links`.
 - [x] 8.2 Run `npm run lint`, `npx tsc --noEmit`, and `npm test`. Verify that they pass, and that `npm run openapi:generate` leaves `docs/openapi.yaml` unchanged.
-- [ ] 8.3 Run `npm run test:e2e`. Verify that every browser test passes, including the existing `lists`, `item-form`, `app-shell`, and `group` specs.
+- [x] 8.3 Run `npm run test:e2e`. Verify that every browser test passes, including the existing `lists`, `item-form`, `app-shell`, and `group` specs.

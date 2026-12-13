@@ -291,6 +291,11 @@ test.describe("moving and changed items", () => {
     await fields.save.click();
 
     await expect(page).toHaveURL(`/items/${item.id}`);
+    // The address changes before the item page arrives; wait for it, so the
+    // next visit doesn't interrupt it.
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Candles" }),
+    ).toBeVisible();
     await open(page, `/lists?list=${medicine.id}`);
     await expect(page.getByRole("link", { name: /Candles/ })).toBeVisible();
     await open(page, `/lists?list=${birthday.id}`);
