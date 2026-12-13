@@ -40,10 +40,10 @@ A Google error page that mentions `redirect_uri_mismatch` means the redirect add
 ## 2. Production database
 
 1. In [Neon](https://console.neon.tech/), create a project named `comproparati` on the Free plan, with Postgres at the latest version Neon offers and the region **AWS US East 2 (Ohio)**, next to the app's functions, which [`vercel.json`](../vercel.json) runs in Vercel's Cleveland region (`cle1`).
-2. In the project's **Connect** dialog, choose the default branch and database, turn on **Connection pooling**, and copy the connection string. It ends with `?sslmode=require`. This is `DATABASE_URL` ([Architecture §3](03-ARCHITECTURE.md#3-technical-decisions)).
+2. In the project's **Connect** dialog, choose the default branch and database, turn on **Connection pooling**, and copy the connection string. Change its `sslmode=require` to `sslmode=verify-full`, which checks Neon's certificate and host name: the database driver treats `require` the same way today, but its next major version will not. The result is `DATABASE_URL` ([Architecture §3](03-ARCHITECTURE.md#3-technical-decisions)).
 3. Don't run migrations or the seed: the first deployment applies the migrations, and production never has seed data.
 
-**Worked if:** `psql "<connection string>" -c '\dt'` connects and lists no tables.
+**Worked if:** `psql "<connection string>" -c '\dt'` connects and lists no tables. The deployment's build log shows no warning about SSL modes.
 
 ## 3. Google sign-in in production
 

@@ -31,7 +31,7 @@ T-06 has no acceptance criteria, so no task or test carries an `AC-` ID. Tests a
 ## 4. Verification on the public URL
 
 - [ ] 4.1 Run `npm run lint`, `npx tsc --noEmit`, and `npm test`. Verify that all pass.
-- [ ] 4.2 Project owner: make the first production deployment from the ticket branch with `npx vercel@latest deploy --prod` (checklist §6). Manual check `T-06 the first deployment creates the production schema`: the build log shows the migrations before the build, and the database has every table and no seed users. Record the result for the pull request.
+- [ ] 4.2 Project owner: make the first production deployment from the ticket branch with `npx vercel@latest deploy --prod` (checklist §6). Manual check `T-06 the first deployment creates the production schema`: the build log shows the migrations before the build, and the database has every table and no seed users. Record the result for the pull request. Build log checked on December 13, 2026: `npm run db:migrate && npm run build` ran, the migrations were applied, then `next build` ran. Database tables and seed users still to check.
 - [ ] 4.3 Manual checks on the public URL: `T-06 production has no development sign-in`, `T-06 a new person signs in with Google on the public URL`, `T-06 a returning person signs in with Google on the public URL`, and `T-06 the session cookie is secure on the public URL`, the new person using an account that isn't a test user. Record each result for the pull request.
 - [ ] 4.4 Manual check of the branch half of `T-06 a push to another branch doesn't deploy`: the Vercel project lists no deployment from the ticket branch's pushes after `vercel.json` landed. Record the result for the pull request.
 
