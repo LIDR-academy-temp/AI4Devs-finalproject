@@ -5,9 +5,9 @@ T-06 has no acceptance criteria, so no task or test carries an `AC-` ID. Tests a
 ## 1. Real Google sign-in locally
 
 - [x] 1.1 Write the checklist's development section in `docs/09-SETUP-CHECKLIST.md`, with the numbered documents' header: the Google Cloud project, the consent screen in testing mode with the developer as a test user, and the development OAuth client of type Web application with redirect address `http://localhost:3000/api/auth/callback/google` (design decisions 1, 2, and 8). Verify that `npm run check:links` passes.
-- [ ] 1.2 Project owner: follow that section and put the client's ID and secret in `.env`. Verify that after restarting `npm run dev`, Welcome offers Google sign-in.
-- [ ] 1.3 Manual check `T-06 a new Google user signs in locally` (`developer-environment`). Fix any defect found in `src/server/auth/` or the Welcome page, with a test for it, or stop and ask if the fix needs a behavior change (design, Risks). Verify by the check passing, recorded for the pull request.
-- [ ] 1.4 Manual check `T-06 a returning Google user signs in locally` (`developer-environment`). Verify by the check passing, recorded for the pull request.
+- [x] 1.2 Project owner: follow that section and put the client's ID and secret in `.env`. Verify that after restarting `npm run dev`, Welcome offers Google sign-in.
+- [x] 1.3 Manual check `T-06 a new Google user signs in locally` (`developer-environment`). Fix any defect found in `src/server/auth/` or the Welcome page, with a test for it, or stop and ask if the fix needs a behavior change (design, Risks). Verify by the check passing, recorded for the pull request. Passed on December 13, 2026, with no defect found.
+- [x] 1.4 Manual check `T-06 a returning Google user signs in locally` (`developer-environment`). Verify by the check passing, recorded for the pull request. Passed on December 13, 2026.
 - [x] 1.5 Add a unit test `T-06 Welcome offers Google sign-in only with both credentials` for `googleSignInAvailable` in `src/server/auth/index.ts`, covering neither, one, and both variables set. Verify that `npm run test:unit` passes and the test fails if the function checks only one variable.
 - [x] 1.6 Point the Google comment in `.env.example` and the local setup steps in `readme.md` to the checklist's development section. Verify that `npm run check:links` passes.
 
