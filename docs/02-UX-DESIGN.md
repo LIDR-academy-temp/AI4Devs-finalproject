@@ -225,6 +225,34 @@ The same page serves everyone. The example shows the buyer who reserved the item
 
 - **Edit shipment** opens the shipping sheet with the saved values; changes apply to every item in the shipment. **Undo** moves only this item back to Purchased.
 
+**To buy (buyer, mobile)**
+
+```
+┌───────────────────────────────┐
+│ To buy                        │
+│ [All] [García Group] [Pérez]  │
+│ [All] [Birthday] [Medicine]   │
+│                               │
+│ Anthony                       │
+│ ┌───────────────────────────┐ │
+│ │ Building blocks  Qty: 1   │ │
+│ │ Birthday · García Group   │ │
+│ │ [      I'll buy it      ] │ │
+│ └───────────────────────────┘ │
+│ No person                     │
+│ ┌───────────────────────────┐ │
+│ │ Bandages         Qty: 1   │ │
+│ │ Medicine · García Group   │ │
+│ │ [      I'll buy it      ] │ │
+│ └───────────────────────────┘ │
+└───────────────────────────────┘
+```
+
+- One section per person, sorted by name, and "No person" last for items with no one. Items in a section are newest first.
+- Each card shows the item's name, its quantity, and its list and group, and opens the item. **I'll buy it** reserves it from the card.
+- The group filter appears when the items come from two or more groups. The list filter offers the lists of the items that match the group filter, each with its group's name when they come from two or more groups; choosing another group resets it to "All". When no item matches, the screen says "No items match these filters."
+- After **I'll buy it**, the item leaves To buy, and a short message says "Reserved: {name}." with a **See in My purchases** link.
+
 **My purchases (buyer, mobile)**
 
 ```
@@ -394,6 +422,8 @@ The same page serves everyone. The example shows the buyer who reserved the item
 | I bought it | Ya lo compré |
 | I shipped it | Ya lo envié |
 | Release | Liberar |
+| Reserved: {name}. | Reservado: {nombre}. |
+| See in My purchases | Ver en Mis compras |
 | Couldn't buy it | No lo pude comprar |
 | Message on WhatsApp | Escribir por WhatsApp |
 | Open in store | Abrir en la tienda |

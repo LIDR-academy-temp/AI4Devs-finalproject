@@ -2,15 +2,18 @@
 
 import {
   ArrowLeftIcon,
+  CircleCheckIcon,
   EllipsisIcon,
   PencilIcon,
   ShoppingCartIcon,
   Trash2Icon,
+  UndoDotIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { sendJson } from "@/components/api";
 import { FormAlert } from "@/components/form-alert";
@@ -33,49 +36,85 @@ import {
 import type { ItemAction } from "@/shared/items";
 
 import { useItemRefusal } from "./item-refusals";
+import { PurchaseDialog } from "./purchase-dialog";
 
 // The item page's frame and actions (docs/02-UX-DESIGN.md, sections 2.4 and
 // 2.5; design decision 7): Back, the item's name, the ⋯ menu, the main button,
-// and the delete confirmation. A refused action shows why and refreshes
-// (BR-20, BR-23). The details between come from the server.
+// the secondary actions, and the delete confirmation. The item's buyer marks
+// it as purchased in a sheet or releases it at once (T-12). A refused action
+// shows why and refreshes (BR-20, BR-23). The details between come from the
+// server. The refresh after an action can replace the button that had the
+// focus, so focus moves to the item's name, and a new status is announced.
 
 export function ItemActions({
   item,
   backHref,
   main,
   menu,
+  secondary,
   children,
 }: {
   item: { id: string; name: string; listId: string };
   backHref: string;
   main: ItemAction | null;
   menu: readonly ItemAction[];
+  secondary: readonly ItemAction[];
   children: ReactNode;
 }) {
   const t = useTranslations("item");
   const tCommon = useTranslations("common");
+  const tStatus = useTranslations("status");
   const router = useRouter();
   const handleRefusal = useItemRefusal();
   const menuButton = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const [alert, setAlert] = useState<string>();
+  const [announcement, setAnnouncement] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [purchasing, setPurchasing] = useState(false);
   const [pending, setPending] = useState<ItemAction>();
 
   const editHref = `/items/${item.id}/edit`;
 
-  async function reserve() {
+  /** After an action: the new status, if any, is announced, and the name takes the focus. */
+  function settle(status?: string) {
+    setAnnouncement(status ?? "");
+    heading.current?.focus();
+  }
+
+  async function changeStatus(
+    action: "reserve" | "release",
+    method: "POST" | "DELETE",
+    status: string,
+    button: HTMLButtonElement,
+  ) {
     setAlert(undefined);
-    setPending("reserve");
+    setAnnouncement("");
+    setPending(action);
     const result = await sendJson(
       `/items/${item.id}/reservation`,
-      "POST",
+      method,
       undefined,
     );
-    setPending(undefined);
-    if (result.ok) router.refresh();
-    else setAlert(handleRefusal(result));
+    // Enabled again right away, so the button can take the focus back.
+    flushSync(() => setPending(undefined));
+    if (result.ok) {
+      router.refresh();
+      settle(status);
+      return;
+    }
+    setAlert(handleRefusal(result, action));
+    // With no answer nothing changed, and the pressed button keeps the focus
+    // that disabling it took away.
+    if ("offline" in result) button.focus();
+    else settle();
   }
+
+  const reserve = (event: MouseEvent<HTMLButtonElement>) =>
+    changeStatus("reserve", "POST", t("reservedByYou"), event.currentTarget);
+  const release = (event: MouseEvent<HTMLButtonElement>) =>
+    changeStatus("release", "DELETE", tStatus("pending"), event.currentTarget);
 
   async function remove() {
     setAlert(undefined);
@@ -87,7 +126,7 @@ export function ItemActions({
       return;
     }
     setConfirming(false);
-    setAlert(handleRefusal(result));
+    setAlert(handleRefusal(result, "delete"));
   }
 
   return (
@@ -98,7 +137,11 @@ export function ItemActions({
             <ArrowLeftIcon aria-hidden />
           </Link>
         </Button>
-        <h1 className="text-headline-xl-mobile md:text-headline-xl min-w-0 flex-1 self-center font-bold [overflow-wrap:anywhere]">
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="text-headline-xl-mobile md:text-headline-xl min-w-0 flex-1 self-center font-bold [overflow-wrap:anywhere] outline-none"
+        >
           {item.name}
         </h1>
         {menu.length > 0 && (
@@ -139,6 +182,9 @@ export function ItemActions({
       </header>
 
       {alert && <FormAlert>{alert}</FormAlert>}
+      <span role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </span>
 
       {children}
 
@@ -152,6 +198,18 @@ export function ItemActions({
           {t("reserve")}
         </Button>
       )}
+      {main === "purchase" && (
+        <Button
+          onClick={() => {
+            setAlert(undefined);
+            setPurchasing(true);
+          }}
+          disabled={pending !== undefined}
+        >
+          <CircleCheckIcon aria-hidden />
+          {t("purchase")}
+        </Button>
+      )}
       {main === "edit" && (
         <Button asChild>
           <Link href={editHref}>
@@ -160,6 +218,32 @@ export function ItemActions({
           </Link>
         </Button>
       )}
+
+      {secondary.includes("release") && (
+        <div className="flex flex-wrap justify-center gap-x-4">
+          <Button
+            variant="link"
+            onClick={release}
+            disabled={pending !== undefined}
+            aria-busy={pending === "release"}
+          >
+            <UndoDotIcon aria-hidden />
+            {t("release")}
+          </Button>
+        </div>
+      )}
+
+      {/* Kept mounted, so it can hand back the focus after the refresh
+          removes I bought it. */}
+      <PurchaseDialog
+        itemId={item.id}
+        open={purchasing}
+        onOpenChange={setPurchasing}
+        onRefused={setAlert}
+        onSettled={(purchased) =>
+          settle(purchased ? t("purchasedByYou") : undefined)
+        }
+      />
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent

@@ -45,9 +45,6 @@ declare const messages: {
     "notInGroup": "You're not in any group yet.",
     "askForInvitation": "Ask someone to invite you."
   },
-  "placeholder": {
-    "comingSoon": "This screen is coming soon."
-  },
   "welcome": {
     "title": "ComproParaTi",
     "tagline": "I buy for you. Shopping lists your family shares.",
@@ -128,7 +125,30 @@ declare const messages: {
     "moreActions": "More actions",
     "deleteTitle": "Delete \"{name}\"?",
     "deleteDescription": "It's removed from the list for everyone.",
-    "recipientDetails": "{name}'s details"
+    "recipientDetails": "{name}'s details",
+    "purchase": "I bought it",
+    "release": "Release",
+    "purchaseTitle": "I bought it",
+    "purchaseNote": "Want to leave a note?",
+    "done": "Done"
+  },
+  "toBuy": {
+    "title": "To buy",
+    "byGroup": "Group",
+    "byList": "List",
+    "all": "All",
+    "noPerson": "No person",
+    "empty": "Nothing to buy. When your group adds something, it will show up here.",
+    "noMatches": "No items match these filters.",
+    "listInGroup": "{list} · {group}",
+    "reserved": "Reserved: {name}.",
+    "seeInPurchases": "See in My purchases"
+  },
+  "purchases": {
+    "title": "My purchases",
+    "reserved": "Reserved ({count})",
+    "purchasedInGroup": "Purchased · {group} ({count})",
+    "empty": "You haven't reserved anything yet. Items you reserve will show up here."
   },
   "itemForm": {
     "addTitle": "Add item",

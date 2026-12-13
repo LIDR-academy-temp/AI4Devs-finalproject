@@ -15,6 +15,19 @@ import { ItemStatusChip } from "./status-chip";
 // actions the user has for the status. For members, from 1024px, the item's
 // list is beside it (design decision 6 of T-10).
 
+/**
+ * Where Back leads (design decision 8 of the T-12 change): members to the
+ * item's list; anyone else to My purchases for an item they reserved or
+ * purchased, and to To buy otherwise.
+ */
+function backHref(item: ItemView, userId: string, isMember: boolean): string {
+  if (isMember) return `/lists?list=${item.listId}`;
+  const mine =
+    item.buyer?.id === userId &&
+    (item.status === "reserved" || item.status === "purchased");
+  return mine ? "/purchases" : "/to-buy";
+}
+
 export function ItemPage({
   item,
   userId,
@@ -31,7 +44,7 @@ export function ItemPage({
   listItems: readonly ItemView[];
 }) {
   const t = useTranslations("item");
-  const { main, menu } = itemActions(item, { userId, isMember });
+  const { main, menu, secondary } = itemActions(item, { userId, isMember });
   const list = lists.find(({ id }) => id === item.listId);
   const recipient = item.recipient;
   const showsRecipient =
@@ -41,9 +54,10 @@ export function ItemPage({
   const details = (
     <ItemActions
       item={item}
-      backHref={isMember ? `/lists?list=${item.listId}` : "/to-buy"}
+      backHref={backHref(item, userId, isMember)}
       main={main}
       menu={menu}
+      secondary={secondary}
     >
       <div className="flex flex-col gap-3">
         <ItemStatusChip item={item} userId={userId} className="self-start" />

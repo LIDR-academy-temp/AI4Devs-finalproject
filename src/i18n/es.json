@@ -42,9 +42,6 @@
     "notInGroup": "Todavía no perteneces a ningún grupo.",
     "askForInvitation": "Pide a alguien que te invite."
   },
-  "placeholder": {
-    "comingSoon": "Esta pantalla llegará pronto."
-  },
   "welcome": {
     "title": "ComproParaTi",
     "tagline": "Listas de compras que comparte tu familia.",
@@ -125,7 +122,30 @@
     "moreActions": "Más acciones",
     "deleteTitle": "¿Eliminar \"{name}\"?",
     "deleteDescription": "Se quita de la lista para todos.",
-    "recipientDetails": "Detalles de {name}"
+    "recipientDetails": "Detalles de {name}",
+    "purchase": "Ya lo compré",
+    "release": "Liberar",
+    "purchaseTitle": "Ya lo compré",
+    "purchaseNote": "¿Quieres dejar una nota?",
+    "done": "Listo"
+  },
+  "toBuy": {
+    "title": "Por comprar",
+    "byGroup": "Grupo",
+    "byList": "Lista",
+    "all": "Todos",
+    "noPerson": "Sin persona",
+    "empty": "Nada por comprar. Cuando tu grupo agregue algo, aparecerá aquí.",
+    "noMatches": "Ningún artículo coincide con estos filtros.",
+    "listInGroup": "{list} · {group}",
+    "reserved": "Reservado: {name}.",
+    "seeInPurchases": "Ver en Mis compras"
+  },
+  "purchases": {
+    "title": "Mis compras",
+    "reserved": "Reservados ({count})",
+    "purchasedInGroup": "Comprados · {group} ({count})",
+    "empty": "Todavía no has reservado nada. Lo que reserves aparecerá aquí."
   },
   "itemForm": {
     "addTitle": "Agregar artículo",
