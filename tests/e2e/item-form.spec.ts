@@ -4,6 +4,7 @@ import { seedIds } from "../../scripts/seed-data";
 import {
   createItem,
   createList,
+  createPerson,
   expectNoAccessibilityViolations,
   expectNoAccessibilityViolationsAfterRefresh,
   expectRequiredField,
@@ -26,6 +27,7 @@ function form(page: Page, language: Language) {
     link: page.getByLabel(t.itemForm.link),
     name: page.getByRole("textbox", { name: t.itemForm.name, exact: true }),
     list: page.getByLabel(t.itemForm.list, { exact: true }),
+    recipient: page.getByLabel(t.itemForm.recipient, { exact: true }),
     quantity: page.getByLabel(t.itemForm.quantity),
     notes: page.getByLabel(t.itemForm.notes, { exact: true }),
     save: page.getByRole("button", { name: t.common.save }),
@@ -196,6 +198,63 @@ test.describe("adding and editing", () => {
     await expect(page.getByText("Unsweetened")).toBeVisible();
   });
 
+  test("FR-13 a member adds an item for a person", async ({ page }) => {
+    await signUpOnboarded(page, { language: "en" });
+    const {
+      groupId,
+      lists: [first],
+    } = await myGroup(page);
+    await createPerson(page, groupId, { name: "Anthony" });
+    await open(page, "/items/new");
+    const fields = form(page, "en");
+    const forAnthony = fields.t.item.for.replace("{name}", "Anthony");
+
+    await expect(fields.recipient).toHaveValue("");
+    await fields.name.fill("Sports shoes");
+    await fields.recipient.selectOption({ label: "Anthony" });
+    await fields.save.click();
+
+    await expect(page).toHaveURL(`/lists?list=${first!.id}`);
+    const card = page.getByRole("link", { name: /Sports shoes/ });
+    await expect(card).toContainText(forAnthony);
+    await card.click();
+    await expect(page.getByRole("article")).toContainText(forAnthony);
+  });
+
+  test("FR-13 a member changes and clears an item's recipient", async ({
+    page,
+  }) => {
+    await signUpOnboarded(page, { language: "en" });
+    const {
+      groupId,
+      lists: [first],
+    } = await myGroup(page);
+    const anthony = await createPerson(page, groupId, { name: "Anthony" });
+    await createPerson(page, groupId, { name: "Grandma" });
+    const item = await createItem(page, first!.id, {
+      name: "Sports shoes",
+      recipientId: anthony.id,
+    });
+    const fields = form(page, "en");
+    const { t } = fields;
+    const article = page.getByRole("article");
+
+    await open(page, `/items/${item.id}/edit`);
+    await expect(fields.recipient).toHaveValue(anthony.id);
+    await fields.recipient.selectOption({ label: "Grandma" });
+    await fields.save.click();
+    await expect(page).toHaveURL(`/items/${item.id}`);
+    await expect(article).toContainText(
+      t.item.for.replace("{name}", "Grandma"),
+    );
+
+    await open(page, `/items/${item.id}/edit`);
+    await fields.recipient.selectOption({ label: t.itemForm.noRecipient });
+    await fields.save.click();
+    await expect(page).toHaveURL(`/items/${item.id}`);
+    await expect(article).not.toContainText(t.item.for.replace("{name}", ""));
+  });
+
   test("BR-19 the edit address of a purchased item shows its page", async ({
     page,
   }) => {
@@ -330,8 +389,10 @@ test.describe("languages and accessibility", () => {
     }) => {
       await signUpOnboarded(page, { language });
       const {
+        groupId,
         lists: [first],
       } = await myGroup(page);
+      await createPerson(page, groupId, { name: "Anthony" });
       const item = await createItem(page, first!.id, {
         name: "Milk",
         notes: "Whole",

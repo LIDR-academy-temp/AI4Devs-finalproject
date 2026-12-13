@@ -140,6 +140,27 @@ export async function createRecipientDetail(
   );
 }
 
+/** A recipient with `count` details named "Detail 1", "Detail 2", and so on, in order. */
+export async function createRecipientWithDetails(
+  db: Database,
+  values: Pick<typeof recipients.$inferInsert, "groupId"> &
+    Partial<typeof recipients.$inferInsert>,
+  count: number,
+) {
+  const recipient = await createRecipient(db, values);
+  if (count > 0) {
+    await db.insert(recipientDetails).values(
+      Array.from({ length: count }, (_, position) => ({
+        recipientId: recipient.id,
+        name: `Detail ${position + 1}`,
+        value: `Value ${position + 1}`,
+        position,
+      })),
+    );
+  }
+  return recipient;
+}
+
 export async function createList(
   db: Database,
   values: Pick<typeof lists.$inferInsert, "groupId"> &

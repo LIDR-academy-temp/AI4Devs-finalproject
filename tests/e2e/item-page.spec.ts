@@ -4,6 +4,7 @@ import { seedIds } from "../../scripts/seed-data";
 import {
   addMember,
   createItem,
+  createPerson,
   expectNoAccessibilityViolations,
   expectNoAccessibilityViolationsAfterRefresh,
   type Language,
@@ -245,6 +246,56 @@ test.describe("not available", () => {
   });
 });
 
+test.describe("recipient details", () => {
+  /** The section with the recipient's details, named by its heading. */
+  function details(page: Page, language: Language, name: string) {
+    return page.getByRole("article").getByRole("region", {
+      name: messages[language].item.recipientDetails.replace("{name}", name),
+    });
+  }
+
+  test("FR-22 a member sees Anthony's details on his item", async ({
+    page,
+  }) => {
+    await signInAsSeedUser(page, "ana");
+    await open(page, `/items/${seedIds.items.reservedByJuan}`);
+    const screen = itemPage(page, "en");
+    const section = details(page, "en", "Anthony");
+
+    await expect(section).toContainText("Shoe: 4");
+    await expect(section).toContainText("Shirt: M");
+    // The item's notes come first (FR-15, BR-16).
+    const text = await screen.item.innerText();
+    expect(text.indexOf("Size 4, blue if possible")).toBeGreaterThan(-1);
+    expect(text.indexOf("Size 4, blue if possible")).toBeLessThan(
+      text.indexOf("Shoe: 4"),
+    );
+  });
+
+  test("FR-22 a buyer sees the recipient's details inside the item", async ({
+    page,
+  }) => {
+    await signInAsSeedUser(page, "juan");
+    await open(page, `/items/${seedIds.items.reservedByJuan}`);
+
+    await expect(details(page, "es", "Anthony")).toContainText("Shoe: 4");
+  });
+
+  test("FR-22 a recipient with no details or notes has no section", async ({
+    page,
+  }) => {
+    await signInAsSeedUser(page, "ana");
+    // Vitamins, for Mom, who has no details and no notes.
+    await open(page, `/items/${seedIds.items.purchasedByPedro}`);
+    const screen = itemPage(page, "en");
+
+    await expect(screen.item).toContainText(
+      screen.t.item.for.replace("{name}", "Mom"),
+    );
+    await expect(details(page, "en", "Mom")).toHaveCount(0);
+  });
+});
+
 test.describe("languages and accessibility", () => {
   test("AC-99 the item page in English", async ({ page }) => {
     const { item } = await newItem(page, "en", { name: "Milk", quantity: 2 });
@@ -266,15 +317,29 @@ test.describe("languages and accessibility", () => {
     test(`T-10 the item page has no accessibility violations (${language})`, async ({
       page,
     }) => {
-      const { email, listId, item } = await newItem(page, language, {
+      const { email, groupId, listId, item } = await newItem(page, language, {
         name: "Milk",
         notes: "Whole",
         url: "https://example.com/milk",
       });
       const unavailable = await createItem(page, listId, { name: "Soap" });
       await setItemStatus(unavailable.id, "unavailable", email);
+      const person = await createPerson(page, groupId, {
+        name: "Anthony",
+        notes: "Prefers blue",
+        details: [{ name: "Shoe", value: "4" }],
+      });
+      const forPerson = await createItem(page, listId, {
+        name: "Sports shoes",
+        notes: "In white",
+        recipientId: person.id,
+      });
       const screen = itemPage(page, language);
       const { t } = screen;
+
+      await open(page, `/items/${forPerson.id}`);
+      await expect(screen.item).toContainText("Shoe: 4");
+      await expectNoAccessibilityViolations(page);
 
       await open(page, `/items/${item.id}`);
       await expect(screen.heading("Milk")).toBeVisible();

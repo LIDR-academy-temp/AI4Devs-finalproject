@@ -20,7 +20,7 @@ A group's recipients exist in the schema and the seed, but members can't create 
   - **Person page addresses.** No document names them. They are `/people/[recipientId]` and `/people/new`, recorded in `design/screens.md`.
   - **Suggested details.** UX design §2.4 suggests "Clothing", "Shoe", and "Allergies", and DESIGN.md's Stitch notes say the same. The suggestions are now only "Clothing" and "Shoe". A suggested row whose value is left empty is not saved. UX design §2.4 and DESIGN.md are updated.
   - **The item response with details.** API §2 says `GET /items/{itemId}` includes recipient details, but no schema names them. The response uses the new `ItemWithDetails` schema, whose `recipient` is a `Recipient` (`id`, `name`, `notes`, `details`). API §2 is updated.
-  - **The details section on the buyer's item page.** T-12's scope also lists "the person's details". T-13 builds the section for everyone. T-12 keeps AC-56, which checks the order for buyers. T-12's scope in Work tickets §4 is updated.
+  - **The details section on the buyer's item page.** T-12's scope also lists "the person's details". T-13 builds the section for everyone. T-12 keeps AC-56, which checks the order for buyers. T-12's scope in Work tickets §3 and §4 is updated, and T-12 now depends on T-13.
 
 ## Capabilities
 

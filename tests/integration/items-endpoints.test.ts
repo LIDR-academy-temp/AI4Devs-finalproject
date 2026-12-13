@@ -14,12 +14,15 @@ import {
   getListItems,
   postListItem,
 } from "../../src/app/api/v1/lists/[listId]/items/definitions";
+import { getToBuy } from "../../src/app/api/v1/me/to-buy/definitions";
 import type { Clock } from "../../src/server/clock";
 import { items, statusHistory } from "../../src/server/db/schema";
 import { createRouteHandler } from "../../src/server/http/route";
 import {
+  buyerItemCollectionSchema,
   itemCollectionSchema,
   itemSchema,
+  itemWithDetailsSchema,
 } from "../../src/server/http/schemas";
 import {
   createGroup,
@@ -57,6 +60,7 @@ const handlers = {
   updateItem: createRouteHandler(patchItem, dependencies),
   deleteItem: createRouteHandler(deleteItemById, dependencies),
   createList: createRouteHandler(postList, dependencies),
+  toBuy: createRouteHandler(getToBuy, dependencies),
 };
 
 const { users, groups, lists, recipients } = seedIds;
@@ -301,13 +305,60 @@ describe("GET /lists/{listId}/items and GET /items/{itemId}", () => {
 
     expect(itemResponse.status).toBe(200);
     const item = await itemResponse.json();
-    expectMatchesSchema(itemSchema, item);
+    expectMatchesSchema(itemWithDetailsSchema, item);
     expect(item).toMatchObject({
       status: "reserved",
       recipient: { id: recipients.anthony, name: "Anthony" },
       buyer: { id: users.juan, name: "Juan" },
       notes: "Size 4, blue if possible",
     });
+  });
+
+  it("FR-22 a buyer reads an item with its recipient's details", async () => {
+    const response = await getItemAs("juan", seedItems.reservedByJuan);
+
+    expect(response.status).toBe(200);
+    const item = await response.json();
+    expectMatchesSchema(itemWithDetailsSchema, item);
+    expect(item.recipient).toEqual({
+      id: recipients.anthony,
+      name: "Anthony",
+      notes: null,
+      details: [
+        { name: "Shoe", value: "4" },
+        { name: "Shirt", value: "M" },
+      ],
+    });
+  });
+
+  it("BR-12 item collections carry no recipient details", async () => {
+    const listResponse = await getListItemsAs("juan", lists.birthday);
+    const toBuyResponse = await handlers.toBuy(
+      apiRequest("/me/to-buy", { as: "juan" }),
+    );
+
+    expect(listResponse.status).toBe(200);
+    expect(toBuyResponse.status).toBe(200);
+    const list = await listResponse.json();
+    const toBuy = await toBuyResponse.json();
+    expectMatchesSchema(itemCollectionSchema, list);
+    expectMatchesSchema(buyerItemCollectionSchema, toBuy);
+    const recipientsOf = (body: { items: ItemBody[] }) =>
+      body.items.flatMap((item) => (item.recipient ? [item.recipient] : []));
+    const all = [...recipientsOf(list), ...recipientsOf(toBuy)];
+    expect(all.length).toBeGreaterThan(0);
+    for (const recipient of all) {
+      expect(Object.keys(recipient).sort()).toEqual(["id", "name"]);
+    }
+  });
+
+  it("FR-22 an item with no recipient", async () => {
+    const response = await getItemAs("ana", seedItems.pendingNoRecipient);
+
+    expect(response.status).toBe(200);
+    const item = await response.json();
+    expectMatchesSchema(itemWithDetailsSchema, item);
+    expect(item.recipient).toBeNull();
   });
 
   it("FR-11 items are filtered by recipient and by status", async () => {

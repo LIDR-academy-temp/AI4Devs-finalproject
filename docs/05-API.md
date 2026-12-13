@@ -1,6 +1,6 @@
 # API specification
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** November 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.12 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -51,15 +51,15 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 | GET | `/invitations/by-code/{code}` | Invitation preview: inviter, group, and type, and, for a signed-in user, whether they already have the access it gives. No sign-in required. | BR-08, BR-09 |
 | POST | `/invitations/by-code/{code}/accept` | Accept an invitation; refused with `ALREADY_IN_GROUP` if the user already has the access it gives | BR-08, BR-09 |
 | POST | `/invitations/by-code/{code}/decline` | Decline an invitation; a user who has never had a membership then gets their own group and first list. Refused with `ALREADY_IN_GROUP` like accept. | BR-06, BR-08, BR-09 |
-| GET, POST | `/groups/{groupId}/recipients` | List and create recipients | FR-09 |
-| GET, PATCH, DELETE | `/recipients/{recipientId}` | Read, edit (including details), or delete a recipient | BR-15, BR-32 |
+| GET, POST | `/groups/{groupId}/recipients` | List the group's recipients by name, each with their notes and details; create one. Members only. | FR-09, BR-12 |
+| GET, PATCH, DELETE | `/recipients/{recipientId}` | Read, edit, or delete a recipient. Members only. An edit's `details` replaces the whole list, in the order sent. | BR-12, BR-15, BR-32 |
 | GET, POST | `/groups/{groupId}/lists` | List and create lists; `?archived=true` lists archived ones | FR-12 |
 | PATCH | `/lists/{listId}` | Rename, archive, or restore | BR-17 |
 | DELETE | `/lists/{listId}` | Delete a list and its items | BR-18 |
 | GET | `/lists/{listId}/items` | Items in a list, filterable by recipient and status | FR-11 |
 | POST | `/lists/{listId}/items` | Create an item | FR-13, BR-32 |
 | POST | `/link-previews` | Title, image, and store name for a link, for the item form | FR-14, [Security and testing §1](07-SECURITY-AND-TESTING.md#1-security) |
-| GET, PATCH, DELETE | `/items/{itemId}` | Item with timeline, recipient details, shipment, and WhatsApp contacts; edit; delete | BR-19, BR-20, BR-30 |
+| GET, PATCH, DELETE | `/items/{itemId}` | Item with timeline, shipment, and WhatsApp contacts, and its recipient with their notes and details (`ItemWithDetails`); edit; delete. Other item responses give the recipient's ID and name only. | BR-12, BR-19, BR-20, BR-30 |
 | POST | `/items/{itemId}/seen` | Clears the "Updated" marker for the item's buyer | BR-19 |
 | POST, DELETE | `/items/{itemId}/reservation` | Reserve; release | BR-23 |
 | POST | `/items/{itemId}/purchase` | Mark as purchased, with an optional buyer note | BR-22, BR-25 |

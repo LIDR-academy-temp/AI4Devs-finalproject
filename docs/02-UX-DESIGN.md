@@ -1,6 +1,6 @@
 # UX design
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.14 · **Date:** December 4, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.15 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -168,7 +168,7 @@ An item has six fields and a person has three.
 - Help text under Notes: "Size, color, brand, dose, or anything the buyer should know."
 - The preview with the image appears only if the link returned data.
 
-**Person page (member):** name, a list of "detail and value" rows with an "Add detail" button (e.g. Shoe: 4), and a notes field. When a person is created, "Clothing", "Shoe", and "Allergies" are suggested as examples and can be deleted. Members can delete a person (BR-15).
+**Person page (member):** at `/people/{id}`, and at `/people/new` for a new person. It has the name, a list of "detail and value" rows (e.g. Shoe: 4), each with a delete button, an "Add detail" button that stops at 20 details (BR-32), and a notes field. A new person starts with two suggested rows, "Clothing" and "Shoe", with empty values. They can be deleted, and a suggested row whose value is left empty is not saved. Saving returns to People. Members can delete a person (BR-15).
 
 **Group (member):**
 
@@ -491,3 +491,18 @@ The same page serves everyone. The example shows the buyer who reserved the item
 | It's removed from the list for everyone. | Se quita de la lista para todos. |
 | Choose an item to see it here. | Elige un artículo para verlo aquí. |
 | No items match these filters. | Ningún artículo coincide con estos filtros. |
+| No people yet. Add the first one. | Todavía no hay personas. Agrega la primera. |
+| Add a person | Agregar una persona |
+| New person | Nueva persona |
+| Details | Detalles |
+| Detail | Detalle |
+| Value | Valor |
+| Add detail | Agregar detalle |
+| Delete {detail} | Eliminar {detalle} |
+| Delete this detail | Eliminar este detalle |
+| A person can have up to {max} details. | Una persona puede tener hasta {max} detalles. |
+| Clothing | Ropa |
+| Shoe | Calzado |
+| Enter the detail. | Escribe el detalle. |
+| Enter a value. | Escribe un valor. |
+| {name}'s details | Detalles de {nombre} |

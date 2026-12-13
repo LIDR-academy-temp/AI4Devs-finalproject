@@ -415,6 +415,124 @@ components:
         - version
         - createdAt
         - updatedAt
+    RecipientDetail:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 40
+        value:
+          type: string
+          maxLength: 150
+      required:
+        - name
+        - value
+    Recipient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 100
+        notes:
+          type:
+            - string
+            - "null"
+          maxLength: 1000
+        details:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipientDetail"
+          maxItems: 20
+          description: In the order the members gave them
+      required:
+        - id
+        - name
+        - notes
+        - details
+    RecipientCollection:
+      type: object
+      properties:
+        recipients:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recipient"
+          description: Sorted by name
+      required:
+        - recipients
+    CreateRecipientRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        notes:
+          type:
+            - string
+            - "null"
+          maxLength: 1000
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 40
+              value:
+                type: string
+                minLength: 1
+                maxLength: 150
+            required:
+              - name
+              - value
+          maxItems: 20
+      required:
+        - name
+    UpdateRecipientRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        notes:
+          type:
+            - string
+            - "null"
+          maxLength: 1000
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 40
+              value:
+                type: string
+                minLength: 1
+                maxLength: 150
+            required:
+              - name
+              - value
+          maxItems: 20
+    ItemWithDetails:
+      allOf:
+        - $ref: "#/components/schemas/Item"
+        - type: object
+          properties:
+            recipient:
+              allOf:
+                - $ref: "#/components/schemas/Recipient"
+                - type:
+                    - object
+                    - "null"
     ItemCollection:
       type: object
       properties:
@@ -743,6 +861,110 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/List"
+        "401":
+          description: NOT_SIGNED_IN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_AVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /groups/{groupId}/recipients:
+    get:
+      summary: The group's recipients by name, with their notes and details. Members only (BR-12).
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: groupId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecipientCollection"
+        "401":
+          description: NOT_SIGNED_IN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_AVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      summary: Create a recipient with optional notes and details. Members only (FR-09, BR-12, BR-32).
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: groupId
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRecipientRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipient"
         "401":
           description: NOT_SIGNED_IN
           content:
@@ -1230,7 +1452,7 @@ paths:
                 $ref: "#/components/schemas/Error"
   /items/{itemId}:
     get:
-      summary: One item, for members and buyers of its group (BR-12)
+      summary: One item, with its recipient's notes and details, for members and buyers of its group (BR-12, FR-22)
       parameters:
         - schema:
             type: string
@@ -1244,7 +1466,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Item"
+                $ref: "#/components/schemas/ItemWithDetails"
         "401":
           description: NOT_SIGNED_IN
           content:
@@ -1699,6 +1921,110 @@ paths:
                 $ref: "#/components/schemas/Error"
         "403":
           description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /recipients/{recipientId}:
+    get:
+      summary: One recipient, with their notes and details. Members only (BR-12).
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: recipientId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipient"
+        "401":
+          description: NOT_SIGNED_IN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_AVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      summary: Edit a recipient. `details`, when sent, replaces the whole list in the order sent. Members only (FR-10, BR-12, BR-32).
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: recipientId
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRecipientRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipient"
+        "401":
+          description: NOT_SIGNED_IN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_AVAILABLE
           content:
             application/json:
               schema:

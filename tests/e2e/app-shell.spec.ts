@@ -551,13 +551,13 @@ test.describe("screen states", () => {
   });
 
   test("T-05 a placeholder screen uses the empty state", async ({ page }) => {
-    await signUpOnboarded(page, { language: "en" });
-    await page.goto("/people");
-    const screen = shell(page, "en");
+    await signInAsSeedUser(page, "juan");
+    await page.goto("/to-buy");
+    const screen = shell(page, "es");
 
-    await expect(screen.heading(messages.en.tabs.people)).toBeVisible();
+    await expect(screen.heading(messages.es.tabs.toBuy)).toBeVisible();
     await expect(
-      page.getByText(messages.en.placeholder.comingSoon),
+      page.getByText(messages.es.placeholder.comingSoon),
     ).toBeVisible();
   });
 
@@ -664,7 +664,7 @@ test.describe("languages and accessibility", () => {
       await expect(loading).toBeAttached();
       await expectNoAccessibilityViolations(page);
       release();
-      await expect(page.getByText(t.placeholder.comingSoon)).toBeVisible();
+      await expect(page.getByText(t.people.noPeople)).toBeVisible();
 
       release = await holdScreen(page, "**/lists**");
       await screen.tab("lists").click();

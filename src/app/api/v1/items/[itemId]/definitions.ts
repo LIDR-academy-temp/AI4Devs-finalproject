@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 import { routeDefinition } from "@/server/http/route";
-import { itemSchema, updateItemRequestSchema } from "@/server/http/schemas";
+import {
+  itemSchema,
+  itemWithDetailsSchema,
+  updateItemRequestSchema,
+} from "@/server/http/schemas";
 import { deleteItem, getItem, updateItem } from "@/server/services/items";
 
 // One item (docs/05-API.md, section 2).
@@ -11,9 +15,10 @@ const params = z.object({ itemId: z.uuid() });
 export const getItemById = routeDefinition({
   method: "GET",
   path: "/items/{itemId}",
-  summary: "One item, for members and buyers of its group (BR-12)",
+  summary:
+    "One item, with its recipient's notes and details, for members and buyers of its group (BR-12, FR-22)",
   params,
-  response: itemSchema,
+  response: itemWithDetailsSchema,
   handler: async ({ params }, { db, user, language }) =>
     getItem(db, user.id, params.itemId, language),
 });

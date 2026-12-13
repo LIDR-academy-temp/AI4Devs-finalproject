@@ -124,7 +124,8 @@
     "delete": "Eliminar",
     "moreActions": "Más acciones",
     "deleteTitle": "¿Eliminar \"{name}\"?",
-    "deleteDescription": "Se quita de la lista para todos."
+    "deleteDescription": "Se quita de la lista para todos.",
+    "recipientDetails": "Detalles de {name}"
   },
   "itemForm": {
     "addTitle": "Agregar artículo",
@@ -134,7 +135,9 @@
     "list": "Lista",
     "quantity": "Cantidad",
     "notes": "Notas",
-    "notesHelp": "Talla, color, marca, dosis o lo que el comprador deba saber."
+    "notesHelp": "Talla, color, marca, dosis o lo que el comprador deba saber.",
+    "recipient": "¿Para quién?",
+    "noRecipient": "Sin persona"
   },
   "fieldMessages": {
     "nameRequired": "Escribe un nombre.",
@@ -142,7 +145,9 @@
     "linkInvalid": "Escribe una dirección web que empiece con https:// o http://.",
     "quantityInvalid": "Escribe una cantidad del 1 al 99.",
     "characterCount": "{count} de {max} caracteres",
-    "limitReached": "Límite alcanzado"
+    "limitReached": "Límite alcanzado",
+    "detailRequired": "Escribe el detalle.",
+    "valueRequired": "Escribe un valor."
   },
   "status": {
     "pending": "Pendiente",
@@ -168,7 +173,22 @@
     "startingListName": "Mi lista"
   },
   "people": {
-    "formerUser": "Antiguo usuario"
+    "formerUser": "Antiguo usuario",
+    "add": "Agregar",
+    "noPeople": "Todavía no hay personas. Agrega la primera.",
+    "addFirst": "Agregar una persona",
+    "newTitle": "Nueva persona",
+    "name": "Nombre",
+    "details": "Detalles",
+    "detailName": "Detalle",
+    "detailValue": "Valor",
+    "addDetail": "Agregar detalle",
+    "deleteDetail": "Eliminar {detail}",
+    "deleteThisDetail": "Eliminar este detalle",
+    "detailLimit": "Una persona puede tener hasta {max} detalles.",
+    "suggestedClothing": "Ropa",
+    "suggestedShoe": "Calzado",
+    "notes": "Notas"
   },
   "invitation": {
     "title": "Invitación",
