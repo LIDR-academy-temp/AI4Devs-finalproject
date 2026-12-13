@@ -44,6 +44,7 @@ The steps below quote the English labels. Users with Spanish see, for example, "
 | [06-INFRASTRUCTURE.md](docs/06-INFRASTRUCTURE.md) | Environments, deployment, scheduled jobs, backups, configuration |
 | [07-SECURITY-AND-TESTING.md](docs/07-SECURITY-AND-TESTING.md) | Security practices, rate limits, testing strategy |
 | [08-WORK-TICKETS.md](docs/08-WORK-TICKETS.md) | Work tickets for milestone 1 and their tracking in GitHub Issues |
+| [09-SETUP-CHECKLIST.md](docs/09-SETUP-CHECKLIST.md) | Manual setup steps: Google OAuth clients, Neon, Vercel, production variables, and the check after a deployment |
 | [prompts.md](prompts.md) | Record of AI usage: prompts and full conversations |
 
 ## Index
@@ -75,7 +76,7 @@ Families keep shared lists of what they need, with each person's sizes and prefe
 
 ### 0.4. Project URL
 
-Pending the first deployment.
+<https://app.comproparati.com>
 
 ### 0.5. Repository URL or compressed file
 
@@ -122,9 +123,11 @@ Local setup:
 
 The development sign-in shows only when `.env` has `DEV_SIGN_IN=true`, as `.env.example` does. `npm run setup` doesn't change an existing `.env`, so a `.env` created before that setting was added needs the line added by hand, followed by a restart of `npm run dev`. With the setting off and no Google credentials, Welcome says sign-in isn't available ("El acceso no está disponible ahora").
 
+To sign in with a real Google account locally, create a development OAuth client and put its ID and secret in `.env`, following [Setup checklist §1](docs/09-SETUP-CHECKLIST.md#1-google-sign-in-on-localhost).
+
 Run the tests with `npm test` (unit and integration) and `npm run test:e2e` (browser and accessibility).
 
-**Full documentation:** [Infrastructure §2 Environments](docs/06-INFRASTRUCTURE.md#2-environments), [§7 Configuration](docs/06-INFRASTRUCTURE.md#7-configuration), and [Data model §3 Seed data](docs/04-DATA-MODEL.md#3-seed-data)
+**Full documentation:** [Infrastructure §2 Environments](docs/06-INFRASTRUCTURE.md#2-environments), [§7 Configuration](docs/06-INFRASTRUCTURE.md#7-configuration), [Data model §3 Seed data](docs/04-DATA-MODEL.md#3-seed-data), and the [Setup checklist](docs/09-SETUP-CHECKLIST.md)
 
 ---
 

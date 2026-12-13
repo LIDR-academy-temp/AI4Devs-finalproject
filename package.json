@@ -4,7 +4,7 @@
   "private": true,
   "description": "ComproParaTi, an assisted shopping platform",
   "engines": {
-    "node": ">=26"
+    "node": "26.x"
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",
