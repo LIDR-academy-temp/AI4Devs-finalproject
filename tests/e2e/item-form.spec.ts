@@ -319,14 +319,9 @@ test.describe("languages and accessibility", () => {
 
       await expectRequiredField(fields.name, t.itemForm.name);
       await expectRequiredField(fields.quantity, t.itemForm.quantity);
-      for (const label of [
-        t.itemForm.link,
-        t.itemForm.list,
-        t.itemForm.notes,
-      ]) {
-        await expect(
-          page.locator("label", { hasText: label }).first(),
-        ).not.toHaveText(/\*$/);
+      for (const field of [fields.link, fields.list, fields.notes]) {
+        const id = await field.getAttribute("id");
+        await expect(page.locator(`label[for="${id}"]`)).not.toHaveText(/\*$/);
       }
     });
 
