@@ -36,7 +36,10 @@ function form(page: Page, language: Language) {
 /** Signs in a new user through the Welcome form, in the language on screen. */
 async function signUpOnWelcome(page: Page, language: Language) {
   const t = messages[language];
-  await page.getByLabel(t.devSignIn.email).fill(newEmail());
+  const email = page.getByLabel(t.devSignIn.email);
+  // Before hydration the form has no handler yet, so a click goes nowhere.
+  await waitUntilHydrated(email);
+  await email.fill(newEmail());
   await page.getByRole("button", { name: t.devSignIn.submit }).click();
   await expect(page).toHaveURL("/onboarding");
 }
