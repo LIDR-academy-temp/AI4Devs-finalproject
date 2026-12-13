@@ -139,7 +139,7 @@ A user's main screen SHALL be the screen of their first tab, or Profile when the
 
 ### Requirement: Tab screens not built yet show a placeholder
 
-People, To buy, and My purchases SHALL each have a screen at its address, inside the shell, that tells the user the screen is on its way, until the ticket that builds it replaces it. A user who opens the address of a tab they don't have SHALL see the "not available" state (BR-13).
+To buy and My purchases SHALL each have a screen at its address, inside the shell, that tells the user the screen is on its way, until the ticket that builds it replaces it. A user who opens the address of a tab they don't have SHALL see the "not available" state (BR-13).
 
 #### Scenario: BR-13 a member who doesn't buy opens To buy
 
