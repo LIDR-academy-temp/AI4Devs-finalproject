@@ -37,7 +37,7 @@ function form(page: Page, language: Language) {
 async function signUpOnWelcome(page: Page, language: Language) {
   const t = messages[language];
   const email = page.getByLabel(t.devSignIn.email);
-  // Before hydration the form has no handler yet, so a click goes nowhere.
+  // Typed or pressed before hydration, the form never sends the email.
   await waitUntilHydrated(email);
   await email.fill(newEmail());
   await page.getByRole("button", { name: t.devSignIn.submit }).click();
@@ -87,6 +87,7 @@ test("AC-02 the user can't continue without the age and terms box", async ({
   await signInAs(page);
   await page.goto("/onboarding");
   const fields = form(page, "en");
+  await waitUntilHydrated(fields.country);
   await fields.country.selectOption("US");
   await fields.number.fill("202 555 0123");
 
@@ -107,6 +108,7 @@ test("AC-03 an invalid WhatsApp number is indicated and not saved", async ({
   await signInAs(page);
   await page.goto("/onboarding");
   const fields = form(page, "en");
+  await waitUntilHydrated(fields.country);
   await fields.country.selectOption("US");
   await fields.number.fill("202 55");
   await fields.terms.check();
@@ -173,6 +175,7 @@ test("T-04 a failed save keeps what the user entered", async ({ page }) => {
   await page.goto("/onboarding");
   await page.route("**/api/v1/me/onboarding", (route) => route.abort());
   const fields = form(page, "en");
+  await waitUntilHydrated(fields.country);
   await fields.country.selectOption("US");
   await fields.number.fill("202 555 0123");
   await fields.terms.check();
