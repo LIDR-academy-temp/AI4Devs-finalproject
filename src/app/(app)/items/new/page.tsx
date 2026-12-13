@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { ItemFormScreen } from "@/components/lists/item-form-screen";
 import { db } from "@/server/db/client";
 import { listLists } from "@/server/services/lists";
+import { listRecipients } from "@/server/services/recipients";
 
 import { loadShell } from "../../shell-data";
 
@@ -27,7 +28,10 @@ export default async function NewItemPage({
   // such group gets the "not available" state (BR-13).
   if (!currentGroup) notFound();
 
-  const lists = await listLists(db, user.id, currentGroup.groupId);
+  const [lists, people] = await Promise.all([
+    listLists(db, user.id, currentGroup.groupId),
+    listRecipients(db, user.id, currentGroup.groupId),
+  ]);
   const { list: chosen } = await searchParams;
   const list = lists.find(({ id }) => id === chosen) ?? lists[0];
   // Lists offers to create a list first.
@@ -38,6 +42,7 @@ export default async function NewItemPage({
       mode="add"
       backHref={`/lists?list=${list.id}`}
       lists={lists}
+      people={people}
       listId={list.id}
     />
   );

@@ -252,6 +252,7 @@ export async function createItem(
   listId: string,
   body: {
     name: string;
+    recipientId?: string;
     url?: string;
     quantity?: number;
     notes?: string;
@@ -265,6 +266,25 @@ export async function createItem(
   const item: { id: string; name: string; version: number } =
     await response.json();
   return item;
+}
+
+/** Creates a person through the API, as the new person form does. */
+export async function createPerson(
+  page: Page,
+  groupId: string,
+  body: {
+    name: string;
+    notes?: string;
+    details?: { name: string; value: string }[];
+  },
+) {
+  const response = await page.request.post(
+    `/api/v1/groups/${groupId}/recipients`,
+    { data: body, headers: sameOrigin() },
+  );
+  expect(response.status()).toBe(201);
+  const person: { id: string; name: string } = await response.json();
+  return person;
 }
 
 /** The code of a seed invitation: the length of a real one, but plainly not random (scripts/seed-data.ts). */

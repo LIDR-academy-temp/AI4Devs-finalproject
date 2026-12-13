@@ -104,7 +104,7 @@ spacing:
 
 # Design system: Warm Utilitarian Care
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.7 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.8 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](readme.md)). This document owns the visual design: tokens, components, and layout. Behavior, screens, and interface text are defined in [UX design](docs/02-UX-DESIGN.md) and the [PRD](docs/01-PRD.md); where they differ from this document or from the Stitch screens, they take precedence.
 
@@ -310,7 +310,7 @@ The folders in [design/stitch/](design/stitch/) are screens exported from Google
 | 5 | Add or edit item | `05-item-form` | Price, stock, and "Datos autocompletados" in the link preview (BR-21 shows image, title, and store only); the banner at the top; the notification box; the WhatsApp link. Labels and the Save button follow UX §2.4. |
 | 6 | Item page | `06-item-page` | None. The "Estado simulado" switcher shows the variants for each status and role. |
 | 7 | People (list) | `07-person-list` | None. |
-| 7 | People (person page) | `07-person-detail` | The notes limit is 1,000 characters, not 300 (BR-32). Suggested details are Ropa, Calzado, and Alergias. The rule ID shown in the delete section. |
+| 7 | People (person page) | `07-person-detail` | The notes limit is 1,000 characters, not 300 (BR-32). The "Sugerencias rápidas" chips: a new person starts with two suggested rows, Ropa and Calzado, with empty values (UX §2.4). The rule ID shown in the delete section. |
 | 8 | Group | `08-group` | The "Propietaria" tag overflows its row. The milestone 2 controls: **Editar** on the group name and its dialog, **Hacer propietario**, **Quitar** on members and buyers, and "Ajustes avanzados del grupo" with **Transferir propiedad del grupo** and its dialog. The invite sheet has no invitee name field; add it as UX §2.4 describes. The subtitle's text follows UX §2.10. The toast sits at the top, on a dark surface, with a small close button and the generic text "Operación realizada con éxito"; follow [Toast](#toast), with each action's own message. |
 | 8 | Group: address form | `08-group` (sheet `addAddressModal`) | **+ Agregar dirección** opens it to add an address, and **Editar** to edit one. Ignore the "Establecer como dirección predeterminada" checkbox (the default changes only from the card, UX §2.4), the plain phone input (the app uses `PhoneField`), the five-country list (UX §2.4 offers every country), and the draft labels and placeholders. |
 | 9 | To buy | `09-to-buy` | The relationship tag ("Hijo"). |

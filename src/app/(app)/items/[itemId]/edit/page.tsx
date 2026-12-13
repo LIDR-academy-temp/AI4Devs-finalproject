@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function EditItemPage({ params }: Props) {
-  const { user, item, groupId, isMember, lists, listItems } =
+  const { user, item, groupId, isMember, lists, listItems, people } =
     await loadItemPage((await params).itemId);
   if (!isMember) notFound();
 
@@ -43,6 +43,7 @@ export default async function EditItemPage({ params }: Props) {
       mode="edit"
       backHref={`/items/${item.id}`}
       lists={lists}
+      people={people}
       listId={item.listId}
       item={item}
     />

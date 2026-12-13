@@ -9,6 +9,7 @@ import {
   createInvitationRequestShape,
   createItemRequestShape,
   createListRequestShape,
+  createRecipientRequestShape,
   ITEM_STATUSES,
   itemFiltersShape,
   namesAField,
@@ -17,6 +18,7 @@ import {
   toBuyFiltersShape,
   updateItemRequestShape,
   updateMeRequestShape,
+  updateRecipientRequestShape,
 } from "../../shared/requests";
 import { openApiRegistry } from "./openapi";
 
@@ -222,6 +224,56 @@ export const itemSchema = openApiRegistry.register(
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   }),
+);
+
+// Recipients (docs/05-API.md, section 2).
+
+export const recipientDetailSchema = openApiRegistry.register(
+  "RecipientDetail",
+  z.object({
+    name: z.string().max(fieldLimits.recipientDetails.name.max),
+    value: z.string().max(fieldLimits.recipientDetails.value.max),
+  }),
+);
+
+export const recipientSchema = openApiRegistry.register(
+  "Recipient",
+  z.object({
+    id: z.uuid(),
+    name: z.string().max(fieldLimits.name.max),
+    notes: z.string().max(fieldLimits.note.max).nullable(),
+    details: z
+      .array(recipientDetailSchema)
+      .max(fieldLimits.recipientDetails.maxCount)
+      .meta({ description: "In the order the members gave them" }),
+  }),
+);
+
+export const recipientCollectionSchema = openApiRegistry.register(
+  "RecipientCollection",
+  z.object({
+    recipients: z
+      .array(recipientSchema)
+      .meta({ description: "Sorted by name" }),
+  }),
+);
+
+export const createRecipientRequestSchema = openApiRegistry.register(
+  "CreateRecipientRequest",
+  z.object(createRecipientRequestShape),
+);
+
+export const updateRecipientRequestSchema = openApiRegistry.register(
+  "UpdateRecipientRequest",
+  z.object(updateRecipientRequestShape).refine(namesAField, {
+    message: "nothing to change",
+  }),
+);
+
+/** One item, with its recipient's notes and details (FR-22). */
+export const itemWithDetailsSchema = openApiRegistry.register(
+  "ItemWithDetails",
+  itemSchema.extend({ recipient: recipientSchema.nullable() }),
 );
 
 export const itemCollectionSchema = openApiRegistry.register(

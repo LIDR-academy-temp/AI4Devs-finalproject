@@ -55,7 +55,7 @@ Screens with nothing to show SHALL use one shared empty state: an icon, the mess
 
 #### Scenario: T-05 a placeholder screen uses the empty state
 
-- **GIVEN** a member
-- **WHEN** they open People
+- **GIVEN** the seed user who is only a buyer
+- **WHEN** they open To buy
 - **THEN** they see the shared empty state with the placeholder message from the translation files
 - Verified by a browser test.

@@ -127,7 +127,8 @@ declare const messages: {
     "delete": "Delete",
     "moreActions": "More actions",
     "deleteTitle": "Delete \"{name}\"?",
-    "deleteDescription": "It's removed from the list for everyone."
+    "deleteDescription": "It's removed from the list for everyone.",
+    "recipientDetails": "{name}'s details"
   },
   "itemForm": {
     "addTitle": "Add item",
@@ -137,7 +138,9 @@ declare const messages: {
     "list": "List",
     "quantity": "Quantity",
     "notes": "Notes",
-    "notesHelp": "Size, color, brand, dose, or anything the buyer should know."
+    "notesHelp": "Size, color, brand, dose, or anything the buyer should know.",
+    "recipient": "Who is it for?",
+    "noRecipient": "No person"
   },
   "fieldMessages": {
     "nameRequired": "Enter a name.",
@@ -145,7 +148,9 @@ declare const messages: {
     "linkInvalid": "Enter a web address that starts with https:// or http://.",
     "quantityInvalid": "Enter a quantity from 1 to 99.",
     "characterCount": "{count} of {max} characters",
-    "limitReached": "Limit reached"
+    "limitReached": "Limit reached",
+    "detailRequired": "Enter the detail.",
+    "valueRequired": "Enter a value."
   },
   "status": {
     "pending": "Pending",
@@ -171,7 +176,22 @@ declare const messages: {
     "startingListName": "My list"
   },
   "people": {
-    "formerUser": "Former user"
+    "formerUser": "Former user",
+    "add": "Add",
+    "noPeople": "No people yet. Add the first one.",
+    "addFirst": "Add a person",
+    "newTitle": "New person",
+    "name": "Name",
+    "details": "Details",
+    "detailName": "Detail",
+    "detailValue": "Value",
+    "addDetail": "Add detail",
+    "deleteDetail": "Delete {detail}",
+    "deleteThisDetail": "Delete this detail",
+    "detailLimit": "A person can have up to {max} details.",
+    "suggestedClothing": "Clothing",
+    "suggestedShoe": "Shoe",
+    "notes": "Notes"
   },
   "invitation": {
     "title": "Invitation",

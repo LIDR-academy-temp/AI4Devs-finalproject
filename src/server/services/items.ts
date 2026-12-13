@@ -21,6 +21,7 @@ import {
 } from "./errors";
 import { requireListAccess } from "./lists";
 import { personName } from "./people";
+import { readRecipient, type RecipientView } from "./recipients";
 
 // Items (FR-13, FR-16): create, read, edit, move, and delete, within BR-19 and
 // the version check of BR-20, with creation and status changes in the status
@@ -46,6 +47,15 @@ export type ItemView = {
   version: number;
   createdAt: string;
   updatedAt: string;
+};
+
+/**
+ * One item with its recipient's notes and details (FR-22). Only GET
+ * /items/{itemId} and the item page use it: everywhere else the recipient is
+ * just an ID and a name, so buyers see details only inside items (BR-12).
+ */
+export type ItemWithDetailsView = Omit<ItemView, "recipient"> & {
+  recipient: RecipientView | null;
 };
 
 export type CreateItemInput = {
@@ -273,17 +283,32 @@ export async function createItem(
   return readItem(db, itemId, language);
 }
 
-/** One item, for members and buyers of its group (BR-12, BR-13). */
+/**
+ * One item with its recipient's notes and details, for members and buyers of
+ * its group (BR-12, BR-13, FR-22).
+ */
 export async function getItem(
   db: Database,
   userId: string,
   itemId: string,
   language: Language,
-): Promise<ItemView> {
+): Promise<ItemWithDetailsView> {
   const item = await loadItem(db, itemId);
   if (!item) throw new NotAvailableError();
   await resolveGroupAccess(db, userId, item.groupId);
-  return readItem(db, itemId, language);
+  const view = await readItem(db, itemId, language);
+  const recipient = view.recipient
+    ? await readRecipient(db, view.recipient.id)
+    : null;
+  return {
+    ...view,
+    recipient: recipient && {
+      id: recipient.id,
+      name: recipient.name,
+      notes: recipient.notes,
+      details: recipient.details,
+    },
+  };
 }
 
 /** After a conditional change matched nothing: gone, or changed (BR-20). */

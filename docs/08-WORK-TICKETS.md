@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.27 · **Date:** December 8, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.28 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -77,7 +77,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-09 | [#35](https://github.com/ojordan0/AI4Devs-finalproject/issues/35) | Lists and items API | E-04 | US-10, US-07, US-11, US-12, US-13 | Backend | 3 | D2 | M | T-07 | `feat/t-09-lists-items-api` |
 | T-10 | [#36](https://github.com/ojordan0/AI4Devs-finalproject/issues/36) | Lists screen, item form, and item page | E-04 | US-10, US-07 | Frontend | 3 | D2 | L | T-09, T-05 | `feat/t-10-lists-screens` |
 | T-11 | [#37](https://github.com/ojordan0/AI4Devs-finalproject/issues/37) | Status changes: reserve, release, purchase | E-05 | US-15, US-14, US-16 | Backend | 4 | D2 | M | T-09 | `feat/t-11-status-changes-api` |
-| T-12 | [#38](https://github.com/ojordan0/AI4Devs-finalproject/issues/38) | To buy, My purchases, and buyer actions | E-05 | US-14, US-15 | Frontend | 4 | D3 | M | T-11, T-10 | `feat/t-12-buyer-screens` |
+| T-12 | [#38](https://github.com/ojordan0/AI4Devs-finalproject/issues/38) | To buy, My purchases, and buyer actions | E-05 | US-14, US-15 | Frontend | 4 | D3 | M | T-11, T-10, T-13 | `feat/t-12-buyer-screens` |
 | T-13 | [#39](https://github.com/ojordan0/AI4Devs-finalproject/issues/39) | People and their details | E-03 | US-09 | Full stack | 3 | D3 | M | T-10 | `feat/t-13-people` |
 | T-14 | [#40](https://github.com/ojordan0/AI4Devs-finalproject/issues/40) | Couldn't buy it and the item timeline | E-05 | US-16, US-13 | Full stack | 4 | D3 | M | T-12 | `feat/t-14-couldnt-buy-timeline` |
 | T-15 | [#41](https://github.com/ojordan0/AI4Devs-finalproject/issues/41) | Delivery addresses | E-06 | US-18 | Full stack | 5 | D3 | M | T-08 | `feat/t-15-delivery-addresses` |
@@ -291,14 +291,14 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 ### T-12 To buy, My purchases, and buyer actions
 
-**Epic:** E-05 · **Stories:** US-14, US-15 · **Type:** Frontend · **Increment:** 4 · **Delivery:** D3 · **Size:** M · **Depends on:** T-11, T-10
+**Epic:** E-05 · **Stories:** US-14, US-15 · **Type:** Frontend · **Increment:** 4 · **Delivery:** D3 · **Size:** M · **Depends on:** T-11, T-10, T-13
 
 **Goal:** a buyer finds what to buy, reserves it, and marks it as purchased.
 
 **Scope:**
 
 - To buy, grouped by person with group and list filters; My purchases ([UX design §2.4](02-UX-DESIGN.md#24-key-screens)). Both replace the placeholders from T-05.
-- Buyer's item page: notes first, then the person's details, "Open in store", "I'll buy it", "I bought it", and release (FR-15, FR-22, FR-23).
+- Buyer's item page: notes first, then the person's details section that T-13 builds, "Open in store", "I'll buy it", "I bought it", and release (FR-15, FR-22, FR-23).
 - Reservation conflict and changed-item messages, and Refresh.
 
 **Acceptance criteria:** AC-56, AC-57, AC-58 (interface), AC-67, AC-68.
@@ -313,7 +313,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 - Recipients and their free-form details: create, read, and edit (FR-09, FR-10). Deleting people is milestone 2.
 - People screen, replacing the placeholder from T-05, and person page; recipient selection on the item form.
-- Recipient details shown to buyers only inside items (FR-22, BR-12).
+- Recipient details shown to buyers only inside items (FR-22, BR-12): a section with the person's details on the item page, after the item's notes, for members and buyers.
 
 **Acceptance criteria:** AC-35, AC-36, AC-37.
 

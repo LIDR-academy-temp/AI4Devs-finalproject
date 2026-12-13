@@ -32,11 +32,14 @@ import { useItemRefusal } from "./item-refusals";
 // sends only the fields the member changed, with the version the form last
 // loaded. When the item changed meanwhile, the form keeps what they typed and
 // shows the latest item in every other field, so saving again applies only
-// their changes (BR-20). The recipient comes with T-13; an edit keeps it.
+// their changes (BR-20). Who it is for is one of the group's people, or no one
+// (FR-13).
 
 type Values = {
   link: string;
   name: string;
+  /** The recipient's ID, or empty for no one. */
+  recipientId: string;
   listId: string;
   quantity: string;
   notes: string;
@@ -48,6 +51,7 @@ type EditedItem = {
   url: string | null;
   quantity: number;
   notes: string | null;
+  recipient: { id: string } | null;
   listId: string;
   version: number;
 };
@@ -72,6 +76,7 @@ function valuesOf(item: EditedItem | undefined, listId: string): Values {
   return {
     link: item?.url ?? "",
     name: item?.name ?? "",
+    recipientId: item?.recipient?.id ?? "",
     listId: item?.listId ?? listId,
     quantity: String(item?.quantity ?? 1),
     notes: item?.notes ?? "",
@@ -106,6 +111,12 @@ function changesFrom(item: EditedItem, edited: Partial<Values>) {
   if (edited.notes !== undefined && orNull(edited.notes) !== item.notes) {
     changes.notes = orNull(edited.notes);
   }
+  if (
+    edited.recipientId !== undefined &&
+    (edited.recipientId || null) !== (item.recipient?.id ?? null)
+  ) {
+    changes.recipientId = edited.recipientId || null;
+  }
   if (edited.listId !== undefined && edited.listId !== item.listId) {
     changes.listId = edited.listId;
   }
@@ -114,10 +125,13 @@ function changesFrom(item: EditedItem, edited: Partial<Values>) {
 
 export function ItemForm({
   lists,
+  people,
   listId,
   item,
 }: {
   lists: readonly { id: string; name: string }[];
+  /** The group's people, sorted by name. */
+  people: readonly { id: string; name: string }[];
   listId: string;
   /** The item being edited, as last loaded; none when adding. */
   item?: EditedItem;
@@ -144,7 +158,7 @@ export function ItemForm({
 
   function change(field: keyof Values, value: string) {
     setEdited((current) => ({ ...current, [field]: value }));
-    if (field !== "listId" && checked.has(field)) {
+    if (field !== "listId" && field !== "recipientId" && checked.has(field)) {
       setErrors((current) => ({
         ...current,
         [field]: checkField(field, value),
@@ -196,6 +210,7 @@ export function ItemForm({
       setPending(true);
       result = await sendJson(`/lists/${values.listId}/items`, "POST", {
         name: values.name,
+        recipientId: values.recipientId || undefined,
         url: orNull(values.link) ?? undefined,
         quantity: Number(values.quantity),
         notes: orNull(values.notes) ?? undefined,
@@ -311,6 +326,23 @@ export function ItemForm({
         undefined,
         true,
       )}
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${id}-recipient`}>{t("recipient")}</Label>
+        <select
+          id={`${id}-recipient`}
+          value={values.recipientId}
+          onChange={(event) => change("recipientId", event.target.value)}
+          className={fieldClassName}
+        >
+          <option value="">{t("noRecipient")}</option>
+          {people.map(({ id: optionId, name }) => (
+            <option key={optionId} value={optionId}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-list`}>{t("list")}</Label>

@@ -2,7 +2,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import type { ItemView } from "@/server/services/items";
+import type { ItemView, ItemWithDetailsView } from "@/server/services/items";
 import { itemActions } from "@/shared/items";
 
 import { ItemActions } from "./item-actions";
@@ -10,9 +10,10 @@ import { ListColumn, sideBySideClassName } from "./list-column";
 import { ItemStatusChip } from "./status-chip";
 
 // The item page (docs/02-UX-DESIGN.md, sections 2.4 and 2.5; FR-07, FR-23):
-// the status, who it is for, the quantity, the notes as plain text, Open in
-// store, and the actions the user has for the status. For members, from
-// 1024px, the item's list is beside it (design decision 6).
+// the status, who it is for, the quantity, the notes as plain text, then the
+// recipient's details and notes (FR-15, FR-22, BR-16), Open in store, and the
+// actions the user has for the status. For members, from 1024px, the item's
+// list is beside it (design decision 6 of T-10).
 
 export function ItemPage({
   item,
@@ -22,7 +23,7 @@ export function ItemPage({
   lists,
   listItems,
 }: {
-  item: ItemView;
+  item: ItemWithDetailsView;
   userId: string;
   isMember: boolean;
   groupId: string;
@@ -32,6 +33,10 @@ export function ItemPage({
   const t = useTranslations("item");
   const { main, menu } = itemActions(item, { userId, isMember });
   const list = lists.find(({ id }) => id === item.listId);
+  const recipient = item.recipient;
+  const showsRecipient =
+    recipient !== null &&
+    (recipient.details.length > 0 || recipient.notes !== null);
 
   const details = (
     <ItemActions
@@ -60,6 +65,34 @@ export function ItemPage({
           <p className="text-body-lg [overflow-wrap:anywhere] whitespace-pre-wrap">
             {item.notes}
           </p>
+        </section>
+      )}
+      {showsRecipient && (
+        <section
+          aria-labelledby="recipient-details"
+          className="border-border bg-card shadow-card flex flex-col gap-2 rounded-lg border-[1.5px] p-4"
+        >
+          <h2
+            id="recipient-details"
+            className="text-label-lg text-muted-foreground font-semibold [overflow-wrap:anywhere]"
+          >
+            {t("recipientDetails", { name: recipient.name })}
+          </h2>
+          {recipient.details.length > 0 && (
+            <ul className="text-body-lg flex flex-col gap-1">
+              {recipient.details.map((detail, index) => (
+                <li key={index} className="[overflow-wrap:anywhere]">
+                  <span className="font-semibold">{detail.name}:</span>{" "}
+                  {detail.value}
+                </li>
+              ))}
+            </ul>
+          )}
+          {recipient.notes && (
+            <p className="text-body-lg [overflow-wrap:anywhere] whitespace-pre-wrap">
+              {recipient.notes}
+            </p>
+          )}
         </section>
       )}
       {item.url && (

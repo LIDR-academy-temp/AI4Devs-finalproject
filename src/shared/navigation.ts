@@ -2,6 +2,8 @@
 // interface and the server decide it with this one function, from the same
 // data that GET /me returns.
 
+import { NAME_ORDER } from "./names";
+
 export const TABS = ["lists", "people", "group", "toBuy", "purchases"] as const;
 
 export type Tab = (typeof TABS)[number];
@@ -78,12 +80,10 @@ export function sortGroupsByName<
 >(groups: readonly Group[]): Group[] {
   return [...groups].sort(
     (a, b) =>
-      GROUP_NAME_ORDER.compare(a.groupName, b.groupName) ||
+      NAME_ORDER.compare(a.groupName, b.groupName) ||
       a.groupId.localeCompare(b.groupId),
   );
 }
-
-const GROUP_NAME_ORDER = new Intl.Collator("es", { sensitivity: "base" });
 
 /**
  * The group that Lists, People, and Group show: the remembered one while the

@@ -1,6 +1,6 @@
 # Screens and Stitch folders
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.5 · **Date:** December 8, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.6 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). Maps each screen in [UX §2.3](../docs/02-UX-DESIGN.md#23-screens), and each state the code builds, to its route, its components, its Stitch folder in [design/stitch/](stitch/), and its tickets in [Work tickets](../docs/08-WORK-TICKETS.md#3-ticket-overview). How to use the Stitch folders, and the differences to ignore in each, are in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
@@ -33,8 +33,8 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | 5 Add item | `/items/new` | `src/app/(app)/items/new/page.tsx`, `src/components/lists/item-form-screen.tsx`, `item-form.tsx`, `character-count.tsx` | `05-item-form` | T-10 → T-25 | Reskin | Placeholder |
 | 5 Edit item | `/items/[itemId]/edit` | `src/app/(app)/items/[itemId]/edit/page.tsx`, `src/components/lists/item-form-screen.tsx`, `item-form.tsx`, `character-count.tsx` | `05-item-form` | T-10 → T-25 | Reskin | Placeholder |
 | 6 Item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/page.tsx`, `src/components/lists/item-page.tsx`, `item-actions.tsx` | `06-item-page` | T-10 → T-26 | Restructure | Placeholder |
-| 7 People (list) | `/people` | — (shows `src/app/(app)/placeholder-screen.tsx`) | `07-person-list` | — → T-27 | Not built | Placeholder |
-| 7 People (person page) | — | — | `07-person-detail` | — → T-27 | Not built | Placeholder |
+| 7 People (list) | `/people` | `src/app/(app)/people/page.tsx`, `src/components/people/people-list.tsx` | `07-person-list` | T-13 → T-27 | Reskin | Placeholder |
+| 7 People (person page) | `/people/[recipientId]`, `/people/new` | `src/app/(app)/people/[recipientId]/page.tsx`, `src/app/(app)/people/new/page.tsx`, `src/components/people/person-form.tsx` | `07-person-detail` | T-13 → T-27 | Reskin | Placeholder |
 | 8 Group | `/group` | `src/app/(app)/group/page.tsx`, `src/components/group/group-header.tsx`, `invite-sheet.tsx`, `pending-invitations.tsx`, `people-section.tsx` | `08-group` | T-08 → T-28 | Reskin | Placeholder |
 | 8 Group: address form | — | — | `08-group` | — → T-28 | Not built | Placeholder |
 | 9 To buy | `/to-buy` | — (shows `src/app/(app)/placeholder-screen.tsx`) | `09-to-buy` | — → T-29 | Not built | Placeholder |
@@ -51,6 +51,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | Loading, Lists | `/lists` | `src/app/(app)/lists/loading.tsx` | None | T-10 → T-24 | No Stitch design | Restyled |
 | Loading, item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/loading.tsx` | None | T-10 → T-26 | No Stitch design | Placeholder |
 | Loading, Group | `/group` | `src/app/(app)/group/loading.tsx` | None | T-08 → T-28 | No Stitch design | Placeholder |
+| Loading, People | `/people`, `/people/[recipientId]` | `src/app/(app)/people/loading.tsx`, `src/app/(app)/people/[recipientId]/loading.tsx` | None | T-13 → T-27 | No Stitch design | Placeholder |
 | Error, in the shell | Any route in `src/app/(app)` | `src/app/(app)/error.tsx`, `src/components/screen-error.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
 | Error, outside the shell | Any route | `src/app/error.tsx` | None | T-04 → T-33 | No Stitch design | Placeholder |
 | Not available, in the shell (BR-13) | Any route in `src/app/(app)` | `src/app/(app)/not-found.tsx`, `NotAvailable` in `src/components/screen-states.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
@@ -58,6 +59,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | Not in any group yet | Every route in `src/app/(app)` | `NoGroupNotice` in `src/components/screen-states.tsx`, rendered by `src/components/app-shell/app-shell.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
 | Empty: no lists, no items, choose an item | `/lists` | `src/app/(app)/lists/page.tsx`, `src/components/lists/list-column.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-10 → T-24 | No Stitch design | Restyled |
 | Empty: no buyers | `/group` | `src/components/group/people-section.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-08 → T-28 | No Stitch design | Placeholder |
+| Empty: no people | `/people` | `src/components/people/people-list.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-13 → T-27 | No Stitch design | Placeholder |
 | New list sheet | `/lists` | `src/components/lists/new-list-dialog.tsx` | None | T-10 → T-24 | No Stitch design | Restyled |
 | Delete item confirmation | `/items/[itemId]` | `src/components/lists/item-actions.tsx` | None | T-10 → T-26 | No Stitch design | Placeholder |
 | Success toast | `/group` | `src/components/ui/toast.tsx` | `08-group` | T-08 → T-28 | Reskin | Placeholder |
@@ -65,7 +67,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 ## Not matched
 
 - **"I bought it" sheet and Undo confirmation** ([UX §2.4](../docs/02-UX-DESIGN.md#24-key-screens)): not built, and no Stitch folder. No design ticket names them, though T-26 designs the item page "for each status and role", which may include them.
-- **Person page and Mark as shipped routes:** the code has none and Architecture §2 names none. Mark as shipped is a sheet opened from My purchases and the item page.
+- **Mark as shipped route:** the code has none and Architecture §2 names none. Mark as shipped is a sheet opened from My purchases and the item page.
 - **Profile sections beyond FR-04:** the Stitch screen also shows groups, create a group, report a problem, and delete account. The code builds only contact, preferences, and sign out (milestone 1), and no ticket in the overview builds the rest.
 - **App shell:** built in T-05 and restyled in T-20. It appears in every Stitch screen but is not a screen in UX §2.3, so it has no row.
 - **Placeholder screen** (`src/app/(app)/placeholder-screen.tsx`): a temporary state from T-05 for the tab routes above that show it, replaced by the tickets that build those screens. It has no row.

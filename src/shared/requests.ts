@@ -117,3 +117,23 @@ export const toBuyFiltersShape = {
   groupId: z.uuid().optional(),
   listId: z.uuid().optional(),
 };
+
+/** A new recipient (FR-09, FR-10): a name, optional notes, and details in order (BR-32). */
+export const createRecipientRequestShape = {
+  name: fields.name,
+  notes: optionalNote,
+  details: fields.recipientDetails.optional(),
+};
+
+export const createRecipientRequest = z.object(createRecipientRequestShape);
+
+/** A recipient edit. `details`, when sent, replaces the whole list in the order sent. */
+export const updateRecipientRequestShape = {
+  name: fields.name.optional(),
+  notes: optionalNote,
+  details: fields.recipientDetails.optional(),
+};
+
+export const updateRecipientRequest = z
+  .object(updateRecipientRequestShape)
+  .refine(namesAField, { message: "nothing to change" });

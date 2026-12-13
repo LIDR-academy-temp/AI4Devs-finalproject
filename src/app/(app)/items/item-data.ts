@@ -5,6 +5,7 @@ import { db } from "@/server/db/client";
 import { NotAvailableError } from "@/server/services/errors";
 import { getItem, listItems } from "@/server/services/items";
 import { listLists, loadList } from "@/server/services/lists";
+import { listRecipients } from "@/server/services/recipients";
 
 import { loadShell } from "../shell-data";
 
@@ -29,13 +30,15 @@ export const loadItemPage = cache(async (itemId: string) => {
   if (!list || !membership) notFound();
   const isMember = membership.type === "member";
 
-  // Members see the item's list beside the item on desktop (design decision 6).
-  const [lists, items] = isMember
+  // Members see the item's list beside the item on desktop (design decision 6),
+  // and choose among the group's people when editing it.
+  const [lists, items, people] = isMember
     ? await Promise.all([
         listLists(db, user.id, list.groupId),
         listItems(db, user.id, list.id, {}, language),
+        listRecipients(db, user.id, list.groupId),
       ])
-    : [[], []];
+    : [[], [], []];
 
   return {
     user,
@@ -44,6 +47,7 @@ export const loadItemPage = cache(async (itemId: string) => {
     isMember,
     lists,
     listItems: items,
+    people,
   };
 });
 
