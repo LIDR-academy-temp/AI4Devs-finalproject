@@ -37,6 +37,8 @@ function itemPage(page: Page, language: Language) {
     purchaseSheet: page.getByRole("dialog", { name: t.item.purchaseTitle }),
     back: page.getByRole("link", { name: t.item.back }),
     alert: page.getByRole("main").getByRole("alert"),
+    /** The status announced after an action. */
+    announced: page.getByRole("article").getByRole("status"),
     refresh: page.getByRole("button", { name: t.shell.refresh }),
     moreActions: page.getByRole("button", { name: t.item.moreActions }),
     menuItem: (name: string) => page.getByRole("menuitem", { name }),
@@ -158,6 +160,10 @@ test.describe("buyer actions", () => {
 
     await expect(screen.purchaseSheet).toHaveCount(0);
     await expect(screen.item).toContainText(t.item.purchasedByYou);
+    // I bought it is gone, so the item's name has the focus, and the new
+    // status is announced.
+    await expect(screen.heading("Shoes")).toBeFocused();
+    await expect(screen.announced).toHaveText(t.item.purchasedByYou);
     await expect(screen.purchase).toHaveCount(0);
     await expect(screen.release).toHaveCount(0);
     const saved = await page.request.get(`/api/v1/items/${item.id}`);
@@ -179,6 +185,60 @@ test.describe("buyer actions", () => {
     await expect(screen.item).toContainText(screen.t.status.pending);
     await expect(screen.reserve).toBeVisible();
     await expect(screen.release).toHaveCount(0);
+    await expect(screen.heading("Shoes")).toBeFocused();
+    await expect(screen.announced).toHaveText(screen.t.status.pending);
+  });
+
+  test("T-12 Release with no answer changes nothing", async ({ page }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+    await page.route("**/api/v1/items/*/reservation", (route) => route.abort());
+
+    await screen.release.click();
+
+    await expect(screen.alert).toContainText(t.common.couldNotSave);
+    await expect(screen.item).toContainText(t.item.reservedByYou);
+    await expect(screen.release).toBeFocused();
+  });
+
+  test("T-12 I bought it with no answer keeps the sheet and the note", async ({
+    page,
+  }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+    await page.route("**/api/v1/items/*/purchase", (route) => route.abort());
+
+    await screen.purchase.click();
+    const note = screen.purchaseSheet.getByLabel(t.item.purchaseNote);
+    await note.fill("Generic brand");
+    const done = screen.purchaseSheet.getByRole("button", {
+      name: t.item.done,
+    });
+    await done.click();
+
+    await expect(screen.purchaseSheet.getByRole("alert")).toContainText(
+      t.common.couldNotSave,
+    );
+    await expect(note).toHaveValue("Generic brand");
+
+    await page.unroute("**/api/v1/items/*/purchase");
+    await done.click();
+    await expect(screen.purchaseSheet).toHaveCount(0);
+    await expect(screen.item).toContainText(t.item.purchasedByYou);
   });
 
   test("BR-32 a buyer note over the limit isn't sent", async ({ page }) => {

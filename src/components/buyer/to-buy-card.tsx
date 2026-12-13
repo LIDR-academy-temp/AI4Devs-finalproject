@@ -22,7 +22,8 @@ export function ToBuyCard({
   item: BuyerItemView;
   busy: boolean;
   disabled: boolean;
-  onReserve: () => void;
+  /** Called with the pressed button, so it can take the focus back. */
+  onReserve: (button: HTMLButtonElement) => void;
 }) {
   const t = useTranslations("item");
   const tToBuy = useTranslations("toBuy");
@@ -51,7 +52,7 @@ export function ToBuyCard({
         })}
       </p>
       <Button
-        onClick={onReserve}
+        onClick={(event) => onReserve(event.currentTarget)}
         disabled={disabled}
         aria-busy={busy}
         aria-labelledby={`${actionId} ${nameId}`}

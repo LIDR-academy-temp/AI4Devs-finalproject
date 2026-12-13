@@ -12,7 +12,8 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { sendJson } from "@/components/api";
 import { FormAlert } from "@/components/form-alert";
@@ -42,7 +43,8 @@ import { PurchaseDialog } from "./purchase-dialog";
 // the secondary actions, and the delete confirmation. The item's buyer marks
 // it as purchased in a sheet or releases it at once (T-12). A refused action
 // shows why and refreshes (BR-20, BR-23). The details between come from the
-// server.
+// server. The refresh after an action can replace the button that had the
+// focus, so focus moves to the item's name, and a new status is announced.
 
 export function ItemActions({
   item,
@@ -61,42 +63,58 @@ export function ItemActions({
 }) {
   const t = useTranslations("item");
   const tCommon = useTranslations("common");
+  const tStatus = useTranslations("status");
   const router = useRouter();
   const handleRefusal = useItemRefusal();
   const menuButton = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const [alert, setAlert] = useState<string>();
+  const [announcement, setAnnouncement] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
   const [pending, setPending] = useState<ItemAction>();
 
   const editHref = `/items/${item.id}/edit`;
 
-  async function reserve() {
-    setAlert(undefined);
-    setPending("reserve");
-    const result = await sendJson(
-      `/items/${item.id}/reservation`,
-      "POST",
-      undefined,
-    );
-    setPending(undefined);
-    if (result.ok) router.refresh();
-    else setAlert(handleRefusal(result, "reserve"));
+  /** After an action: the new status, if any, is announced, and the name takes the focus. */
+  function settle(status?: string) {
+    setAnnouncement(status ?? "");
+    heading.current?.focus();
   }
 
-  async function release() {
+  async function changeStatus(
+    action: "reserve" | "release",
+    method: "POST" | "DELETE",
+    status: string,
+    button: HTMLButtonElement,
+  ) {
     setAlert(undefined);
-    setPending("release");
+    setAnnouncement("");
+    setPending(action);
     const result = await sendJson(
       `/items/${item.id}/reservation`,
-      "DELETE",
+      method,
       undefined,
     );
-    setPending(undefined);
-    if (result.ok) router.refresh();
-    else setAlert(handleRefusal(result, "release"));
+    // Enabled again right away, so the button can take the focus back.
+    flushSync(() => setPending(undefined));
+    if (result.ok) {
+      router.refresh();
+      settle(status);
+      return;
+    }
+    setAlert(handleRefusal(result, action));
+    // With no answer nothing changed, and the pressed button keeps the focus
+    // that disabling it took away.
+    if ("offline" in result) button.focus();
+    else settle();
   }
+
+  const reserve = (event: MouseEvent<HTMLButtonElement>) =>
+    changeStatus("reserve", "POST", t("reservedByYou"), event.currentTarget);
+  const release = (event: MouseEvent<HTMLButtonElement>) =>
+    changeStatus("release", "DELETE", tStatus("pending"), event.currentTarget);
 
   async function remove() {
     setAlert(undefined);
@@ -119,7 +137,11 @@ export function ItemActions({
             <ArrowLeftIcon aria-hidden />
           </Link>
         </Button>
-        <h1 className="text-headline-xl-mobile md:text-headline-xl min-w-0 flex-1 self-center font-bold [overflow-wrap:anywhere]">
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="text-headline-xl-mobile md:text-headline-xl min-w-0 flex-1 self-center font-bold [overflow-wrap:anywhere] outline-none"
+        >
           {item.name}
         </h1>
         {menu.length > 0 && (
@@ -160,6 +182,9 @@ export function ItemActions({
       </header>
 
       {alert && <FormAlert>{alert}</FormAlert>}
+      <span role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </span>
 
       {children}
 
@@ -208,14 +233,17 @@ export function ItemActions({
         </div>
       )}
 
-      {main === "purchase" && (
-        <PurchaseDialog
-          itemId={item.id}
-          open={purchasing}
-          onOpenChange={setPurchasing}
-          onRefused={setAlert}
-        />
-      )}
+      {/* Kept mounted, so it can hand back the focus after the refresh
+          removes I bought it. */}
+      <PurchaseDialog
+        itemId={item.id}
+        open={purchasing}
+        onOpenChange={setPurchasing}
+        onRefused={setAlert}
+        onSettled={(purchased) =>
+          settle(purchased ? t("purchasedByYou") : undefined)
+        }
+      />
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent

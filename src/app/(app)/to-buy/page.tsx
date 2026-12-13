@@ -17,15 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ToBuyPage() {
-  const t = await getTranslations("toBuy");
   const { user } = await requireTab("toBuy");
   const items = await listToBuy(db, user.id, {}, user.language ?? "es");
 
+  // The view renders the heading, which takes the focus after I'll buy it.
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-headline-xl-mobile md:text-headline-xl font-bold">
-        {t("title")}
-      </h1>
       <ToBuyView items={items} />
     </div>
   );

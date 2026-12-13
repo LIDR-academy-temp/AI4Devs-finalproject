@@ -5,7 +5,7 @@
 
 ## 2. Shared rules
 
-- [x] 2.1 Add `groupByPerson`, `toBuyChoices`, `applyToBuyFilters`, and `arrangePurchases` to `src/shared/items.ts` (design decision 2), with unit tests in `tests/unit/items.test.ts` named `FR-21 …` for grouping by person with "No person" last, the group and list choices, the filters together, and the purchases grouped by group. Verify with `npm test -- items`.
+- [x] 2.1 Add `groupByPerson`, `toBuyChoices`, `applyToBuyFilters`, and `arrangePurchases` (the sorting ones take the locale) to `src/shared/items.ts` (design decision 2), with unit tests in `tests/unit/items.test.ts` named `FR-21 …` for grouping by person with "No person" last, the group and list choices, the filters together, and the purchases grouped by group. Verify with `npm test -- items`.
 - [x] 2.2 Add `purchase` and `release` to `itemActions` in `src/shared/items.ts` (design decision 2), and the unit test `BR-19 which actions the item's buyer has` in `tests/unit/items.test.ts`; update the existing `BR-19 which actions each status allows` for the member who reserved the item. Verify with `npm test -- items`.
 
 ## 3. Translations

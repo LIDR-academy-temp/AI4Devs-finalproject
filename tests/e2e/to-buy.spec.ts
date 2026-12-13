@@ -84,11 +84,10 @@ test.describe("grouping and filters", () => {
       t.toBuy.noPerson,
     ]);
     const anthony = screen.section("Anthony");
-    await expect(
-      anthony.getByRole("link", { name: "Building blocks" }),
-    ).toBeVisible();
+    await expect(anthony.getByRole("link")).toHaveText(["Building blocks"]);
     await expect(anthony).toContainText("Anthony's birthday · García Group");
     const noPerson = screen.section(t.toBuy.noPerson);
+    await expect(noPerson.getByRole("link")).toHaveCount(2);
     await expect(
       noPerson.getByRole("link", { name: "Bandages" }),
     ).toBeVisible();
@@ -169,6 +168,8 @@ test.describe("reserving", () => {
     await expect(screen.status).toContainText(
       t.toBuy.reserved.replace("{name}", "Milk"),
     );
+    // The card's button is gone, so the heading has the focus.
+    await expect(screen.heading).toBeFocused();
     await screen.status
       .getByRole("link", { name: t.toBuy.seeInPurchases })
       .click();
@@ -208,6 +209,62 @@ test.describe("reserving", () => {
     await expect(screen.alert).toContainText(screen.t.errors.ALREADY_RESERVED);
     await expect(screen.item("Milk")).toHaveCount(0);
     await expect(screen.item("Bread")).toBeVisible();
+  });
+});
+
+test.describe("refreshing and no answer", () => {
+  test("T-12 a chosen list that empties goes back to All", async ({ page }) => {
+    // A member's group with Milk in its first list and Bandages in Pharmacy,
+    // and a new buyer of the group.
+    await signUpOnboarded(page, { language: "en" });
+    const {
+      groupId,
+      lists: [first],
+    } = await myGroup(page);
+    const pharmacy = await createList(page, groupId, "Pharmacy");
+    await createItem(page, first!.id, { name: "Milk" });
+    await createItem(page, pharmacy.id, { name: "Bandages" });
+    const email = await signUpOnboarded(page, { language: "en" });
+    await addMember(email, groupId, "buyer");
+    await open(page, "/to-buy");
+    const screen = toBuy(page, "en");
+    const { t } = screen;
+
+    await screen.chip("byList", "Pharmacy").click();
+    await expect(screen.item("Milk")).toHaveCount(0);
+    await screen.reserve("Bandages").click();
+
+    // Pharmacy has nothing left: the filter is All again, and Milk shows.
+    await expect(screen.chip("byList", "Pharmacy")).toHaveCount(0);
+    await expect(screen.chip("byList", t.toBuy.all)).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(screen.item("Milk")).toBeVisible();
+    await expect(screen.status).toContainText(
+      t.toBuy.reserved.replace("{name}", "Bandages"),
+    );
+
+    // Choosing a filter clears the message.
+    await screen.chip("byList", t.toBuy.all).click();
+    await expect(screen.status).toHaveText("");
+  });
+
+  test("T-12 I'll buy it with no answer changes nothing", async ({ page }) => {
+    await buyerOfNewGroup(page, "en", ["Milk"]);
+    await open(page, "/to-buy");
+    const screen = toBuy(page, "en");
+    await page.route("**/api/v1/items/*/reservation", (route) => route.abort());
+
+    await screen.reserve("Milk").click();
+
+    await expect(screen.alert).toContainText(screen.t.common.couldNotSave);
+    await expect(screen.reserve("Milk")).toBeFocused();
+
+    await page.unroute("**/api/v1/items/*/reservation");
+    await screen.reserve("Milk").click();
+    await expect(screen.item("Milk")).toHaveCount(0);
+    await expect(screen.alert).toHaveCount(0);
   });
 });
 

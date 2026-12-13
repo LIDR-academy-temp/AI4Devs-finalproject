@@ -42,7 +42,7 @@ To buy loads every pending item once and filters in the browser, like Lists (T-1
 - `groupByPerson(items, locale)` returns sections `{ person: { id, name } | null, items }`: one per recipient ID, sorted by name with `localeCompare` (ID as tie-break), then the "No person" section (`person: null`) last. Items in each section are newest first, as on Lists. Recipients are keyed by ID, so two groups' "Mom" stay apart; the cards name the group.
 - `toBuyChoices(items, groupId, locale)` returns the groups (only when there are two or more) and the lists of the items matching `groupId`, each list labeled with its group's name when those items span two or more groups.
 - `applyToBuyFilters(items, { groupId, listId })` keeps the matching items.
-- `arrangePurchases(items)` returns `{ reserved, purchasedByGroup }`: reserved items newest first, and purchased items in one entry per group, sorted by group name, each newest first.
+- `arrangePurchases(items, locale)` returns `{ reserved, purchasedByGroup }`: reserved items newest first, and purchased items in one entry per group, sorted by group name with `localeCompare`, each newest first.
 - `itemActions` gains `purchase` and `release`. For the user's own reserved item: main `purchase`, secondary `release`, and, for a member, menu `edit` (BR-19). Everyone else's reserved item is unchanged.
 
 ### 3. One card for buyers, `ToBuyCard`
@@ -65,10 +65,6 @@ To buy loads every pending item once and filters in the browser, like Lists (T-1
 
 T-13 built the section in `ItemPage`, after the item's notes, with a heading naming the person, each detail as name and value, and the person's notes, as plain text. T-12 adds no component for it, and verifies it for a buyer with AC-56.
 
-### 10. No placeholder screens remain
-
-With People (T-13), To buy, and My purchases built, `PlaceholderScreen` and its text have no route left. They are removed, the app-shell requirement keeps only the "not available" answer, and the empty state requirement is checked on To buy instead (specs, app-shell and screen-states).
-
 ### 8. Back from the item page
 
 `ItemPage` computes Back: the list for members (unchanged), `/purchases` for a non-member when the item is reserved or purchased by them, and `/to-buy` otherwise. A member who reserved the item still goes back to the list, since that is where they started.
@@ -76,6 +72,14 @@ With People (T-13), To buy, and My purchases built, `PlaceholderScreen` and its 
 ### 9. Loading and empty states
 
 `loading.tsx` for both routes shows `Skeleton` cards under the screen heading, like Lists. Empty states use `EmptyState` from `screen-states.tsx` with the UX §2.7 texts; To buy with filters that match nothing shows the no-matches text Lists uses. Errors use the shell's `error.tsx`.
+
+### 10. No placeholder screens remain
+
+With People (T-13), To buy, and My purchases built, `PlaceholderScreen` and its text have no route left. They are removed, the app-shell requirement keeps only the "not available" answer, and the empty state requirement is checked on To buy instead (specs, app-shell and screen-states).
+
+### 11. Focus after an action
+
+The pressed button may be gone after an action, so focus moves to the screen's heading: the item's name on the item page, the screen title on To buy. The item page also announces the new status (reserved by you, pending, or purchased by you) in a polite live region; To buy already announces the reservation (decision 4). After a refusal that refreshes the screen, focus moves the same way. With no answer nothing changed, so the pressed button takes the focus back, which disabling it while the request ran took away. The I bought it sheet hands the focus to the heading when it closes after Done.
 
 ## Risks / Trade-offs
 
