@@ -1,0 +1,128 @@
+# Setup checklist
+
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.0 · **Date:** December 12, 2026
+
+Part of the project documentation ([readme](../readme.md)). The steps that can't be automated ([Infrastructure §7](06-INFRASTRUCTURE.md#7-configuration)), in the order to do them. Each step ends with how to tell it worked. What each variable means is in [Infrastructure §7](06-INFRASTRUCTURE.md#7-configuration); this checklist says where its value comes from.
+
+Secrets go only in a local `.env` and in Vercel. Never paste one into the repository, an issue, a pull request, or a chat.
+
+---
+
+## 1. Google sign-in on localhost
+
+Optional for development: the development-only sign-in needs no Google credentials ([Infrastructure §2](06-INFRASTRUCTURE.md#2-environments)). Do this section before [section 3](#3-google-sign-in-in-production), so that a problem with Google is found on localhost.
+
+### 1.1 Google Cloud project and consent screen
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project named `ComproParaTi`, or select it if it exists.
+2. Open **Google Auth Platform**. If it asks to get started, enter the app name `ComproParaTi`, a user support email, the audience **External**, and a contact email. Don't upload a logo: without one, publishing needs no verification by Google ([section 3.2](#32-publish-the-consent-screen)).
+3. In **Data access**, leave the scopes empty. Better Auth asks for `openid`, `email`, and `profile`, which need no review.
+4. In **Audience**, leave the publishing status as **Testing**, and under **Test users** add each Google account that will sign in locally.
+
+**Worked if:** **Audience** shows **Testing** and lists your account as a test user.
+
+### 1.2 Development OAuth client
+
+1. In **Google Auth Platform → Clients**, choose **Create client**, with the type **Web application** and the name `ComproParaTi development`.
+2. Under **Authorized JavaScript origins**, add `http://localhost:3000`.
+3. Under **Authorized redirect URIs**, add `http://localhost:3000/api/auth/callback/google`.
+4. Create it, and copy the client ID and the client secret.
+5. In your `.env`, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to them. Leave `APP_URL=http://localhost:3000`.
+6. Restart `npm run dev`.
+
+**Worked if:** Welcome at <http://localhost:3000> offers Google sign-in, and:
+
+- Signing in with a test user who has never used the local app returns to the app signed in, on One last step.
+- After completing One last step and signing out, signing in again with the same account goes straight into the app.
+
+A Google error page that mentions `redirect_uri_mismatch` means the redirect address in step 3 doesn't match `APP_URL` exactly; one that says access is blocked means the account isn't a test user.
+
+## 2. Production database
+
+1. In [Neon](https://console.neon.tech/), create a project named `comproparati` on the Free plan, with Postgres at the latest version Neon offers and the region **AWS US East 1 (N. Virginia)**, next to Vercel's default function region.
+2. In the project's **Connect** dialog, choose the default branch and database, turn on **Connection pooling**, and copy the connection string. It ends with `?sslmode=require`. This is `DATABASE_URL` ([Architecture §3](03-ARCHITECTURE.md#3-technical-decisions)).
+3. Don't run migrations or the seed: the first deployment applies the migrations, and production never has seed data.
+
+**Worked if:** `psql "<connection string>" -c '\dt'` connects and lists no tables.
+
+## 3. Google sign-in in production
+
+Needs the public URL. Until a domain is chosen ([PRD §10](01-PRD.md#10-open-questions), question 1), it is the address Vercel assigns, such as `https://comproparati.vercel.app`; create the Vercel project ([section 4](#4-vercel-project), steps 1 to 3) to know it.
+
+### 3.1 Production OAuth client
+
+1. In the same Google Cloud project, **Google Auth Platform → Clients → Create client**, type **Web application**, named `ComproParaTi production`.
+2. Under **Authorized JavaScript origins**, add the public URL, such as `https://comproparati.vercel.app`.
+3. Under **Authorized redirect URIs**, add the public URL followed by `/api/auth/callback/google`.
+4. Create it, and keep the client ID and secret for [section 5](#5-production-variables). Don't add localhost addresses to this client, or the public URL to the development one.
+
+**Worked if:** **Clients** lists both clients, each with only its own addresses.
+
+### 3.2 Publish the consent screen
+
+In **Audience**, choose **Publish app** and confirm. The status becomes **In production**, and any Google account can sign in. With only the basic scopes and no logo, Google doesn't review the app. Test users no longer matter.
+
+**Worked if:** **Audience** shows **In production**, with no verification required.
+
+## 4. Vercel project
+
+1. In [Vercel](https://vercel.com/new), on the Hobby plan, import the GitHub repository. Give Vercel access to this repository only.
+2. Keep the framework preset **Next.js** and the root directory. Leave the build command alone: [`vercel.json`](../vercel.json) sets it to apply the migrations and then build ([Infrastructure §3](06-INFRASTRUCTURE.md#3-deployment-process)).
+3. If Vercel starts a first deployment on import, let it fail or cancel it: the variables aren't set yet. Note the project's address under **Domains**: it is the public URL.
+4. In **Settings → Build and Deployment**, check that the Node.js version is **26.x**, the version in [`.nvmrc`](../.nvmrc).
+5. In **Settings → Environments → Production**, check that the production branch is `main`. `vercel.json` turns off deployments from every other branch, since there is no preview environment ([Infrastructure §2](06-INFRASTRUCTURE.md#2-environments)).
+
+**Worked if:** the project is linked to the repository, with production branch `main` and Node.js 26.x.
+
+## 5. Production variables
+
+In **Settings → Environment Variables**, add each variable for the **Production** environment only, so no other build can reach the production database. Mark each secret as **Sensitive**.
+
+| Variable | Value | Set |
+| --- | --- | --- |
+| `DATABASE_URL` | The pooled connection string from [section 2](#2-production-database) | Now |
+| `BETTER_AUTH_SECRET` | A new random value, for example from `openssl rand -base64 32`; never the local one | Now |
+| `GOOGLE_CLIENT_ID` | The production client's ID from [section 3.1](#31-production-oauth-client) | Now |
+| `GOOGLE_CLIENT_SECRET` | The production client's secret | Now |
+| `APP_URL` | The public URL, with `https://` and no trailing slash | Now |
+| `BLOB_READ_WRITE_TOKEN` | Created by connecting a Vercel Blob store to the project | When thumbnails are stored |
+| `RESEND_API_KEY` | An API key with sending access, from [section 7](#7-resend-sending-domain) | When email is sent |
+| `EMAIL_FROM` | A sender on the verified domain, such as `ComproParaTi <noreply@your-domain>` | When email is sent |
+| `CRON_SECRET` | A new random value; Vercel Cron sends it to the daily email route | When the daily email ships |
+| `SUPPORT_EMAIL` | The support address ([PRD §10](01-PRD.md#10-open-questions), question 3) | When "Report a problem" ships |
+
+Never set `DEV_SIGN_IN` in Vercel: the app refuses to start with it on outside localhost.
+
+**Worked if:** the list shows the variables marked "Now", each for Production only, and no `DEV_SIGN_IN`.
+
+## 6. Deploy and check
+
+1. Deploy: merge a pull request into `main`, or for the first deployment, redeploy from **Deployments**.
+2. In the deployment's build log, check that the migrations ran before `next build`.
+3. Check the database: `psql "<connection string>" -c '\dt'` lists the app's tables, and `select count(*) from users` is 0 before anyone signs in.
+4. Open the public URL ([Infrastructure §3](06-INFRASTRUCTURE.md#3-deployment-process), step 5):
+   - Welcome loads, offers Google sign-in, and doesn't offer the development sign-in.
+   - Signing in with a Google account that has never used the app lands on One last step; after completing it and signing out, signing in again goes straight into the app.
+   - In the browser's developer tools, the session cookie is `HttpOnly`, `Secure`, and `SameSite=Lax`.
+
+If the build fails, Vercel keeps serving the previous deployment. If a deployment that succeeded misbehaves, use **Instant Rollback** on the previous one in **Deployments**.
+
+## 7. Resend sending domain
+
+Not needed until the app sends email. Needs a domain ([PRD §10](01-PRD.md#10-open-questions), question 1).
+
+1. In [Resend](https://resend.com/domains), add the domain, or a subdomain such as `mail.<domain>`.
+2. Add the DNS records Resend shows (SPF, DKIM, and the return path) at the domain's DNS provider.
+3. Create an API key with sending access to that domain, and set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel ([section 5](#5-production-variables)).
+
+**Worked if:** Resend shows the domain as **Verified**.
+
+## 8. Moving to a custom domain
+
+When a domain is chosen, change it in all three places, then redeploy:
+
+1. Vercel: **Settings → Domains**, add the domain and its DNS records.
+2. Google: in the production client ([section 3.1](#31-production-oauth-client)), replace the origin and the redirect address with the new domain.
+3. Vercel: set `APP_URL` to the new address.
+
+**Worked if:** signing in with Google works on the new address ([section 6](#6-deploy-and-check), step 4).

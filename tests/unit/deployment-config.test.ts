@@ -1,0 +1,47 @@
+import { readFileSync } from "node:fs";
+import { matchesGlob } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+// The production deployment settings in vercel.json (docs/06-INFRASTRUCTURE.md,
+// section 3).
+
+type VercelConfig = {
+  buildCommand?: string;
+  git?: { deploymentEnabled?: boolean | Record<string, boolean> };
+};
+
+const config = JSON.parse(
+  readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"),
+) as VercelConfig;
+
+/** Vercel's rule: a branch deploys when any matching rule is true. */
+function deploys(branch: string): boolean {
+  const setting = config.git?.deploymentEnabled ?? true;
+  if (typeof setting === "boolean") return setting;
+  const matches = Object.entries(setting).filter(([pattern]) =>
+    matchesGlob(branch, pattern),
+  );
+  return matches.length === 0 || matches.some(([, enabled]) => enabled);
+}
+
+describe("deployment configuration", () => {
+  it("T-06 the build runs migrations before building", () => {
+    const steps = (config.buildCommand ?? "").split("&&").map((s) => s.trim());
+    expect(steps).toEqual(["npm run db:migrate", "npm run build"]);
+    expect(config.buildCommand).not.toMatch(/seed/);
+  });
+
+  it("T-06 a push to another branch doesn't deploy", () => {
+    expect(deploys("main")).toBe(true);
+    for (const branch of [
+      "chore/t-06-production-deployment",
+      "feat/t-07-groups-api",
+      "feature/entrega-2-OJE",
+      "final-project-OJE",
+      "dependabot/npm_and_yarn/next-16.5.0",
+    ]) {
+      expect(deploys(branch), branch).toBe(false);
+    }
+  });
+});

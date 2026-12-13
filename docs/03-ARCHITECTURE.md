@@ -1,6 +1,6 @@
 # Architecture
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.10 · **Date:** December 4, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 12, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -243,7 +243,7 @@ Planned layout of the repository:
 ├── scripts/                      Setup, seed, documentation link check, OpenAPI generation, and GitHub issue setup scripts
 ├── .github/                      CI workflow and Dependabot configuration
 ├── .claude/                      Claude Code settings, hooks, agents, and skills
-├── docs/                         This documentation, the setup checklist, and the generated openapi.yaml
+├── docs/                         This documentation, the setup checklist (09-SETUP-CHECKLIST.md), and the generated openapi.yaml
 ├── design/stitch/                Stitch screen mockups, one folder per screen
 ├── openspec/                     OpenSpec specs and changes, one change per work ticket
 ├── PRODUCT.md                    Product brief for design work: role priority, positioning, principles
@@ -252,7 +252,7 @@ Planned layout of the repository:
 ├── drizzle.config.ts
 ├── vitest.config.mts
 ├── playwright.config.ts
-├── vercel.json                   Cron schedule
+├── vercel.json                   Production build command, deployments from main only, and the cron schedule
 ├── .nvmrc                        Node.js version
 └── package.json                  setup, dev, test, lint, db:migrate, and db:seed scripts
 ```
