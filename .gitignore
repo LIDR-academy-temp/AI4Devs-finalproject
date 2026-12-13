@@ -36,5 +36,3 @@ __pycache__/
 
 # GitHub issue setup output
 issue-map.json
-.vercel
-.env*

@@ -16,7 +16,12 @@ const config = JSON.parse(
   readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"),
 ) as VercelConfig;
 
-/** Vercel's rule: a branch deploys when any matching rule is true. */
+/**
+ * Models Vercel's documented rule for `git.deploymentEnabled`: patterns use
+ * minimatch syntax, and a branch matching several rules deploys when at least
+ * one of them is true (https://vercel.com/docs/project-configuration/git-configuration).
+ * The manual check in the setup checklist confirms the real behavior.
+ */
 function deploys(branch: string): boolean {
   const setting = config.git?.deploymentEnabled ?? true;
   if (typeof setting === "boolean") return setting;
@@ -54,9 +59,23 @@ describe("deployment configuration", () => {
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line && !line.startsWith("#"));
+    // A pattern ending in "/" ignores the folder and everything in it.
     const isIgnored = (file: string) =>
-      ignored.some((pattern) => matchesGlob(file, pattern));
-    for (const file of [".env", ".env.production", ".OLD-env", ".envrc"]) {
+      ignored.some((pattern) =>
+        pattern.endsWith("/")
+          ? file.startsWith(pattern)
+          : matchesGlob(file, pattern),
+      );
+    for (const file of [
+      ".env",
+      ".env.production",
+      ".OLD-env",
+      ".envrc",
+      ".claude-auth/credentials.json",
+      ".claude/settings.local.json",
+      ".impeccable/config.local.json",
+      "server.pem",
+    ]) {
       expect(isIgnored(file), file).toBe(true);
     }
     expect(isIgnored("vercel.json")).toBe(false);
