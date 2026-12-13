@@ -1,6 +1,6 @@
 # Product Requirements Document: Assisted Shopping Platform (MVP)
 
-**Version:** 1.12 · **Date:** November 15, 2026  
+**Version:** 1.13 · **Date:** December 13, 2026  
 **Project Manager and Product owner:** Odalys Jordan Enriquez  
 **Product Name:** ComproParaTi ("I buy for you", [section 16](#16-product-decisions))
 
@@ -180,7 +180,7 @@ Flows A, B, C, E, and F ([UX design §1](02-UX-DESIGN.md#1-user-flows)) work fro
 
 ## 10. Open questions
 
-1. **Domain:** confirm availability and register `comproparati.com` (preferred) or `comproparati.app`.
+1. **Domain:** decided. `comproparati.com` is registered, and the app is served at `app.comproparati.com` ([Setup checklist §8](09-SETUP-CHECKLIST.md#8-changing-the-domain)).
 2. **Terms of Service and Privacy Policy:** who writes them.
 3. **Support email address** for "Report a problem" (FR-20).
 4. **Backup storage:** where the daily encrypted database backups are kept ([Infrastructure §5](06-INFRASTRUCTURE.md#5-backups)).

@@ -20,6 +20,9 @@ test-results/
 !.env.example
 .envrc
 
+# Vercel CLI project link, created by `vercel link`
+.vercel/
+
 # Python
 __pycache__/
 
