@@ -46,7 +46,7 @@
 
 ## Risks / Trade-offs
 
-- [Vercel may not offer Node.js 26 yet] → Check the project's Node.js version setting first. If 26 isn't available, stop and ask: lowering the required version changes `.nvmrc`, `package.json`, and [Architecture §1.6](../../../docs/03-ARCHITECTURE.md#16-dependencies).
+- [Vercel builds with a Node.js major other than the project's] → Vercel offers 26.x and picks the version from `engines.node` in `package.json`. An open range such as `>=26` would let it move to the next major on its own, so `engines.node` is `26.x`, matching `.nvmrc`. A new major is adopted on purpose, in `.nvmrc` and `engines` together.
 - [Neon's free database pauses when idle, so the first request after a pause is slow] → Accepted in [Architecture §1.5](../../../docs/03-ARCHITECTURE.md#15-technology-stack). The build's migration step also wakes it.
 - [A migration that breaks the running version] → Migrations must be backward compatible ([Infrastructure §3](../../../docs/06-INFRASTRUCTURE.md#3-deployment-process)); this change adds none.
 - [The local check uncovers a sign-in defect that needs a behavior change] → Fix it here only if the sign-in spec already requires the behavior; otherwise stop and ask, since T-04 owns sign-in.
