@@ -15,6 +15,13 @@
       "when": 1794780115625,
       "tag": "0001_invitations_decline_and_invitee_name",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797201757804,
+      "tag": "0002_status_history_item_id_index",
+      "breakpoints": true
     }
   ]
 }

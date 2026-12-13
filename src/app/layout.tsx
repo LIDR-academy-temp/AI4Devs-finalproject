@@ -7,6 +7,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { TimeZoneSync } from "@/components/time-zone-sync";
+
 // The font from DESIGN.md, served from the app's own origin.
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -31,7 +33,10 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={plusJakartaSans.variable}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <TimeZoneSync />
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

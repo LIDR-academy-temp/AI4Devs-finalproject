@@ -10,6 +10,7 @@ import {
   groupByPerson,
   type ItemFacts,
   itemActions,
+  timelineLabel,
   toBuyChoices,
 } from "../../src/shared/items";
 import type { ItemStatus } from "../../src/shared/requests";
@@ -150,16 +151,21 @@ describe("itemActions", () => {
   });
 
   it("BR-19 which actions the item's buyer has", () => {
-    // The item's buyer marks it as purchased or releases it.
+    // The item's buyer marks it as purchased, releases it, or says they
+    // couldn't buy it (FR-26).
     expect(itemActions(reservedByJuan, buyer)).toEqual({
       main: "purchase",
       menu: [],
-      secondary: ["release"],
+      secondary: ["release", "unavailable"],
     });
     // A member who reserved it also keeps Edit (BR-19), with no mode switch.
     expect(
       itemActions(reservedByJuan, { userId: juan.id, isMember: true }),
-    ).toEqual({ main: "purchase", menu: ["edit"], secondary: ["release"] });
+    ).toEqual({
+      main: "purchase",
+      menu: ["edit"],
+      secondary: ["release", "unavailable"],
+    });
     // Someone else's reservation gives no buyer actions (BR-14).
     expect(
       itemActions(reservedByJuan, { userId: "user-luis", isMember: false }),
@@ -175,6 +181,49 @@ describe("itemActions", () => {
       menu: [],
       secondary: [],
     });
+    // The item the buyer couldn't buy waits for a member: the buyer has no
+    // actions until Undo (BR-24), and a member who was its buyer decides
+    // like any member.
+    const unavailableByJuan = { status: "unavailable", buyer: juan } as const;
+    expect(itemActions(unavailableByJuan, buyer)).toEqual({
+      main: null,
+      menu: [],
+      secondary: [],
+    });
+    expect(
+      itemActions(unavailableByJuan, { userId: juan.id, isMember: true }),
+    ).toEqual({ main: "edit", menu: ["delete"], secondary: [] });
+  });
+});
+
+describe("timelineLabel", () => {
+  it("FR-32 timeline entries are labeled for each kind of change", () => {
+    expect(
+      timelineLabel({ fromStatus: null, toStatus: "pending", isUndo: false }),
+    ).toEqual({ kind: "added" });
+    const statuses: ItemStatus[] = [
+      "pending",
+      "reserved",
+      "purchased",
+      "shipped",
+      "unavailable",
+    ];
+    for (const status of statuses) {
+      expect(
+        timelineLabel({
+          fromStatus: "reserved",
+          toStatus: status,
+          isUndo: false,
+        }),
+      ).toEqual({ kind: "status", status });
+    }
+    expect(
+      timelineLabel({
+        fromStatus: "purchased",
+        toStatus: "reserved",
+        isUndo: true,
+      }),
+    ).toEqual({ kind: "undo", status: "reserved" });
   });
 });
 

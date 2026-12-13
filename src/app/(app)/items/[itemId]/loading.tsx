@@ -2,8 +2,8 @@ import { useTranslations } from "next-intl";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
-// The item page loading: its header, status, details, and button shapes,
-// announced to screen readers (docs/02-UX-DESIGN.md, section 2.7).
+// The item page loading: its header, status, details, button, and timeline
+// shapes, announced to screen readers (docs/02-UX-DESIGN.md, section 2.7).
 export default function Loading() {
   const t = useTranslations("states");
   return (
@@ -17,6 +17,7 @@ export default function Loading() {
       <Skeleton className="h-6 w-56" />
       <Skeleton className="h-28 w-full rounded-lg" />
       <Skeleton className="h-13 w-full rounded-lg" />
+      <Skeleton className="h-32 w-full rounded-lg" />
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { z } from "zod";
 import { LANGUAGES } from "../../shared/languages";
 import { fieldLimits } from "../../shared/limits";
 import {
-  changesSomething,
   createInvitationRequestShape,
   createItemRequestShape,
   createListRequestShape,
@@ -16,6 +15,7 @@ import {
   onboardingRequestShape,
   purchaseRequestShape,
   toBuyFiltersShape,
+  unavailableRequestShape,
   updateItemRequestShape,
   updateMeRequestShape,
   updateRecipientRequestShape,
@@ -218,6 +218,10 @@ export const itemSchema = openApiRegistry.register(
     recipient: personRefSchema.nullable(),
     buyer: personRefSchema.nullable(),
     buyerNote: z.string().nullable(),
+    unavailableNote: z.string().nullable().meta({
+      description:
+        "Why the buyer couldn't buy it; set only while the item is unavailable (BR-25)",
+    }),
     shipmentId: z.uuid().nullable(),
     updatedAfterReservation: z.boolean(),
     version: z.number().int(),
@@ -270,10 +274,29 @@ export const updateRecipientRequestSchema = openApiRegistry.register(
   }),
 );
 
-/** One item, with its recipient's notes and details (FR-22). */
+/** One entry of an item's timeline: its creation or a status change (FR-32, BR-26). */
+export const timelineEntrySchema = openApiRegistry.register(
+  "TimelineEntry",
+  z.object({
+    fromStatus: itemStatusSchema
+      .nullable()
+      .meta({ description: "Null for the item's creation" }),
+    toStatus: itemStatusSchema,
+    isUndo: z.boolean(),
+    author: personRefSchema,
+    createdAt: z.iso.datetime(),
+  }),
+);
+
+/** One item, with its recipient's notes and details (FR-22) and its timeline (FR-32). */
 export const itemWithDetailsSchema = openApiRegistry.register(
   "ItemWithDetails",
-  itemSchema.extend({ recipient: recipientSchema.nullable() }),
+  itemSchema.extend({
+    recipient: recipientSchema.nullable(),
+    timeline: z
+      .array(timelineEntrySchema)
+      .meta({ description: "Oldest first" }),
+  }),
 );
 
 export const itemCollectionSchema = openApiRegistry.register(
@@ -288,8 +311,9 @@ export const createItemRequestSchema = openApiRegistry.register(
 
 export const updateItemRequestSchema = openApiRegistry.register(
   "UpdateItemRequest",
-  z.object(updateItemRequestShape).refine(changesSomething, {
-    message: "nothing to change",
+  z.object(updateItemRequestShape).meta({
+    description:
+      "The fields to change, with the version last seen (BR-20). An edit with only the version returns an unavailable item to pending; for any other status it is refused (BR-19).",
   }),
 );
 
@@ -317,6 +341,12 @@ export const toBuyFiltersSchema = z.object(toBuyFiltersShape);
 export const purchaseRequestSchema = openApiRegistry.register(
   "PurchaseRequest",
   z.object(purchaseRequestShape),
+);
+
+/** Couldn't buy it: the note is required (FR-26, BR-25). */
+export const unavailableRequestSchema = openApiRegistry.register(
+  "UnavailableRequest",
+  z.object(unavailableRequestShape),
 );
 
 // Onboarding and profile (docs/05-API.md, section 2).

@@ -1,6 +1,6 @@
 # Architecture
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 12, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.12 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -140,7 +140,7 @@ flowchart TB
 | File storage | Storage interface: Vercel Blob, or a local folder | Stores item thumbnails. |
 | Email | Email interface: Resend with React Email templates, console output locally, or in-memory capture in tests | Sends the daily email (BR-31), with text from the translation files. |
 | Daily email job | Vercel Cron calling a protected route | Builds and sends one email per group per day. Records each run so a late or repeated run neither skips nor repeats changes. |
-| Translations | next-intl with Spanish and English message files | All interface text, emails, and WhatsApp messages (FR-37), and formatting by language (FR-38). |
+| Translations | next-intl with Spanish and English message files | All interface text, emails, and WhatsApp messages (FR-37), and formatting by language, with times of day in the device's time zone (FR-38). |
 | Rate limiter | Counters stored in Postgres | Limits requests per user and per action ([Security and testing §1](07-SECURITY-AND-TESTING.md#1-security)). |
 
 ### 1.5 Technology stack
@@ -281,3 +281,4 @@ The structure groups code by layer first and by capability second, matching [sec
 | Build approach | Spec-driven development with OpenSpec and Claude Code | Each work ticket becomes one OpenSpec change, generated from the ticket and the documents it references, and reviewed before any code is written ([Work tickets §1](08-WORK-TICKETS.md#1-how-tickets-work)). Reviewing the plan first catches gaps in the documentation before they turn into code, and the specs record what each ticket built. `CLAUDE.md` gives Claude Code the project rules. |
 | Rate limit storage | Postgres | No extra service; request volume is low. |
 | Concurrency | A version number on items, and conditional updates for status changes | Enforces BR-20 and BR-23 without database locks. |
+| Time zone | The browser writes its time zone to a cookie, and the server formats each page in it, falling back to UTC until it has one; calendar dates are always formatted in UTC | Pages render on the server, which can't see the device's time zone (FR-38). Formatting on the server keeps the server's and the browser's output the same, and calendar dates stored as UTC midnights keep their day. |

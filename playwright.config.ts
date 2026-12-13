@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 
 import { defineConfig, devices } from "@playwright/test";
 
+import { TIME_ZONE_COOKIE } from "./src/shared/time-zone";
 import { testDatabaseUrl } from "./tests/support/test-database";
 
 if (existsSync(".env")) {
@@ -13,12 +14,31 @@ const PORT = 3100;
 const baseURL = `http://localhost:${PORT}`;
 const isCI = Boolean(process.env.CI);
 
+// Browsers use this machine's time zone. Each starts with the cookie that
+// already names it, as for a returning user, so the first screen isn't
+// rendered again (FR-38). "FR-38 the browser sends its time zone" starts
+// without it, in another zone.
+const timeZoneCookie = {
+  name: TIME_ZONE_COOKIE,
+  value: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  domain: "localhost",
+  path: "/",
+  expires: -1,
+  httpOnly: false,
+  secure: false,
+  sameSite: "Lax" as const,
+};
+
 export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
-  use: { baseURL, trace: "on-first-retry" },
+  use: {
+    baseURL,
+    trace: "on-first-retry",
+    storageState: { cookies: [timeZoneCookie], origins: [] },
+  },
   projects: [
     { name: "chromium", use: { ...devices["Pixel 7"] } },
     { name: "webkit", use: { ...devices["iPhone 15"] } },

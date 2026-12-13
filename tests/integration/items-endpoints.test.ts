@@ -14,6 +14,9 @@ import {
   getListItems,
   postListItem,
 } from "../../src/app/api/v1/lists/[listId]/items/definitions";
+import { postPurchase } from "../../src/app/api/v1/items/[itemId]/purchase/definitions";
+import { postReservation } from "../../src/app/api/v1/items/[itemId]/reservation/definitions";
+import { getPurchases } from "../../src/app/api/v1/me/purchases/definitions";
 import { getToBuy } from "../../src/app/api/v1/me/to-buy/definitions";
 import type { Clock } from "../../src/server/clock";
 import { items, statusHistory } from "../../src/server/db/schema";
@@ -61,6 +64,9 @@ const handlers = {
   deleteItem: createRouteHandler(deleteItemById, dependencies),
   createList: createRouteHandler(postList, dependencies),
   toBuy: createRouteHandler(getToBuy, dependencies),
+  purchases: createRouteHandler(getPurchases, dependencies),
+  reserve: createRouteHandler(postReservation, dependencies),
+  purchase: createRouteHandler(postPurchase, dependencies),
 };
 
 const { users, groups, lists, recipients } = seedIds;
@@ -451,6 +457,184 @@ describe("GET /lists/{listId}/items and GET /items/{itemId}", () => {
   });
 });
 
+describe("the item's timeline and unavailable note", () => {
+  type TimelineBody = {
+    fromStatus: string | null;
+    toStatus: string;
+    isUndo: boolean;
+    author: { id: string; name: string };
+    createdAt: string;
+  }[];
+
+  it("BR-26 an item's timeline lists its creation and status changes in order", async () => {
+    const created = await createItemAs("ana", lists.birthday, {
+      name: "Timeline item",
+    });
+    const { id } = await created.json();
+    const reserved = await handlers.reserve(
+      apiRequest(`/items/${id}/reservation`, { as: "juan", method: "POST" }),
+      routeParams({ itemId: id }),
+    );
+    expect(reserved.status).toBe(200);
+    const purchased = await handlers.purchase(
+      apiRequest(`/items/${id}/purchase`, { as: "juan", method: "POST" }),
+      routeParams({ itemId: id }),
+    );
+    expect(purchased.status).toBe(200);
+
+    const response = await getItemAs("rosa", id);
+
+    expect(response.status).toBe(200);
+    const item = await response.json();
+    expectMatchesSchema(itemWithDetailsSchema, item);
+    const timeline = item.timeline as TimelineBody;
+    expect(
+      timeline.map(({ fromStatus, toStatus, isUndo, author }) => ({
+        fromStatus,
+        toStatus,
+        isUndo,
+        author,
+      })),
+    ).toEqual([
+      {
+        fromStatus: null,
+        toStatus: "pending",
+        isUndo: false,
+        author: { id: users.ana, name: "Ana" },
+      },
+      {
+        fromStatus: "pending",
+        toStatus: "reserved",
+        isUndo: false,
+        author: { id: users.juan, name: "Juan" },
+      },
+      {
+        fromStatus: "reserved",
+        toStatus: "purchased",
+        isUndo: false,
+        author: { id: users.juan, name: "Juan" },
+      },
+    ]);
+    const times = timeline.map(({ createdAt }) => createdAt);
+    expect([...times].sort()).toEqual(times);
+    expect(new Set(times).size).toBe(3);
+  });
+
+  it("FR-32 a buyer reads the timeline", async () => {
+    const response = await getItemAs("juan", seedItems.purchasedByJuan);
+
+    expect(response.status).toBe(200);
+    const item = await response.json();
+    expectMatchesSchema(itemWithDetailsSchema, item);
+    const history = await historyOf(seedItems.purchasedByJuan);
+    expect(
+      (item.timeline as TimelineBody).map((entry) => ({
+        fromStatus: entry.fromStatus,
+        toStatus: entry.toStatus,
+        authorId: entry.author.id,
+        createdAt: entry.createdAt,
+      })),
+    ).toEqual(
+      history.map((row) => ({
+        fromStatus: row.fromStatus,
+        toStatus: row.toStatus,
+        authorId: row.authorId,
+        createdAt: row.createdAt.toISOString(),
+      })),
+    );
+    const changes = (item.timeline as TimelineBody).slice(1);
+    expect(changes.length).toBeGreaterThan(0);
+    for (const entry of changes) expect(entry.author.id).toBe(users.juan);
+  });
+
+  it("BR-26 an entry by a deleted user names a former user", async () => {
+    const formerAuthor = await createUser(db, {
+      name: "Gone Buyer",
+      deletedAt: new Date(),
+    });
+    const item = await pendingItem();
+    await db.insert(statusHistory).values({
+      itemId: item.id,
+      fromStatus: "pending",
+      toStatus: "reserved",
+      authorId: formerAuthor.id,
+      createdAt: new Date(),
+    });
+
+    const response = await getItemAs("ana", item.id);
+
+    expect(response.status).toBe(200);
+    const timeline = (await response.json()).timeline as TimelineBody;
+    expect(timeline.at(-1)?.author).toEqual({
+      id: formerAuthor.id,
+      name: "Former user",
+    });
+  });
+
+  it("FR-32 item collections carry no timeline", async () => {
+    const responses = [
+      await getListItemsAs("ana", lists.birthday),
+      await handlers.toBuy(apiRequest("/me/to-buy", { as: "juan" })),
+      await handlers.purchases(apiRequest("/me/purchases", { as: "juan" })),
+    ];
+
+    for (const response of responses) {
+      expect(response.status).toBe(200);
+      const { items: collection } = await response.json();
+      expect(collection.length).toBeGreaterThan(0);
+      for (const item of collection)
+        expect(item).not.toHaveProperty("timeline");
+    }
+  });
+
+  it("FR-26 the unavailable item carries its note", async () => {
+    const unavailable = await pendingItem({
+      status: "unavailable",
+      buyerId: users.juan,
+      unavailableNote: "Out of stock everywhere",
+    });
+    const pending = await pendingItem();
+
+    const list = (await (await getListItemsAs("ana", lists.birthday)).json())
+      .items as ItemBody[];
+    expect(list.find(({ id }) => id === unavailable.id)).toMatchObject({
+      unavailableNote: "Out of stock everywhere",
+    });
+    expect(list.find(({ id }) => id === pending.id)).toMatchObject({
+      unavailableNote: null,
+    });
+
+    const one = await (await getItemAs("ana", unavailable.id)).json();
+    expect(one).toMatchObject({
+      status: "unavailable",
+      unavailableNote: "Out of stock everywhere",
+    });
+    const other = await (await getItemAs("ana", pending.id)).json();
+    expect(other.unavailableNote).toBeNull();
+  });
+
+  it("BR-19 editing an unavailable item clears its note", async () => {
+    const item = await pendingItem({
+      status: "unavailable",
+      buyerId: users.juan,
+      unavailableNote: "Out of stock",
+      version: 3,
+    });
+
+    const response = await updateItemAs("ana", item.id, {
+      version: 3,
+      quantity: 2,
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      status: "pending",
+      buyer: null,
+      unavailableNote: null,
+    });
+  });
+});
+
 describe("PATCH /items/{itemId}", () => {
   it("BR-20 an edit with a stale version is refused", async () => {
     const item = await pendingItem({ name: "Kite" });
@@ -508,6 +692,68 @@ describe("PATCH /items/{itemId}", () => {
       fromStatus: "unavailable",
       toStatus: "pending",
       authorId: users.rosa,
+    });
+  });
+
+  it("AC-50 a member saves an unavailable item with no changes", async () => {
+    const item = await pendingItem({
+      status: "unavailable",
+      buyerId: users.juan,
+      buyerNote: "Tried two shops",
+      unavailableNote: "Out of stock",
+      notes: "Blue if possible",
+      quantity: 2,
+      version: 3,
+    });
+
+    const response = await updateItemAs("ana", item.id, { version: 3 });
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expectMatchesSchema(itemSchema, body);
+    expect(body).toMatchObject({
+      status: "pending",
+      buyer: null,
+      buyerNote: null,
+      unavailableNote: null,
+      name: "Test item",
+      notes: "Blue if possible",
+      quantity: 2,
+      version: 4,
+    });
+    expect((await historyOf(item.id)).at(-1)).toMatchObject({
+      fromStatus: "unavailable",
+      toStatus: "pending",
+      authorId: users.ana,
+    });
+  });
+
+  it("BR-19 an edit with only the version is refused for other statuses", async () => {
+    const pending = await pendingItem();
+    const reserved = await pendingItem({
+      status: "reserved",
+      buyerId: users.juan,
+      version: 2,
+    });
+
+    const responses = [
+      await updateItemAs("ana", pending.id, { version: 1 }),
+      await updateItemAs("ana", reserved.id, { version: 2 }),
+    ];
+
+    for (const response of responses) {
+      expect(response.status).toBe(422);
+      expect((await errorOf(response)).code).toBe("VALIDATION_FAILED");
+    }
+    expect(await itemRow(pending.id)).toMatchObject({
+      status: "pending",
+      version: 1,
+    });
+    expect(await itemRow(reserved.id)).toMatchObject({
+      status: "reserved",
+      buyerId: users.juan,
+      version: 2,
+      updatedAfterReservation: false,
     });
   });
 

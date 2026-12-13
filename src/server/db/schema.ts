@@ -360,7 +360,11 @@ export const statusHistory = pgTable(
       .references(() => users.id),
     createdAt: createdAt(),
   },
-  (table) => [index("status_history_created_at_index").on(table.createdAt)],
+  (table) => [
+    index("status_history_created_at_index").on(table.createdAt),
+    // The item's timeline (FR-32), and the cascade when items are deleted.
+    index("status_history_item_id_index").on(table.itemId),
+  ],
 );
 
 export const jobRuns = pgTable("job_runs", {

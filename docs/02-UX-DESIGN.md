@@ -1,6 +1,6 @@
 # UX design
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.15 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.16 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -44,7 +44,7 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 **G. Couldn't buy it**
 1. The buyer taps **Couldn't buy it** and writes why.
 2. Members receive an email and see the item first in their list.
-3. A member taps **Edit** (the item returns to pending) or **Delete**. If they want to talk about it, they use the WhatsApp button.
+3. A member taps **Edit** and saves, which returns the item to pending even if they changed nothing, or taps **Delete**. If they want to talk about it, they use the WhatsApp button.
 
 **H. A member who also buys:** in the list, the member opens a pending item and taps **I'll buy it**. The My purchases tab appears, and from there they continue with flows E and F.
 
@@ -208,7 +208,22 @@ The same page serves everyone. The example shows the buyer who reserved the item
 - The main button and the secondary actions change with the user and the status ([section 2.5](#25-item-statuses-and-actions)). Members find Edit and Delete in the **⋯** menu while the item is not purchased.
 - **Delete** asks for confirmation, naming the item.
 - **I bought it** opens a sheet with an optional field "Want to leave a note?" and a "Done" button.
-- **Couldn't buy it** requires a note.
+- **Couldn't buy it** opens a sheet titled "Couldn't buy it" with a required field "Why couldn't you buy it?" and a "Done" button. With the field empty, "Done" points to it with "Write why you couldn't buy it." and saves nothing.
+- Under the status, the page shows the buyer note under "Buyer's note" when the item has one, and, while the item is unavailable, the note from **Couldn't buy it** under "Why it couldn't be bought". Everyone in the group sees both.
+- The page ends with the item's **Timeline**, oldest first: one line per change, with what happened, who did it ("You" for the user), and the date and time:
+
+```
+┌─ Timeline ────────────────────────┐
+│ Added                             │
+│ Ana · October 3, 2026 at 9:15 AM  │
+│ ◐ Reserved                        │
+│ You · October 4, 2026 at 6:40 PM  │
+│ ☑ Purchased                       │
+│ You · October 5, 2026 at 11:02 AM │
+└───────────────────────────────────┘
+```
+
+- Each line after the first names the new status with its icon. An undo reads "Undo: {status}", with the status the item returned to.
 - If a member edits an item after it was reserved, the buyer sees an **Updated** tag on the item card and at the top of the item page until they open it.
 - On a purchased item, the item's buyer sees **Undo** under **I shipped it**. On an unavailable item, the buyer sees **Undo** until a member edits it. Undo asks for confirmation and returns the item to Reserved.
 - A shipped item shows a shipping block instead of action buttons. The item's buyer also sees **Edit shipment** and **Undo**:
@@ -357,6 +372,7 @@ The same page serves everyone. The example shows the buyer who reserved the item
 - Language follows the browser, with a selector on Welcome, on One last step, and in Profile. Changing it switches the screen's language right away.
 - Phone field with country selector and automatic formatting.
 - Date field with a native date picker, in the user's language format.
+- Times of day, such as those in an item's timeline, are shown in the device's time zone. Calendar dates, such as a ship date, show the day they were saved with in every time zone.
 
 ### 2.9 Usability targets
 
@@ -425,6 +441,14 @@ The same page serves everyone. The example shows the buyer who reserved the item
 | Reserved: {name}. | Reservado: {nombre}. |
 | See in My purchases | Ver en Mis compras |
 | Couldn't buy it | No lo pude comprar |
+| Why couldn't you buy it? | ¿Por qué no lo pudiste comprar? |
+| Write why you couldn't buy it. | Escribe por qué no lo pudiste comprar. |
+| Buyer's note | Nota del comprador |
+| Why it couldn't be bought | Por qué no se pudo comprar |
+| Timeline | Historial |
+| Added | Agregado |
+| Undo: {status} | Deshacer: {estado} |
+| You | Tú |
 | Message on WhatsApp | Escribir por WhatsApp |
 | Open in store | Abrir en la tienda |
 | Mark as shipped | Marcar como enviado |

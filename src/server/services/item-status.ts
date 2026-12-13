@@ -14,13 +14,14 @@ import {
 } from "./errors";
 import { type ItemView, loadItem, readItem } from "./items";
 
-// Status changes within BR-22: reserve, release, and purchase (FR-24, FR-25).
+// Status changes within BR-22: reserve, release, purchase, and Couldn't buy it
+// (FR-24, FR-25, FR-26).
 // Each one is a single conditional update, so of two simultaneous requests
 // only one can pass (BR-23, Architecture §3), recorded in the status history
 // in the same transaction (BR-26). The version rises with every change, so a
 // member's edit from before it is refused (BR-20).
 
-type Action = "reserve" | "release" | "purchase";
+type Action = "reserve" | "release" | "purchase" | "unavailable";
 
 type Transition = {
   action: Action;
@@ -152,5 +153,27 @@ export function purchaseItem(
     to: "purchased",
     buyerOnly: true,
     set: input.buyerNote !== undefined ? { buyerNote: input.buyerNote } : {},
+  });
+}
+
+/**
+ * "Couldn't buy it": the item's buyer marks their reserved item as
+ * unavailable, saying why (FR-26, BR-25). The item keeps its buyer, who can
+ * undo it later (BR-24), and its buyer note.
+ */
+export function markUnavailable(
+  db: Database,
+  clock: Clock,
+  userId: string,
+  itemId: string,
+  input: { unavailableNote: string },
+  language: Language,
+): Promise<ItemView> {
+  return changeStatus(db, clock, userId, itemId, language, {
+    action: "unavailable",
+    from: "reserved",
+    to: "unavailable",
+    buyerOnly: true,
+    set: { unavailableNote: input.unavailableNote },
   });
 }

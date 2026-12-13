@@ -223,14 +223,17 @@ export function arrangePurchases<T extends BuyerItemFacts>(
   return { reserved, purchasedByGroup };
 }
 
-export type ItemAction = "reserve" | "edit" | "delete" | "purchase" | "release";
+export type ItemAction =
+  "reserve" | "edit" | "delete" | "purchase" | "release" | "unavailable";
 
 export type Viewer = { userId: string; isMember: boolean };
 
 /**
  * The item page's main button, its ⋯ menu, and its secondary actions. The
- * item's own buyer marks it as purchased or releases it, and a member who
- * reserved it can still edit it (BR-19), with no mode switch (FR-08).
+ * item's own buyer marks it as purchased, releases it, or says they couldn't
+ * buy it (FR-26), and a member who reserved it can still edit it (BR-19), with
+ * no mode switch (FR-08). An unavailable item waits for a member; its buyer's
+ * Undo comes in milestone 2 (BR-24).
  */
 export function itemActions(
   item: Pick<ItemFacts, "status" | "buyer">,
@@ -253,7 +256,7 @@ export function itemActions(
         return {
           main: "purchase",
           menu: viewer.isMember ? ["edit"] : [],
-          secondary: ["release"],
+          secondary: ["release", "unavailable"],
         };
       }
       if (!viewer.isMember) return none;
@@ -272,4 +275,22 @@ export function canEdit(status: ItemStatus): boolean {
   return (
     status === "pending" || status === "reserved" || status === "unavailable"
   );
+}
+
+/**
+ * What a timeline entry says happened (FR-32, BR-26): the item was added, it
+ * changed to a status, or an undo returned it to one.
+ */
+export type TimelineLabel =
+  | { kind: "added" }
+  | { kind: "status"; status: ItemStatus }
+  | { kind: "undo"; status: ItemStatus };
+
+export function timelineLabel(entry: {
+  fromStatus: ItemStatus | null;
+  toStatus: ItemStatus;
+  isUndo: boolean;
+}): TimelineLabel {
+  if (entry.fromStatus === null) return { kind: "added" };
+  return { kind: entry.isUndo ? "undo" : "status", status: entry.toStatus };
 }

@@ -381,6 +381,11 @@ components:
           type:
             - string
             - "null"
+        unavailableNote:
+          type:
+            - string
+            - "null"
+          description: Why the buyer couldn't buy it; set only while the item is unavailable (BR-25)
         shipmentId:
           type:
             - string
@@ -410,6 +415,7 @@ components:
         - recipient
         - buyer
         - buyerNote
+        - unavailableNote
         - shipmentId
         - updatedAfterReservation
         - version
@@ -522,6 +528,31 @@ components:
               - name
               - value
           maxItems: 20
+    TimelineEntry:
+      type: object
+      properties:
+        fromStatus:
+          allOf:
+            - $ref: "#/components/schemas/ItemStatus"
+            - type:
+                - string
+                - "null"
+              description: Null for the item's creation
+        toStatus:
+          $ref: "#/components/schemas/ItemStatus"
+        isUndo:
+          type: boolean
+        author:
+          $ref: "#/components/schemas/PersonRef"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - fromStatus
+        - toStatus
+        - isUndo
+        - author
+        - createdAt
     ItemWithDetails:
       allOf:
         - $ref: "#/components/schemas/Item"
@@ -533,6 +564,13 @@ components:
                 - type:
                     - object
                     - "null"
+            timeline:
+              type: array
+              items:
+                $ref: "#/components/schemas/TimelineEntry"
+              description: Oldest first
+          required:
+            - timeline
     ItemCollection:
       type: object
       properties:
@@ -607,6 +645,7 @@ components:
           format: uuid
       required:
         - version
+      description: The fields to change, with the version last seen (BR-20). An edit with only the version returns an unavailable item to pending; for any other status it is refused (BR-19).
     BuyerItem:
       allOf:
         - $ref: "#/components/schemas/Item"
@@ -654,6 +693,15 @@ components:
             - string
             - "null"
           maxLength: 1000
+    UnavailableRequest:
+      type: object
+      properties:
+        unavailableNote:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+        - unavailableNote
     OnboardingRequest:
       type: object
       properties:
@@ -1452,7 +1500,7 @@ paths:
                 $ref: "#/components/schemas/Error"
   /items/{itemId}:
     get:
-      summary: One item, with its recipient's notes and details, for members and buyers of its group (BR-12, FR-22)
+      summary: One item, with its recipient's notes and details and its timeline, for members and buyers of its group (BR-12, FR-22, FR-32)
       parameters:
         - schema:
             type: string
@@ -1592,6 +1640,70 @@ paths:
                 $ref: "#/components/schemas/Error"
         "409":
           description: ITEM_CHANGED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /items/{itemId}/unavailable:
+    post:
+      summary: "Couldn't buy it: mark an item as unavailable, with a required note saying why. Only the item's buyer, while it is reserved (FR-26, BR-12, BR-25)."
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: itemId
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnavailableRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "401":
+          description: NOT_SIGNED_IN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_AVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: ITEM_CHANGED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: VALIDATION_FAILED
           content:
             application/json:
               schema:

@@ -1,13 +1,14 @@
 import { createFormatter } from "next-intl";
 import { describe, expect, it } from "vitest";
 
-import { calendarDate, formats, TIME_ZONE } from "../../src/i18n/formats";
+import { calendarDate, formats } from "../../src/i18n/formats";
 
 // Dates and numbers follow the user's language (FR-38), with the formats the
 // app's pages use (src/i18n/request.ts).
 
-function formatter(locale: "es" | "en") {
-  return createFormatter({ locale, timeZone: TIME_ZONE, formats });
+/** A formatter for a page in the given language and time zone. */
+function formatter(locale: "es" | "en", timeZone = "UTC") {
+  return createFormatter({ locale, timeZone, formats });
 }
 
 const shipDate = calendarDate("2026-10-18");
@@ -34,9 +35,13 @@ describe("formats", () => {
     try {
       for (const zone of ["America/Havana", "Asia/Tokyo", "UTC"]) {
         process.env.TZ = zone;
+        // The page's time zone, the device's, doesn't move the day either.
         expect(
-          formatter("es").dateTime(calendarDate("2026-10-18"), "long"),
+          formatter("es", zone).dateTime(calendarDate("2026-10-18"), "long"),
         ).toBe("18 de octubre de 2026");
+        expect(
+          formatter("en", zone).dateTime(calendarDate("2026-10-18"), "short"),
+        ).toBe("10/18/2026");
         expect(calendarDate("2026-01-01").toISOString()).toBe(
           "2026-01-01T00:00:00.000Z",
         );
@@ -44,6 +49,20 @@ describe("formats", () => {
     } finally {
       process.env.TZ = original;
     }
+  });
+
+  it("FR-38 a time of day follows the device's time zone", () => {
+    const moment = new Date("2026-12-14T01:30:00Z");
+    expect(formatter("en", "America/Havana").dateTime(moment, "dateTime")).toBe(
+      "December 13, 2026 at 8:30 PM",
+    );
+    expect(formatter("es", "America/Havana").dateTime(moment, "dateTime")).toBe(
+      "13 de diciembre de 2026 a las 20:30",
+    );
+    // The same moment on a device in Tokyo is already the next day.
+    expect(formatter("en", "Asia/Tokyo").dateTime(moment, "dateTime")).toBe(
+      "December 14, 2026 at 10:30 AM",
+    );
   });
 
   it("FR-38 a value that isn't a calendar date is refused", () => {
