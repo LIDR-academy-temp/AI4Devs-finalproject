@@ -40,10 +40,10 @@ A Google error page that mentions `redirect_uri_mismatch` means the redirect add
 ## 2. Production database
 
 1. In [Neon](https://console.neon.tech/), create a project named `comproparati` on the Free plan, with Postgres at the latest version Neon offers and the region **AWS US East 2 (Ohio)**, next to the app's functions, which [`vercel.json`](../vercel.json) runs in Vercel's Cleveland region (`cle1`).
-2. In the project's **Connect** dialog, choose the default branch and database, turn on **Connection pooling**, and copy the connection string. Change its `sslmode=require` to `sslmode=verify-full`, which checks Neon's certificate and host name: the database driver treats `require` the same way today, but its next major version will not. The result is `DATABASE_URL` ([Architecture §3](03-ARCHITECTURE.md#3-technical-decisions)).
+2. In the project's **Connect** dialog, choose the default branch and database, turn on **Connection pooling**, and copy the connection string. For `DATABASE_URL` ([Architecture §3](03-ARCHITECTURE.md#3-technical-decisions)), change its `sslmode=require` to `sslmode=verify-full`, which checks Neon's certificate and host name: the database driver treats `require` the same way today, but its next major version will not. Keep the string as Neon gives it for `psql`, which needs a root certificate file for `verify-full`.
 3. Don't run migrations or the seed: the first deployment applies the migrations, and production never has seed data.
 
-**Worked if:** `psql "<connection string>" -c '\dt'` connects and lists no tables. The deployment's build log shows no warning about SSL modes.
+**Worked if:** `psql "<Neon's connection string>" -c '\dt'` connects and lists no tables. After the first deployment, its build log shows no warning about SSL modes.
 
 ## 3. Google sign-in in production
 
@@ -99,7 +99,7 @@ Never set `DEV_SIGN_IN` in Vercel: the app refuses to start with it on outside l
 
 1. Deploy by merging a pull request into `main`. To deploy a branch before it is merged, such as for the first deployment, run `npx vercel@latest link` once and then `npx vercel@latest deploy --prod` from a checkout of that branch with no uncommitted changes. The CLI uploads the local folder and builds it on Vercel with the Production variables. It doesn't read `.gitignore`: [`.vercelignore`](../.vercelignore) keeps `.env` and other local secrets out of the upload.
 2. In the deployment's build log, check that the migrations ran before `next build`.
-3. Check the database: `psql "<connection string>" -c '\dt'` lists the app's tables, and `select count(*) from users` is 0 before anyone signs in.
+3. Check the database: `psql "<Neon's connection string>" -c '\dt'` lists the app's tables, and `select count(*) from users` is 0 before anyone signs in.
 4. Open the public URL ([Infrastructure §3](06-INFRASTRUCTURE.md#3-deployment-process), step 5):
    - Welcome loads, offers Google sign-in, and doesn't offer the development sign-in.
    - Signing in with a Google account that has never used the app lands on One last step; after completing it and signing out, signing in again goes straight into the app.
