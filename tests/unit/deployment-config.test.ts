@@ -46,6 +46,23 @@ describe("deployment configuration", () => {
     }
   });
 
+  it("T-06 local secrets aren't uploaded by the Vercel CLI", () => {
+    const ignored = readFileSync(
+      new URL("../../.vercelignore", import.meta.url),
+      "utf8",
+    )
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("#"));
+    const isIgnored = (file: string) =>
+      ignored.some((pattern) => matchesGlob(file, pattern));
+    for (const file of [".env", ".env.production", ".OLD-env", ".envrc"]) {
+      expect(isIgnored(file), file).toBe(true);
+    }
+    expect(isIgnored("vercel.json")).toBe(false);
+    expect(isIgnored("package.json")).toBe(false);
+  });
+
   it("T-06 functions run in the database's region", () => {
     // Cleveland, next to the Neon database in AWS US East 2
     // (docs/09-SETUP-CHECKLIST.md, section 2).

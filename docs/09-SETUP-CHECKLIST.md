@@ -1,6 +1,6 @@
 # Setup checklist
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.0 · **Date:** December 12, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.0 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). The steps that can't be automated ([Infrastructure §7](06-INFRASTRUCTURE.md#7-configuration)), in the order to do them. Each step ends with how to tell it worked. What each variable means is in [Infrastructure §7](06-INFRASTRUCTURE.md#7-configuration); this checklist says where its value comes from.
 
@@ -68,7 +68,7 @@ In **Audience**, choose **Publish app** and confirm. The status becomes **In pro
 
 1. In [Vercel](https://vercel.com/new), on the Hobby plan, import the GitHub repository. Give Vercel access to this repository only.
 2. Keep the framework preset **Next.js** and the root directory. Leave the build command alone: [`vercel.json`](../vercel.json) sets it to apply the migrations and then build ([Infrastructure §3](06-INFRASTRUCTURE.md#3-deployment-process)).
-3. If Vercel starts a first deployment on import, let it fail or cancel it: the variables aren't set yet. Note the project's address under **Domains**: it is the public URL.
+3. If Vercel offers to deploy on import, skip it or cancel it: the variables aren't set yet, and a commit without `vercel.json` builds without the migrations. Note the project's address under **Domains**: it is the public URL.
 4. In **Settings → Build and Deployment**, check that the Node.js version is **26.x**, the version in [`.nvmrc`](../.nvmrc). In **Settings → Functions**, the region shows Cleveland (`cle1`), set by `vercel.json`.
 5. In **Settings → Environments → Production**, check that the production branch is `main`. `vercel.json` turns off deployments from every other branch, since there is no preview environment ([Infrastructure §2](06-INFRASTRUCTURE.md#2-environments)).
 
@@ -97,7 +97,7 @@ Never set `DEV_SIGN_IN` in Vercel: the app refuses to start with it on outside l
 
 ## 6. Deploy and check
 
-1. Deploy: merge a pull request into `main`, or for the first deployment, redeploy from **Deployments**.
+1. Deploy by merging a pull request into `main`. To deploy a branch before it is merged, such as for the first deployment, run `npx vercel@latest link` once and then `npx vercel@latest deploy --prod` from a checkout of that branch with no uncommitted changes. The CLI uploads the local folder and builds it on Vercel with the Production variables. It doesn't read `.gitignore`: [`.vercelignore`](../.vercelignore) keeps `.env` and other local secrets out of the upload.
 2. In the deployment's build log, check that the migrations ran before `next build`.
 3. Check the database: `psql "<connection string>" -c '\dt'` lists the app's tables, and `select count(*) from users` is 0 before anyone signs in.
 4. Open the public URL ([Infrastructure §3](06-INFRASTRUCTURE.md#3-deployment-process), step 5):

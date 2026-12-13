@@ -50,7 +50,8 @@
 - [Neon's free database pauses when idle, so the first request after a pause is slow] → Accepted in [Architecture §1.5](../../../docs/03-ARCHITECTURE.md#15-technology-stack). The build's migration step also wakes it.
 - [A migration that breaks the running version] → Migrations must be backward compatible ([Infrastructure §3](../../../docs/06-INFRASTRUCTURE.md#3-deployment-process)); this change adds none.
 - [The local check uncovers a sign-in defect that needs a behavior change] → Fix it here only if the sign-in spec already requires the behavior; otherwise stop and ask, since T-04 owns sign-in.
-- ["Merging to `main` deploys" can only be seen after this pull request merges] → The first production deployment is triggered by hand from the ticket branch to check the public URL before the merge; the merge then confirms the automatic deployment, recorded on the pull request.
+- ["Merging to `main` deploys" can only be seen after this pull request merges] → The first production deployment is made by hand from the ticket branch with the Vercel CLI (`vercel deploy --prod`), run through `npx` and not added to `package.json`, to check the public URL before the merge; the merge then confirms the automatic deployment, recorded on the pull request.
+- [The CLI uploads the local folder and doesn't read `.gitignore`, so a local `.env` would be uploaded, and its `DEV_SIGN_IN=true` would stop the app from starting] → `.vercelignore` lists the local secret files, and a unit test checks it.
 - [Secrets typed into the wrong place] → The checklist says where each value goes, and `.env` stays ignored by Git; no secret is pasted into the repository, the pull request, or the session record.
 
 ## Migration Plan
