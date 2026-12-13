@@ -135,7 +135,12 @@ export function NoteDialog({
     .join(" ");
 
   return (
-    <Dialog open={open} onOpenChange={reset}>
+    <Dialog
+      open={open}
+      // While the note is being sent the sheet stays open, so its answer
+      // can't arrive after it closed and be taken for a later sheet's.
+      onOpenChange={(next) => (next || !pending) && reset(next)}
+    >
       <DialogContent
         variant="sheet"
         aria-describedby={undefined}

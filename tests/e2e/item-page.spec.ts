@@ -715,6 +715,43 @@ test.describe("couldn't buy it, the buyer's notes, and the timeline", () => {
     const latest = await page.request.get(`/api/v1/items/${item.id}`);
     expect((await latest.json()).status).toBe("pending");
   });
+
+  test("T-14 the note sheet stays open while its note is being sent", async ({
+    page,
+  }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(
+      `**/api/v1/items/${item.id}/unavailable`,
+      async (route) => {
+        await held;
+        await route.continue();
+      },
+    );
+
+    await screen.unavailable.click();
+    await screen.unavailableSheet
+      .getByLabel(t.item.unavailableNote)
+      .fill("Out of stock");
+    await screen.unavailableSheet
+      .getByRole("button", { name: t.item.done })
+      .click();
+    await page.keyboard.press("Escape");
+
+    await expect(screen.unavailableSheet).toBeVisible();
+    release();
+    await expect(screen.unavailableSheet).toHaveCount(0);
+    await expect(screen.announced).toHaveText(t.status.unavailable);
+  });
 });
 
 test.describe("details", () => {

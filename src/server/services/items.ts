@@ -383,14 +383,14 @@ export async function updateItem(
   const item = await loadItem(db, itemId);
   if (!item) throw new NotAvailableError();
   await requireMemberAccess(db, userId, item.groupId);
-  if (item.version !== input.version || !EDITABLE.includes(item.status)) {
-    throw new ItemChangedError();
-  }
   // Saving an unavailable item is the member's decision to try again, so it
   // returns to pending even with nothing else changed (BR-19). Any other edit
-  // has to change something.
+  // has to change something, whatever the item's version.
   if (!changesSomething(input) && item.status !== "unavailable") {
     throw new InvalidFieldsError({ body: "invalid" });
+  }
+  if (item.version !== input.version || !EDITABLE.includes(item.status)) {
+    throw new ItemChangedError();
   }
   await checkRecipient(db, item.groupId, input.recipientId);
   await checkTargetList(db, item.groupId, input.listId);

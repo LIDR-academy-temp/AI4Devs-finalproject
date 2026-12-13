@@ -735,10 +735,18 @@ describe("PATCH /items/{itemId}", () => {
       buyerId: users.juan,
       version: 2,
     });
+    const purchased = await pendingItem({
+      status: "purchased",
+      buyerId: users.juan,
+      version: 3,
+    });
 
+    // Refused before the version is compared, so a stale one changes nothing.
     const responses = [
       await updateItemAs("ana", pending.id, { version: 1 }),
+      await updateItemAs("ana", pending.id, { version: 7 }),
       await updateItemAs("ana", reserved.id, { version: 2 }),
+      await updateItemAs("ana", purchased.id, { version: 3 }),
     ];
 
     for (const response of responses) {
