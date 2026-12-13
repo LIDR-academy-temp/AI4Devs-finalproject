@@ -224,6 +224,37 @@ describe("PATCH /recipients/{recipientId}", () => {
   });
 });
 
+describe("simultaneous edits", () => {
+  it("FR-10 two simultaneous edits leave one whole list of details", async () => {
+    for (let round = 0; round < 10; round += 1) {
+      const recipient = await createRecipientWithDetails(
+        db,
+        { groupId: groups.garcia },
+        3,
+      );
+      const ana = Array.from({ length: 12 }, (_, index) => ({
+        name: `Ana ${index + 1}`,
+        value: "A",
+      }));
+      const rosa = Array.from({ length: 12 }, (_, index) => ({
+        name: `Rosa ${index + 1}`,
+        value: "R",
+      }));
+
+      const responses = await Promise.all([
+        editRecipient("ana", recipient.id, { details: ana }),
+        editRecipient("rosa", recipient.id, { details: rosa }),
+      ]);
+
+      expect(responses.map((response) => response.status)).toEqual([200, 200]);
+      const { details } = await (
+        await readRecipient("ana", recipient.id)
+      ).json();
+      expect([ana, rosa]).toContainEqual(details);
+    }
+  });
+});
+
 describe("field limits", () => {
   it("AC-36 a 21st detail is refused", async () => {
     const recipient = await createRecipientWithDetails(

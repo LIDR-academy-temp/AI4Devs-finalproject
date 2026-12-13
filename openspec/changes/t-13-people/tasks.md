@@ -21,6 +21,7 @@ T-13's acceptance criteria are AC-35 (tasks 3.4 and 6.4), AC-36 (tasks 2.6 and 6
 - [x] 2.6 Write the integration test `AC-36 a 21st detail is refused`, with a recipient made with 20 details, checking the 422 names the details and the 20 details are unchanged. Verify that it passes.
 - [x] 2.7 Write the integration test `AC-37 a buyer can't view or edit the group's recipients`, with the seed buyer Juan, checking 403 on all four endpoints with no recipient data in the bodies, Anthony unchanged, no recipient created, and Anthony's details in `GET /items/{itemId}` for Juan. Verify that it passes.
 - [x] 2.8 Test "BR-13 a recipient of another group is not available", comparing each 404 to the one for a random UUID. Verify that it passes.
+- [x] 2.9 Test "FR-10 two simultaneous edits leave one whole list of details" (design decision 2: the recipient row's update locks it first). Verify that it passes, and that it fails when the details are replaced before the row is updated.
 
 ## 3. Recipient details in the item
 

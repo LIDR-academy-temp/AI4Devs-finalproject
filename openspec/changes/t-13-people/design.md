@@ -35,7 +35,7 @@ Listing sorts by name in the service, with the same collator `sortGroupsByName` 
 
 ### 2. Details are replaced as a whole
 
-`PATCH /recipients/{recipientId}` takes `details` as the complete list. In one transaction, the service deletes the recipient's rows in `recipient_details` and inserts the new list, with `position` set from 0 in the order sent. It also updates `recipients.updated_at` there. When `details` is left out, the rows stay as they are. Patching single rows would need IDs for details and their own endpoints, which API §2 doesn't define. The list is at most 20 short rows, so rewriting it costs little. Recipients have no version, so the last save wins (see Risks).
+`PATCH /recipients/{recipientId}` takes `details` as the complete list. In one transaction, the service deletes the recipient's rows in `recipient_details` and inserts the new list, with `position` set from 0 in the order sent. It updates `recipients.updated_at` first, which locks the recipient's row until the transaction ends, so a simultaneous edit waits and then replaces these details instead of adding to them. The response is read in the same transaction. When `details` is left out, the rows stay as they are. Patching single rows would need IDs for details and their own endpoints, which API §2 doesn't define. The list is at most 20 short rows, so rewriting it costs little. Recipients have no version, so the last save wins (see Risks).
 
 The request schemas reuse `fields.name`, `fields.note`, and `fields.recipientDetails`, so the browser and the server check the same limits (FR-39). An empty `notes` string is stored as null, like item notes. `UpdateRecipientRequest` needs at least one field, with the same `changesSomething` check items use.
 

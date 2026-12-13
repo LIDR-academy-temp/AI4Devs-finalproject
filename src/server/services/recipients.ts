@@ -36,11 +36,14 @@ export type UpdateRecipientInput = {
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
+/** The database, or a transaction on it. */
+type Reader = Database | Transaction;
+
 const uuid = z.uuid();
 
 /** Each recipient's details, in their order, for the given recipients. */
 async function detailsOf(
-  db: Database,
+  db: Reader,
   recipientIds: readonly string[],
 ): Promise<Map<string, RecipientDetail[]>> {
   const byRecipient = new Map<string, RecipientDetail[]>(
@@ -84,7 +87,7 @@ async function insertDetails(
  * malformed or the recipient doesn't exist. No access check: callers make it.
  */
 export async function readRecipient(
-  db: Database,
+  db: Reader,
   recipientId: string,
 ): Promise<(RecipientView & { groupId: string }) | null> {
   if (!uuid.safeParse(recipientId).success) return null;
@@ -152,6 +155,13 @@ export async function getRecipient(
   return toView(await requireRecipient(db, userId, recipientId));
 }
 
+/** The recipient as a transaction sees it, after writing it. */
+async function readWritten(tx: Transaction, recipientId: string) {
+  const recipient = await readRecipient(tx, recipientId);
+  if (!recipient) throw new Error("The written recipient can't be read.");
+  return toView(recipient);
+}
+
 /** Creates a recipient in the group, for a member (FR-09, FR-10). */
 export async function createRecipient(
   db: Database,
@@ -162,7 +172,7 @@ export async function createRecipient(
 ): Promise<RecipientView> {
   await requireMemberAccess(db, userId, groupId);
   const now = clock();
-  const recipientId = await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const [recipient] = await tx
       .insert(recipients)
       .values({
@@ -175,15 +185,16 @@ export async function createRecipient(
       .returning({ id: recipients.id });
     if (!recipient) throw new Error("The recipient insert returned no row.");
     await insertDetails(tx, recipient.id, input.details ?? []);
-    return recipient.id;
+    return readWritten(tx, recipient.id);
   });
-  return getRecipient(db, userId, recipientId);
 }
 
 /**
  * Edits a recipient for a member. Details, when sent, replace the whole list
  * in the order sent (design decision 2); recipients have no version, so the
- * last save wins.
+ * last save wins. The update of the recipient's row comes first: it locks the
+ * row until the transaction ends, so a simultaneous edit waits, then replaces
+ * this one's details instead of adding to them.
  */
 export async function updateRecipient(
   db: Database,
@@ -193,7 +204,7 @@ export async function updateRecipient(
   input: UpdateRecipientInput,
 ): Promise<RecipientView> {
   await requireRecipient(db, userId, recipientId);
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await tx
       .update(recipients)
       .set({
@@ -208,6 +219,6 @@ export async function updateRecipient(
         .where(eq(recipientDetails.recipientId, recipientId));
       await insertDetails(tx, recipientId, input.details);
     }
+    return readWritten(tx, recipientId);
   });
-  return getRecipient(db, userId, recipientId);
 }

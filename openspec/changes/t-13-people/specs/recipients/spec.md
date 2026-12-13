@@ -48,6 +48,12 @@ The people a group buys for, with their free-form details and notes. It covers w
 - **WHEN** a member edits them with only the second detail and empty notes
 - **THEN** the recipient has only that detail and no notes
 
+#### Scenario: FR-10 two simultaneous edits leave one whole list of details
+
+- **GIVEN** a recipient with three details
+- **WHEN** two members save different lists of details for them at the same time
+- **THEN** both responses are 200, and the recipient has exactly one of the two lists, never a mix
+
 #### Scenario: FR-09 an edit without details keeps them
 
 - **GIVEN** a recipient with details
