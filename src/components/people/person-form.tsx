@@ -65,6 +65,7 @@ export function PersonForm({
   const id = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const notesRef = useRef<HTMLTextAreaElement>(null);
+  const addDetailRef = useRef<HTMLButtonElement>(null);
   const rowRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const [name, setName] = useState(person?.name ?? "");
@@ -155,7 +156,18 @@ export function PersonForm({
   }
 
   function deleteRow(key: string) {
-    update({ rows: rows.filter((row) => row.key !== key) });
+    const index = rows.findIndex((row) => row.key === key);
+    const remaining = rows.filter((row) => row.key !== key);
+    update({ rows: remaining });
+    // The deleted row's button leaves the page, so focus moves to the row now
+    // in its place, the one before it, or Add detail.
+    const next = remaining[index] ?? remaining[index - 1];
+    requestAnimationFrame(() => {
+      const target = next
+        ? rowRefs.current[`${next.key}-name`]
+        : addDetailRef.current;
+      target?.focus();
+    });
   }
 
   /** Shows the errors and moves focus to the first one; true when there are any. */
@@ -364,6 +376,7 @@ export function PersonForm({
         <Button
           type="button"
           variant="secondary"
+          ref={addDetailRef}
           onClick={addRow}
           disabled={atLimit}
           aria-describedby={atLimit ? fieldIds.limit : undefined}

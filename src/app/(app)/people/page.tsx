@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { PeopleList } from "@/components/people/people-list";
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PeoplePage() {
   const { user, currentGroup } = await requireTab("people");
   // The People tab requires a member group, and the current group is one.
-  if (!currentGroup) return null;
+  if (!currentGroup) notFound();
   const people = await listRecipients(db, user.id, currentGroup.groupId);
   return <PeopleList people={people} />;
 }

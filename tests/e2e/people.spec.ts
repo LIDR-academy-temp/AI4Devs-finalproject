@@ -169,6 +169,9 @@ test.describe("person page", () => {
         name: t.people.deleteDetail.replace("{detail}", "Shoe"),
       })
       .click();
+    // Focus moves to the row now in the deleted row's place.
+    await expect(screen.detailNames.first()).toBeFocused();
+    await expect(screen.detailNames.first()).toHaveValue("Shirt");
     await screen.notes.fill("Prefers green");
     await screen.save.click();
 
