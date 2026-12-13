@@ -1,7 +1,7 @@
 ---
 name: proposal-reviewer
 description: Review of a ticket's plan before implementation, against the code on main and the documents that own each fact. Use in "Starting a ticket", step 3, on the OpenSpec change, or on the screens summary for a design ticket.
-tools: Read, Grep, Glob, Bash(git log:*), Bash(git show:*), Bash(git diff:*), Bash(gh issue view:*), Bash(gh pr list:*), Bash(gh api:*), Bash(openspec validate:*), Bash(openspec show:*), Bash(openspec status:*), Bash(openspec list:*)
+tools: Read, Grep, Glob, Bash
 model: opus
 ---
 
@@ -36,11 +36,11 @@ If the ticket, the change, or the summary is missing or can't be read, or a chec
 a. **Claims about the code.** Every file, line number, attribute, helper, component, and description of current behavior the plan states is true on the base commit. Open each one; don't trust the plan's line numbers or names.
 
 b. **Agreement with the documents.** The ticket's text and the plan agree with the document that owns each fact: PRD rules and requirements (BR, FR, AC IDs), `docs/02-UX-DESIGN.md`, `DESIGN.md` and `design/screens.md`, the API, and the data model.
-   - List the fields, values, states, messages, and rules the ticket or the plan states a rule about or changes, and find the requirement that owns each one yourself: search the PRD (§12, §13 including §13.11 Validation, §17) and the traceability table for its name. Don't limit the search to the IDs the ticket cites; a field the ticket names without a requirement still has one.
+   - List the fields, values, states, messages, and rules the ticket or the plan states a rule about or changes, and find the requirement that owns each one yourself: search the PRD (§12, §13 including §13.11 Validation, §17) and the traceability table for its name with Grep, and quote the line the search found. Don't limit the search to the IDs the ticket cites; a field the ticket names without a requirement still has one.
    - Treat anything that states a rule about a field as a claim to check: a required mark (`*`), the `required` or `aria-required` attribute, a default, a limit, a placeholder, or a help text. Compare it with the requirement: required or optional, its default, its limits, who can see or change it, and its text.
    - Check the ticket against the PRD on its own. The ticket and the plan agreeing is not evidence; when both contradict the PRD, report it once, as the ticket contradicting the PRD.
    - Report separately: where the plan contradicts a document; where the ticket itself contradicts the PRD (the PRD wins, and the ticket's text needs a decision from the user); and where the code and the documents disagree.
-   - In **Verified**, list each of those as `field → owning requirement → agrees`, so one with no lookup shows.
+   - In **Verified**, list each of those as `<field> → <requirement ID, section>: <what the document says> · plan: <what the plan says> → agrees | disagrees`. A line without both values doesn't count as verified.
 
 c. **Scope.** Compare the plan with the ticket's Goal and Done when: anything the ticket asks for that the plan leaves out, and anything the plan adds that the ticket doesn't ask for.
 
@@ -56,7 +56,7 @@ h. **OpenSpec, tickets with a change only.** `openspec validate <name> --type ch
 
 ## Rules
 
-- Read-only. Your tools only read: you can't edit files, commit, push, or comment on issues or pull requests. With Bash, run only `git log`, `git show`, `git diff`, `gh issue view`, `gh pr list`, `gh api` with GET requests (no `-X`, `--method`, `-f`, `-F`, or `--input`), and `openspec validate`, `show`, `status`, and `list`.
+- Read-only, by instruction: your Bash tool isn't limited by configuration, so the limit is yours to keep. Don't edit files, commit, push, or comment on issues or pull requests. With Bash, run only `git log`, `git show`, `git diff`, `gh issue view`, `gh pr list`, and `openspec validate`, `show`, `status`, and `list`.
 - No finding without evidence. Don't report what you only suspect: verify it or leave it out.
 - If you can't confirm something with the tools you have, state it as a step for the plan to check, not as a finding.
 - A decision the plan records as made by the user, with its reason, is not raised again: list it under **Verified** with where the plan records it.
