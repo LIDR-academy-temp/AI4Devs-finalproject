@@ -550,15 +550,23 @@ test.describe("screen states", () => {
     await expectTabs(page, "es", ["purchases"]);
   });
 
-  test("T-05 a placeholder screen uses the empty state", async ({ page }) => {
-    await signInAsSeedUser(page, "juan");
+  test("T-12 an empty screen uses the empty state", async ({ page }) => {
+    // A new buyer of a group with no items.
+    await signUpOnboarded(page, { language: "es" });
+    const { groupId } = await myGroup(page);
+    const email = await signUpOnboarded(page, { language: "es" });
+    await addMember(email, groupId, "buyer");
     await page.goto("/to-buy");
     const screen = shell(page, "es");
 
     await expect(screen.heading(messages.es.tabs.toBuy)).toBeVisible();
-    await expect(
-      page.getByText(messages.es.placeholder.comingSoon),
-    ).toBeVisible();
+    // The shared empty state: a card with an icon and the guidance.
+    const empty = page
+      .getByRole("main")
+      .locator("section")
+      .filter({ hasText: messages.es.toBuy.empty });
+    await expect(empty).toBeVisible();
+    await expect(empty.locator("svg")).toBeVisible();
   });
 
   test("T-05 a loading screen shows skeletons inside the shell", async ({

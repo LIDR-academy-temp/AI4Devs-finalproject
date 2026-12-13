@@ -239,10 +239,18 @@ test.describe("buyer actions", () => {
     await open(page, `/items/${seedIds.items.reservedByJuan}`);
     await screen.back.click();
     await expect(page).toHaveURL("/purchases");
+    // The address changes before the screen arrives; wait for it, so the next
+    // visit doesn't interrupt it.
+    await expect(
+      page.getByRole("heading", { level: 1, name: screen.t.purchases.title }),
+    ).toBeVisible();
 
     await open(page, `/items/${seedIds.items.pending}`);
     await screen.back.click();
     await expect(page).toHaveURL("/to-buy");
+    await expect(
+      page.getByRole("heading", { level: 1, name: screen.t.toBuy.title }),
+    ).toBeVisible();
   });
 });
 
@@ -522,6 +530,39 @@ test.describe("recipient details", () => {
     await open(page, `/items/${seedIds.items.reservedByJuan}`);
 
     await expect(details(page, "es", "Anthony")).toContainText("Shoe: 4");
+  });
+
+  test("AC-56 a buyer sees the item's notes, then the person's details", async ({
+    page,
+  }) => {
+    // A new group's Anthony with "Shoe: 4", an item for him "in white", and
+    // a new buyer of the group.
+    await signUpOnboarded(page, { language: "en" });
+    const {
+      groupId,
+      lists: [first],
+    } = await myGroup(page);
+    const anthony = await createPerson(page, groupId, {
+      name: "Anthony",
+      details: [{ name: "Shoe", value: "4" }],
+    });
+    const item = await createItem(page, first!.id, {
+      name: "Sneakers",
+      notes: "in white",
+      recipientId: anthony.id,
+    });
+    const email = await signUpOnboarded(page, { language: "en" });
+    await addMember(email, groupId, "buyer");
+
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+
+    await expect(screen.item.getByText("in white")).toBeVisible();
+    await expect(details(page, "en", "Anthony")).toContainText("Shoe: 4");
+    // The item's notes come first (FR-15, BR-16).
+    const text = await screen.item.innerText();
+    expect(text.indexOf("in white")).toBeGreaterThan(-1);
+    expect(text.indexOf("in white")).toBeLessThan(text.indexOf("Shoe: 4"));
   });
 
   test("FR-22 a recipient with no details or notes has no section", async ({

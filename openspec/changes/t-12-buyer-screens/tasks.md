@@ -40,12 +40,13 @@
 
 ## 7. Person's details (needs T-13 on `main`)
 
-- [ ] 7.1 Rebase the branch on `main` with T-13 merged, and check that `getItem` returns `ItemWithDetails`. If T-13 isn't merged, stop and tell the user.
-- [ ] 7.2 Build `src/components/lists/recipient-details.tsx` (design decision 7) and render it after the notes in `src/components/lists/item-page.tsx`. Verify by running `npm run dev` and opening the item reserved by Juan.
-- [ ] 7.3 Add `AC-56 a buyer sees the item's notes, then the person's details` to `tests/e2e/item-page.spec.ts`, with an item for Anthony whose notes say "in white". Verify that it passes.
+- [x] 7.1 Rebase the branch on `main` with T-13 merged, and check that `getItem` returns `ItemWithDetails`. If T-13 isn't merged, stop and tell the user.
+- [x] 7.2 Check the person's details section that T-13 built in `src/components/lists/item-page.tsx`, after the notes, keeping it alongside T-12's Back and buyer actions after the rebase (design decision 7).
+- [x] 7.3 Add `AC-56 a buyer sees the item's notes, then the person's details` to `tests/e2e/item-page.spec.ts`, with an item for Anthony whose notes say "in white". Verify that it passes.
+- [x] 7.4 Remove `src/app/(app)/placeholder-screen.tsx` and the `placeholder` texts in `src/i18n/es.json`, `src/i18n/en.json`, and `src/i18n/en.d.json.ts`; replace `T-05 a placeholder screen uses the empty state` in `tests/e2e/app-shell.spec.ts` with `T-12 an empty screen uses the empty state`; and drop the placeholder bullet from `design/screens.md` (design decision 10). Verify that it passes.
 
 ## 8. Screen map and checks
 
 - [x] 8.1 Update `design/screens.md`: To buy and My purchases rows (route, components, "T-12 → T-29" and "T-12 → T-30", Fit, Status Placeholder), the item page row's tickets ("T-10, T-12 → T-26"), new state rows for both loading screens, both empty states, and the I bought it sheet, and remove the sheet from "Not matched". Bump the version and date. Verify with `npm run check:links`.
-- [ ] 8.2 Run `npm run lint`, `npx tsc --noEmit`, and `npm test`. Verify that they pass, and that `npm run openapi:generate` leaves `docs/openapi.yaml` unchanged.
+- [x] 8.2 Run `npm run lint`, `npx tsc --noEmit`, and `npm test`. Verify that they pass, and that `npm run openapi:generate` leaves `docs/openapi.yaml` unchanged.
 - [ ] 8.3 Run `npm run test:e2e`. Verify that every browser test passes, including the existing `lists`, `item-form`, `app-shell`, and `group` specs.

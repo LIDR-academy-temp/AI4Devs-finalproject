@@ -29,7 +29,9 @@ The server can reserve, release, and purchase items, and list what a user can bu
 
 ### Modified Capabilities
 
-- `item-page`: adds the person's details after the item's notes, the item buyer's I bought it and Release, buyers' Back destination, and the AC-67 and AC-68 scenarios that T-10 left to this ticket.
+- `item-page`: adds the person's details after the item's notes (the section T-13 built, verified here with AC-56), the item buyer's I bought it and Release, buyers' Back destination, and the AC-67 and AC-68 scenarios that T-10 left to this ticket.
+- `app-shell`: with To buy and My purchases built, no tab shows a placeholder; the requirement keeps only the "not available" answer for tabs the user doesn't have.
+- `screen-states`: the empty state requirement is checked on To buy instead of a placeholder screen.
 
 ## Non-goals
 
@@ -47,12 +49,12 @@ The server can reserve, release, and purchase items, and list what a user can bu
 ## Impact
 
 - **Routes (existing):** `src/app/(app)/to-buy/page.tsx` and `src/app/(app)/purchases/page.tsx` replace the placeholder; `src/app/(app)/to-buy/loading.tsx` and `src/app/(app)/purchases/loading.tsx` are new. `src/app/(app)/items/[itemId]/page.tsx` and `src/app/(app)/items/item-data.ts` pass the buyer's view.
-- **Components (new):** `src/components/buyer/to-buy-view.tsx`, `src/components/buyer/to-buy-card.tsx`, `src/components/buyer/purchases-view.tsx`, `src/components/lists/purchase-dialog.tsx`, `src/components/lists/recipient-details.tsx`.
-- **Components (existing):** `src/components/lists/item-page.tsx`, `src/components/lists/item-actions.tsx`, `src/components/lists/item-refusals.ts`, `src/components/lists/item-card.tsx`, `src/components/lists/item-filters.tsx`, `src/components/lists/status-chip.tsx`, `src/components/screen-states.tsx`, `src/components/ui/dialog.tsx`, `src/components/ui/textarea.tsx`. `src/app/(app)/placeholder-screen.tsx` stays for People until T-13.
+- **Components (new):** `src/components/buyer/to-buy-view.tsx`, `src/components/buyer/to-buy-card.tsx`, `src/components/buyer/purchases-view.tsx`, `src/components/lists/purchase-dialog.tsx`.
+- **Components (existing):** `src/components/lists/item-page.tsx`, `src/components/lists/item-actions.tsx`, `src/components/lists/item-refusals.ts`, `src/components/lists/item-card.tsx`, `src/components/lists/item-filters.tsx`, `src/components/lists/status-chip.tsx`, `src/components/screen-states.tsx`, `src/components/ui/dialog.tsx`, `src/components/ui/textarea.tsx`. `src/app/(app)/placeholder-screen.tsx` (existing) is removed, since no tab shows it any more.
 - **Shared code (existing):** `src/shared/items.ts` gains the To buy grouping and filters and the buyer's actions in `itemActions`.
 - **Endpoints (existing, unchanged):** `GET /me/to-buy`, `GET /me/purchases`, `POST /items/{itemId}/reservation`, `DELETE /items/{itemId}/reservation`, `POST /items/{itemId}/purchase`, and `GET /items/{itemId}`, with the person's details from T-13. The screens read through `listToBuy`, `listPurchases`, and `getItem` in `src/server/services`.
 - **Tables (existing, unchanged):** `items`, `recipients`, `recipient_details`, `lists`, `groups`, `memberships`, read through the services. No migration.
-- **Translations (existing):** `src/i18n/es.json` and `src/i18n/en.json` gain the To buy, My purchases, and buyer action texts.
-- **Tests:** `tests/unit/items.test.ts` (existing), `tests/e2e/to-buy.spec.ts` (new), `tests/e2e/purchases.spec.ts` (new), `tests/e2e/item-page.spec.ts` (existing).
+- **Translations (existing):** `src/i18n/es.json` and `src/i18n/en.json` gain the To buy, My purchases, and buyer action texts, and lose the placeholder's text.
+- **Tests:** `tests/unit/items.test.ts` (existing), `tests/e2e/to-buy.spec.ts` (new), `tests/e2e/purchases.spec.ts` (new), `tests/e2e/item-page.spec.ts` (existing), `tests/e2e/app-shell.spec.ts` (existing).
 - **Changed documents:** `docs/02-UX-DESIGN.md` (§2.4), `docs/08-WORK-TICKETS.md` (T-12), `design/screens.md` (To buy, My purchases, item page, the "I bought it" sheet, and the new loading states).
 - **Dependencies:** none added.

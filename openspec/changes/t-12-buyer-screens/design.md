@@ -5,7 +5,7 @@
 - `/to-buy` and `/purchases` call `requireTab(...)` and render the T-05 `PlaceholderScreen`. `loadShell()` gives the user, with their memberships and language, and the tabs, once per request; `visibleTabs` already shows My purchases to a member while they have reserved or purchased items.
 - T-11 built `listToBuy(db, userId, filters, language)` and `listPurchases(db, userId, language)` in `src/server/services/buyer-items.ts`, which return `BuyerItemView`: `ItemView` with `list` and `group` (ID and name). It also built reserve, release, and purchase. A refused reserve answers `ALREADY_RESERVED` when another user holds the reservation and `ITEM_CHANGED` otherwise; a refused release or purchase answers `FORBIDDEN` when someone else now holds the item and `ITEM_CHANGED` otherwise; a missing item answers `NOT_AVAILABLE`.
 - The item page (T-10) is a server component, `ItemPage`, inside the client frame `ItemActions`, which already reserves and handles refusals through `useItemRefusal()` in `item-refusals.ts`. `itemActions(item, viewer)` in `src/shared/items.ts` returns no actions for the user's own reserved item, leaving them to this ticket.
-- T-13 changes `GET /items/{itemId}` and `getItem` to return `ItemWithDetails`, whose `recipient` is `{ id, name, notes, details: [{ name, value }] }`. T-12 renders it and must be built on top of T-13.
+- T-13 changed `GET /items/{itemId}` and `getItem` to return `ItemWithDetails`, whose `recipient` is `{ id, name, notes, details: [{ name, value }] }`, and `ItemPage` already shows the recipient's details and notes after the item's notes. T-12 is built on top of T-13.
 - `src/components/ui` has `dialog` and `textarea`; `src/components/lists` has `CharacterCount`, `ItemFilters` (toggle chip rows), `ItemStatusChip`, and `ItemCard`, which is one link with no room for a button.
 - Browser tests run a production build against the seeded test database; seed users must not be changed, and `tests/e2e/support.ts` has `setItemStatus`, `createItem`, `addMember`, and `signUpOnboarded` for the tests that change data.
 - See proposal.md for why, and the specs for the required behavior.
@@ -63,7 +63,11 @@ To buy loads every pending item once and filters in the browser, like Lists (T-1
 
 ### 7. The person's details
 
-`RecipientDetails` (`src/components/lists/recipient-details.tsx`) renders after the notes section: a heading naming the person ("{name}'s details"), a description list of detail name and value, and the person's notes, all as plain text with line breaks kept (AC-95's rule). It renders nothing when the recipient has neither.
+T-13 built the section in `ItemPage`, after the item's notes, with a heading naming the person, each detail as name and value, and the person's notes, as plain text. T-12 adds no component for it, and verifies it for a buyer with AC-56.
+
+### 10. No placeholder screens remain
+
+With People (T-13), To buy, and My purchases built, `PlaceholderScreen` and its text have no route left. They are removed, the app-shell requirement keeps only the "not available" answer, and the empty state requirement is checked on To buy instead (specs, app-shell and screen-states).
 
 ### 8. Back from the item page
 
@@ -75,7 +79,6 @@ To buy loads every pending item once and filters in the browser, like Lists (T-1
 
 ## Risks / Trade-offs
 
-- [T-13 isn't merged when apply starts] → The details task and AC-56's test come last in tasks.md. If T-13 isn't on `main` by then, the branch waits for it and is rebased; everything else doesn't depend on it.
 - [The status message after a reservation is new interface text] → It is added to UX §2.4 and the translation files in this change, pending approval in the proposal review.
 - [Reserved items show newest first by creation, not by reservation time] → `BuyerItemView` has no reservation time; `updatedAt` changes on edits too. Creation order matches Lists and needs no API change.
 - [A purchased item in a group the user left opens to "not available"] → Already a milestone 2 non-goal in T-11 (BR-11); the card still lists it so the buyer knows it is pending shipment.

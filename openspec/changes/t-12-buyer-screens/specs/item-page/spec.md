@@ -1,16 +1,5 @@
 ## ADDED Requirements
 
-### Requirement: The item's notes come before the person's details
-
-On an item with a recipient, the page SHALL show the item's notes first and then a section with the recipient's details, each as name and value, and the recipient's notes, as plain text, for members and buyers of the item's group (FR-15, FR-22, BR-12, BR-16). A recipient with no details and no notes SHALL show no section. The details come from `GET /items/{itemId}` (T-13).
-
-#### Scenario: AC-56 a buyer sees the item's notes, then the person's details
-
-- **GIVEN** Anthony with the detail "Shoe: 4", and an item for him whose notes say "in white" (docs/01-PRD.md §17.5, AC-56)
-- **WHEN** a buyer of the group opens the item
-- **THEN** they see the item's notes, and after them Anthony's details with "Shoe: 4"
-- Verified by a browser test.
-
 ### Requirement: The item's buyer marks it as purchased or releases it
 
 On a reserved item, the item's buyer SHALL see **I bought it** as the main button and **Release** as a secondary action (docs/02-UX-DESIGN.md §2.5, FR-24, FR-25). I bought it SHALL open a sheet with an optional note, validated against BR-32 as the user types, and **Done**, which marks the item as purchased with the note (BR-25). Release SHALL return the item to pending at once, with no confirmation. After either, the page SHALL show the item's new status. A member who reserved the item SHALL get these actions together with Edit in the item's menu, with no mode switch (FR-08, BR-19). Everyone else SHALL see who reserved the item and no buyer actions (BR-14).
@@ -54,6 +43,38 @@ Back on the item page SHALL lead a member to the item's list, and a user who isn
 - Verified by a browser test.
 
 ## MODIFIED Requirements
+
+### Requirement: The item page shows the recipient's details after the notes
+
+When an item has a recipient with details or notes, the item page SHALL show a section titled with the recipient's name. The section SHALL list each detail as its name and value, in order, then the recipient's notes. It SHALL come after the item's notes (FR-15, FR-22, BR-16), for members and buyers. The details and notes SHALL be shown as plain text, as typed.
+
+#### Scenario: FR-22 a member sees Anthony's details on his item
+
+- **GIVEN** the seed member Ana, and a García Group item for Anthony with notes
+- **WHEN** they open the item
+- **THEN** they see the item's notes, then a section for Anthony with "Shoe: 4" and "Shirt: M"
+- Verified by a browser test.
+
+#### Scenario: FR-22 a buyer sees the recipient's details inside the item
+
+- **GIVEN** the seed buyer Juan, and a García Group item for Anthony
+- **WHEN** they open the item
+- **THEN** they see Anthony's details on the item page
+- Verified by a browser test.
+
+#### Scenario: FR-22 a recipient with no details or notes has no section
+
+- **GIVEN** an item for a recipient who has no details and no notes
+- **WHEN** a member opens the item
+- **THEN** the page shows who the item is for, and no details section
+- Verified by a browser test.
+
+#### Scenario: AC-56 a buyer sees the item's notes, then the person's details
+
+- **GIVEN** Anthony with the detail "Shoe: 4", and an item for him whose notes say "in white" (docs/01-PRD.md §17.5, AC-56)
+- **WHEN** a buyer of the group opens the item
+- **THEN** they see the item's notes, and after them Anthony's details with "Shoe: 4"
+- Verified by a browser test.
 
 ### Requirement: Open in store opens the item's link
 

@@ -1,6 +1,6 @@
 # Screens and Stitch folders
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.6 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.7 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). Maps each screen in [UX §2.3](../docs/02-UX-DESIGN.md#23-screens), and each state the code builds, to its route, its components, its Stitch folder in [design/stitch/](stitch/), and its tickets in [Work tickets](../docs/08-WORK-TICKETS.md#3-ticket-overview). How to use the Stitch folders, and the differences to ignore in each, are in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
@@ -75,5 +75,4 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 - **Mark as shipped route:** the code has none and Architecture §2 names none. Mark as shipped is a sheet opened from My purchases and the item page.
 - **Profile sections beyond FR-04:** the Stitch screen also shows groups, create a group, report a problem, and delete account. The code builds only contact, preferences, and sign out (milestone 1), and no ticket in the overview builds the rest.
 - **App shell:** built in T-05 and restyled in T-20. It appears in every Stitch screen but is not a screen in UX §2.3, so it has no row.
-- **Placeholder screen** (`src/app/(app)/placeholder-screen.tsx`): a temporary state from T-05 for the tab routes above that show it, replaced by the tickets that build those screens. It has no row.
 - **Development sign-in form** on Welcome (`src/app/(public)/welcome-actions.tsx`): shown only when the development sign-in is on. It is not in UX §2.3 or Stitch, and has no row.
