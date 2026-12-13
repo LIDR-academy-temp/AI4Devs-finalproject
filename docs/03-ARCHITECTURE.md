@@ -252,7 +252,7 @@ Planned layout of the repository:
 ├── drizzle.config.ts
 ├── vitest.config.mts
 ├── playwright.config.ts
-├── vercel.json                   Production build command, deployments from main only, and the cron schedule
+├── vercel.json                   Production build command, deployments from main only, function region, and the cron schedule
 ├── .nvmrc                        Node.js version
 └── package.json                  setup, dev, test, lint, db:migrate, and db:seed scripts
 ```

@@ -40,9 +40,9 @@
 
 **8. The checklist is `docs/09-SETUP-CHECKLIST.md`.** [Architecture §2](../../../docs/03-ARCHITECTURE.md#2-project-structure) already places it in `docs/`. It follows the numbered documents' header (version and date), is linked from Infrastructure §7 and the readme's documentation index, and refers to §7 for variable meanings instead of repeating them. Each step says what to click or run and how to tell it worked.
 
-**9. Neon region next to Vercel's functions.** Neon's US East (N. Virginia) region, matching Vercel's default function region (`iad1`), so each query doesn't cross the country. Recorded in the checklist.
+**9. Functions in Cleveland, database in Ohio.** `vercel.json` sets `regions` to `["cle1"]`, Vercel's Cleveland region, and the Neon production database is in AWS US East 2 (Ohio), next to it, so each query stays within one area. The Hobby plan allows one function region. Setting it in the file, rather than relying on Vercel's default (`iad1`), keeps the functions from drifting away from the database, and a unit test checks it. The database region is recorded in the checklist. *Alternative:* Vercel's default `iad1` with Neon in AWS US East 1 (N. Virginia), equally close; the project owner chose Cleveland.
 
-**10. Verification.** Following [Security and testing §2.6](../../../docs/07-SECURITY-AND-TESTING.md#26-coverage-targets): a unit test reads `vercel.json` and checks the build command (migrations, then build, no seed) and that only `main` deploys; a unit test checks Welcome offers Google only with both credentials; every other scenario is a manual check whose result goes in the pull request description, and "merging to `main` deploys" is recorded on the pull request after the merge.
+**10. Verification.** Following [Security and testing §2.6](../../../docs/07-SECURITY-AND-TESTING.md#26-coverage-targets): a unit test reads `vercel.json` and checks the build command (migrations, then build, no seed), that only `main` deploys, and that the functions run in `cle1`; a unit test checks Welcome offers Google only with both credentials; every other scenario is a manual check whose result goes in the pull request description, and "merging to `main` deploys" is recorded on the pull request after the merge.
 
 ## Risks / Trade-offs
 

@@ -39,7 +39,7 @@ A Google error page that mentions `redirect_uri_mismatch` means the redirect add
 
 ## 2. Production database
 
-1. In [Neon](https://console.neon.tech/), create a project named `comproparati` on the Free plan, with Postgres at the latest version Neon offers and the region **AWS US East 1 (N. Virginia)**, next to Vercel's default function region.
+1. In [Neon](https://console.neon.tech/), create a project named `comproparati` on the Free plan, with Postgres at the latest version Neon offers and the region **AWS US East 2 (Ohio)**, next to the app's functions, which [`vercel.json`](../vercel.json) runs in Vercel's Cleveland region (`cle1`).
 2. In the project's **Connect** dialog, choose the default branch and database, turn on **Connection pooling**, and copy the connection string. It ends with `?sslmode=require`. This is `DATABASE_URL` ([Architecture §3](03-ARCHITECTURE.md#3-technical-decisions)).
 3. Don't run migrations or the seed: the first deployment applies the migrations, and production never has seed data.
 
@@ -69,10 +69,10 @@ In **Audience**, choose **Publish app** and confirm. The status becomes **In pro
 1. In [Vercel](https://vercel.com/new), on the Hobby plan, import the GitHub repository. Give Vercel access to this repository only.
 2. Keep the framework preset **Next.js** and the root directory. Leave the build command alone: [`vercel.json`](../vercel.json) sets it to apply the migrations and then build ([Infrastructure §3](06-INFRASTRUCTURE.md#3-deployment-process)).
 3. If Vercel starts a first deployment on import, let it fail or cancel it: the variables aren't set yet. Note the project's address under **Domains**: it is the public URL.
-4. In **Settings → Build and Deployment**, check that the Node.js version is **26.x**, the version in [`.nvmrc`](../.nvmrc).
+4. In **Settings → Build and Deployment**, check that the Node.js version is **26.x**, the version in [`.nvmrc`](../.nvmrc). In **Settings → Functions**, the region shows Cleveland (`cle1`), set by `vercel.json`.
 5. In **Settings → Environments → Production**, check that the production branch is `main`. `vercel.json` turns off deployments from every other branch, since there is no preview environment ([Infrastructure §2](06-INFRASTRUCTURE.md#2-environments)).
 
-**Worked if:** the project is linked to the repository, with production branch `main` and Node.js 26.x.
+**Worked if:** the project is linked to the repository, with production branch `main`, Node.js 26.x, and functions in `cle1`.
 
 ## 5. Production variables
 

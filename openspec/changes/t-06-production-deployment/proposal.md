@@ -41,7 +41,7 @@ The app runs only on developer machines, and the final delivery (D3, due Decembe
 
 ## Impact
 
-- **New:** `vercel.json` (build command and branch settings), the setup checklist in `docs/`, and a unit test that the production build applies migrations before building.
+- **New:** `vercel.json` (build command, branch settings, and function region `cle1`, next to the database in Neon's AWS US East 2), the setup checklist in `docs/`, and a unit test that the production build applies migrations before building.
 - **Existing, changed:** `.env.example` (Google comment points to the checklist), `readme.md` (local setup and documentation index), `docs/03-ARCHITECTURE.md` §2 (`vercel.json` and the checklist), `docs/06-INFRASTRUCTURE.md` §3 and §7 (link to the checklist; deployments from `main` only).
 - **Existing, unchanged unless the local check finds a defect:** `src/server/auth/index.ts`, `src/server/auth/auth.ts`, `src/instrumentation.ts`, and the Welcome page `src/app/(public)/page.tsx`.
 - **Outside the repository:** a Google Cloud project with two OAuth clients, a Neon project, and a Vercel project, all on free plans and all created by the project owner.

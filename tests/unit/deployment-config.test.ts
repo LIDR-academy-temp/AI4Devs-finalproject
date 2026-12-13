@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 type VercelConfig = {
   buildCommand?: string;
+  regions?: string[];
   git?: { deploymentEnabled?: boolean | Record<string, boolean> };
 };
 
@@ -43,5 +44,11 @@ describe("deployment configuration", () => {
     ]) {
       expect(deploys(branch), branch).toBe(false);
     }
+  });
+
+  it("T-06 functions run in the database's region", () => {
+    // Cleveland, next to the Neon database in AWS US East 2
+    // (docs/09-SETUP-CHECKLIST.md, section 2).
+    expect(config.regions).toEqual(["cle1"]);
   });
 });
