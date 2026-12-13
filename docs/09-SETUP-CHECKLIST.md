@@ -47,12 +47,12 @@ A Google error page that mentions `redirect_uri_mismatch` means the redirect add
 
 ## 3. Google sign-in in production
 
-Needs the public URL. Until a domain is chosen ([PRD §10](01-PRD.md#10-open-questions), question 1), it is the address Vercel assigns, such as `https://comproparati.vercel.app`; create the Vercel project ([section 4](#4-vercel-project), steps 1 to 3) to know it.
+Needs the public URL, `https://app.comproparati.com`, on the registered domain ([PRD §10](01-PRD.md#10-open-questions), question 1). Add it to the Vercel project first ([section 4](#4-vercel-project), steps 1 to 3).
 
 ### 3.1 Production OAuth client
 
 1. In the same Google Cloud project, **Google Auth Platform → Clients → Create client**, type **Web application**, named `ComproParaTi production`.
-2. Under **Authorized JavaScript origins**, add the public URL, such as `https://comproparati.vercel.app`.
+2. Under **Authorized JavaScript origins**, add the public URL, `https://app.comproparati.com`.
 3. Under **Authorized redirect URIs**, add the public URL followed by `/api/auth/callback/google`.
 4. Create it, and keep the client ID and secret for [section 5](#5-production-variables). Don't add localhost addresses to this client, or the public URL to the development one.
 
@@ -68,11 +68,11 @@ In **Audience**, choose **Publish app** and confirm. The status becomes **In pro
 
 1. In [Vercel](https://vercel.com/new), on the Hobby plan, import the GitHub repository. Give Vercel access to this repository only.
 2. Keep the framework preset **Next.js** and the root directory. Leave the build command alone: [`vercel.json`](../vercel.json) sets it to apply the migrations and then build ([Infrastructure §3](06-INFRASTRUCTURE.md#3-deployment-process)).
-3. If Vercel offers to deploy on import, skip it or cancel it: the variables aren't set yet, and a commit without `vercel.json` builds without the migrations. Note the project's address under **Domains**: it is the public URL.
+3. If Vercel offers to deploy on import, skip it or cancel it: the variables aren't set yet, and a commit without `vercel.json` builds without the migrations. Then, in **Settings → Domains**, add `app.comproparati.com` and create the DNS record Vercel shows at the domain's DNS provider: it is the public URL.
 4. In **Settings → Build and Deployment**, check that the Node.js version is **26.x**, the version in [`.nvmrc`](../.nvmrc). In **Settings → Functions**, the region shows Cleveland (`cle1`), set by `vercel.json`.
 5. In **Settings → Environments → Production**, check that the production branch is `main`. `vercel.json` turns off deployments from every other branch, since there is no preview environment ([Infrastructure §2](06-INFRASTRUCTURE.md#2-environments)).
 
-**Worked if:** the project is linked to the repository, with production branch `main`, Node.js 26.x, and functions in `cle1`.
+**Worked if:** the project is linked to the repository, with production branch `main`, Node.js 26.x, and functions in `cle1`, and **Domains** shows `app.comproparati.com` as valid.
 
 ## 5. Production variables
 
@@ -84,10 +84,10 @@ In **Settings → Environment Variables**, add each variable for the **Productio
 | `BETTER_AUTH_SECRET` | A new random value, for example from `openssl rand -base64 32`; never the local one | Now |
 | `GOOGLE_CLIENT_ID` | The production client's ID from [section 3.1](#31-production-oauth-client) | Now |
 | `GOOGLE_CLIENT_SECRET` | The production client's secret | Now |
-| `APP_URL` | The public URL, with `https://` and no trailing slash | Now |
+| `APP_URL` | The public URL, `https://app.comproparati.com`, with no trailing slash | Now |
 | `BLOB_READ_WRITE_TOKEN` | Created by connecting a Vercel Blob store to the project | When thumbnails are stored |
 | `RESEND_API_KEY` | An API key with sending access, from [section 7](#7-resend-sending-domain) | When email is sent |
-| `EMAIL_FROM` | A sender on the verified domain, such as `ComproParaTi <noreply@your-domain>` | When email is sent |
+| `EMAIL_FROM` | A sender on the verified domain, such as `ComproParaTi <noreply@comproparati.com>` | When email is sent |
 | `CRON_SECRET` | A new random value; Vercel Cron sends it to the daily email route | When the daily email ships |
 | `SUPPORT_EMAIL` | The support address ([PRD §10](01-PRD.md#10-open-questions), question 3) | When "Report a problem" ships |
 
@@ -109,17 +109,17 @@ If the build fails, Vercel keeps serving the previous deployment. If a deploymen
 
 ## 7. Resend sending domain
 
-Not needed until the app sends email. Needs a domain ([PRD §10](01-PRD.md#10-open-questions), question 1).
+Not needed until the app sends email.
 
-1. In [Resend](https://resend.com/domains), add the domain, or a subdomain such as `mail.<domain>`.
+1. In [Resend](https://resend.com/domains), add `comproparati.com`, or a subdomain such as `mail.comproparati.com`.
 2. Add the DNS records Resend shows (SPF, DKIM, and the return path) at the domain's DNS provider.
 3. Create an API key with sending access to that domain, and set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel ([section 5](#5-production-variables)).
 
 **Worked if:** Resend shows the domain as **Verified**.
 
-## 8. Moving to a custom domain
+## 8. Changing the domain
 
-When a domain is chosen, change it in all three places, then redeploy:
+To serve the app at another address, change it in all three places, then redeploy:
 
 1. Vercel: **Settings → Domains**, add the domain and its DNS records.
 2. Google: in the production client ([section 3.1](#31-production-oauth-client)), replace the origin and the redirect address with the new domain.

@@ -76,7 +76,7 @@ Families keep shared lists of what they need, with each person's sizes and prefe
 
 ### 0.4. Project URL
 
-Pending the first deployment.
+<https://app.comproparati.com>
 
 ### 0.5. Repository URL or compressed file
 
