@@ -6,6 +6,7 @@ import {
   createList,
   expectNoAccessibilityViolations,
   expectNoAccessibilityViolationsAfterRefresh,
+  expectRequiredField,
   type Language,
   messages,
   myGroup,
@@ -23,7 +24,7 @@ function form(page: Page, language: Language) {
   return {
     t,
     link: page.getByLabel(t.itemForm.link),
-    name: page.getByLabel(t.itemForm.name, { exact: true }),
+    name: page.getByRole("textbox", { name: t.itemForm.name, exact: true }),
     list: page.getByLabel(t.itemForm.list, { exact: true }),
     quantity: page.getByLabel(t.itemForm.quantity),
     notes: page.getByLabel(t.itemForm.notes, { exact: true }),
@@ -205,9 +206,9 @@ test.describe("adding and editing", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Backpack" }),
     ).toBeVisible();
-    await expect(page.getByLabel(t.itemForm.name, { exact: true })).toHaveCount(
-      0,
-    );
+    await expect(
+      page.getByRole("textbox", { name: t.itemForm.name, exact: true }),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: t.item.moreActions }),
     ).toHaveCount(0);
@@ -308,6 +309,22 @@ test.describe("languages and accessibility", () => {
   });
 
   for (const language of ["es", "en"] as const) {
+    test(`T-38 the name and quantity are marked required, and no other field (${language})`, async ({
+      page,
+    }) => {
+      await signUpOnboarded(page, { language });
+      await open(page, "/items/new");
+      const fields = form(page, language);
+      const { t } = fields;
+
+      await expectRequiredField(fields.name, t.itemForm.name);
+      await expectRequiredField(fields.quantity, t.itemForm.quantity);
+      for (const field of [fields.link, fields.list, fields.notes]) {
+        const id = await field.getAttribute("id");
+        await expect(page.locator(`label[for="${id}"]`)).not.toHaveText(/\*$/);
+      }
+    });
+
     test(`T-10 the item form has no accessibility violations (${language})`, async ({
       page,
     }) => {

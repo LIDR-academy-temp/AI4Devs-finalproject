@@ -228,6 +228,7 @@ export function ItemForm({
       "aria-describedby"?: string;
     }) => ReactNode,
     help?: string,
+    required?: boolean,
   ) {
     const fieldId = `${id}-${name}`;
     const error = errors[name];
@@ -242,7 +243,9 @@ export function ItemForm({
       .join(" ");
     return (
       <div className="flex flex-col gap-2">
-        <Label htmlFor={fieldId}>{label}</Label>
+        <Label htmlFor={fieldId} required={required}>
+          {label}
+        </Label>
         {control({
           id: fieldId,
           "aria-invalid": error ? true : undefined,
@@ -293,15 +296,21 @@ export function ItemForm({
         />
       ))}
 
-      {field("name", t("name"), (props) => (
-        <Input
-          {...props}
-          {...text("name")}
-          required
-          autoComplete="off"
-          maxLength={fieldLimits.name.max}
-        />
-      ))}
+      {field(
+        "name",
+        t("name"),
+        (props) => (
+          <Input
+            {...props}
+            {...text("name")}
+            required
+            autoComplete="off"
+            maxLength={fieldLimits.name.max}
+          />
+        ),
+        undefined,
+        true,
+      )}
 
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-list`}>{t("list")}</Label>
@@ -319,17 +328,24 @@ export function ItemForm({
         </select>
       </div>
 
-      {field("quantity", t("quantity"), (props) => (
-        <Input
-          {...props}
-          {...text("quantity")}
-          type="number"
-          inputMode="numeric"
-          min={fieldLimits.quantity.min}
-          max={fieldLimits.quantity.max}
-          className="max-w-32"
-        />
-      ))}
+      {field(
+        "quantity",
+        t("quantity"),
+        (props) => (
+          <Input
+            {...props}
+            {...text("quantity")}
+            type="number"
+            inputMode="numeric"
+            required
+            min={fieldLimits.quantity.min}
+            max={fieldLimits.quantity.max}
+            className="max-w-32"
+          />
+        ),
+        undefined,
+        true,
+      )}
 
       {field(
         "notes",

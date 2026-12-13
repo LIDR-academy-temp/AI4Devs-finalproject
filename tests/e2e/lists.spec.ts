@@ -6,6 +6,7 @@ import {
   createList,
   deleteList,
   expectNoAccessibilityViolations,
+  expectRequiredField,
   type Language,
   messages,
   myGroup,
@@ -369,6 +370,16 @@ test.describe("languages and accessibility", () => {
   });
 
   for (const language of ["es", "en"] as const) {
+    test(`T-38 the quick-add name is marked required (${language})`, async ({
+      page,
+    }) => {
+      await signUpOnboarded(page, { language });
+      await open(page, "/lists");
+      const screen = lists(page, language);
+
+      await expectRequiredField(screen.quickField, screen.t.lists.quickAdd);
+    });
+
     test(`T-10 Lists has no accessibility violations (${language})`, async ({
       page,
     }) => {
@@ -553,6 +564,17 @@ test.describe("New list sheet", () => {
   });
 
   for (const language of ["es", "en"] as const) {
+    test(`T-38 the New list name is marked required (${language})`, async ({
+      page,
+    }) => {
+      const sheet = await openSheet(page, language);
+
+      await expectRequiredField(
+        sheet.newListDialog.getByLabel(sheet.t.lists.listName),
+        sheet.t.lists.listName,
+      );
+    });
+
     test(`T-24 the New list sheet's text comes from the translation files (${language})`, async ({
       page,
     }) => {

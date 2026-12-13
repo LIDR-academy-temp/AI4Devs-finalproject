@@ -4,8 +4,8 @@ import type { CountryCode } from "libphonenumber-js";
 import {
   ArrowRightIcon,
   ChevronDownIcon,
+  InfoIcon,
   LoaderCircleIcon,
-  MessageCircleIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -176,9 +176,9 @@ export function OnboardingForm({
             disabled={pending}
           />
           {/* Help text in a callout, not a live region: it never changes. */}
-          <div className="bg-accent text-accent-foreground flex items-start gap-3 rounded-md px-4 py-3">
-            <MessageCircleIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
-            <p className="text-body-md">{t("whatsappHelp")}</p>
+          <div className="bg-secondary text-body-md text-secondary-foreground flex items-start gap-3 rounded-lg p-4">
+            <InfoIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
+            <p>{t("whatsappHelp")}</p>
           </div>
         </div>
 
@@ -204,7 +204,9 @@ export function OnboardingForm({
               }}
               className="mt-px"
             />
-            <span>{t("acceptsTerms")}</span>
+            <span>
+              {t("acceptsTerms")} <span aria-hidden>*</span>
+            </span>
           </Label>
           {errors.acceptsTerms && (
             <FieldError id={`${id}-terms-error`}>

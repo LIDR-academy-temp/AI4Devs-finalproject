@@ -84,7 +84,9 @@ export function QuickAdd({ listId }: { listId: string }) {
       className="border-border bg-card shadow-card flex flex-col gap-2 rounded-xl border-[1.5px] p-4"
     >
       {alert && <FormAlert>{alert}</FormAlert>}
-      <Label htmlFor={fieldId}>{t("quickAdd")}</Label>
+      <Label htmlFor={fieldId} required>
+        {t("quickAdd")}
+      </Label>
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <ShoppingCartIcon
@@ -96,6 +98,7 @@ export function QuickAdd({ listId }: { listId: string }) {
             id={fieldId}
             value={name}
             maxLength={max}
+            required
             autoComplete="off"
             enterKeyHint="send"
             aria-invalid={error ? true : undefined}
