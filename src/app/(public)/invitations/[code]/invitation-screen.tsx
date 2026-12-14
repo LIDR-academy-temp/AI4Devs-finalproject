@@ -38,7 +38,7 @@ export type InvitationScreenProps =
 
 function Screen({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[640px] flex-col justify-center gap-6 px-4 py-8 md:px-8">
+    <main className="px-margin py-space-xl md:px-margin-desktop gap-space-lg mx-auto flex min-h-dvh w-full max-w-[640px] flex-col justify-center">
       {children}
     </main>
   );
@@ -106,7 +106,7 @@ async function InvitationDetails({
           {t("invitesYou", { name: invitation.inviterName })}
         </h1>
       </div>
-      <div className="bg-muted flex flex-col gap-2 rounded-xl p-4">
+      <div className="bg-secondary flex flex-col gap-2 rounded-xl p-4">
         <p className="text-body-md text-muted-foreground font-semibold">
           {t("groupLabel")}
         </p>
