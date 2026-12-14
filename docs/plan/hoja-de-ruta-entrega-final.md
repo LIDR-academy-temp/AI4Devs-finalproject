@@ -6,7 +6,7 @@
 | **Entrega final** | 9 de diciembre de 2026 |
 | **Punto de partida** | Entrega 2 presentada en forma anticipada ([pull request](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/14)) |
 | **Responsable** | Pablo Guillermo Di Nanno |
-| **Versión** | 1.18, 14 de diciembre de 2026 |
+| **Versión** | 1.19, 14 de diciembre de 2026 |
 
 Este documento registra qué línea de trabajo está activa, cuál está en pausa y qué falta decidir, para no perder el hilo entre sesiones.
 
@@ -180,3 +180,4 @@ Respuestas del responsable del 3 de noviembre de 2026:
 | 9 dic 2026 | Pruebas negativas locales de cierre: 143 sin fallas. El bloqueo de DNS del proveedor ya no estaba |
 | 13 dic 2026 | Instalación limpia del responsable en Linux Mint 22.3 de 64 bits, siguiendo la guía y el manual, sin problemas. Una segunda instalación limpia quedó grabada en el [video de la demostración](https://youtu.be/vEdVsFhZUvI) |
 | 14 dic 2026 | Entrega final: el PR 14 pasa a llamarse «Entrega final», con su descripción reescrita, el pipeline del fork y el video. El README suma el PR 3 y el video, y el repositorio, el video en su descripción. Se archivan el manual de operación (spec `operations-manual`) y el cierre. Línea C terminada |
+| 14 dic 2026 | La academia exige la rama `feature/entrega-final-PDN`. Se crea desde `af96b31` y la entrega final pasa al [PR 37](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/37). El PR 14 vuelve a la Entrega 2, con un enlace al 37. Cambio `weather-track-rama-entrega-final` |
