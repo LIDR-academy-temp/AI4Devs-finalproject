@@ -35,7 +35,7 @@ El MVP se ejecuta en la computadora de quien lo instala, en `http://localhost:80
 
 ### **0.5. URL o archivo comprimido del repositorio**
 
-https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp, rama `feature/entrega-2-PDN`.
+https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp, rama `feature/entrega-final-PDN`.
 
 ---
 
@@ -169,7 +169,7 @@ En `docs/prototipo/` quedan las capturas del prototipo de validación, que sirvi
 Requisitos: Git y Docker con Docker Compose. Estos pasos usan datos ficticios y no necesitan credenciales.
 
 ```bash
-git clone -b feature/entrega-2-PDN https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp.git weather-track
+git clone -b feature/entrega-final-PDN https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp.git weather-track
 cd weather-track
 cp .env.example .env
 docker compose up --build -d --wait

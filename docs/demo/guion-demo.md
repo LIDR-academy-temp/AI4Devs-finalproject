@@ -17,7 +17,7 @@ La pantalla se actualiza sola cada minuto; para verlo enseguida, se recarga la p
 Si ya hay una instalación de demostración, primero hay que borrarla con `docker compose down -v`. **Ese comando borra todos los datos de esa instalación**, así que no debe usarse sobre una instalación con datos reales.
 
 ```bash
-git clone -b feature/entrega-2-PDN https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp.git weather-track
+git clone -b feature/entrega-final-PDN https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp.git weather-track
 ```
 
 ```bash

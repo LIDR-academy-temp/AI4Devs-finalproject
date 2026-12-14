@@ -105,7 +105,7 @@ sudo usermod -aG docker "$USER"
 Obtener el código:
 
 ```bash
-git clone -b feature/entrega-2-PDN https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp.git weather-track
+git clone -b feature/entrega-final-PDN https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp.git weather-track
 cd weather-track
 cp .env.example .env
 chmod 600 .env

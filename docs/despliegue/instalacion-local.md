@@ -18,7 +18,7 @@ Para operarla después (cuentas, avisos, respaldos y actualizaciones), seguí el
 Abrí una terminal (PowerShell en Windows) y ejecutá estos comandos, de a uno:
 
 ```bash
-git clone -b feature/entrega-2-PDN https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp.git weather-track
+git clone -b feature/entrega-final-PDN https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp.git weather-track
 ```
 
 ```bash
