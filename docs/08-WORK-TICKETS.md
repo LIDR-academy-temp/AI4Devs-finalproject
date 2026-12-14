@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.29 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.30 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -83,7 +83,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-15 | [#41](https://github.com/ojordan0/AI4Devs-finalproject/issues/41) | Delivery addresses | E-06 | US-18 | Full stack | 5 | D3 | M | T-08 | `feat/t-15-delivery-addresses` |
 | T-16 | [#42](https://github.com/ojordan0/AI4Devs-finalproject/issues/42) | Marking items as shipped | E-06 | US-19, US-21 | Full stack | 5 | D3 | L | T-12, T-15 | `feat/t-16-shipments` |
 | T-17 | [#43](https://github.com/ojordan0/AI4Devs-finalproject/issues/43) | End-to-end test of the core cycle and test suite completion | E-08 | None | QA | All | D3 | M | T-16 | `chore/t-17-e2e-core-cycle` |
-| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | S | T-06, T-17, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38 | `docs/t-18-final-documentation` |
+| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | S | T-06, T-17, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38, T-39 | `docs/t-18-final-documentation` |
 | T-19 | [#62](https://github.com/ojordan0/AI4Devs-finalproject/issues/62) | Tests that survive a restyle | E-08 | None | Design | All | D2 | S | None | `chore/t-19-restyle-safe-tests` |
 | T-20 | [#63](https://github.com/ojordan0/AI4Devs-finalproject/issues/63) | Design tokens and base components | E-08 | None | Design | All | D2 | M | T-19, T-05 | `feat/t-20-design-foundation` |
 | T-21 | [#64](https://github.com/ojordan0/AI4Devs-finalproject/issues/64) | Welcome design | E-08 | None | Design | 1 | D2 | S | T-20, T-04 | `feat/t-21-design-welcome` |
@@ -104,6 +104,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-36 | [#92](https://github.com/ojordan0/AI4Devs-finalproject/issues/92) | Phone field hydration | E-01 | None | Frontend | 1 | D2 | S | T-04 | `fix/t-36-phone-field-hydration` |
 | T-37 | [#93](https://github.com/ojordan0/AI4Devs-finalproject/issues/93) | Notifications label | E-08 | None | Frontend | 2 | D2 | S | T-08 | `fix/t-37-notifications-label` |
 | T-38 | [#99](https://github.com/ojordan0/AI4Devs-finalproject/issues/99) | Required field marks and the WhatsApp help callout | E-08 | None | Design | All | D3 | S | T-20, T-04, T-10 | `fix/t-38-required-marks-help-callout` |
+| T-39 | [#109](https://github.com/ojordan0/AI4Devs-finalproject/issues/109) | Role description on the Invitation screen | E-02 | None | Frontend | 2 | D3 | S | T-08, T-23 | `feat/t-39-invitation-role-description` |
 
 ## 4. Tickets
 
@@ -373,7 +374,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 ### T-18 Deployment evidence and final documentation
 
-**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-06, T-17, the design tickets T-21 to T-35, T-36, T-37, and T-38
+**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-06, T-17, the design tickets T-21 to T-35, T-36, T-37, T-38, and T-39
 
 **Goal:** everything the final course delivery requires, besides the code.
 
@@ -631,3 +632,13 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 - **WhatsApp help:** the help under the WhatsApp number uses the accent surface on One last step and the secondary information callout on Profile. [DESIGN.md, Colors](../DESIGN.md#core-roles) gives information callouts the secondary color.
 
 **Done when:** the age and terms checkbox, the quick-add name, the New list name, and the item form's name and quantity show `*` after their labels, hidden from screen readers like the phone field's; the WhatsApp help on One last step uses the information callout from [DESIGN.md, Alerts & Callouts](../DESIGN.md#alerts--callouts), as on Profile, and the Help Callout entry there is removed; One last step, Lists, the New list sheet, and the item form are checked in Spanish and English at 360 px and 1280 px; and all tests pass.
+
+### T-39 Role description on the Invitation screen
+
+**Epic:** E-02 · **Stories:** None · **Type:** Frontend · **Increment:** 2 · **Delivery:** D3 · **Size:** S · **Depends on:** T-08, T-23
+
+**Goal:** the person invited knows what accepting lets them do before they accept.
+
+**Problem:** the Invitation screen names the role, member or buyer, but not what it means, so a person with little digital experience accepts without knowing what they will do in the group. [UX §2.3](02-UX-DESIGN.md#23-screens), screen 3, now gives the screen one line on what the role does, with its text in [UX §2.10](02-UX-DESIGN.md#210-spanish-interface-strings). Found in T-23, which leaves the line out because it changes no content.
+
+**Done when:** the Invitation screen shows the line for the invitation's role under "Te invitan como", signed out and signed in, with the text from the translation files in Spanish and English; the line follows [DESIGN.md](../DESIGN.md) and the role row of `design/stitch/03-invitation`; a browser test checks the line for a member and a buyer invitation; the screen is checked at 360 px and 1280 px in both languages; and all tests pass.
