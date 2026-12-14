@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-02
+# Solo documentación y entrega: no cambia el comportamiento del sistema.
+skip_specs: true
