@@ -461,7 +461,14 @@ for (const [user, language] of [
     );
     await expect(grandmas).toContainText("+1 202 555 0106");
     await expect(grandmas).toContainText("123 Example Street");
-    await expect(grandmas).toContainText("Cuba");
+    // The country's name as the browser gives it in the page's language.
+    const cuba = await page.evaluate(
+      (locale) =>
+        new Intl.DisplayNames([locale], { type: "region" }).of("CU") ?? "",
+      language,
+    );
+    await expect(grandmas).toContainText(cuba);
+    await expect(screen.card("Mom's house")).toContainText(cuba);
     const moms = screen.card("Mom's house");
     await expect(moms).not.toContainText(screen.t.group.default);
     await expect(moms).toContainText(
@@ -808,6 +815,12 @@ test("AC-79 the default address can't be deleted while another exists", async ({
     .getByRole("button", { name: t.group.makeDefault })
     .click();
   await expect(screen.titles).toHaveText(["Mom's house", "Grandma's house"]);
+  // The message no longer applies, so it's gone.
+  await expect(
+    grandmas
+      .getByRole("alert")
+      .filter({ hasText: t.group.chooseAnotherDefault }),
+  ).toHaveCount(0);
   await grandmas.getByRole("button", { name: t.item.delete }).click();
   await page
     .getByRole("dialog")

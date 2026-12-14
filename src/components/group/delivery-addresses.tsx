@@ -112,6 +112,9 @@ export function DeliveryAddresses({
     );
     setPending(undefined);
     if (result.ok) {
+      // Messages on other cards, such as "choose another default first",
+      // no longer apply.
+      setAlerts({});
       toast(t("nowDefault", { place: address.label }));
       router.refresh();
       return;
@@ -138,6 +141,7 @@ export function DeliveryAddresses({
     setPending(undefined);
     setDeleting(undefined);
     if (result.ok) {
+      setAlerts({});
       toast(t("addressDeleted"));
       router.refresh();
       return;
