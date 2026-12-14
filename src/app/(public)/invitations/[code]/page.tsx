@@ -67,6 +67,11 @@ export default async function InvitationPage({
   if (!preview) {
     return <InvitationScreen state="noLongerValid" />;
   }
+  const invitation = {
+    inviterName: preview.inviterName,
+    groupName: preview.groupName,
+    type: preview.type,
+  };
 
   if (!user) {
     const { error } = await searchParams;
@@ -74,7 +79,7 @@ export default async function InvitationPage({
       <InvitationScreen
         state="signedOut"
         code={code}
-        invitation={preview}
+        invitation={invitation}
         google={googleSignInAvailable()}
         devSignIn={devSignInAvailable()}
         signInError={Boolean(error)}
@@ -90,5 +95,5 @@ export default async function InvitationPage({
     return <InvitationScreen state="alreadyInGroup" />;
   }
 
-  return <InvitationScreen state="ready" code={code} invitation={preview} />;
+  return <InvitationScreen state="ready" code={code} invitation={invitation} />;
 }
