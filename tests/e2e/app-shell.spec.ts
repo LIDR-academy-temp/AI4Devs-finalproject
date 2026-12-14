@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { seedIds } from "../../scripts/seed-data";
 import {
   addMember,
   addMemberGroup,
@@ -799,6 +800,35 @@ async function unformattedTexts(page: Page): Promise<string[]> {
     ...keyPatterns.flatMap((pattern) => text.match(pattern) ?? []),
   ];
 }
+
+test.describe("time zone", () => {
+  // No time zone sent yet: without the cookie the configuration gives every
+  // browser, the first render uses UTC.
+  test.use({
+    timezoneId: "America/Havana",
+    storageState: { cookies: [], origins: [] },
+  });
+
+  test("FR-38 the browser sends its time zone", async ({ page, context }) => {
+    await signInAsSeedUser(page, "ana");
+    await page.goto(`/items/${seedIds.items.purchasedByJuan}`);
+    const { t } = shell(page, "en");
+
+    // The seed's backpack was added at noon UTC on January 3, 2026, which is
+    // 7:00 AM in Havana; the page shows 12:00 PM until it refreshes.
+    const added = page
+      .getByRole("article")
+      .getByRole("region", { name: t.item.timeline })
+      .getByRole("listitem")
+      .first()
+      .locator("time");
+    await expect(added).toHaveText("January 3, 2026 at 7:00 AM");
+    const cookies = await context.cookies();
+    expect(cookies.find(({ name }) => name === "time_zone")?.value).toBe(
+      "America/Havana",
+    );
+  });
+});
 
 test.describe("translations", () => {
   test("T-37 no screen shows an unformatted text in Spanish or English", async ({

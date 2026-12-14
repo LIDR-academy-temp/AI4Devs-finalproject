@@ -11,12 +11,14 @@ import {
 } from "../shared/languages";
 import en from "./en.json";
 import es from "./es.json";
-import { formats, TIME_ZONE } from "./formats";
+import { pageTimeZone, TIME_ZONE_COOKIE } from "../shared/time-zone";
+import { formats } from "./formats";
 
 // The language of each page (FR-37, docs/02-UX-DESIGN.md, section 2.8): the
 // signed-in user's, then the one chosen on Welcome or One last step, then the
 // browser's, then Spanish. Addresses carry no language (design decision 6 of
-// the T-04 change). Dates and numbers are formatted in the same language
+// the T-04 change). Dates and numbers are formatted in the same language, and
+// times of day in the device's time zone, which the browser sends in a cookie
 // (FR-38).
 
 // TypeScript reads each English text exactly (en.d.json.ts) and the Spanish ones
@@ -38,5 +40,6 @@ export async function pageLanguage(): Promise<Language> {
 
 export default getRequestConfig(async () => {
   const locale = await pageLanguage();
-  return { locale, messages: messages[locale], formats, timeZone: TIME_ZONE };
+  const timeZone = pageTimeZone((await cookies()).get(TIME_ZONE_COOKIE)?.value);
+  return { locale, messages: messages[locale], formats, timeZone };
 });

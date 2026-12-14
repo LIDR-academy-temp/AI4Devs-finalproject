@@ -1,6 +1,6 @@
 # Data model
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.9 · **Date:** November 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.10 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -428,7 +428,7 @@ Indexes: (list_id, status), (buyer_id, status), and (recipient_id). A reservatio
 | Attribute | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | id | uuid | PK | |
-| item_id | uuid | FK items, not null, on delete cascade | |
+| item_id | uuid | FK items, not null, on delete cascade; indexed | Read for the item's timeline (FR-32) |
 | from_status | item_status | Nullable | Null for the creation row |
 | to_status | item_status | Not null | |
 | is_undo | boolean | Not null, default false | |

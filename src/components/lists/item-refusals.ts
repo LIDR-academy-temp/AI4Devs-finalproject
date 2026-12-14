@@ -50,7 +50,7 @@ export function useRefusalMessage() {
  * means someone else holds the item now, so the screen is out of date
  * (design decision 5 of the T-12 change).
  */
-const BUYER_ACTIONS = new Set(["purchase", "release"]);
+const BUYER_ACTIONS = new Set(["purchase", "release", "unavailable"]);
 
 /**
  * Returns `handleItemRefusal`, which refreshes when needed and returns the

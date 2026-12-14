@@ -1,0 +1,1 @@
+CREATE INDEX "status_history_item_id_index" ON "status_history" USING btree ("item_id");

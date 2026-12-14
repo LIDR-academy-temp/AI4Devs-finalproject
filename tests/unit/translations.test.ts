@@ -32,13 +32,17 @@ function messageAt(messages: object, key: string): string {
   return value;
 }
 
-/** An argument's kind: `plain` for `{name}`, else its type, such as `plural`. */
+/**
+ * An argument's kind: `plain` for `{name}`, `tag` for `<name>…</name>`, else
+ * its type, such as `plural`.
+ */
 type ArgumentKinds = Record<string, string>;
 
 /**
  * The arguments of an ICU message and their kinds, including those inside
  * `plural` and `select` options: `{hasName, select, yes {Hi {name},} other
- * {Hi,}}` gives `hasName: select` and `name: plain`. It reads the forms the
+ * {Hi,}}` gives `hasName: select` and `name: plain`, and `<time>{date}</time>`
+ * gives `time: tag` and `date: plain`. It reads the forms the
  * message files use, and throws on anything else, such as quoting, so a
  * message it can't read fails the tests instead of being skipped.
  */
@@ -61,9 +65,13 @@ function messageArguments(message: string): ArgumentKinds {
   /** Reads text up to the `}` that closes it, or to the end. */
   function text() {
     while (at < message.length && message[at] !== "}") {
+      const tag = /^<(\/?)(\w+)>/.exec(message.slice(at));
       if (message[at] === "{") {
         at++;
         argument();
+      } else if (tag) {
+        if (!tag[1]) kinds[tag[2]!] = "tag";
+        at += tag[0].length;
       } else {
         at++;
       }
@@ -105,12 +113,21 @@ function argumentList(message: string): string[] {
     .sort();
 }
 
-/** A value of the right kind for each argument: a number where ICU needs one. */
-function sampleValues(kinds: ArgumentKinds): Record<string, string | number> {
+/**
+ * A value of the right kind for each argument: a number where ICU needs one,
+ * and a function that wraps its text for a tag.
+ */
+function sampleValues(
+  kinds: ArgumentKinds,
+): Record<string, string | number | ((chunks: string) => string)> {
   return Object.fromEntries(
     Object.entries(kinds).map(([name, kind]) => [
       name,
-      ["plural", "selectordinal", "number"].includes(kind) ? 1 : "other",
+      kind === "tag"
+        ? (chunks: string) => `<${name}>${chunks}</${name}>`
+        : ["plural", "selectordinal", "number"].includes(kind)
+          ? 1
+          : "other",
     ]),
   );
 }
@@ -175,6 +192,7 @@ describe("translation files", () => {
   it("T-37 every message formats in both languages without errors", () => {
     // A production build shows a message that fails to format as written, so
     // each one is formatted here, with values of the kinds its arguments need.
+    // `markup` formats tags as well, which the screens show with `rich`.
     const errors: string[] = [];
     for (const [language, messages] of [
       ["en", en],
@@ -184,12 +202,14 @@ describe("translation files", () => {
         locale: language,
         messages,
         onError: (error) => errors.push(`${language} ${error.message}`),
-      }) as unknown as (
-        key: string,
-        values?: Record<string, string | number>,
-      ) => string;
+      }) as unknown as {
+        markup: (
+          key: string,
+          values: ReturnType<typeof sampleValues>,
+        ) => string;
+      };
       for (const key of keys(en)) {
-        t(key, sampleValues(messageArguments(messageAt(en, key))));
+        t.markup(key, sampleValues(messageArguments(messageAt(en, key))));
       }
     }
 

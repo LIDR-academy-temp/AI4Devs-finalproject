@@ -14,13 +14,15 @@ import {
   myGroup,
   sameOrigin,
   setItemStatus,
+  signInAs,
   signInAsSeedUser,
   signUpOnboarded,
 } from "./support";
 
 // The item page (docs/02-UX-DESIGN.md, sections 2.4 and 2.5; FR-07, FR-23,
 // BR-19): status, details, notes as plain text, Open in store, the actions for
-// each status, the item buyer's I bought it and Release (FR-24, FR-25), the
+// each status, the item buyer's I bought it, Release, and Couldn't buy it
+// (FR-24, FR-25, FR-26), the buyer's notes and the timeline (FR-32), the
 // answers to refused actions (BR-20, BR-23), and the "not available" state
 // (BR-13).
 
@@ -35,6 +37,17 @@ function itemPage(page: Page, language: Language) {
     purchase: page.getByRole("button", { name: t.item.purchase }),
     release: page.getByRole("button", { name: t.item.release }),
     purchaseSheet: page.getByRole("dialog", { name: t.item.purchaseTitle }),
+    unavailable: page.getByRole("button", { name: t.item.unavailable }),
+    unavailableSheet: page.getByRole("dialog", {
+      name: t.item.unavailableTitle,
+    }),
+    /** A note from the buyer, found by its heading. */
+    buyerNote: (heading: string) =>
+      page.getByRole("article").getByRole("region", { name: heading }),
+    timeline: page
+      .getByRole("article")
+      .getByRole("region", { name: t.item.timeline })
+      .getByRole("listitem"),
     back: page.getByRole("link", { name: t.item.back }),
     alert: page.getByRole("main").getByRole("alert"),
     /** The status announced after an action. */
@@ -122,7 +135,12 @@ async function buyersItem(
   body: Parameters<typeof createItem>[2],
   { reserve = false } = {},
 ) {
-  const { groupId, listId, item } = await newItem(page, language, body);
+  const {
+    email: memberEmail,
+    groupId,
+    listId,
+    item,
+  } = await newItem(page, language, body);
   const email = await signUpOnboarded(page, { language });
   await addMember(email, groupId, "buyer");
   if (reserve) {
@@ -132,7 +150,7 @@ async function buyersItem(
     );
     expect(response.ok()).toBe(true);
   }
-  return { email, groupId, listId, item };
+  return { email, memberEmail, groupId, listId, item };
 }
 
 test.describe("buyer actions", () => {
@@ -408,6 +426,331 @@ test.describe("refused actions and Refresh", () => {
     ).toBeVisible();
     await expect(screen.purchase).toHaveCount(0);
     await expect(screen.release).toHaveCount(0);
+  });
+});
+
+/** A moment as the timeline shows it, in this machine's time zone, the browser's. */
+function shownAt(iso: string, language: Language) {
+  return new Intl.DateTimeFormat(language, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+test.describe("couldn't buy it, the buyer's notes, and the timeline", () => {
+  test("AC-63 Couldn't buy it without a note isn't saved, and with one the item is unavailable", async ({
+    page,
+  }) => {
+    const { item, memberEmail } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    await screen.unavailable.click();
+    const note = screen.unavailableSheet.getByLabel(t.item.unavailableNote);
+    const done = screen.unavailableSheet.getByRole("button", {
+      name: t.item.done,
+    });
+    await done.click();
+
+    // Nothing is sent: the field says why, and the item is still reserved.
+    await expect(
+      screen.unavailableSheet.getByText(
+        t.fieldMessages.unavailableNoteRequired,
+      ),
+    ).toBeVisible();
+    await expect(note).toBeFocused();
+    await expect(note).toHaveAttribute("aria-invalid", "true");
+    const unsaved = await page.request.get(`/api/v1/items/${item.id}`);
+    expect((await unsaved.json()).status).toBe("reserved");
+
+    await note.fill("Out of stock everywhere");
+    await expect(
+      screen.unavailableSheet.getByText(
+        t.fieldMessages.unavailableNoteRequired,
+      ),
+    ).toHaveCount(0);
+    await done.click();
+
+    await expect(screen.unavailableSheet).toHaveCount(0);
+    await expect(screen.item).toContainText(t.status.unavailable);
+    await expect(screen.buyerNote(t.item.unavailableReason)).toContainText(
+      "Out of stock everywhere",
+    );
+    // The buttons are gone, so the item's name has the focus, and the new
+    // status is announced. The buyer has no actions until Undo (BR-24).
+    await expect(screen.heading("Shoes")).toBeFocused();
+    await expect(screen.announced).toHaveText(t.status.unavailable);
+    await expect(screen.purchase).toHaveCount(0);
+    await expect(screen.release).toHaveCount(0);
+    await expect(screen.unavailable).toHaveCount(0);
+
+    // A member decides: Edit is the main button, and Delete is in the menu.
+    await signInAs(page, memberEmail);
+    await open(page, `/items/${item.id}`);
+    await expect(screen.buyerNote(t.item.unavailableReason)).toContainText(
+      "Out of stock everywhere",
+    );
+    await expect(screen.editButton).toBeVisible();
+    await screen.moreActions.click();
+    await expect(screen.menuItem(t.item.delete)).toBeVisible();
+  });
+
+  test("BR-32 a note over the limit isn't sent", async ({ page }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+    const max = fieldLimits.note.max;
+
+    await screen.unavailable.click();
+    const note = screen.unavailableSheet.getByLabel(t.item.unavailableNote);
+    await note.fill("a".repeat(max - 5));
+    await note.pressSequentially("a".repeat(10));
+
+    await expect(note).toHaveValue("a".repeat(max));
+    await expect(
+      screen.unavailableSheet.getByText(
+        t.fieldMessages.characterCount
+          .replace("{count}", String(max))
+          .replace("{max}", String(max)),
+      ),
+    ).toContainText(t.fieldMessages.limitReached);
+  });
+
+  test("AC-62 the buyer marks the item as purchased with a note, and a member sees it", async ({
+    page,
+  }) => {
+    const { item, memberEmail } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    await screen.purchase.click();
+    await screen.purchaseSheet
+      .getByLabel(t.item.purchaseNote)
+      .fill("Bought the generic brand");
+    await screen.purchaseSheet
+      .getByRole("button", { name: t.item.done })
+      .click();
+
+    await expect(screen.item).toContainText(t.item.purchasedByYou);
+    await expect(screen.buyerNote(t.item.buyerNote)).toContainText(
+      "Bought the generic brand",
+    );
+    // The purchase closes the timeline, by the buyer.
+    await expect(screen.timeline.last()).toContainText(t.status.purchased);
+    await expect(screen.timeline.last()).toContainText(t.item.timelineYou);
+
+    await signInAs(page, memberEmail);
+    await open(page, `/items/${item.id}`);
+    await expect(screen.buyerNote(t.item.buyerNote)).toContainText(
+      "Bought the generic brand",
+    );
+  });
+
+  test("FR-26 a member reads why the buyer couldn't buy the item", async ({
+    page,
+  }) => {
+    await signInAsSeedUser(page, "ana");
+    await open(page, `/items/${seedIds.items.unavailable}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    await expect(screen.item).toContainText(t.status.unavailable);
+    await expect(screen.buyerNote(t.item.unavailableReason)).toContainText(
+      "Out of stock at every store nearby",
+    );
+  });
+
+  test("AC-95 the buyer's notes with HTML or script tags are shown as text", async ({
+    page,
+  }) => {
+    const tricky =
+      '<b>bold</b><script>window.__notesRan = true</script><img src="x" onerror="window.__notesRan = true">';
+    const {
+      item,
+      email: buyerEmail,
+      memberEmail,
+      listId,
+    } = await buyersItem(page, "en", { name: "Bought" }, { reserve: true });
+    const purchase = await page.request.post(
+      `/api/v1/items/${item.id}/purchase`,
+      { headers: sameOrigin(), data: { buyerNote: tricky } },
+    );
+    expect(purchase.ok()).toBe(true);
+    // A second item the buyer couldn't buy, with the same note.
+    await signInAs(page, memberEmail);
+    const other = await createItem(page, listId, { name: "Not found" });
+    await signInAs(page, buyerEmail);
+    const reserved = await page.request.post(
+      `/api/v1/items/${other.id}/reservation`,
+      { headers: sameOrigin() },
+    );
+    expect(reserved.ok()).toBe(true);
+    const notFound = await page.request.post(
+      `/api/v1/items/${other.id}/unavailable`,
+      { headers: sameOrigin(), data: { unavailableNote: tricky } },
+    );
+    expect(notFound.ok()).toBe(true);
+    await signInAs(page, memberEmail);
+    const problems: string[] = [];
+    page.on("pageerror", (error) => problems.push(error.message));
+    page.on("dialog", (dialog) => {
+      problems.push(`dialog: ${dialog.message()}`);
+      void dialog.dismiss();
+    });
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    for (const [itemId, heading] of [
+      [item.id, t.item.buyerNote],
+      [other.id, t.item.unavailableReason],
+    ] as const) {
+      await open(page, `/items/${itemId}`);
+      const shown = screen
+        .buyerNote(heading)
+        .getByText(tricky, { exact: true });
+      await expect(shown).toBeVisible();
+      // The note holds only its text: none of it became an element.
+      await expect(shown.locator("*")).toHaveCount(0);
+    }
+    expect(
+      await page.evaluate(
+        () => (window as { __notesRan?: boolean }).__notesRan,
+      ),
+    ).toBeUndefined();
+    expect(problems).toEqual([]);
+  });
+
+  test("FR-32 a member sees who added the item and who changed it", async ({
+    page,
+  }) => {
+    await signInAsSeedUser(page, "ana");
+    await open(page, `/items/${seedIds.items.purchasedByJuan}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    // The seed's backpack: added by Rosa, then reserved and purchased by Juan.
+    const expected = [
+      [t.item.timelineAdded, "Rosa", "2026-01-03T12:00:00.000Z"],
+      [t.status.reserved, "Juan", "2026-01-04T12:00:00.000Z"],
+      [t.status.purchased, "Juan", "2026-01-05T12:00:00.000Z"],
+    ] as const;
+    await expect(screen.timeline).toHaveCount(expected.length);
+    for (const [index, [label, name, at]] of expected.entries()) {
+      const entry = screen.timeline.nth(index);
+      await expect(entry).toContainText(label);
+      await expect(entry).toContainText(name);
+      await expect(entry.locator("time")).toHaveAttribute("datetime", at);
+      await expect(entry.locator("time")).toHaveText(shownAt(at, "en"));
+    }
+  });
+
+  test("AC-50 a member edits an unavailable item", async ({ page }) => {
+    const {
+      item,
+      email: buyerEmail,
+      memberEmail,
+    } = await buyersItem(page, "en", { name: "Shoes", notes: "White" });
+    await setItemStatus(item.id, "unavailable", buyerEmail);
+    await signInAs(page, memberEmail);
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    await screen.editButton.click();
+    await page.getByLabel(t.itemForm.notes).fill("Any color");
+    await page.getByRole("button", { name: t.common.save }).click();
+
+    await expect(page).toHaveURL(new RegExp(`/items/${item.id}$`));
+    await expect(screen.reserve).toBeVisible();
+    await expect(screen.buyerNote(t.item.unavailableReason)).toHaveCount(0);
+    await expect(screen.timeline.last()).toContainText(t.status.pending);
+    await expect(screen.timeline.last()).toContainText(t.item.timelineYou);
+  });
+
+  test("BR-20 Couldn't buy it on an item that changed meanwhile", async ({
+    page,
+  }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+
+    await setItemStatus(item.id, "pending");
+    await screen.unavailable.click();
+    await screen.unavailableSheet
+      .getByLabel(t.item.unavailableNote)
+      .fill("Out of stock");
+    await screen.unavailableSheet
+      .getByRole("button", { name: t.item.done })
+      .click();
+
+    await expect(screen.alert).toContainText(t.errors.ITEM_CHANGED);
+    await expect(screen.reserve).toBeVisible();
+    const latest = await page.request.get(`/api/v1/items/${item.id}`);
+    expect((await latest.json()).status).toBe("pending");
+  });
+
+  test("T-14 the note sheet stays open while its note is being sent", async ({
+    page,
+  }) => {
+    const { item } = await buyersItem(
+      page,
+      "en",
+      { name: "Shoes" },
+      { reserve: true },
+    );
+    await open(page, `/items/${item.id}`);
+    const screen = itemPage(page, "en");
+    const { t } = screen;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(
+      `**/api/v1/items/${item.id}/unavailable`,
+      async (route) => {
+        await held;
+        await route.continue();
+      },
+    );
+
+    await screen.unavailable.click();
+    await screen.unavailableSheet
+      .getByLabel(t.item.unavailableNote)
+      .fill("Out of stock");
+    await screen.unavailableSheet
+      .getByRole("button", { name: t.item.done })
+      .click();
+    await page.keyboard.press("Escape");
+
+    await expect(screen.unavailableSheet).toBeVisible();
+    release();
+    await expect(screen.unavailableSheet).toHaveCount(0);
+    await expect(screen.announced).toHaveText(t.status.unavailable);
   });
 });
 
@@ -715,6 +1058,43 @@ test.describe("languages and accessibility", () => {
 
       await screen.purchase.click();
       await expect(screen.purchaseSheet).toBeVisible();
+      await expectNoAccessibilityViolations(page);
+    });
+
+    test(`T-14 the Couldn't buy it sheet and the timeline have no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      const { item } = await buyersItem(
+        page,
+        language,
+        { name: "Bread" },
+        { reserve: true },
+      );
+      const screen = itemPage(page, language);
+      const { t } = screen;
+      await open(page, `/items/${item.id}`);
+
+      await screen.unavailable.click();
+      await screen.unavailableSheet
+        .getByRole("button", { name: t.item.done })
+        .click();
+      await expect(
+        screen.unavailableSheet.getByText(
+          t.fieldMessages.unavailableNoteRequired,
+        ),
+      ).toBeVisible();
+      await expectNoAccessibilityViolations(page);
+      await page.keyboard.press("Escape");
+      await expect(screen.unavailableSheet).toHaveCount(0);
+
+      const purchase = await page.request.post(
+        `/api/v1/items/${item.id}/purchase`,
+        { headers: sameOrigin(), data: { buyerNote: "Sliced" } },
+      );
+      expect(purchase.ok()).toBe(true);
+      await open(page, `/items/${item.id}`);
+      await expect(screen.buyerNote(t.item.buyerNote)).toBeVisible();
+      await expect(screen.timeline).toHaveCount(3);
       await expectNoAccessibilityViolations(page);
     });
 

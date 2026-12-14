@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldError as FieldErrorCode } from "@/shared/fields";
 import { fieldLimits } from "@/shared/limits";
+import type { ItemStatus } from "@/shared/requests";
 
 import { CharacterCount, showsCount } from "./character-count";
 import { type CheckedField, checkField, useFieldMessage } from "./field-checks";
@@ -53,6 +54,7 @@ type EditedItem = {
   notes: string | null;
   recipient: { id: string } | null;
   listId: string;
+  status: ItemStatus;
   version: number;
 };
 
@@ -197,7 +199,9 @@ export function ItemForm({
     let result;
     if (item) {
       const changes = changesFrom(item, edited);
-      if (Object.keys(changes).length === 0) {
+      // Saving an unavailable item returns it to pending even when nothing
+      // changed (BR-19), so only then is a save without changes sent.
+      if (Object.keys(changes).length === 0 && item.status !== "unavailable") {
         router.push(`/items/${item.id}`);
         return;
       }
