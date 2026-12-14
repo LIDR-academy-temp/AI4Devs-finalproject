@@ -53,7 +53,7 @@ Every item response SHALL include the item's unavailable note: the note the buye
 
 ### Requirement: Members edit items only in the statuses BR-19 allows
 
-Members SHALL be able to edit an item while it is pending, reserved, or unavailable (BR-19). Editing a reserved item SHALL keep its reservation and mark it as updated for its buyer. Editing an unavailable item SHALL return it to pending and clear its buyer, recording the change; an edit of an unavailable item that sends only the version SHALL do the same, since saving is the member's decision to try again. An edit that sends only the version for an item in any other status SHALL be refused with `422 VALIDATION_FAILED`. Editing a purchased or shipped item SHALL be refused with `409 ITEM_CHANGED`.
+Members SHALL be able to edit an item while it is pending, reserved, or unavailable (BR-19). Editing a reserved item SHALL keep its reservation and mark it as updated for its buyer. Editing an unavailable item SHALL return it to pending and clear its buyer, recording the change; an edit of an unavailable item that sends only the version SHALL do the same, since saving is the member's decision to try again. An edit that sends only the version for an item in any other status SHALL be refused with `422 VALIDATION_FAILED`, before its version is compared. Editing a purchased or shipped item SHALL be refused with `409 ITEM_CHANGED`.
 
 #### Scenario: AC-50 a member edits an unavailable item
 
@@ -70,9 +70,9 @@ Members SHALL be able to edit an item while it is pending, reserved, or unavaila
 
 #### Scenario: BR-19 an edit with only the version is refused for other statuses
 
-- **GIVEN** a pending item, and an item reserved by Juan
-- **WHEN** a member sends an edit with only the version for each
-- **THEN** both responses are 422 `VALIDATION_FAILED`, and the items are unchanged
+- **GIVEN** a pending item, an item reserved by Juan, and an item purchased by Juan
+- **WHEN** a member sends an edit with only the version for each, and one with only an older version for the pending item
+- **THEN** every response is 422 `VALIDATION_FAILED`, and the items are unchanged
 - Verified by an integration test.
 
 #### Scenario: BR-19 editing a reserved item keeps the reservation

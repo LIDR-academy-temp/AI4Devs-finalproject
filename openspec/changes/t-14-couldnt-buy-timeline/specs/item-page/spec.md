@@ -2,7 +2,7 @@
 
 ### Requirement: The item's buyer says they couldn't buy it in a sheet with a required note
 
-**Couldn't buy it** SHALL open a sheet with a required note, validated against BR-32 as the user types, and **Done** (FR-26, BR-25). Done with an empty note SHALL point to the field and send nothing. Saving SHALL make the item unavailable and show its new status, with no buyer actions, since Undo is not built (BR-24). A request with no answer SHALL keep the sheet open with the note.
+**Couldn't buy it** SHALL open a sheet with a required note, validated against BR-32 as the user types, and **Done** (FR-26, BR-25). Done with an empty note SHALL point to the field and send nothing. Saving SHALL make the item unavailable and show its new status, with no buyer actions, since Undo is not built (BR-24). A request with no answer SHALL keep the sheet open with the note, and the sheet SHALL stay open while the note is being sent.
 
 #### Scenario: AC-63 Couldn't buy it without a note isn't saved, and with one the item is unavailable
 
@@ -16,6 +16,13 @@
 - **GIVEN** a buyer in the Couldn't buy it sheet
 - **WHEN** they type past the note's limit
 - **THEN** the field stops at the limit and shows its character count
+- Verified by a browser test.
+
+#### Scenario: T-14 the note sheet stays open while its note is being sent
+
+- **GIVEN** a buyer who tapped Done in the Couldn't buy it sheet, with the answer still on its way
+- **WHEN** they press Esc
+- **THEN** the sheet stays open, and when the answer arrives it closes and the page announces the item as unavailable
 - Verified by a browser test.
 
 ### Requirement: The page shows the buyer's notes under the status

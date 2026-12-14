@@ -118,6 +118,6 @@ The cookie holds only a time zone name. It isn't `httpOnly`, since the browser w
 - [A device that changes time zone keeps the old cookie until its next page load] → `TimeZoneSync` compares the zone on every load and refreshes when it changed.
 - [The cookie can hold anything] → `validTimeZone` accepts only names `Intl` recognizes, so any other value falls back to UTC.
 - [Calendar dates could drift if a new format forgets UTC] → The calendar formats carry `timeZone: "UTC"` themselves, and the unit test formats them with the page in several zones.
-- [A version-only edit is a new accepted request shape] → It is accepted only for unavailable items, after the version and status checks, and tests cover both the accepted and the refused cases.
+- [A version-only edit is a new accepted request shape] → It is accepted only for unavailable items, after the version and status checks. For any other status it is refused before the version is compared, so a stale one still gets `VALIDATION_FAILED`. Tests cover the accepted and the refused cases.
 - [The note sheet is shared] → A change to one action's sheet affects the other. Both keep their T-12 browser tests, and the shared component takes its differences as props.
 - [New interface texts] → The sheet's field label and required message, the two note headings, "Timeline", "Added", "Undo: {status}", "You", and the date-and-time wording are added to UX §2.4 and §2.10 and the translation files, pending approval in the proposal review.
