@@ -8,6 +8,8 @@ import { LANGUAGE_COOKIE } from "@/shared/languages";
 export type ApiError = {
   code: string;
   message: string;
+  /** The rule that refused a RULE_VIOLATION, such as ADDRESS_LIMIT_REACHED. */
+  reason?: string;
   fields?: Record<string, string>;
 };
 

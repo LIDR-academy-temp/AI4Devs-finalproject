@@ -735,8 +735,318 @@ components:
           type: string
         receiveEmails:
           type: boolean
+    DeliveryAddress:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+          maxLength: 100
+        receiverName:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          description: E.164
+        address:
+          type: string
+          maxLength: 500
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: ISO 3166-1 alpha-2
+        isDefault:
+          type: boolean
+      required:
+        - id
+        - label
+        - receiverName
+        - phone
+        - address
+        - country
+        - isDefault
+    DeliveryAddressCollection:
+      type: object
+      properties:
+        deliveryAddresses:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeliveryAddress"
+          maxItems: 10
+          description: The default first, then by when they were added
+      required:
+        - deliveryAddresses
+    CreateDeliveryAddressRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 100
+        receiverName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        phone:
+          type: string
+        address:
+          type: string
+          minLength: 1
+          maxLength: 500
+        country:
+          type: string
+          minLength: 1
+      required:
+        - label
+        - receiverName
+        - phone
+        - address
+        - country
+    UpdateDeliveryAddressRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 100
+        receiverName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        phone:
+          type: string
+        address:
+          type: string
+          minLength: 1
+          maxLength: 500
+        country:
+          type: string
+          minLength: 1
+        isDefault:
+          type: boolean
+          enum:
+            - true
   parameters: {}
 paths:
+  /delivery-addresses/{addressId}:
+    patch:
+      summary: "Edit a delivery address, or make it the group's default with `isDefault: true`, which takes the default from the previous one. Members only (FR-27, BR-12, BR-27, BR-32)."
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: addressId
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDeliveryAddressRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryAddress"
+        "401":
+          description: NOT_SIGNED_IN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_AVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      summary: Delete a delivery address. The default can't be deleted while the group has other addresses (`DEFAULT_ADDRESS_NOT_DELETABLE`). Members only (FR-27, BR-12, BR-27).
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: addressId
+          in: path
+      responses:
+        "204":
+          description: Success, with no content
+        "401":
+          description: NOT_SIGNED_IN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_AVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: RULE_VIOLATION
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /groups/{groupId}/delivery-addresses:
+    get:
+      summary: The group's delivery addresses, the default first, then by when they were added. Members and buyers (FR-27, BR-12).
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: groupId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryAddressCollection"
+        "401":
+          description: NOT_SIGNED_IN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_AVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      summary: Add a delivery address. The group's first address becomes its default; a group has at most 10 (`ADDRESS_LIMIT_REACHED`). Members only (FR-27, BR-12, BR-27, BR-32).
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: groupId
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDeliveryAddressRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryAddress"
+        "401":
+          description: NOT_SIGNED_IN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_AVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: RULE_VIOLATION
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /groups/{groupId}/invitations:
     get:
       summary: The group's pending invitations that haven't expired, without their links. Members only (BR-12).
