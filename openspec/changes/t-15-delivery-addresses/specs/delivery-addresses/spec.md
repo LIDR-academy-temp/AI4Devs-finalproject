@@ -114,6 +114,13 @@ Adding or editing an address SHALL accept a label and a receiver's name of 1 to 
 - **THEN** the response has "Mom's house" as the default, and listing the addresses shows it first, as the only default
 - Verified by an integration test.
 
+#### Scenario: BR-27 making the default the default again changes nothing
+
+- **GIVEN** the seed member Ana
+- **WHEN** they make "Grandma's house", already the default, the default
+- **THEN** the response is 200 with "Grandma's house" as the default, and the address is unchanged
+- Verified by an integration test.
+
 #### Scenario: BR-27 the default can't be unset
 
 - **GIVEN** the seed member Ana

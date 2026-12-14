@@ -178,6 +178,9 @@ export async function updateDeliveryAddress(
   return db.transaction(async (tx) => {
     if (isDefault) await lockGroup(tx, groupId);
     const current = await readLocked(tx, addressId);
+    const changed = Object.values(changes).some((value) => value !== undefined);
+    // Making the default the default again changes nothing.
+    if (!changed && current.isDefault) return toView(current);
     const now = clock();
     if (isDefault && !current.isDefault) {
       await tx

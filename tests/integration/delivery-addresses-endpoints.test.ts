@@ -368,6 +368,19 @@ describe("PATCH /delivery-addresses/{addressId}", () => {
     ]);
   });
 
+  it("BR-27 making the default the default again changes nothing", async () => {
+    const before = await addressRow(grandmasHouse);
+    const response = await editAddress("ana", grandmasHouse, {
+      isDefault: true,
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      id: grandmasHouse,
+      isDefault: true,
+    });
+    expect(await addressRow(grandmasHouse)).toEqual(before);
+  });
+
   it("BR-27 the default can't be unset", async () => {
     const response = await editAddress("ana", grandmasHouse, {
       isDefault: false,

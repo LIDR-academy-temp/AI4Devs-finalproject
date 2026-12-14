@@ -90,7 +90,7 @@ Existing strings are reused where they fit, as the user decided: "Delete "{name}
 
 DESIGN.md's differences for `08-group` already say the form uses `PhoneField`. It gains `label` and `requiredMessage` props, defaulting to the WhatsApp texts, so onboarding and Profile don't change. The address sheet passes "Phone" and the receiver's message. DESIGN.md's Phone Field entry says it also serves the receiver's phone.
 
-The sheet then has two country selects: the phone's calling code and the address's Country. They are told apart by their group: the phone's select is inside the fieldset whose legend is "Phone", so its accessible name is "Phone, Country", while Country stands alone after Address. When the phone is still empty, its country starts as the one chosen in Country (`defaultCountry`), so the member usually picks the country once.
+The sheet then has two country selects: the phone's calling code and the address's Country. They are told apart by their group: the phone's select is inside the fieldset whose legend is "Phone", which screen readers announce on entering it, while Country stands alone after Address. When the phone is still empty, its country starts as the one chosen in Country (`defaultCountry`), so the member usually picks the country once.
 
 ## Risks / Trade-offs
 
