@@ -130,7 +130,17 @@ declare const messages: {
     "release": "Release",
     "purchaseTitle": "I bought it",
     "purchaseNote": "Want to leave a note?",
-    "done": "Done"
+    "done": "Done",
+    "unavailable": "Couldn't buy it",
+    "unavailableTitle": "Couldn't buy it",
+    "unavailableNote": "Why couldn't you buy it?",
+    "buyerNote": "Buyer's note",
+    "unavailableReason": "Why it couldn't be bought",
+    "timeline": "Timeline",
+    "timelineAdded": "Added",
+    "timelineUndo": "Undo: {status}",
+    "timelineYou": "You",
+    "timelineBy": "{name} · <time>{date}</time>"
   },
   "toBuy": {
     "title": "To buy",
@@ -170,7 +180,8 @@ declare const messages: {
     "characterCount": "{count} of {max} characters",
     "limitReached": "Limit reached",
     "detailRequired": "Enter the detail.",
-    "valueRequired": "Enter a value."
+    "valueRequired": "Enter a value.",
+    "unavailableNoteRequired": "Write why you couldn't buy it."
   },
   "status": {
     "pending": "Pending",

@@ -7,13 +7,41 @@ import { itemActions } from "@/shared/items";
 
 import { ItemActions } from "./item-actions";
 import { ListColumn, sideBySideClassName } from "./list-column";
+import { ItemTimeline } from "./item-timeline";
 import { ItemStatusChip } from "./status-chip";
 
 // The item page (docs/02-UX-DESIGN.md, sections 2.4 and 2.5; FR-07, FR-23):
-// the status, who it is for, the quantity, the notes as plain text, then the
+// the status, who it is for, the quantity, the buyer note and why the buyer
+// couldn't buy the item (FR-25, FR-26), the notes as plain text, then the
 // recipient's details and notes (FR-15, FR-22, BR-16), Open in store, and the
-// actions the user has for the status. For members, from 1024px, the item's
-// list is beside it (design decision 6 of T-10).
+// actions the user has for the status, and the timeline last (FR-32). For
+// members, from 1024px, the item's list is beside it (design decision 6 of
+// T-10).
+
+/** A note from the item's buyer, under its heading, shown as typed (AC-95). */
+function BuyerNote({
+  id,
+  title,
+  text,
+}: {
+  id: string;
+  title: string;
+  text: string;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="border-border bg-card shadow-card flex flex-col gap-2 rounded-lg border-[1.5px] p-4"
+    >
+      <h2 id={id} className="text-label-lg text-muted-foreground font-semibold">
+        {title}
+      </h2>
+      <p className="text-body-lg [overflow-wrap:anywhere] whitespace-pre-wrap">
+        {text}
+      </p>
+    </section>
+  );
+}
 
 /**
  * Where Back leads (design decision 8 of the T-12 change): members to the
@@ -58,6 +86,7 @@ export function ItemPage({
       main={main}
       menu={menu}
       secondary={secondary}
+      after={<ItemTimeline entries={item.timeline} userId={userId} />}
     >
       <div className="flex flex-col gap-3">
         <ItemStatusChip item={item} userId={userId} className="self-start" />
@@ -70,6 +99,20 @@ export function ItemPage({
           <span>{t("quantity", { count: String(item.quantity) })}</span>
         </p>
       </div>
+      {item.status === "unavailable" && item.unavailableNote && (
+        <BuyerNote
+          id="unavailable-reason"
+          title={t("unavailableReason")}
+          text={item.unavailableNote}
+        />
+      )}
+      {item.buyerNote && (
+        <BuyerNote
+          id="buyer-note"
+          title={t("buyerNote")}
+          text={item.buyerNote}
+        />
+      )}
       {item.notes && (
         <section className="border-border bg-card shadow-card flex flex-col gap-2 rounded-lg border-[1.5px] p-4">
           <h2 className="text-label-lg text-muted-foreground font-semibold">

@@ -90,16 +90,18 @@ export const updateItemRequestShape = {
   listId: z.uuid().optional(),
 };
 
-/** True when the edit changes something besides the version. */
+/**
+ * True when the edit changes something besides the version. An edit that
+ * doesn't is accepted only for an unavailable item, which it returns to
+ * pending (BR-19), so the item service checks it, knowing the status.
+ */
 export function changesSomething(body: Record<string, unknown>) {
   return Object.entries(body).some(
     ([key, value]) => key !== "version" && value !== undefined,
   );
 }
 
-export const updateItemRequest = z
-  .object(updateItemRequestShape)
-  .refine(changesSomething, { message: "nothing to change" });
+export const updateItemRequest = z.object(updateItemRequestShape);
 
 export const itemFiltersShape = {
   /** A recipient's ID, or `none` for items with no recipient. */
@@ -111,6 +113,14 @@ export const itemFilters = z.object(itemFiltersShape);
 
 /** Mark as purchased (FR-25): an optional buyer note (BR-25, BR-32). */
 export const purchaseRequestShape = { buyerNote: optionalNote };
+
+/**
+ * Couldn't buy it (FR-26): a note saying why, required (BR-25), so a note
+ * that is empty after trimming counts as missing (BR-32).
+ */
+export const unavailableRequestShape = { unavailableNote: fields.note.min(1) };
+
+export const unavailableRequest = z.object(unavailableRequestShape);
 
 /** To buy (FR-21): filter by group, by list, or both. */
 export const toBuyFiltersShape = {

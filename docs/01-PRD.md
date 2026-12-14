@@ -1,6 +1,6 @@
 # Product Requirements Document: Assisted Shopping Platform (MVP)
 
-**Version:** 1.13 · **Date:** December 13, 2026  
+**Version:** 1.14 · **Date:** December 13, 2026  
 **Project Manager and Product owner:** Odalys Jordan Enriquez  
 **Product Name:** ComproParaTi ("I buy for you", [section 16](#16-product-decisions))
 
@@ -394,7 +394,7 @@ Each requirement describes what users can do. The rules that apply are reference
 ### 13.8 Statuses
 
 - **FR-31 Status changes and undo.** Users change an item's status through the actions in [UX design §2.5](02-UX-DESIGN.md#25-item-statuses-and-actions), within the transitions of BR-22. The item's buyer can undo the last step (BR-24).
-- **FR-32 Timeline.** Each item shows its status and a short timeline of who added it and who changed each status, with the date (BR-26).
+- **FR-32 Timeline.** Each item shows its status and a short timeline of who added it and who changed each status, with the date and time (BR-26).
 
 ### 13.9 Communication and notifications
 
@@ -406,7 +406,7 @@ Each requirement describes what users can do. The rules that apply are reference
 ### 13.10 Languages
 
 - **FR-37 Spanish and English.** All interface text, emails, and prefilled WhatsApp messages come from translation files, in Spanish and English.
-- **FR-38 Formatting.** Dates and numbers follow the user's language. User-written content is not translated.
+- **FR-38 Formatting.** Dates and numbers follow the user's language. Times of day are shown in the device's time zone; calendar dates, such as a ship date, show the day they were saved with. User-written content is not translated.
 
 ### 13.11 Validation
 

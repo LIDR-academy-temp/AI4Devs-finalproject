@@ -3,6 +3,7 @@
 import {
   ArrowLeftIcon,
   CircleCheckIcon,
+  CircleOffIcon,
   EllipsisIcon,
   PencilIcon,
   ShoppingCartIcon,
@@ -36,12 +37,13 @@ import {
 import type { ItemAction } from "@/shared/items";
 
 import { useItemRefusal } from "./item-refusals";
-import { PurchaseDialog } from "./purchase-dialog";
+import { NoteDialog } from "./note-dialog";
 
 // The item page's frame and actions (docs/02-UX-DESIGN.md, sections 2.4 and
 // 2.5; design decision 7): Back, the item's name, the ⋯ menu, the main button,
 // the secondary actions, and the delete confirmation. The item's buyer marks
-// it as purchased in a sheet or releases it at once (T-12). A refused action
+// it as purchased or says they couldn't buy it in a sheet, or releases it at
+// once (T-12, T-14). A refused action
 // shows why and refreshes (BR-20, BR-23). The details between come from the
 // server. The refresh after an action can replace the button that had the
 // focus, so focus moves to the item's name, and a new status is announced.
@@ -53,6 +55,7 @@ export function ItemActions({
   menu,
   secondary,
   children,
+  after,
 }: {
   item: { id: string; name: string; listId: string };
   backHref: string;
@@ -60,6 +63,8 @@ export function ItemActions({
   menu: readonly ItemAction[];
   secondary: readonly ItemAction[];
   children: ReactNode;
+  /** Shown after the actions, such as the item's timeline. */
+  after?: ReactNode;
 }) {
   const t = useTranslations("item");
   const tCommon = useTranslations("common");
@@ -73,6 +78,7 @@ export function ItemActions({
   const [announcement, setAnnouncement] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
+  const [reportingUnavailable, setReportingUnavailable] = useState(false);
   const [pending, setPending] = useState<ItemAction>();
 
   const editHref = `/items/${item.id}/edit`;
@@ -219,29 +225,57 @@ export function ItemActions({
         </Button>
       )}
 
-      {secondary.includes("release") && (
+      {secondary.length > 0 && (
         <div className="flex flex-wrap justify-center gap-x-4">
-          <Button
-            variant="link"
-            onClick={release}
-            disabled={pending !== undefined}
-            aria-busy={pending === "release"}
-          >
-            <UndoDotIcon aria-hidden />
-            {t("release")}
-          </Button>
+          {secondary.includes("release") && (
+            <Button
+              variant="link"
+              onClick={release}
+              disabled={pending !== undefined}
+              aria-busy={pending === "release"}
+            >
+              <UndoDotIcon aria-hidden />
+              {t("release")}
+            </Button>
+          )}
+          {secondary.includes("unavailable") && (
+            <Button
+              variant="link"
+              onClick={() => {
+                setAlert(undefined);
+                setReportingUnavailable(true);
+              }}
+              disabled={pending !== undefined}
+            >
+              <CircleOffIcon aria-hidden />
+              {t("unavailable")}
+            </Button>
+          )}
         </div>
       )}
 
-      {/* Kept mounted, so it can hand back the focus after the refresh
-          removes I bought it. */}
-      <PurchaseDialog
+      {after}
+
+      {/* Kept mounted, so they can hand back the focus after the refresh
+          removes the button that opened them. */}
+      <NoteDialog
+        action="purchase"
         itemId={item.id}
         open={purchasing}
         onOpenChange={setPurchasing}
         onRefused={setAlert}
         onSettled={(purchased) =>
           settle(purchased ? t("purchasedByYou") : undefined)
+        }
+      />
+      <NoteDialog
+        action="unavailable"
+        itemId={item.id}
+        open={reportingUnavailable}
+        onOpenChange={setReportingUnavailable}
+        onRefused={setAlert}
+        onSettled={(saved) =>
+          settle(saved ? tStatus("unavailable") : undefined)
         }
       />
 

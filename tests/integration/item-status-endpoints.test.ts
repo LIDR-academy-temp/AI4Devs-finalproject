@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { seedIds } from "../../scripts/seed-data";
 import {
+  deleteItemById,
   getItemById,
   patchItem,
 } from "../../src/app/api/v1/items/[itemId]/definitions";
@@ -11,6 +12,7 @@ import {
   deleteReservation,
   postReservation,
 } from "../../src/app/api/v1/items/[itemId]/reservation/definitions";
+import { postUnavailable } from "../../src/app/api/v1/items/[itemId]/unavailable/definitions";
 import type { Clock } from "../../src/server/clock";
 import { items, statusHistory } from "../../src/server/db/schema";
 import { createRouteHandler } from "../../src/server/http/route";
@@ -31,8 +33,8 @@ import {
   testDependencies,
 } from "../support/routes";
 
-// Reserving, releasing, and purchasing (docs/05-API.md, sections 2 and 3;
-// BR-22, BR-23, BR-26), against the seed (docs/04-DATA-MODEL.md, section 3).
+// Reserving, releasing, purchasing, and Couldn't buy it (docs/05-API.md,
+// sections 2 and 3; BR-22, BR-23, BR-25, BR-26), against the seed (docs/04-DATA-MODEL.md, section 3).
 // Items that change are made here, so the seed's items stay as other
 // scenarios expect.
 
@@ -49,8 +51,10 @@ const handlers = {
   reserve: createRouteHandler(postReservation, dependencies),
   release: createRouteHandler(deleteReservation, dependencies),
   purchase: createRouteHandler(postPurchase, dependencies),
+  unavailable: createRouteHandler(postUnavailable, dependencies),
   getItem: createRouteHandler(getItemById, dependencies),
   updateItem: createRouteHandler(patchItem, dependencies),
+  deleteItem: createRouteHandler(deleteItemById, dependencies),
 };
 
 const { users, lists, groups } = seedIds;
@@ -72,6 +76,17 @@ function releaseAs(as: SeedSessionUser, itemId: string) {
 function purchaseAs(as: SeedSessionUser, itemId: string, body?: unknown) {
   return handlers.purchase(
     apiRequest(`/items/${itemId}/purchase`, { as, method: "POST", body }),
+    routeParams({ itemId }),
+  );
+}
+
+function markUnavailableAs(
+  as: SeedSessionUser,
+  itemId: string,
+  body?: unknown,
+) {
+  return handlers.unavailable(
+    apiRequest(`/items/${itemId}/unavailable`, { as, method: "POST", body }),
     routeParams({ itemId }),
   );
 }
@@ -380,6 +395,173 @@ describe("POST /items/{itemId}/purchase", () => {
   });
 });
 
+describe("POST /items/{itemId}/unavailable", () => {
+  it("AC-63 Couldn't buy it requires a note", async () => {
+    const item = await reservedItem("juan");
+
+    // With no body at all, the body itself is what's missing.
+    const noBody = await markUnavailableAs("juan", item.id);
+    expect(noBody.status).toBe(422);
+    expect(await errorOf(noBody)).toMatchObject({
+      code: "VALIDATION_FAILED",
+      fields: { body: "required" },
+    });
+    const refused = [
+      await markUnavailableAs("juan", item.id, {}),
+      await markUnavailableAs("juan", item.id, { unavailableNote: "   " }),
+    ];
+    for (const response of refused) {
+      expect(response.status).toBe(422);
+      expect(await errorOf(response)).toMatchObject({
+        code: "VALIDATION_FAILED",
+        fields: { unavailableNote: "required" },
+      });
+    }
+    expect(await itemRow(item.id)).toMatchObject({ status: "reserved" });
+
+    const response = await markUnavailableAs("juan", item.id, {
+      unavailableNote: "  Out of stock everywhere  ",
+    });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expectMatchesSchema(itemSchema, body);
+    expect(body).toMatchObject({
+      status: "unavailable",
+      unavailableNote: "Out of stock everywhere",
+      buyer: { id: users.juan },
+      version: 3,
+    });
+
+    // A member then edits it, which returns it to pending (BR-19)…
+    const edited = await handlers.updateItem(
+      apiRequest(`/items/${item.id}`, {
+        as: "ana",
+        method: "PATCH",
+        body: { version: 3, notes: "Any brand will do" },
+      }),
+      routeParams({ itemId: item.id }),
+    );
+    expect(edited.status).toBe(200);
+    expect(await edited.json()).toMatchObject({
+      status: "pending",
+      buyer: null,
+      unavailableNote: null,
+    });
+
+    // …or deletes another item made unavailable the same way.
+    const other = await reservedItem("juan");
+    expect(
+      (
+        await markUnavailableAs("juan", other.id, {
+          unavailableNote: "Discontinued",
+        })
+      ).status,
+    ).toBe(200);
+    const deleted = await handlers.deleteItem(
+      apiRequest(`/items/${other.id}`, { as: "ana", method: "DELETE" }),
+      routeParams({ itemId: other.id }),
+    );
+    expect(deleted.status).toBe(204);
+    expect(await itemRow(other.id)).toBeUndefined();
+  });
+
+  it("BR-32 a note over the limit is refused", async () => {
+    const item = await reservedItem("juan");
+
+    const response = await markUnavailableAs("juan", item.id, {
+      unavailableNote: "a".repeat(1001),
+    });
+
+    expect(response.status).toBe(422);
+    expect(await errorOf(response)).toMatchObject({
+      code: "VALIDATION_FAILED",
+      fields: { unavailableNote: "too_long" },
+    });
+    expect(await itemRow(item.id)).toMatchObject({ status: "reserved" });
+  });
+
+  it("BR-12 only the item's buyer says they couldn't buy it", async () => {
+    const item = await reservedItem("juan");
+    const body = { unavailableNote: "Out of stock" };
+
+    const responses = [
+      await markUnavailableAs("ana", item.id, body),
+      await markUnavailableAs("luis", item.id, body),
+    ];
+
+    for (const response of responses) {
+      expect(response.status).toBe(403);
+      expect((await errorOf(response)).code).toBe("FORBIDDEN");
+    }
+    expect(await itemRow(item.id)).toMatchObject({
+      status: "reserved",
+      buyerId: users.juan,
+      unavailableNote: null,
+    });
+  });
+
+  it("BR-22 an item that isn't reserved can't be marked as unavailable", async () => {
+    const pending = await pendingItem();
+    const purchased = await reservedItem("juan", { status: "purchased" });
+    const unavailable = await reservedItem("juan", {
+      status: "unavailable",
+      unavailableNote: "Earlier note",
+    });
+    const body = { unavailableNote: "Out of stock" };
+
+    const responses = [
+      await markUnavailableAs("juan", pending.id, body),
+      await markUnavailableAs("juan", purchased.id, body),
+      await markUnavailableAs("juan", unavailable.id, body),
+    ];
+
+    for (const response of responses) {
+      expect(response.status).toBe(409);
+      expect((await errorOf(response)).code).toBe("ITEM_CHANGED");
+    }
+    expect(await itemRow(pending.id)).toMatchObject({ status: "pending" });
+    expect(await itemRow(purchased.id)).toMatchObject({ status: "purchased" });
+    expect(await itemRow(unavailable.id)).toMatchObject({
+      status: "unavailable",
+      unavailableNote: "Earlier note",
+    });
+  });
+
+  it("BR-13 an item the user can't see can't be marked as unavailable", async () => {
+    const deleted = await reservedItem("juan");
+    await db.delete(items).where(eq(items.id, deleted.id));
+    const body = { unavailableNote: "Out of stock" };
+
+    const responses = [
+      await markUnavailableAs("juan", deleted.id, body),
+      await markUnavailableAs("juan", outside.archivedItemId, body),
+      await markUnavailableAs("juan", outside.itemId, body),
+    ];
+
+    for (const response of responses) {
+      expect(response.status).toBe(404);
+      expect((await errorOf(response)).code).toBe("NOT_AVAILABLE");
+    }
+  });
+
+  it("BR-25 the buyer note is kept", async () => {
+    const item = await reservedItem("juan", {
+      buyerNote: "Asked at two shops",
+    });
+
+    const response = await markUnavailableAs("juan", item.id, {
+      unavailableNote: "Out of stock",
+    });
+
+    expect(response.status).toBe(200);
+    expect(await itemRow(item.id)).toMatchObject({
+      status: "unavailable",
+      buyerNote: "Asked at two shops",
+      unavailableNote: "Out of stock",
+    });
+  });
+});
+
 describe("status history and versions", () => {
   it("BR-26 reserving, releasing, and purchasing are recorded", async () => {
     const item = await pendingItem();
@@ -456,5 +638,66 @@ describe("status history and versions", () => {
     expect(response.status).toBe(409);
     expect((await errorOf(response)).code).toBe("ITEM_CHANGED");
     expect(await itemRow(item.id)).toMatchObject({ name: "Test item" });
+  });
+
+  it("BR-26 marking an item as unavailable is recorded", async () => {
+    const item = await reservedItem("juan");
+    const before = (await historyOf(item.id)).length;
+
+    expect(
+      (
+        await markUnavailableAs("juan", item.id, {
+          unavailableNote: "Out of stock",
+        })
+      ).status,
+    ).toBe(200);
+    // Refused: the item is no longer reserved.
+    expect(
+      (
+        await markUnavailableAs("juan", item.id, {
+          unavailableNote: "Again",
+        })
+      ).status,
+    ).toBe(409);
+
+    const history = await historyOf(item.id);
+    expect(history).toHaveLength(before + 1);
+    expect(history.at(-1)).toMatchObject({
+      fromStatus: "reserved",
+      toStatus: "unavailable",
+      isUndo: false,
+      authorId: users.juan,
+    });
+    expect(await itemRow(item.id)).toMatchObject({
+      version: 3,
+      unavailableNote: "Out of stock",
+    });
+  });
+
+  it("BR-20 a member's edit from before Couldn't buy it is refused", async () => {
+    const item = await reservedItem("juan");
+    expect(
+      (
+        await markUnavailableAs("juan", item.id, {
+          unavailableNote: "Out of stock",
+        })
+      ).status,
+    ).toBe(200);
+
+    const response = await handlers.updateItem(
+      apiRequest(`/items/${item.id}`, {
+        as: "ana",
+        method: "PATCH",
+        body: { version: 2, name: "Renamed" },
+      }),
+      routeParams({ itemId: item.id }),
+    );
+
+    expect(response.status).toBe(409);
+    expect((await errorOf(response)).code).toBe("ITEM_CHANGED");
+    expect(await itemRow(item.id)).toMatchObject({
+      status: "unavailable",
+      name: "Test item",
+    });
   });
 });

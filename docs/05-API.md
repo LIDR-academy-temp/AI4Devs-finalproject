@@ -1,6 +1,6 @@
 # API specification
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.12 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.13 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -59,7 +59,7 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 | GET | `/lists/{listId}/items` | Items in a list, filterable by recipient and status | FR-11 |
 | POST | `/lists/{listId}/items` | Create an item | FR-13, BR-32 |
 | POST | `/link-previews` | Title, image, and store name for a link, for the item form | FR-14, [Security and testing §1](07-SECURITY-AND-TESTING.md#1-security) |
-| GET, PATCH, DELETE | `/items/{itemId}` | Item with timeline, shipment, and WhatsApp contacts, and its recipient with their notes and details (`ItemWithDetails`); edit; delete. Other item responses give the recipient's ID and name only. | BR-12, BR-19, BR-20, BR-30 |
+| GET, PATCH, DELETE | `/items/{itemId}` | Item with timeline, shipment, and WhatsApp contacts, and its recipient with their notes and details (`ItemWithDetails`); edit; delete. Other item responses give the recipient's ID and name only. An edit that sends only `version` returns an unavailable item to pending; for any other status it is refused with `VALIDATION_FAILED`. | BR-12, BR-19, BR-20, BR-30 |
 | POST | `/items/{itemId}/seen` | Clears the "Updated" marker for the item's buyer | BR-19 |
 | POST, DELETE | `/items/{itemId}/reservation` | Reserve; release | BR-23 |
 | POST | `/items/{itemId}/purchase` | Mark as purchased, with an optional buyer note | BR-22, BR-25 |
@@ -136,6 +136,9 @@ components:
         buyer:
           oneOf: [{ $ref: '#/components/schemas/PersonRef' }, { type: 'null' }]
         buyerNote: { type: [string, 'null'] }
+        unavailableNote:
+          type: [string, 'null']
+          description: Why the buyer couldn't buy it; set only while the item is unavailable (BR-25)
         shipmentId: { type: [string, 'null'], format: uuid }
         updatedAfterReservation: { type: boolean }
         version: { type: integer }

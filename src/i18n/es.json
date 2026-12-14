@@ -127,7 +127,17 @@
     "release": "Liberar",
     "purchaseTitle": "Ya lo compré",
     "purchaseNote": "¿Quieres dejar una nota?",
-    "done": "Listo"
+    "done": "Listo",
+    "unavailable": "No lo pude comprar",
+    "unavailableTitle": "No lo pude comprar",
+    "unavailableNote": "¿Por qué no lo pudiste comprar?",
+    "buyerNote": "Nota del comprador",
+    "unavailableReason": "Por qué no se pudo comprar",
+    "timeline": "Historial",
+    "timelineAdded": "Agregado",
+    "timelineUndo": "Deshacer: {status}",
+    "timelineYou": "Tú",
+    "timelineBy": "{name} · <time>{date}</time>"
   },
   "toBuy": {
     "title": "Por comprar",
@@ -167,7 +177,8 @@
     "characterCount": "{count} de {max} caracteres",
     "limitReached": "Límite alcanzado",
     "detailRequired": "Escribe el detalle.",
-    "valueRequired": "Escribe un valor."
+    "valueRequired": "Escribe un valor.",
+    "unavailableNoteRequired": "Escribe por qué no lo pudiste comprar."
   },
   "status": {
     "pending": "Pendiente",

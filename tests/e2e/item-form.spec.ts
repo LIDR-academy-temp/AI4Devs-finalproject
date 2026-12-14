@@ -12,6 +12,7 @@ import {
   messages,
   myGroup,
   sameOrigin,
+  setItemStatus,
   signInAsSeedUser,
   signUpOnboarded,
 } from "./support";
@@ -253,6 +254,34 @@ test.describe("adding and editing", () => {
     await fields.save.click();
     await expect(page).toHaveURL(`/items/${item.id}`);
     await expect(article).not.toContainText(t.item.for.replace("{name}", ""));
+  });
+
+  test("AC-50 a member saves an unavailable item without changing it", async ({
+    page,
+  }) => {
+    const email = await signUpOnboarded(page, { language: "en" });
+    const {
+      lists: [first],
+    } = await myGroup(page);
+    const item = await createItem(page, first!.id, { name: "Shoes" });
+    await setItemStatus(item.id, "unavailable", email);
+    await open(page, `/items/${item.id}/edit`);
+    const fields = form(page, "en");
+    await expect(fields.name).toHaveValue("Shoes");
+
+    await fields.save.click();
+
+    await expect(page).toHaveURL(`/items/${item.id}`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Shoes" }),
+    ).toBeVisible();
+    await expect(page.getByText(fields.t.item.unavailableReason)).toHaveCount(
+      0,
+    );
+    const response = await page.request.get(`/api/v1/items/${item.id}`);
+    const saved: { status: string; unavailableNote: string | null } =
+      await response.json();
+    expect(saved).toMatchObject({ status: "pending", unavailableNote: null });
   });
 
   test("BR-19 the edit address of a purchased item shows its page", async ({

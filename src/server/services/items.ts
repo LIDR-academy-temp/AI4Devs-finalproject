@@ -2,7 +2,7 @@ import { and, asc, eq, inArray, isNull, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Language } from "../../shared/languages";
-import type { ItemStatus } from "../../shared/requests";
+import { changesSomething, type ItemStatus } from "../../shared/requests";
 import type { Clock } from "../clock";
 import type { Database } from "../db/client";
 import {
@@ -42,6 +42,8 @@ export type ItemView = {
   recipient: { id: string; name: string } | null;
   buyer: { id: string; name: string } | null;
   buyerNote: string | null;
+  /** Why the buyer couldn't buy it, while the item is unavailable (FR-26). */
+  unavailableNote: string | null;
   shipmentId: string | null;
   updatedAfterReservation: boolean;
   version: number;
@@ -56,6 +58,19 @@ export type ItemView = {
  */
 export type ItemWithDetailsView = Omit<ItemView, "recipient"> & {
   recipient: RecipientView | null;
+  timeline: TimelineEntryView[];
+};
+
+/**
+ * One row of the item's status history (FR-32, BR-26): its creation, when
+ * `fromStatus` is null, or a status change, possibly an undo.
+ */
+export type TimelineEntryView = {
+  fromStatus: ItemStatus | null;
+  toStatus: ItemStatus;
+  isUndo: boolean;
+  author: { id: string; name: string };
+  createdAt: string;
 };
 
 export type CreateItemInput = {
@@ -147,6 +162,7 @@ export function toView(row: ItemRow, language: Language): ItemView {
         }
       : null,
     buyerNote: item.buyerNote,
+    unavailableNote: item.unavailableNote,
     shipmentId: item.shipmentId,
     updatedAfterReservation: item.updatedAfterReservation,
     version: item.version,
@@ -308,7 +324,40 @@ export async function getItem(
       notes: recipient.notes,
       details: recipient.details,
     },
+    timeline: await readTimeline(db, itemId, language),
   };
+}
+
+/** The item's status history, oldest first, with each author named (FR-32). */
+async function readTimeline(
+  db: Database,
+  itemId: string,
+  language: Language,
+): Promise<TimelineEntryView[]> {
+  const rows = await db
+    .select({
+      entry: statusHistory,
+      authorName: users.name,
+      authorEmail: users.email,
+      authorDeletedAt: users.deletedAt,
+    })
+    .from(statusHistory)
+    .innerJoin(users, eq(users.id, statusHistory.authorId))
+    .where(eq(statusHistory.itemId, itemId))
+    .orderBy(asc(statusHistory.createdAt), asc(statusHistory.id));
+  return rows.map(({ entry, authorName, authorEmail, authorDeletedAt }) => ({
+    fromStatus: entry.fromStatus,
+    toStatus: entry.toStatus,
+    isUndo: entry.isUndo,
+    author: {
+      id: entry.authorId,
+      name: personName(
+        { name: authorName, email: authorEmail, deletedAt: authorDeletedAt },
+        language,
+      ),
+    },
+    createdAt: entry.createdAt.toISOString(),
+  }));
 }
 
 /** After a conditional change matched nothing: gone, or changed (BR-20). */
@@ -334,6 +383,12 @@ export async function updateItem(
   const item = await loadItem(db, itemId);
   if (!item) throw new NotAvailableError();
   await requireMemberAccess(db, userId, item.groupId);
+  // Saving an unavailable item is the member's decision to try again, so it
+  // returns to pending even with nothing else changed (BR-19). Any other edit
+  // has to change something, whatever the item's version.
+  if (!changesSomething(input) && item.status !== "unavailable") {
+    throw new InvalidFieldsError({ body: "invalid" });
+  }
   if (item.version !== input.version || !EDITABLE.includes(item.status)) {
     throw new ItemChangedError();
   }
