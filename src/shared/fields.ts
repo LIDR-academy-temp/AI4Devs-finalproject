@@ -1,6 +1,7 @@
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { z } from "zod";
 
+import { isAddressCountry } from "./countries";
 import { fieldLimits } from "./limits";
 
 // One Zod schema per field limit in BR-32. Endpoint schemas are built from these,
@@ -40,6 +41,13 @@ export const fields = {
   link: z.url({ protocol: /^https?$/ }).max(fieldLimits.link.max),
   agency: text(fieldLimits.agency),
   deliveryAddress: text(fieldLimits.deliveryAddress),
+  /** A delivery address's country, by its ISO 3166-1 alpha-2 code (FR-27). */
+  country: z
+    .string()
+    .trim()
+    .min(1)
+    .toUpperCase()
+    .refine(isAddressCountry, { message: "invalid" }),
   /** A valid international number, stored in E.164 (for example +12025550101). */
   phone: z.string().transform((value, context) => {
     const number = parsePhoneNumberFromString(value.trim());

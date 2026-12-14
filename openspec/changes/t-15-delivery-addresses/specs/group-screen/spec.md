@@ -31,7 +31,7 @@ Group SHALL show a delivery addresses section below the people, with a card per 
 
 #### Scenario: FR-27 a member edits an address
 
-- **GIVEN** the seed member Ana on Group
+- **GIVEN** a member on Group, whose group has "Grandma's house" (the default) and "Mom's house"; browser tests change no seed data
 - **WHEN** they tap **Edit** on "Mom's house"
 - **THEN** the form shows its saved place name, receiver, phone, address, and country; after they change the receiver and save, the card shows the new receiver, and the toast confirming the address was saved appears
 - Verified by a browser test.
@@ -74,7 +74,7 @@ The address form SHALL check the fields on save and then as the member types (FR
 
 #### Scenario: BR-27 a member makes another address the default
 
-- **GIVEN** the seed member Ana on Group
+- **GIVEN** a member on Group, whose group has "Grandma's house" (the default) and "Mom's house"; browser tests change no seed data
 - **WHEN** they tap **Make default** on "Mom's house"
 - **THEN** "Mom's house" is first, with the default tag, "Grandma's house" has **Make default**, and the toast says "Mom's house" is now the default address
 - Verified by a browser test.
@@ -85,7 +85,7 @@ The address form SHALL check the fields on save and then as the member types (FR
 
 #### Scenario: FR-27 a member deletes an address
 
-- **GIVEN** the seed member Ana on Group
+- **GIVEN** a member on Group, whose group has "Grandma's house" (the default) and "Mom's house"; browser tests change no seed data
 - **WHEN** they tap **Delete** on "Mom's house" and confirm
 - **THEN** the confirmation named "Mom's house" and opened with **Cancel** focused, the card is gone, and the toast confirming the address was deleted appears
 - Verified by a browser test.

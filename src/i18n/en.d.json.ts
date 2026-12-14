@@ -254,7 +254,28 @@ declare const messages: {
     "members": "Members",
     "buyers": "Buyers",
     "noBuyers": "Invite the person who will buy",
-    "invitationMessage": "{hasName, select, yes {Hi {name},} other {Hi,}} {inviter} invited you to {group} on ComproParaTi as a {type, select, member {member} other {buyer}}: {link}"
+    "invitationMessage": "{hasName, select, yes {Hi {name},} other {Hi,}} {inviter} invited you to {group} on ComproParaTi as a {type, select, member {member} other {buyer}}: {link}",
+    "deliveryAddresses": "Delivery addresses",
+    "addAddressButton": "+ Add address",
+    "addAddress": "Add address",
+    "editAddress": "Edit address",
+    "placeName": "Place name",
+    "receiverName": "Receiver's name",
+    "phone": "Phone",
+    "address": "Address",
+    "country": "Country",
+    "receiver": "Receiver: {name}",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "addressSaved": "Address saved",
+    "addressDeleted": "Address deleted",
+    "nowDefault": "{place} is now the default address",
+    "noAddresses": "Add where things should be sent",
+    "chooseAnotherDefault": "Choose another default address first.",
+    "addressLimit": "A group can have up to {max} addresses.",
+    "deleteAddressBody": "Buyers will no longer see this address.",
+    "addressRequired": "Enter the address.",
+    "receiverPhoneRequired": "Enter the receiver's phone, with its country."
   }
 };
 export default messages;

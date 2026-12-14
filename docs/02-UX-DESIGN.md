@@ -1,6 +1,6 @@
 # UX design
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.16 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.17 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -179,7 +179,7 @@ An item has six fields and a person has three.
 - The buyers, each with their WhatsApp number (BR-04).
 - The delivery addresses, below.
 
-**Delivery addresses (member, in Group):** a card for each address, showing its place name, receiver, phone, address, and country, and a "Default" tag on the default. **+ Add address** opens a form with Place name (e.g. "Grandma's house"), Receiver's name, Phone, Address (several lines of free text), and Country. Country offers every country, with names from the translation files, and is stored as its ISO 3166-1 alpha-2 code ([Data model §2](04-DATA-MODEL.md#2-entities)). Each card has **Edit**, which opens the same form with the saved values, **Make default** on the cards that aren't the default, and **Delete**, which follows BR-27 for the default address. The form has no default option: the default changes only through **Make default**. Buyers see the addresses but cannot change them (BR-12).
+**Delivery addresses (member, in Group):** a card for each address, showing its place name, receiver, phone, address, and country, and a "Default" tag on the default. The default comes first, then the others in the order they were added. **+ Add address** opens a form with Place name (e.g. "Grandma's house"), Receiver's name, Phone, Address (several lines of free text), and Country. Country offers every country with a phone numbering plan, named by the browser in the user's language, as the phone field's country list is, and is stored as its ISO 3166-1 alpha-2 code ([Data model §2](04-DATA-MODEL.md#2-entities)). Each card has **Edit**, which opens the same form with the saved values, **Make default** on the cards that aren't the default, and **Delete**. **Delete** asks for confirmation, naming the place, with **Cancel** focused; on the default address while the group has other addresses, it shows "Choose another default address first." instead (BR-27). With 10 addresses, **+ Add address** is disabled, and a line under it says a group can have up to 10 (BR-27). The form has no default option: the default changes only through **Make default**. Buyers see the addresses but cannot change them (BR-12).
 
 **Item page (all users, mobile)**
 
@@ -471,6 +471,14 @@ The same page serves everyone. The example shows the buyer who reserved the item
 | Address saved | Dirección guardada |
 | Address deleted | Dirección eliminada |
 | {place} is now the default address | {lugar} es ahora la dirección predeterminada |
+| Add address | Agregar dirección |
+| Edit address | Editar dirección |
+| Receiver: {name} | Recibe: {nombre} |
+| Buyers will no longer see this address. | Los compradores ya no verán esta dirección. |
+| A group can have up to {max} addresses. | Un grupo puede tener hasta {max} direcciones. |
+| Enter the address. | Escribe la dirección. |
+| Enter the receiver's phone, with its country. | Escribe el teléfono de quien recibe, con su país. |
+| Choose a country | Elige un país |
 | Copy | Copiar |
 | Add where things should be sent | Agrega a dónde enviar las cosas |
 | This group has no delivery address yet | Este grupo todavía no tiene dirección de entrega |

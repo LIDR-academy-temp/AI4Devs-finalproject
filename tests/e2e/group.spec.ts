@@ -7,8 +7,11 @@ import {
   type Language,
   messages,
   readMe,
+  sameOrigin,
+  signInAs,
   signInAsSeedUser,
   signUpOnboarded,
+  waitUntilHydrated,
 } from "./support";
 
 // The Group screen (docs/02-UX-DESIGN.md, sections 2.4 and 2.7; FR-06, FR-07):
@@ -349,6 +352,526 @@ for (const language of ["es", "en"] as const) {
     await screen.cancel.first().click();
     await expect(
       screen.toasts.getByText(screen.t.group.invitationCancelled),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+}
+
+// Delivery addresses on Group (FR-27, BR-27; docs/02-UX-DESIGN.md, sections
+// 2.4 and 2.7). The scenarios on the seed group only look; the others sign up
+// their own member and add addresses to their group through the API.
+
+type NewAddress = {
+  label: string;
+  receiverName?: string;
+  phone?: string;
+  address?: string;
+  country?: string;
+};
+
+/** Adds an address to the signed-in member's group through the API, as the form does. */
+async function addAddress(page: Page, body: NewAddress) {
+  const { groupId } = (await readMe(page)).memberships[0];
+  const response = await page.request.post(
+    `/api/v1/groups/${groupId}/delivery-addresses`,
+    {
+      data: {
+        receiverName: "Carmen García",
+        phone: "+5351234567",
+        address: "Calle Central #456 entre 1ra y 3ra",
+        country: "CU",
+        ...body,
+      },
+      headers: sameOrigin(),
+    },
+  );
+  expect(response.status()).toBe(201);
+  return (await response.json()) as { id: string };
+}
+
+function addresses(page: Page, language: Language = "en") {
+  const t = messages[language];
+  const main = page.getByRole("main");
+  const section = main.locator("section").filter({
+    has: page.getByRole("heading", { name: t.group.deliveryAddresses }),
+  });
+  const sheet = page.getByRole("dialog");
+  return {
+    t,
+    section,
+    titles: section.getByRole("heading", { level: 3 }),
+    card: (label: string) => section.getByRole("listitem", { name: label }),
+    add: section
+      .getByRole("button", { name: t.group.addAddressButton })
+      .first(),
+    sheet,
+    placeName: sheet.getByRole("textbox", { name: t.group.placeName }),
+    receiverName: sheet.getByRole("textbox", { name: t.group.receiverName }),
+    phoneCountry: sheet
+      .getByRole("group", { name: t.group.phone })
+      .getByRole("combobox"),
+    phoneNumber: sheet
+      .getByRole("group", { name: t.group.phone })
+      .getByRole("textbox"),
+    address: sheet.getByRole("textbox", { name: t.group.address, exact: true }),
+    country: sheet
+      .getByRole("combobox", { name: t.group.country, exact: true })
+      .last(),
+    save: sheet.getByRole("button", { name: t.common.save }),
+    close: sheet.getByRole("button", { name: t.common.close }),
+    toasts: page.getByRole("region", { name: notificationsRegion(language) }),
+  };
+}
+
+/** Fills the address form; Country first, so the phone's country follows it. */
+async function fillAddressForm(
+  screen: ReturnType<typeof addresses>,
+  values: {
+    label: string;
+    receiver: string;
+    national: string;
+    address: string;
+  },
+) {
+  await waitUntilHydrated(screen.country);
+  await screen.placeName.fill(values.label);
+  await screen.receiverName.fill(values.receiver);
+  await screen.country.selectOption("CU");
+  await screen.phoneNumber.fill(values.national);
+  await screen.address.fill(values.address);
+}
+
+for (const [user, language] of [
+  ["ana", "en"],
+  ["rosa", "es"],
+] as const) {
+  test(`FR-27 a member sees the group's addresses (${language})`, async ({
+    page,
+  }) => {
+    await signInAs(page, `${user}@example.com`);
+    const screen = addresses(page, language);
+
+    await page.goto("/group");
+
+    await expect(screen.titles).toHaveText(["Grandma's house", "Mom's house"]);
+    const grandmas = screen.card("Grandma's house");
+    await expect(grandmas).toContainText(screen.t.group.default);
+    await expect(grandmas).toContainText(
+      screen.t.group.receiver.replace("{name}", "Carmen García"),
+    );
+    await expect(grandmas).toContainText("+1 202 555 0106");
+    await expect(grandmas).toContainText("123 Example Street");
+    await expect(grandmas).toContainText("Cuba");
+    const moms = screen.card("Mom's house");
+    await expect(moms).not.toContainText(screen.t.group.default);
+    await expect(moms).toContainText(
+      screen.t.group.receiver.replace("{name}", "Marta García"),
+    );
+    await expect(moms).toContainText("+1 202 555 0107");
+    await expect(moms).toContainText("456 Sample Avenue");
+    await expect(
+      moms.getByRole("button", { name: screen.t.group.makeDefault }),
+    ).toBeVisible();
+    await expect(
+      grandmas.getByRole("button", { name: screen.t.group.makeDefault }),
+    ).toHaveCount(0);
+  });
+}
+
+test("FR-27 a group with no addresses asks for one", async ({ page }) => {
+  await signUpOnboarded(page, { language: "en" });
+  const screen = addresses(page);
+
+  await page.goto("/group");
+
+  await expect(
+    screen.section.getByText(screen.t.group.noAddresses),
+  ).toBeVisible();
+  await expect(screen.add).toBeEnabled();
+});
+
+test("FR-27 a member adds the group's first address", async ({ page }) => {
+  await signUpOnboarded(page, { language: "en" });
+  const screen = addresses(page);
+  await page.goto("/group");
+
+  await screen.add.click();
+  await expect(screen.close).toBeFocused();
+  await fillAddressForm(screen, {
+    label: "Grandma's house",
+    receiver: "Carmen García",
+    national: "5 123 4567",
+    address: "Calle Central #456\nentre 1ra y 3ra",
+  });
+  await screen.save.click();
+
+  await expect(screen.sheet).toHaveCount(0);
+  await expect(
+    screen.toasts.getByText(screen.t.group.addressSaved),
+  ).toBeVisible();
+  const card = screen.card("Grandma's house");
+  await expect(card).toContainText(screen.t.group.default);
+  await expect(card).toContainText("+53 5 1234567");
+  await expect(card).toContainText("Cuba");
+});
+
+test("FR-27 a member edits an address", async ({ page }) => {
+  await signUpOnboarded(page, { language: "en" });
+  await addAddress(page, { label: "Grandma's house" });
+  await addAddress(page, {
+    label: "Mom's house",
+    receiverName: "Marta García",
+    address: "Avenida 42 #1902",
+  });
+  const screen = addresses(page);
+  await page.goto("/group");
+
+  await screen
+    .card("Mom's house")
+    .getByRole("button", { name: screen.t.item.edit })
+    .click();
+
+  await expect(
+    screen.sheet.getByRole("heading", { name: screen.t.group.editAddress }),
+  ).toBeVisible();
+  await waitUntilHydrated(screen.country);
+  await expect(screen.placeName).toHaveValue("Mom's house");
+  await expect(screen.receiverName).toHaveValue("Marta García");
+  await expect(screen.phoneCountry).toHaveValue("CU");
+  await expect(screen.address).toHaveValue("Avenida 42 #1902");
+  await expect(screen.country).toHaveValue("CU");
+
+  await screen.receiverName.fill("Rosa Martínez");
+  await screen.save.click();
+
+  await expect(
+    screen.toasts.getByText(screen.t.group.addressSaved),
+  ).toBeVisible();
+  await expect(screen.card("Mom's house")).toContainText(
+    screen.t.group.receiver.replace("{name}", "Rosa Martínez"),
+  );
+});
+
+for (const language of ["es", "en"] as const) {
+  test(`FR-27 Country offers every country in the user's language (${language})`, async ({
+    page,
+  }) => {
+    await chooseLanguage(page, language);
+    await signUpOnboarded(page, { language });
+    const screen = addresses(page, language);
+    await page.goto("/group");
+
+    await screen.add.click();
+    await waitUntilHydrated(screen.country);
+
+    const options = await screen.country
+      .locator("option")
+      .evaluateAll((elements) =>
+        elements.map((option) => ({
+          value: (option as HTMLOptionElement).value,
+          label: option.textContent ?? "",
+        })),
+      );
+    // The placeholder, then every country with a phone numbering plan,
+    // without the codes that aren't ISO 3166-1 alpha-2.
+    expect(options[0]).toEqual({
+      value: "",
+      label: messages[language].phoneField.chooseCountry,
+    });
+    const countries = options.slice(1);
+    expect(countries.length).toBeGreaterThan(230);
+    expect(countries.map(({ value }) => value)).not.toContain("XK");
+    const expected = await page.evaluate(
+      ({ codes, locale }) => {
+        const names = new Intl.DisplayNames([locale], { type: "region" });
+        return codes
+          .map((code) => names.of(code) ?? code)
+          .sort((a, b) => a.localeCompare(b, locale));
+      },
+      { codes: countries.map(({ value }) => value), locale: language },
+    );
+    expect(countries.map(({ label }) => label)).toEqual(expected);
+
+    await fillAddressForm(screen, {
+      label: "Casa de la abuela",
+      receiver: "Carmen García",
+      national: "5 123 4567",
+      address: "Calle Central #456",
+    });
+    await screen.country.selectOption("US");
+    await screen.save.click();
+    const usName = await page.evaluate(
+      (locale) =>
+        new Intl.DisplayNames([locale], { type: "region" }).of("US") ?? "",
+      language,
+    );
+    await expect(screen.card("Casa de la abuela")).toContainText(usName);
+  });
+}
+
+test("BR-32 empty and invalid fields are pointed out", async ({ page }) => {
+  await signUpOnboarded(page, { language: "en" });
+  const screen = addresses(page);
+  const { t } = screen;
+  await page.goto("/group");
+  let posts = 0;
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      request.url().includes("/delivery-addresses")
+    ) {
+      posts += 1;
+    }
+  });
+  await screen.add.click();
+  await waitUntilHydrated(screen.country);
+
+  await screen.save.click();
+
+  await expect(screen.placeName).toHaveAccessibleDescription(
+    t.fieldMessages.nameRequired,
+  );
+  await expect(screen.receiverName).toHaveAccessibleDescription(
+    t.fieldMessages.nameRequired,
+  );
+  await expect(screen.phoneNumber).toHaveAccessibleDescription(
+    t.group.receiverPhoneRequired,
+  );
+  await expect(screen.address).toHaveAccessibleDescription(
+    t.group.addressRequired,
+  );
+  await expect(screen.country).toHaveAccessibleDescription(
+    t.phoneField.chooseCountry,
+  );
+
+  // From then on, each field is checked as the member types (FR-39).
+  await fillAddressForm(screen, {
+    label: "Grandma's house",
+    receiver: "Carmen García",
+    national: "123",
+    address: "Calle Central #456",
+  });
+  await expect(screen.placeName).toHaveAccessibleDescription("");
+  await expect(screen.receiverName).toHaveAccessibleDescription("");
+  await expect(screen.address).toHaveAccessibleDescription("");
+  await expect(screen.country).toHaveAccessibleDescription("");
+  await expect(screen.phoneNumber).toHaveAccessibleDescription(
+    t.phoneField.invalid,
+  );
+
+  await screen.save.click();
+  await expect(screen.phoneNumber).toHaveAccessibleDescription(
+    t.phoneField.invalid,
+  );
+  await expect(screen.sheet).toBeVisible();
+  expect(posts).toBe(0);
+});
+
+test("BR-32 the place name and the address stop at their limits", async ({
+  page,
+}) => {
+  await signUpOnboarded(page, { language: "en" });
+  const screen = addresses(page);
+  await page.goto("/group");
+  await screen.add.click();
+  await waitUntilHydrated(screen.placeName);
+
+  await screen.placeName.click();
+  await page.keyboard.insertText("a".repeat(101));
+  await screen.address.click();
+  await page.keyboard.insertText("b".repeat(501));
+
+  await expect(screen.placeName).toHaveValue("a".repeat(100));
+  await expect(screen.address).toHaveValue("b".repeat(500));
+  for (const max of ["100", "500"]) {
+    await expect(
+      screen.sheet.getByText(
+        screen.t.fieldMessages.characterCount
+          .replace("{count}", max)
+          .replace("{max}", max),
+      ),
+    ).toBeVisible();
+  }
+});
+
+test("FR-27 a failed save keeps what the member typed", async ({ page }) => {
+  await signUpOnboarded(page, { language: "en" });
+  const screen = addresses(page);
+  await page.goto("/group");
+  await screen.add.click();
+  await fillAddressForm(screen, {
+    label: "Grandma's house",
+    receiver: "Carmen García",
+    national: "5 123 4567",
+    address: "Calle Central #456",
+  });
+  // As the phone field formatted it.
+  const typedPhone = await screen.phoneNumber.inputValue();
+  await page.route("**/api/v1/groups/*/delivery-addresses", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+
+  await screen.save.click();
+
+  await expect(
+    screen.sheet.getByRole("alert").filter({
+      hasText: screen.t.common.couldNotSave,
+    }),
+  ).toBeVisible();
+  await expect(screen.placeName).toHaveValue("Grandma's house");
+  await expect(screen.receiverName).toHaveValue("Carmen García");
+  expect(typedPhone).not.toBe("");
+  await expect(screen.phoneNumber).toHaveValue(typedPhone);
+  await expect(screen.address).toHaveValue("Calle Central #456");
+  await expect(screen.country).toHaveValue("CU");
+});
+
+test("BR-27 a member makes another address the default", async ({ page }) => {
+  await signUpOnboarded(page, { language: "en" });
+  await addAddress(page, { label: "Grandma's house" });
+  await addAddress(page, { label: "Mom's house" });
+  const screen = addresses(page);
+  await page.goto("/group");
+
+  await screen
+    .card("Mom's house")
+    .getByRole("button", { name: screen.t.group.makeDefault })
+    .click();
+
+  await expect(
+    screen.toasts.getByText(
+      screen.t.group.nowDefault.replace("{place}", "Mom's house"),
+    ),
+  ).toBeVisible();
+  await expect(screen.titles).toHaveText(["Mom's house", "Grandma's house"]);
+  await expect(screen.card("Mom's house")).toContainText(
+    screen.t.group.default,
+  );
+  await expect(
+    screen
+      .card("Grandma's house")
+      .getByRole("button", { name: screen.t.group.makeDefault }),
+  ).toBeVisible();
+});
+
+test("FR-27 a member deletes an address", async ({ page }) => {
+  await signUpOnboarded(page, { language: "en" });
+  await addAddress(page, { label: "Grandma's house" });
+  await addAddress(page, { label: "Mom's house" });
+  const screen = addresses(page);
+  const { t } = screen;
+  await page.goto("/group");
+
+  await screen
+    .card("Mom's house")
+    .getByRole("button", { name: t.item.delete })
+    .click();
+
+  const confirmation = page.getByRole("dialog", {
+    name: t.item.deleteTitle.replace("{name}", "Mom's house"),
+  });
+  await expect(confirmation).toBeVisible();
+  await expect(
+    confirmation.getByRole("button", { name: t.common.cancel }),
+  ).toBeFocused();
+  await confirmation.getByRole("button", { name: t.item.delete }).click();
+
+  await expect(screen.toasts.getByText(t.group.addressDeleted)).toBeVisible();
+  await expect(screen.card("Mom's house")).toHaveCount(0);
+  await expect(screen.titles).toHaveText(["Grandma's house"]);
+});
+
+test("AC-79 the default address can't be deleted while another exists", async ({
+  page,
+}) => {
+  await signUpOnboarded(page, { language: "en" });
+  await addAddress(page, { label: "Grandma's house" });
+  await addAddress(page, { label: "Mom's house" });
+  const screen = addresses(page);
+  const { t } = screen;
+  await page.goto("/group");
+  const grandmas = screen.card("Grandma's house");
+
+  await grandmas.getByRole("button", { name: t.item.delete }).click();
+
+  await expect(
+    grandmas
+      .getByRole("alert")
+      .filter({ hasText: t.group.chooseAnotherDefault }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(screen.titles).toHaveText(["Grandma's house", "Mom's house"]);
+
+  // Once another address is the default, the first can be deleted.
+  await screen
+    .card("Mom's house")
+    .getByRole("button", { name: t.group.makeDefault })
+    .click();
+  await expect(screen.titles).toHaveText(["Mom's house", "Grandma's house"]);
+  await grandmas.getByRole("button", { name: t.item.delete }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: t.item.delete })
+    .click();
+  await expect(screen.titles).toHaveText(["Mom's house"]);
+});
+
+test("AC-78 a member can't add an 11th address in Group", async ({ page }) => {
+  await signUpOnboarded(page, { language: "en" });
+  for (let index = 0; index < 10; index += 1) {
+    await addAddress(page, { label: `Place ${index + 1}` });
+  }
+  const screen = addresses(page);
+
+  await page.goto("/group");
+
+  await expect(screen.titles).toHaveCount(10);
+  await expect(screen.add).toBeDisabled();
+  const limit = screen.t.group.addressLimit.replace("{max}", "10");
+  await expect(screen.section.getByText(limit)).toBeVisible();
+  await expect(screen.add).toHaveAccessibleDescription(limit);
+});
+
+for (const language of ["es", "en"] as const) {
+  test(`T-15 the delivery addresses have no accessibility violations (${language})`, async ({
+    page,
+  }) => {
+    await chooseLanguage(page, language);
+    await signUpOnboarded(page, { language });
+    await addAddress(page, { label: "Grandma's house" });
+    await addAddress(page, { label: "Mom's house" });
+    const screen = addresses(page, language);
+    const { t } = screen;
+    await page.goto("/group");
+    await expect(screen.titles).toHaveCount(2);
+    await expectNoAccessibilityViolations(page);
+
+    await screen.add.click();
+    await waitUntilHydrated(screen.country);
+    await screen.save.click();
+    await expect(screen.placeName).toHaveAccessibleDescription(
+      t.fieldMessages.nameRequired,
+    );
+    await expectNoAccessibilityViolations(page);
+    await page.keyboard.press("Escape");
+    await expect(screen.sheet).toHaveCount(0);
+
+    await screen
+      .card("Mom's house")
+      .getByRole("button", { name: t.item.delete })
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.keyboard.press("Escape");
+
+    await screen
+      .card("Mom's house")
+      .getByRole("button", { name: t.group.makeDefault })
+      .click();
+    await expect(
+      screen.toasts.getByText(
+        t.group.nowDefault.replace("{place}", "Mom's house"),
+      ),
     ).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });

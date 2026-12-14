@@ -251,6 +251,27 @@
     "members": "Miembros",
     "buyers": "Compradores",
     "noBuyers": "Invita a quien va a comprar",
-    "invitationMessage": "{hasName, select, yes {Hola {name},} other {Hola,}} {inviter} te invitó a {group} en ComproParaTi como {type, select, member {miembro} other {comprador}}: {link}"
+    "invitationMessage": "{hasName, select, yes {Hola {name},} other {Hola,}} {inviter} te invitó a {group} en ComproParaTi como {type, select, member {miembro} other {comprador}}: {link}",
+    "deliveryAddresses": "Direcciones de entrega",
+    "addAddressButton": "+ Agregar dirección",
+    "addAddress": "Agregar dirección",
+    "editAddress": "Editar dirección",
+    "placeName": "Nombre del lugar",
+    "receiverName": "Nombre de quien recibe",
+    "phone": "Teléfono",
+    "address": "Dirección",
+    "country": "País",
+    "receiver": "Recibe: {name}",
+    "default": "Predeterminada",
+    "makeDefault": "Hacer predeterminada",
+    "addressSaved": "Dirección guardada",
+    "addressDeleted": "Dirección eliminada",
+    "nowDefault": "{place} es ahora la dirección predeterminada",
+    "noAddresses": "Agrega a dónde enviar las cosas",
+    "chooseAnotherDefault": "Primero elige otra dirección predeterminada.",
+    "addressLimit": "Un grupo puede tener hasta {max} direcciones.",
+    "deleteAddressBody": "Los compradores ya no verán esta dirección.",
+    "addressRequired": "Escribe la dirección.",
+    "receiverPhoneRequired": "Escribe el teléfono de quien recibe, con su país."
   }
 }

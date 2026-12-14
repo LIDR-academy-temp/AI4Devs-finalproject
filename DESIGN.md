@@ -104,7 +104,7 @@ spacing:
 
 # Design system: Warm Utilitarian Care
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.8 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.9 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](readme.md)). This document owns the visual design: tokens, components, and layout. Behavior, screens, and interface text are defined in [UX design](docs/02-UX-DESIGN.md) and the [PRD](docs/01-PRD.md); where they differ from this document or from the Stitch screens, they take precedence.
 
@@ -238,7 +238,7 @@ Every interactive element shows a visible focus ring on keyboard focus: `focus-v
 - **Dates**: native date picker, displayed in the user's language format.
 - **Selects**: Native selects with the input's style, so the phone's own picker opens. The language select on One last step draws its own chevron, `16px` from the right edge; the phone field's country select keeps the browser's arrow.
 - **Leading Icon**: The quick-add field on Lists shows a decorative cart icon `16px` inside its left edge, and its text starts after the icon.
-- **Phone Field** (`src/components/phone-field.tsx`): The WhatsApp number as one group: a `label-lg` legend marked `*`, then a country select and the number field, each with its own `body-md` label. From `640px` they sit side by side, the country taking two fifths of the width; below, they stack. The country list has every country with its calling code, named by the browser in the page's language, and the number is formatted as the user types. One error message appears under the group.
+- **Phone Field** (`src/components/phone-field.tsx`): A phone number as one group, used for the WhatsApp number and for the receiver's phone in the address form, each with its own legend: a `label-lg` legend marked `*`, then a country select and the number field, each with its own `body-md` label. From `640px` they sit side by side, the country taking two fifths of the width; below, they stack. The country list has every country with its calling code, named by the browser in the page's language, and the number is formatted as the user types. One error message appears under the group.
 
 ### Checkboxes & Radio Controls
 - **Size**: `24px × 24px` box inside a row or tile at least `48px` tall; tapping the label toggles it.

@@ -3,8 +3,8 @@ import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // Group loading, announced to screen readers (docs/02-UX-DESIGN.md, section
-// 2.7): placeholders in the shapes of the header, the invite card, and the
-// people rows, so nothing jumps when Group loads.
+// 2.7): placeholders in the shapes of the header, the invite card, the people
+// rows, and the delivery address cards, so nothing jumps when Group loads.
 export default function Loading() {
   const t = useTranslations("states");
   return (
@@ -19,6 +19,10 @@ export default function Loading() {
           <Skeleton className="h-[78px] w-full rounded-xl" />
         </div>
       ))}
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-8 w-48 rounded-sm" />
+        <Skeleton className="h-[236px] w-full rounded-xl" />
+      </div>
     </div>
   );
 }
