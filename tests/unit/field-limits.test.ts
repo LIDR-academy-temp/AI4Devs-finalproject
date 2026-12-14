@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { fieldErrors, fields } from "../../src/shared/fields";
+import { fieldLimits } from "../../src/shared/limits";
 
 // Verifies the field limits in BR-32 (docs/01-PRD.md, section 12).
 
@@ -117,6 +118,26 @@ describe("BR-32 phone numbers", () => {
 
   it("BR-32 a number given with spaces is stored in E.164", () => {
     expect(fields.phone.parse(" +1 (202) 555-0101 ")).toBe("+12025550101");
+  });
+});
+
+describe("BR-32 countries", () => {
+  it("BR-32 a country must be an ISO code the form offers", () => {
+    expect(fields.country.parse("CU")).toBe("CU");
+    expect(fields.country.parse(" cu ")).toBe("CU");
+    expect(fields.country.parse("US")).toBe("US");
+    // XK, AC, and TA have phone numbering plans but aren't ISO 3166-1 alpha-2.
+    for (const country of ["XX", "XK", "AC", "TA", "CUB", "C"]) {
+      expect(errorFor(fields.country, country)).toBe("invalid");
+    }
+    expect(errorFor(fields.country, "")).toBe("required");
+    expect(errorFor(fields.country, undefined)).toBe("required");
+  });
+});
+
+describe("BR-27 delivery addresses", () => {
+  it("BR-27 the address limit is 10", () => {
+    expect(fieldLimits.deliveryAddresses.maxCount).toBe(10);
   });
 });
 

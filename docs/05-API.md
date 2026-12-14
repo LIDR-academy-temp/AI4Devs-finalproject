@@ -1,6 +1,6 @@
 # API specification
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.13 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.14 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -28,7 +28,7 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 | 404 | `NOT_AVAILABLE` | Outside the user's groups, deleted, or archived (BR-13) |
 | 409 | `ALREADY_RESERVED` | Someone else reserved the item first (BR-23) |
 | 409 | `ITEM_CHANGED` | The item changed since the user loaded it (BR-20), or the action no longer applies to its status |
-| 409 | `RULE_VIOLATION` | A business rule refuses the action; `reason` names it, for example `LIST_NOT_DELETABLE` (BR-18), `OWNERSHIP_TRANSFER_REQUIRED` (BR-07), or `ALREADY_IN_GROUP` (BR-09) |
+| 409 | `RULE_VIOLATION` | A business rule refuses the action; `reason` names it, for example `LIST_NOT_DELETABLE` (BR-18), `OWNERSHIP_TRANSFER_REQUIRED` (BR-07), `ALREADY_IN_GROUP` (BR-09), `ADDRESS_LIMIT_REACHED` (BR-27), or `DEFAULT_ADDRESS_NOT_DELETABLE` (BR-27) |
 | 410 | `INVITATION_INVALID` | The invitation was used, declined, expired, or cancelled (BR-08) |
 | 422 | `VALIDATION_FAILED` | A field breaks BR-32 or a required field is missing |
 | 429 | `RATE_LIMITED` | Over a rate limit ([Security and testing §1](07-SECURITY-AND-TESTING.md#1-security)) |
@@ -67,8 +67,8 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 | POST | `/items/{itemId}/undo` | Undo the last step | BR-24 |
 | GET | `/me/to-buy` | Pending items in all the user's groups, as a member or a buyer, each with its list and group; filterable by group and list | FR-21 |
 | GET | `/me/purchases` | The user's reserved and purchased items, each with its list and group, including purchased items in a group they left | FR-21, BR-11 |
-| GET, POST | `/groups/{groupId}/delivery-addresses` | List and add addresses | BR-27 |
-| PATCH, DELETE | `/delivery-addresses/{addressId}` | Edit, make default, or delete | BR-27 |
+| GET, POST | `/groups/{groupId}/delivery-addresses` | List the group's addresses, the default first, for members and buyers; add one. Members only for adding; the group's first address becomes its default. | FR-27, BR-12, BR-27 |
+| PATCH, DELETE | `/delivery-addresses/{addressId}` | Edit; make default with `isDefault: true`, which takes the default from the previous one; or delete. Members only. | FR-27, BR-12, BR-27 |
 | POST | `/groups/{groupId}/shipments` | Mark one or more items as shipped | BR-28 |
 | PATCH | `/shipments/{shipmentId}` | Edit a shipment | BR-29 |
 
