@@ -6,7 +6,7 @@
 | **Entrega final** | 9 de diciembre de 2026 |
 | **Punto de partida** | Entrega 2 presentada en forma anticipada ([pull request](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/14)) |
 | **Responsable** | Pablo Guillermo Di Nanno |
-| **Versión** | 1.16, 2 de diciembre de 2026 |
+| **Versión** | 1.18, 14 de diciembre de 2026 |
 
 Este documento registra qué línea de trabajo está activa, cuál está en pausa y qué falta decidir, para no perder el hilo entre sesiones.
 
@@ -17,7 +17,7 @@ Este documento registra qué línea de trabajo está activa, cuál está en paus
 | **A. Instalación local, como la quiere el responsable** | **Terminada** el 5 de noviembre de 2026 | El responsable aprobó la aplicación local y se archivaron sus cambios |
 | **D. Pendientes de la devolución de la Entrega 1** | D1 a D5 y D7 hechos; administrador de SAT2 verificado con datos reales; históricos sin huecos; D6 opcional | Cerrada; D6 opcional |
 | **B. Despliegue público en Google Cloud (opción plus)** | **En pausa** desde el 2 de noviembre de 2026; el responsable la mantuvo en pausa el 7 de noviembre | Se retoma cuando lo decida el responsable |
-| C. Pipeline, monitoreo y documentación para clientes | **Integración continua** (D4), **revisión con IA y documentación viva** (D5) hechas el 7 de noviembre de 2026 | **Monitoreo** hecho el 11 de noviembre de 2026 ([ADR-0005](../decisions/0005-monitoreo.md)), con la salud de la estación para todas las cuentas. **Documentación para clientes** implementada el 15 de noviembre de 2026: [manual de operación](../clientes/README.md), cambio `weather-track-manual-de-operacion`, a la espera de la revisión del responsable |
+| **C. Pipeline, monitoreo y documentación para clientes** | **Terminada** el 14 de diciembre de 2026: integración continua (D4) y revisión con IA y documentación viva (D5), el 7 de noviembre; monitoreo y salud de la estación ([ADR-0005](../decisions/0005-monitoreo.md)), el 11 de noviembre; [manual de operación](../clientes/README.md), aprobado el 14 de diciembre | Cerrada |
 
 ## 2. Línea A: cuentas propias con registro, ingreso y recupero
 
@@ -177,3 +177,6 @@ Respuestas del responsable del 3 de noviembre de 2026:
 | 15 nov 2026 | Al probar el respaldo del manual apareció que el worker de toda pila aislada cargaba el `.env` real con `env_file`, porque `--env-file` solo cambia la interpolación. Nunca consultó SAT2 ni mostró valores. Cambio `weather-track-aislamiento-env`: la ruta pasa a `ARCHIVO_ENV`, cada pila aislada fija un archivo sin credenciales reales y una prueba lo exige. Probado con la E2E y las 143 pruebas negativas; aprobado y archivado |
 | 15 nov 2026 | Manual de operación implementado: ocho capítulos en `docs/clientes/`, con una prueba que exige cada alerta, estado del semáforo, comando de administración, enlace e imagen. Respaldo y restauración probados en `wt-doc`, sobre una instalación vacía y sobre una con cambios posteriores. Capturas renovadas con datos ficticios |
 | 2 dic 2026 | Cierre de la entrega final, cambio `weather-track-cierre-entrega-final`: README y `prompts.md` al día, instalación limpia en un ambiente sin bloqueo de DNS, y presentación actualizando el PR 14 en lugar de abrir uno nuevo. El repositorio sigue público hasta la evaluación: un fork no puede pasar a privado sin desvincularse, lo que cerraría el PR, y una organización no puede invitarse a un repositorio personal. La validación agronómica pasa a la evolución futura. El responsable confirmó normalizado el sensor de humedad a 2 m |
+| 9 dic 2026 | Pruebas negativas locales de cierre: 143 sin fallas. El bloqueo de DNS del proveedor ya no estaba |
+| 13 dic 2026 | Instalación limpia del responsable en Linux Mint 22.3 de 64 bits, siguiendo la guía y el manual, sin problemas. Una segunda instalación limpia quedó grabada en el [video de la demostración](https://youtu.be/vEdVsFhZUvI) |
+| 14 dic 2026 | Entrega final: el PR 14 pasa a llamarse «Entrega final», con su descripción reescrita, el pipeline del fork y el video. El README suma el PR 3 y el video, y el repositorio, el video en su descripción. Se archivan el manual de operación (spec `operations-manual`) y el cierre. Línea C terminada |

@@ -25,7 +25,7 @@
 ## 5. Integración y aprobación
 
 - [x] 5.1 Enlazar el manual desde el README y la guía de instalación, actualizar las capturas del README, la sección de pruebas y la hoja de ruta. Verificación: `uv run pytest`, `npm test` y `openspec validate --all --strict` pasan
-- [ ] 5.2 El responsable lee el manual, ensaya un respaldo en su instalación y aprueba el cambio
+- [x] 5.2 El responsable lee el manual, ensaya un respaldo en su instalación y aprueba el cambio (el responsable leyó el manual y lo siguió en la instalación limpia de Linux Mint 22.3 del 13 de diciembre de 2026, sin problemas; aprobado el 14 de diciembre)
 
 ## Workflow follow-up
 

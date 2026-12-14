@@ -256,4 +256,7 @@ Después podés borrar la carpeta `weather-track`.
 
 ## Probado en
 
-Windows 11 con Docker Desktop, incluido un clon con finales de línea de Windows (`core.autocrlf=true`). macOS y Linux usan las mismas imágenes, pero todavía no se probaron.
+- Windows 11 con Docker Desktop, incluido un clon con finales de línea de Windows (`core.autocrlf=true`).
+- Linux Mint 22.3 de 64 bits con Docker Engine: instalación limpia del 13 de diciembre de 2026, siguiendo esta guía, sin problemas. Está grabada en el [video de la demostración](https://youtu.be/vEdVsFhZUvI).
+
+macOS usa las mismas imágenes, pero todavía no se probó.

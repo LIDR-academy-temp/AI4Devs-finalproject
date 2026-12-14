@@ -31,9 +31,11 @@ Aplicación web adaptable a escritorio y móvil que transforma los datos de una 
 
 El MVP se ejecuta en la computadora de quien lo instala, en `http://localhost:8080`: ver la [instalación](#14-instrucciones-de-instalación). No hay una URL pública: el despliegue en internet quedó pospuesto en la línea B de la [hoja de ruta](docs/plan/hoja-de-ruta-entrega-final.md) ([ADR-0002](docs/decisions/0002-proveedor-del-servidor.md)). El acceso al prototipo de validación se comparte por un canal privado cuando se solicita.
 
+**Video de la demostración:** https://youtu.be/vEdVsFhZUvI. Muestra una instalación limpia en Linux Mint 22.3, siguiendo la guía, y el recorrido de la aplicación.
+
 ### **0.5. URL o archivo comprimido del repositorio**
 
-https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp
+https://github.com/dinannopabloguillermo/AI4Devs-finalproject-temp, rama `feature/entrega-2-PDN`.
 
 ---
 
@@ -360,7 +362,7 @@ El backend sigue una arquitectura en capas: `api` y `ingesta` dependen de `domin
 
 | Modo | Cómo se usa | Estado |
 |---|---|---|
-| Local | [Instalación local](docs/despliegue/instalacion-local.md), por HTTP y solo desde la misma computadora | Probado con un clon real desde GitHub, en Windows 11 |
+| Local | [Instalación local](docs/despliegue/instalacion-local.md), por HTTP y solo desde la misma computadora | Probado con un clon real desde GitHub, en Windows 11 y en Linux Mint 22.3: instalación limpia del 13 de diciembre de 2026, grabada en el [video](https://youtu.be/vEdVsFhZUvI) |
 | Servidor | `docker-compose.prod.yml` agrega HTTPS con Caddy, exige las variables críticas y publica solo los puertos 80 y 443 | Probado en local, con certificado interno |
 | Google Cloud | [Guía de despliegue](docs/despliegue/despliegue-gcp.md) y [ADR-0002](docs/decisions/0002-proveedor-del-servidor.md) | **Pospuesto.** La guía no se ejecutó en la nube |
 
@@ -2014,3 +2016,5 @@ El worker contra SAT2 (WT-BE-03) era la parte con más incertidumbre. Se redujo 
 **Pull Request 1:** [documentación y diseño del MVP (Entrega 1)](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/12). Agrega el problema, el alcance, la arquitectura, el modelo de datos, la API, las historias, los tickets y los prompts.
 
 **Pull Request 2:** [implementación del MVP (Entrega 2)](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/14), presentada de forma anticipada desde la rama `feature/entrega-2-PDN`. Unifica las dos pull requests que se habían planificado por separado, para el esquema y el motor y para la pantalla de decisión, y agrega el resto del alcance núcleo.
+
+**Pull Request 3:** [entrega final](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/14), el mismo PR 14 actualizado. Sale de la misma rama, que ya contiene todo el trabajo posterior a la Entrega 2: cuentas, estaciones, integración continua, revisión con IA, administración de SAT2, históricos sin huecos, contrato con SAT2, monitoreo, salud de la estación y el manual de operación. GitHub no admite un segundo pull request desde la misma rama mientras el primero siga abierto.

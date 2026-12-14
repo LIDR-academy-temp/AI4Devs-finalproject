@@ -3,7 +3,7 @@
 > Este archivo se genera desde `openspec/specs` y no se edita a mano.
 > Para regenerarlo, desde `backend/`: `uv run python -m herramientas.documentar_especificaciones`.
 
-Qué hace Weather Track, según sus especificaciones de OpenSpec: 15 capacidades, 107 requisitos y 231 escenarios. Cada capacidad enlaza su especificación, donde están los escenarios completos, y el último cambio archivado que la modificó.
+Qué hace Weather Track, según sus especificaciones de OpenSpec: 16 capacidades, 112 requisitos y 239 escenarios. Cada capacidad enlaza su especificación, donde están los escenarios completos, y el último cambio archivado que la modificó.
 
 ## Índice
 
@@ -18,6 +18,7 @@ Qué hace Weather Track, según sus especificaciones de OpenSpec: 15 capacidades
 | [continuous-integration](#continuous-integration) | Verifica automáticamente cada cambio de Weather Track con las mismas pruebas que se ejecutan a mano, para que nada llegue a `main` sin pasar por ellas, y sin que el propio pipeline exponga credenciales. | 10 | 12 | [weather-track-revision-y-documentacion-viva](../../openspec/changes/archive/2026-11-07-weather-track-revision-y-documentacion-viva/proposal.md), 2026-11-07 |
 | [customer-base](#customer-base) | Convierte las cuentas confirmadas en una base de clientes potenciales, con el consentimiento de cada persona registrado y una exportación para el administrador. | 3 | 4 | [weather-track-registro-cuentas](../../openspec/changes/archive/2026-11-05-weather-track-registro-cuentas/proposal.md), 2026-11-05 |
 | [living-documentation](#living-documentation) | Ofrece una guía legible de lo que hace Weather Track, generada a partir de las especificaciones de OpenSpec para que nunca quede vieja. | 3 | 4 | [weather-track-revision-y-documentacion-viva](../../openspec/changes/archive/2026-11-07-weather-track-revision-y-documentacion-viva/proposal.md), 2026-11-07 |
+| [operations-manual](#operations-manual) | Da a quien instala y opera Weather Track un manual en castellano para ponerlo en marcha, mantenerlo y responder a cada aviso. Las pruebas lo mantienen al día con el sistema. | 5 | 8 | [weather-track-manual-de-operacion](../../openspec/changes/archive/2026-12-14-weather-track-manual-de-operacion/proposal.md), 2026-12-14 |
 | [sat2-contract](#sat2-contract) | Mantiene las pruebas de Weather Track alineadas con las respuestas reales de SAT2, sin exponer datos sensibles, y avisa cuando SAT2 cambia la forma de sus respuestas. | 5 | 9 | [weather-track-contrato-sat2](../../openspec/changes/archive/2026-11-11-weather-track-contrato-sat2/proposal.md), 2026-11-11 |
 | [sat2-ingestion](#sat2-ingestion) | Mantiene los datos de las estaciones actualizados y con su calidad identificada, obteniéndolos de SAT2 de forma automática e independiente de las sesiones de usuario. | 19 | 53 | [weather-track-aislamiento-env](../../openspec/changes/archive/2026-11-15-weather-track-aislamiento-env/proposal.md), 2026-11-15 |
 | [sensor-history](#sensor-history) | Permite revisar cómo evolucionó un sensor en un período reciente, con un gráfico y un resumen estadístico, para entender las condiciones y planificar la próxima aplicación. | 6 | 17 | [weather-track-historicos-sin-huecos](../../openspec/changes/archive/2026-11-09-weather-track-historicos-sin-huecos/proposal.md), 2026-11-09 |
@@ -593,6 +594,73 @@ La guía SHALL empezar con un aviso de que se genera, con el comando para regene
 Escenarios:
 
 - Lectura de la guía
+
+## operations-manual
+
+Da a quien instala y opera Weather Track un manual en castellano para ponerlo en marcha, mantenerlo y responder a cada aviso. Las pruebas lo mantienen al día con el sistema.
+
+Especificación: [openspec/specs/operations-manual/spec.md](../../openspec/specs/operations-manual/spec.md). Último cambio archivado: [weather-track-manual-de-operacion](../../openspec/changes/archive/2026-12-14-weather-track-manual-de-operacion/proposal.md), 2026-12-14.
+
+### Manual de operación
+
+El repositorio SHALL incluir un manual de operación en `docs/clientes/`, escrito en castellano para quien instala y opera. Tiene que cubrir:
+
+- la puesta en marcha;
+- lo que ven los usuarios;
+- las cuentas y los administradores;
+- la configuración de SAT2;
+- el monitoreo;
+- el respaldo y la restauración;
+- la actualización;
+- la seguridad a cargo del operador.
+
+Los pasos de instalación MUST enlazarse a la guía de instalación, sin copiarse.
+
+Escenarios:
+
+- Un operador nuevo
+- Instalación sin duplicar
+
+### Qué hacer ante cada aviso
+
+El manual SHALL tener una entrada por cada tipo de alerta del monitoreo, por cada estado del semáforo de salud y por el aviso de worker detenido de Grafana. Cada entrada indica:
+
+- qué significa;
+- las causas probables;
+- qué revisar, con los comandos;
+- cómo se normaliza.
+
+Una prueba MUST fallar si aparece un tipo de alerta o un estado sin su entrada.
+
+Escenarios:
+
+- Alerta de datos viejos
+- Alerta nueva sin documentar
+
+### Comandos de administración documentados
+
+El manual SHALL explicar cada comando de la línea de comandos de administración: para qué sirve, cuándo usarlo y un ejemplo con valores ficticios. Una prueba MUST fallar si un comando no aparece en el manual.
+
+Escenarios:
+
+- Comando sin documentar
+
+### Respaldo y restauración comprobados
+
+El manual SHALL indicar cómo respaldar la base en un archivo y cómo restaurarla, con qué frecuencia conviene hacerlo y dónde guardar la copia. Los comandos MUST probarse en un proyecto aislado antes de publicarse. Nunca se prueban sobre la instalación real.
+
+Escenarios:
+
+- Restaurar después de un problema
+
+### Enlaces e imágenes válidos
+
+Todos los enlaces relativos y las imágenes del manual SHALL apuntar a archivos que existen. Las capturas MUST mostrar las pantallas actuales y solo datos ficticios.
+
+Escenarios:
+
+- Enlace roto
+- Captura sin datos reales
 
 ## sat2-contract
 
