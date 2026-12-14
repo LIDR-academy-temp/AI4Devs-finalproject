@@ -7,6 +7,7 @@ import { fieldLimits } from "../../shared/limits";
 import {
   createInvitationRequestShape,
   createItemRequestShape,
+  createDeliveryAddressRequestShape,
   createListRequestShape,
   createRecipientRequestShape,
   ITEM_STATUSES,
@@ -16,6 +17,7 @@ import {
   purchaseRequestShape,
   toBuyFiltersShape,
   unavailableRequestShape,
+  updateDeliveryAddressRequestShape,
   updateItemRequestShape,
   updateMeRequestShape,
   updateRecipientRequestShape,
@@ -359,6 +361,43 @@ export const onboardingRequestSchema = openApiRegistry.register(
 export const updateMeRequestSchema = openApiRegistry.register(
   "UpdateMeRequest",
   z.object(updateMeRequestShape).refine(namesAField, {
+    message: "nothing to change",
+  }),
+);
+
+// Delivery addresses (docs/05-API.md, section 2).
+
+export const deliveryAddressSchema = openApiRegistry.register(
+  "DeliveryAddress",
+  z.object({
+    id: z.uuid(),
+    label: z.string().max(fieldLimits.name.max),
+    receiverName: z.string().max(fieldLimits.name.max),
+    phone: z.string().meta({ description: "E.164" }),
+    address: z.string().max(fieldLimits.deliveryAddress.max),
+    country: z.string().length(2).meta({ description: "ISO 3166-1 alpha-2" }),
+    isDefault: z.boolean(),
+  }),
+);
+
+export const deliveryAddressCollectionSchema = openApiRegistry.register(
+  "DeliveryAddressCollection",
+  z.object({
+    deliveryAddresses: z
+      .array(deliveryAddressSchema)
+      .max(fieldLimits.deliveryAddresses.maxCount)
+      .meta({ description: "The default first, then by when they were added" }),
+  }),
+);
+
+export const createDeliveryAddressRequestSchema = openApiRegistry.register(
+  "CreateDeliveryAddressRequest",
+  z.object(createDeliveryAddressRequestShape),
+);
+
+export const updateDeliveryAddressRequestSchema = openApiRegistry.register(
+  "UpdateDeliveryAddressRequest",
+  z.object(updateDeliveryAddressRequestShape).refine(namesAField, {
     message: "nothing to change",
   }),
 );

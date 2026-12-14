@@ -14,6 +14,8 @@ export const fieldLimits = {
   link: { max: 2000 },
   agency: { min: 1, max: 80 },
   deliveryAddress: { min: 1, max: 500 },
+  /** Delivery addresses per group (BR-27). */
+  deliveryAddresses: { maxCount: 10 },
 } as const;
 
 export type RateLimit = {

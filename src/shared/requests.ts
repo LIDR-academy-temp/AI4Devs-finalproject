@@ -147,3 +147,34 @@ export const updateRecipientRequestShape = {
 export const updateRecipientRequest = z
   .object(updateRecipientRequestShape)
   .refine(namesAField, { message: "nothing to change" });
+
+/** A new delivery address (FR-27): label, receiver's name, phone, address, and country (BR-32). */
+export const createDeliveryAddressRequestShape = {
+  label: fields.name,
+  receiverName: fields.name,
+  phone: fields.phone,
+  address: fields.deliveryAddress,
+  country: fields.country,
+};
+
+export const createDeliveryAddressRequest = z.object(
+  createDeliveryAddressRequestShape,
+);
+
+/**
+ * A delivery address edit: any of its fields, and `isDefault: true` to make it
+ * the group's default (BR-27). The default can't be unset, only moved, so
+ * `false` is refused.
+ */
+export const updateDeliveryAddressRequestShape = {
+  label: fields.name.optional(),
+  receiverName: fields.name.optional(),
+  phone: fields.phone.optional(),
+  address: fields.deliveryAddress.optional(),
+  country: fields.country.optional(),
+  isDefault: z.literal(true).optional(),
+};
+
+export const updateDeliveryAddressRequest = z
+  .object(updateDeliveryAddressRequestShape)
+  .refine(namesAField, { message: "nothing to change" });
