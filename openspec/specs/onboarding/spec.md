@@ -35,6 +35,13 @@ Welcome SHALL show the product name, a language selector, and Continue with Goog
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
 
+#### Scenario: T-17 Welcome after a failed sign-in has no accessibility violations
+
+- **GIVEN** a person whose sign-in failed and who came back to Welcome
+- **WHEN** Welcome shows that the sign-in didn't work, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
 ### Requirement: Users go to the screen that matches their state
 
 A signed-out person SHALL see Welcome for any page that needs sign-in. A signed-in user who hasn't completed onboarding SHALL be sent to One last step. A user who has completed it SHALL be sent from Welcome and One last step to their main screen (docs/02-UX-DESIGN.md §1, flows A and C, and §2.2), which is Lists for a member.

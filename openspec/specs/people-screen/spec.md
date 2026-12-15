@@ -112,3 +112,10 @@ While People or the person page loads, the shell SHALL stay visible and the cont
 - **WHEN** People, empty and with people, and the person page, empty, with field errors, and at 20 details, are checked in Spanish and in English on a phone-size screen
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
+
+#### Scenario: T-17 the person page after a failed save has no accessibility violations
+
+- **GIVEN** a member on the new person form whose save got no answer
+- **WHEN** the form shows that the person couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.

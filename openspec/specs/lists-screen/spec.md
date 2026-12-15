@@ -181,3 +181,10 @@ All text on Lists SHALL come from the translation files in the user's language (
 - **WHEN** Lists with items, with the shipped section open, and with the New list dialog open are checked in Spanish and in English on a phone-size screen
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
+
+#### Scenario: T-17 the New list sheet after a failed save has no accessibility violations
+
+- **GIVEN** a member in the New list sheet whose save got no answer
+- **WHEN** the sheet shows that the list couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.

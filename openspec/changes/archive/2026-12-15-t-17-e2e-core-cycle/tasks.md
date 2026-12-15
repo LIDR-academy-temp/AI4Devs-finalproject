@@ -36,4 +36,4 @@
 
 - [x] 5.1 Run `npm run test:e2e` in full, in Chromium and WebKit. Fix any test that is wrong; stop and raise any product bug with the user as its own ticket. Verify that every test passes or is skipped only in WebKit as today.
 - [x] 5.2 Run `npm run test:coverage`, `npm run lint`, and `npx tsc --noEmit`. Verify that all pass and the services stay at or above 80% line coverage (`T-17 the domain services meet the coverage target`).
-- [ ] 5.3 After the pull request is opened, check that its CI run passes every check (`T-17 every acceptance criterion tagged M1 has a passing test`, `T-17 the domain services meet the coverage target`), and record it in the pull request.
+- [x] 5.3 After the pull request is opened, check that its CI run passes every check (`T-17 every acceptance criterion tagged M1 has a passing test`, `T-17 the domain services meet the coverage target`), and record it in the pull request.
