@@ -134,3 +134,10 @@ The Invitation screen SHALL be in the person's language, with all its text from 
 - **WHEN** the screen is checked in Spanish and in English on a phone-size screen, signed out, ready to accept, already in the group, and no longer valid
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
+
+#### Scenario: T-17 the Invitation screen after a failed accept has no accessibility violations
+
+- **GIVEN** a signed-in person on an invitation whose **Accept** got no answer
+- **WHEN** the screen shows that the change couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.

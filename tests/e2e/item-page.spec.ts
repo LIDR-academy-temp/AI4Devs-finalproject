@@ -1318,3 +1318,86 @@ test.describe("shipping", () => {
     });
   }
 });
+
+test.describe("languages and accessibility", () => {
+  for (const language of ["es", "en"] as const) {
+    test(`T-17 the item page after a failed release has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      const { item } = await buyersItem(
+        page,
+        language,
+        { name: "Shoes" },
+        { reserve: true },
+      );
+      await open(page, `/items/${item.id}`);
+      const screen = itemPage(page, language);
+      await page.route("**/api/v1/items/*/reservation", (route) =>
+        route.abort(),
+      );
+
+      await screen.release.click();
+
+      await expect(screen.alert).toContainText(screen.t.common.couldNotSave);
+      await expectNoAccessibilityViolations(page);
+    });
+
+    test(`T-17 the I bought it sheet after a failed save has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      const { item } = await buyersItem(
+        page,
+        language,
+        { name: "Shoes" },
+        { reserve: true },
+      );
+      await open(page, `/items/${item.id}`);
+      const screen = itemPage(page, language);
+      const { t } = screen;
+      await page.route("**/api/v1/items/*/purchase", (route) => route.abort());
+
+      await screen.purchase.click();
+      await screen.purchaseSheet
+        .getByLabel(t.item.purchaseNote)
+        .fill("Generic brand");
+      await screen.purchaseSheet
+        .getByRole("button", { name: t.item.done })
+        .click();
+
+      await expect(screen.purchaseSheet.getByRole("alert")).toContainText(
+        t.common.couldNotSave,
+      );
+      await expectNoAccessibilityViolations(page);
+    });
+
+    test(`T-17 the Couldn't buy it sheet after a failed save has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      const { item } = await buyersItem(
+        page,
+        language,
+        { name: "Bread" },
+        { reserve: true },
+      );
+      await open(page, `/items/${item.id}`);
+      const screen = itemPage(page, language);
+      const { t } = screen;
+      await page.route("**/api/v1/items/*/unavailable", (route) =>
+        route.abort(),
+      );
+
+      await screen.unavailable.click();
+      await screen.unavailableSheet
+        .getByLabel(t.item.unavailableNote)
+        .fill("Out of stock");
+      await screen.unavailableSheet
+        .getByRole("button", { name: t.item.done })
+        .click();
+
+      await expect(screen.unavailableSheet.getByRole("alert")).toContainText(
+        t.common.couldNotSave,
+      );
+      await expectNoAccessibilityViolations(page);
+    });
+  }
+});

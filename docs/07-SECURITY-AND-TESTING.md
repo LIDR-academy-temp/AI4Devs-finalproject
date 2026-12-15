@@ -1,6 +1,6 @@
 # Security and testing
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.10 · **Date:** December 4, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -92,12 +92,13 @@ The whole test suite runs the same way on a developer's machine and in CI. It ne
 | `npm run test:e2e` | Builds the app, starts it on localhost with the local adapters and seed data, and runs the browser and accessibility tests | Local Postgres running |
 | `npm run test:coverage` | Unit and integration tests with the coverage report | Local Postgres running |
 | `npm run check:links` | Checks links and anchors between the repository's documents, without using the network | Nothing |
+| `npm run report:acceptance` | Writes the [acceptance test report](10-ACCEPTANCE-TEST-REPORT.md) from PRD §17 and the test names; a unit test fails when the committed report is out of date | Nothing |
 
 CI runs the same commands, with a Postgres service container instead of Docker Compose ([Infrastructure §3](06-INFRASTRUCTURE.md#3-deployment-process)). A test that fails intermittently is fixed, or disabled with a linked GitHub issue, the same day. Playwright retries a failed test once in CI only, and the report lists every retried test.
 
 ### 2.6 Coverage targets
 
-- **Acceptance criteria.** Every acceptance criterion ([PRD §17](01-PRD.md#17-acceptance-criteria)) has at least one automated test whose name starts with its ID, for example `AC-59 two buyers reserve at the same time`. Milestone 1 is complete when every criterion tagged M1 has a passing test; the report in T-17 lists each criterion and its test.
+- **Acceptance criteria.** Every acceptance criterion ([PRD §17](01-PRD.md#17-acceptance-criteria)) has at least one automated test whose name starts with its ID, for example `AC-59 two buyers reserve at the same time`. Milestone 1 is complete when every criterion tagged M1 has a passing test; the [acceptance test report](10-ACCEPTANCE-TEST-REPORT.md) lists each criterion and its tests, and a unit test fails when an M1 criterion has none. Adding, renaming, or removing a test named after an M1 criterion, or changing a criterion's milestone, means running `npm run report:acceptance` in the same commit. A merge conflict in the report is resolved the same way: run the command again on the merged tests.
 - **Tickets without acceptance criterion IDs.** Each condition in the ticket's "Done when" or acceptance criteria text is verified by an automated test, a CI run, or a documented manual check, and its OpenSpec scenario or, for a design ticket, its pull request states which. The scenario and any test are named after the ticket and the condition, for example `T-01 Fresh clone runs the setup`.
 - **Code.** At least 80% line coverage for the domain services (`src/server/services`), measured with `@vitest/coverage-v8` over the unit and integration tests. CI fails below the target. Other code has no coverage target: pages are covered by the browser tests, and framework and configuration code is not tested directly.
 

@@ -650,3 +650,31 @@ test.describe("New list sheet", () => {
     }
   });
 });
+
+test.describe("languages and accessibility", () => {
+  for (const language of ["es", "en"] as const) {
+    test(`T-17 the New list sheet after a failed save has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      await signUpOnboarded(page, { language });
+      await open(page, "/lists");
+      const screen = lists(page, language);
+      const { t } = screen;
+      await page.route("**/api/v1/groups/*/lists", (route) =>
+        route.request().method() === "POST" ? route.abort() : route.continue(),
+      );
+
+      await screen.listMenu.click();
+      await page.getByRole("menuitem", { name: t.lists.newList }).click();
+      await screen.newListDialog.getByLabel(t.lists.listName).fill("Medicine");
+      await screen.newListDialog
+        .getByRole("button", { name: t.lists.create })
+        .click();
+
+      await expect(screen.newListDialog.getByRole("alert")).toContainText(
+        t.common.couldNotSave,
+      );
+      await expectNoAccessibilityViolations(page);
+    });
+  }
+});

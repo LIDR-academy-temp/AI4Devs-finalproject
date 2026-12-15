@@ -388,3 +388,35 @@ test("T-39 a message screen shows no role line", async ({ page }) => {
   await expect(alreadyInGroup).toBeVisible();
   await expectNoRoleLine();
 });
+
+for (const language of ["es", "en"] as const) {
+  test(`T-17 the Invitation screen after a failed accept has no accessibility violations (${language})`, async ({
+    page,
+    request,
+  }) => {
+    const { path } = await inviteFromNewMember(request, { type: "buyer" });
+    const { t, accept } = screen(page, language);
+    // A new user who completed One last step from the invitation.
+    await signInAs(page);
+    const onboarded = await page.request.post("/api/v1/me/onboarding", {
+      data: {
+        language,
+        whatsappNumber: "+12025550123",
+        acceptsTerms: true,
+        invitationCode: path.split("/").pop(),
+      },
+      headers: sameOrigin(),
+    });
+    expect(onboarded.ok()).toBe(true);
+    await page.goto(path);
+    await waitUntilHydrated(accept);
+    await page.route("**/accept", (route) => route.abort());
+
+    await accept.click();
+
+    await expect(
+      page.getByRole("alert").filter({ hasText: t.common.couldNotSave }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+}

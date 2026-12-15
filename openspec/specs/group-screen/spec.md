@@ -105,6 +105,20 @@ Group SHALL show skeletons while it loads and the shared error state if loading 
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
 
+#### Scenario: T-17 the invite sheet after a failed save has no accessibility violations
+
+- **GIVEN** a member in the invite sheet whose **Create link** got no answer
+- **WHEN** the sheet shows that the link couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
+#### Scenario: T-17 a pending invitation after a failed cancel has no accessibility violations
+
+- **GIVEN** a member who tapped Cancel invitation and got no answer
+- **WHEN** the invitation shows that the change couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
 ### Requirement: Group shows the delivery addresses
 
 Group SHALL show a delivery addresses section below the people, with a card per address of the current group: its place name, the default tag on the default, the receiver's name, the phone, the address as typed, and the country's name in the user's language (FR-27, docs/02-UX-DESIGN.md §2.4). The default SHALL come first, then the others in the order they were added. It SHALL be built to DESIGN.md and `design/stitch/08-group`.
@@ -220,5 +234,19 @@ The delivery addresses section, the address form, and the delete confirmation SH
 #### Scenario: T-15 the delivery addresses have no accessibility violations
 
 - **WHEN** Group is checked in Spanish and in English on a phone-size screen, with the addresses shown, the address form open with its fields pointed out, the delete confirmation open, and the toast shown
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
+#### Scenario: T-17 the address form after a failed save has no accessibility violations
+
+- **GIVEN** a member in the address form whose **Save** got no answer
+- **WHEN** the form shows that the address couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
+#### Scenario: T-17 an address after a failed delete has no accessibility violations
+
+- **GIVEN** a member who confirmed deleting an address and got no answer
+- **WHEN** the address card shows that the change couldn't be saved, in Spanish and in English on a phone-size screen
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.

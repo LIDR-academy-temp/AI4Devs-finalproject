@@ -174,6 +174,27 @@ All text on the item page SHALL come from the translation files in the user's la
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
 
+#### Scenario: T-17 the item page after a failed release has no accessibility violations
+
+- **GIVEN** the buyer of a reserved item whose **Release** got no answer
+- **WHEN** the page shows that the change couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
+#### Scenario: T-17 the I bought it sheet after a failed save has no accessibility violations
+
+- **GIVEN** the buyer of a reserved item in the I bought it sheet whose save got no answer
+- **WHEN** the sheet shows that the change couldn't be saved, keeping the note, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
+#### Scenario: T-17 the Couldn't buy it sheet after a failed save has no accessibility violations
+
+- **GIVEN** the buyer of a reserved item in the Couldn't buy it sheet whose save got no answer
+- **WHEN** the sheet shows that the change couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
 ### Requirement: The item page shows the recipient's details after the notes
 
 When an item has a recipient with details or notes, the item page SHALL show a section titled with the recipient's name. The section SHALL list each detail as its name and value, in order, then the recipient's notes. It SHALL come after the item's notes (FR-15, FR-22, BR-16), for members and buyers. The details and notes SHALL be shown as plain text, as typed.

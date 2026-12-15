@@ -6,6 +6,7 @@ import {
   addMemberGroup,
   chooseLanguage,
   createItem,
+  createPerson,
   expectNoAccessibilityViolations,
   holdScreen,
   inviteFromNewMember,
@@ -689,6 +690,89 @@ test.describe("languages and accessibility", () => {
       await expectNoAccessibilityViolations(page);
       release();
       await expect(screen.heading("Milk")).toBeVisible();
+    });
+
+    test(`T-17 every loading state has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      // A member with a person, and a buyer of their group with one item
+      // reserved, so the buyer has both To buy and My purchases.
+      await signUpOnboarded(page, { language });
+      const {
+        groupId,
+        lists: [first],
+      } = await myGroup(page);
+      const person = await createPerson(page, groupId, { name: "Anthony" });
+      const [milk] = [
+        await createItem(page, first!.id, { name: "Milk" }),
+        await createItem(page, first!.id, { name: "Bread" }),
+      ];
+      const screen = shell(page, language);
+      const t = messages[language];
+      const loading = page
+        .getByRole("status")
+        .filter({ hasText: t.states.loading });
+
+      // The shell's own loading state, through Profile, then Group and the
+      // person page.
+      await open(page, "/lists");
+      let release = await holdScreen(page, "**/profile**");
+      await screen.avatar.click();
+      await expect(loading).toBeAttached();
+      await expectNoAccessibilityViolations(page);
+      release();
+      await expect(
+        page.getByRole("heading", { level: 1, name: t.profile.title }),
+      ).toBeVisible();
+
+      release = await holdScreen(page, "**/group**");
+      await screen.tab("group").click();
+      await expect(loading).toBeAttached();
+      await expectNoAccessibilityViolations(page);
+      release();
+      await expect(
+        page.getByRole("heading", { name: t.group.deliveryAddresses }),
+      ).toBeVisible();
+
+      await screen.tab("people").click();
+      const anthony = page.getByRole("link", { name: /Anthony/ });
+      await expect(anthony).toBeVisible();
+      release = await holdScreen(page, `**/people/${person.id}**`);
+      await anthony.click();
+      await expect(loading).toBeAttached();
+      await expectNoAccessibilityViolations(page);
+      release();
+      await expect(page).toHaveURL(`/people/${person.id}`);
+      await expect(
+        page.getByRole("textbox", { name: t.people.name }),
+      ).toHaveValue("Anthony");
+
+      const buyerEmail = await signUpOnboarded(page, { language });
+      await addMember(buyerEmail, groupId, "buyer");
+      const reserved = await page.request.post(
+        `/api/v1/items/${milk!.id}/reservation`,
+        { headers: sameOrigin() },
+      );
+      expect(reserved.ok()).toBe(true);
+
+      await open(page, "/purchases");
+      release = await holdScreen(page, "**/to-buy**");
+      await screen.tab("toBuy").click();
+      await expect(loading).toBeAttached();
+      await expectNoAccessibilityViolations(page);
+      release();
+      await expect(
+        page.getByRole("heading", { level: 1, name: t.toBuy.title }),
+      ).toBeVisible();
+
+      release = await holdScreen(page, "**/purchases**");
+      await screen.tab("purchases").click();
+      await expect(loading).toBeAttached();
+      await expectNoAccessibilityViolations(page);
+      release();
+      await expect(
+        page.getByRole("heading", { level: 1, name: t.purchases.title }),
+      ).toBeVisible();
     });
   }
 

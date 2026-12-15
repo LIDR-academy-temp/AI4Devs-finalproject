@@ -136,3 +136,21 @@ test.describe("Welcome after choosing English in a Spanish browser", () => {
     ).toBeVisible();
   });
 });
+
+for (const language of ["es", "en"] as const) {
+  test(`T-17 Welcome after a failed sign-in has no accessibility violations (${language})`, async ({
+    page,
+  }) => {
+    await chooseLanguage(page, language);
+
+    // Where Google sign-in comes back to when it fails.
+    await page.goto("/?error=sign-in");
+
+    await expect(
+      page
+        .getByRole("alert")
+        .filter({ hasText: messages[language].welcome.signInError }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+}

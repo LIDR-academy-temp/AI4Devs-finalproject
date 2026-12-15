@@ -93,3 +93,17 @@ All text in the sheet SHALL come from the translation files in the user's langua
 - **WHEN** the sheet, with addresses and with none, is checked in Spanish and in English on a phone-size screen
 - **THEN** the automated accessibility checks report no violations, and the texts are those of the chosen language
 - Verified by a browser test.
+
+#### Scenario: T-17 the sheet's field errors have no accessibility violations
+
+- **GIVEN** a buyer in the sheet who tapped **Done** with no service and a date later than today (AC-70, AC-71)
+- **WHEN** the sheet shows its field errors, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
+#### Scenario: T-17 the sheet after a refused shipment has no accessibility violations
+
+- **GIVEN** a buyer in the sheet whose item changed status while it was open
+- **WHEN** **Done** is refused and the sheet says the item changed, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.

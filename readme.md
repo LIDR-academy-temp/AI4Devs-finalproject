@@ -45,6 +45,7 @@ The steps below quote the English labels. Users with Spanish see, for example, "
 | [07-SECURITY-AND-TESTING.md](docs/07-SECURITY-AND-TESTING.md) | Security practices, rate limits, testing strategy |
 | [08-WORK-TICKETS.md](docs/08-WORK-TICKETS.md) | Work tickets for milestone 1 and their tracking in GitHub Issues |
 | [09-SETUP-CHECKLIST.md](docs/09-SETUP-CHECKLIST.md) | Manual setup steps: Google OAuth clients, Neon, Vercel, production variables, and the check after a deployment |
+| [10-ACCEPTANCE-TEST-REPORT.md](docs/10-ACCEPTANCE-TEST-REPORT.md) | Each milestone 1 acceptance criterion and the tests that cover it, generated from the PRD and the tests |
 | [prompts.md](prompts.md) | Record of AI usage: prompts and full conversations |
 
 ## Index
@@ -167,7 +168,7 @@ Google sign-in with no passwords, secure session cookies, authorization checked 
 
 Unit tests for the business rules, integration tests for every API endpoint against a separate test database, browser tests of the main flows in Spanish and English (Chromium, plus WebKit for the core cycle), automated accessibility checks, and a usability test with older adults before launch. The whole suite runs locally with Docker and no outside services. Every acceptance criterion has at least one automated test named with its ID, and the domain services have at least 80% line coverage.
 
-**Full documentation:** [Security and testing §2 Testing strategy](docs/07-SECURITY-AND-TESTING.md#2-testing-strategy)
+**Full documentation:** [Security and testing §2 Testing strategy](docs/07-SECURITY-AND-TESTING.md#2-testing-strategy), and the [acceptance test report](docs/10-ACCEPTANCE-TEST-REPORT.md), which lists each milestone 1 acceptance criterion and its tests
 
 ---
 
