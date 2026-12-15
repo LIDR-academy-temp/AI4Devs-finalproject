@@ -322,17 +322,19 @@ for (const language of ["es", "en"] as const) {
   });
 }
 
-/** The role line, member or buyer, in a language (UX §2.3, screen 3). */
+/**
+ * The role line, member or buyer, in a language (UX §2.3, screen 3). It is
+ * looked for on the whole page, so a check that it's absent covers every
+ * landmark, not only `main`.
+ */
 function roleLine(
   page: Page,
   type: "member" | "buyer",
   language: Language = "en",
 ) {
-  return page
-    .getByRole("main")
-    .getByText(messages[language].invitation.roleDescription[type], {
-      exact: true,
-    });
+  return page.getByText(messages[language].invitation.roleDescription[type], {
+    exact: true,
+  });
 }
 
 for (const language of ["es", "en"] as const) {
