@@ -62,14 +62,20 @@ export async function requireMemberAccess(
 }
 
 /**
+ * Access through an active membership, or, after it ended, the access BR-11
+ * leaves a buyer to what they purchased (`former`).
+ */
+export type AccessWithFormer =
+  | (GroupAccess & { former: false })
+  | { groupId: string; userId: string; former: true };
+
+/**
  * Who may ship in a group: an active member or buyer, or, after their
  * membership ended, a user who still has items they purchased there, in a
  * list that isn't archived, until they ship them (BR-11; design decision 4 of
  * the T-16 change). Anyone else gets NotAvailableError (BR-13).
  */
-export type ShippingAccess =
-  | (GroupAccess & { former: false })
-  | { groupId: string; userId: string; former: true };
+export type ShippingAccess = AccessWithFormer;
 
 export async function resolveShippingAccess(
   db: Database,
@@ -107,9 +113,7 @@ export async function resolveShippingAccess(
  * design decision 1 of the T-40 change). The check is on the item, so it never
  * opens the rest of the group. Anyone else gets NotAvailableError (BR-13).
  */
-export type ItemAccess =
-  | (GroupAccess & { former: false })
-  | { groupId: string; userId: string; former: true };
+export type ItemAccess = AccessWithFormer;
 
 export async function resolveItemAccess(
   db: Database,
