@@ -1,6 +1,6 @@
 # UX design
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.19 · **Date:** December 14, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.20 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -289,7 +289,7 @@ The same page serves everyone. The example shows the buyer who reserved the item
 ```
 
 - Purchased items are grouped by group, each with a checkbox. Each group's section ends with its own **Ship N selected** button, which ships only that section's selected items, so a shipment never mixes groups (BR-28).
-- **I shipped it** on the item page opens the same sheet for that single item.
+- **I shipped it** on the item page opens the same sheet for that single item. A buyer whose access to the group ended (BR-11) goes to their main screen after the shipment, since the shipped item is no longer theirs to open.
 
 **Mark as shipped (sheet)**
 

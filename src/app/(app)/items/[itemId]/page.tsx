@@ -21,6 +21,7 @@ export default async function ItemRoute({ params }: Props) {
     groupId,
     groupName,
     isMember,
+    former,
     lists,
     listItems,
     shipping,
@@ -30,6 +31,7 @@ export default async function ItemRoute({ params }: Props) {
       item={item}
       userId={user.id}
       isMember={isMember}
+      former={former}
       groupId={groupId}
       groupName={groupName}
       lists={lists}

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { seedIds } from "../../scripts/seed-data";
 import { postList } from "../../src/app/api/v1/groups/[groupId]/lists/definitions";
+import { postShipment } from "../../src/app/api/v1/groups/[groupId]/shipments/definitions";
 import {
   deleteItemById,
   getItemById,
@@ -15,11 +16,16 @@ import {
   postListItem,
 } from "../../src/app/api/v1/lists/[listId]/items/definitions";
 import { postPurchase } from "../../src/app/api/v1/items/[itemId]/purchase/definitions";
-import { postReservation } from "../../src/app/api/v1/items/[itemId]/reservation/definitions";
+import {
+  deleteReservation,
+  postReservation,
+} from "../../src/app/api/v1/items/[itemId]/reservation/definitions";
+import { postUnavailable } from "../../src/app/api/v1/items/[itemId]/unavailable/definitions";
 import { getPurchases } from "../../src/app/api/v1/me/purchases/definitions";
 import { getToBuy } from "../../src/app/api/v1/me/to-buy/definitions";
 import type { Clock } from "../../src/server/clock";
-import { items, statusHistory } from "../../src/server/db/schema";
+import { items, memberships, statusHistory } from "../../src/server/db/schema";
+import type { SessionUser } from "../../src/server/http/session";
 import { createRouteHandler } from "../../src/server/http/route";
 import {
   buyerItemCollectionSchema,
@@ -33,6 +39,8 @@ import {
   createList,
   createMembership,
   createRecipient,
+  createRecipientWithDetails,
+  createStatusHistory,
   createUser,
 } from "../support/factories";
 import {
@@ -67,6 +75,9 @@ const handlers = {
   purchases: createRouteHandler(getPurchases, dependencies),
   reserve: createRouteHandler(postReservation, dependencies),
   purchase: createRouteHandler(postPurchase, dependencies),
+  release: createRouteHandler(deleteReservation, dependencies),
+  unavailable: createRouteHandler(postUnavailable, dependencies),
+  ship: createRouteHandler(postShipment, dependencies),
 };
 
 const { users, groups, lists, recipients } = seedIds;
@@ -1007,5 +1018,173 @@ describe("DELETE /items/{itemId}", () => {
     const response = await deleteItemAs("ana", randomUUID());
 
     expect(response.status).toBe(404);
+  });
+});
+
+describe("a former buyer's purchased item (BR-11)", () => {
+  /**
+   * A new group with a member, and a buyer whose membership ends after they
+   * purchased an item for a recipient with details and notes (design decision
+   * 5 of the T-40 change), so the seed's items stay as they are.
+   */
+  async function formerBuyerItem() {
+    const owner = await createUser(db, { name: "Owner" });
+    const buyer = await createUser(db, { name: "Buyer" });
+    const group = await createGroup(db, { ownerId: owner.id });
+    await createMembership(db, { groupId: group.id, userId: owner.id });
+    await createMembership(db, {
+      groupId: group.id,
+      userId: buyer.id,
+      type: "buyer",
+    });
+    const list = await createList(db, { groupId: group.id });
+    const recipient = await createRecipientWithDetails(
+      db,
+      { groupId: group.id, name: "Abuela", notes: "Allergic to nuts" },
+      2,
+    );
+    const item = await createItem(db, {
+      listId: list.id,
+      addedBy: owner.id,
+      name: "Vitamins",
+      notes: "The big bottle",
+      quantity: 2,
+      recipientId: recipient.id,
+      status: "purchased",
+      buyerId: buyer.id,
+    });
+    await createStatusHistory(db, {
+      itemId: item.id,
+      authorId: owner.id,
+      toStatus: "pending",
+    });
+    const session: SessionUser = {
+      id: buyer.id,
+      language: "en",
+      onboarded: true,
+    };
+    return {
+      groupId: group.id,
+      itemId: item.id,
+      buyer: session,
+      endMembership: () =>
+        db
+          .update(memberships)
+          .set({ status: "ended", endedAt: new Date() })
+          .where(eq(memberships.userId, buyer.id)),
+    };
+  }
+
+  function getItemAsSession(session: SessionUser, itemId: string) {
+    return handlers.getItem(
+      apiRequest(`/items/${itemId}`, { session }),
+      routeParams({ itemId }),
+    );
+  }
+
+  it("T-40 a former buyer reads the item they purchased", async () => {
+    const group = await formerBuyerItem();
+    const active = await getItemAsSession(group.buyer, group.itemId);
+    expect(active.status).toBe(200);
+    const whileActive = await active.json();
+    await group.endMembership();
+
+    const response = await getItemAsSession(group.buyer, group.itemId);
+
+    expect(response.status).toBe(200);
+    const item = await response.json();
+    expectMatchesSchema(itemWithDetailsSchema, item);
+    expect(item).toEqual(whileActive);
+    expect(item).toMatchObject({
+      notes: "The big bottle",
+      quantity: 2,
+      status: "purchased",
+      recipient: {
+        name: "Abuela",
+        notes: "Allergic to nuts",
+        details: [
+          { name: "Detail 1", value: "Value 1" },
+          { name: "Detail 2", value: "Value 2" },
+        ],
+      },
+    });
+    expect(item.timeline).toHaveLength(1);
+  });
+
+  it("T-40 a former buyer can't read any other item of the group", async () => {
+    const responses = await Promise.all(
+      [seedItems.pending, seedItems.purchasedByJuan, randomUUID()].map(
+        (itemId) => getItemAs("pedro", itemId),
+      ),
+    );
+
+    const bodies = await Promise.all(
+      responses.map(async (response) => {
+        expect(response.status).toBe(404);
+        return response.json();
+      }),
+    );
+    expect(bodies[0].error.code).toBe("NOT_AVAILABLE");
+    expect(bodies[1]).toEqual(bodies[0]);
+    expect(bodies[2]).toEqual(bodies[0]);
+  });
+
+  it("T-40 the item is no longer available to the former buyer once shipped", async () => {
+    const group = await formerBuyerItem();
+    await group.endMembership();
+    expect((await getItemAsSession(group.buyer, group.itemId)).status).toBe(
+      200,
+    );
+
+    const shipped = await handlers.ship(
+      apiRequest(`/groups/${group.groupId}/shipments`, {
+        session: group.buyer,
+        method: "POST",
+        body: {
+          itemIds: [group.itemId],
+          shipDate: "2026-11-01",
+          agency: "Express Cargo",
+          service: "air",
+          deliveryAddressId: null,
+        },
+      }),
+      routeParams({ groupId: group.groupId }),
+    );
+    expect(shipped.status).toBe(201);
+
+    const response = await getItemAsSession(group.buyer, group.itemId);
+    const missing = await getItemAsSession(group.buyer, randomUUID());
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual(await missing.json());
+  });
+
+  it("T-40 a former buyer changes nothing else on the item", async () => {
+    const itemId = seedItems.purchasedByPedro;
+    const before = await itemRow(itemId);
+    const params = routeParams({ itemId });
+    const request = (method: string, path = "", body?: unknown) =>
+      apiRequest(`/items/${itemId}${path}`, { as: "pedro", method, body });
+
+    const responses = [
+      await handlers.updateItem(
+        request("PATCH", "", { version: before?.version, name: "Other" }),
+        params,
+      ),
+      await handlers.deleteItem(request("DELETE"), params),
+      await handlers.reserve(request("POST", "/reservation"), params),
+      await handlers.release(request("DELETE", "/reservation"), params),
+      await handlers.purchase(request("POST", "/purchase", {}), params),
+      await handlers.unavailable(
+        request("POST", "/unavailable", { unavailableNote: "Sold out" }),
+        params,
+      ),
+    ];
+
+    for (const response of responses) {
+      expect(response.status).toBe(404);
+      expect((await errorOf(response)).code).toBe("NOT_AVAILABLE");
+    }
+    expect(await itemRow(itemId)).toEqual(before);
   });
 });

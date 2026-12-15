@@ -16,7 +16,7 @@ export const getItemById = routeDefinition({
   method: "GET",
   path: "/items/{itemId}",
   summary:
-    "One item, with its recipient's notes and details, its timeline, and its shipment while shipped, for members and buyers of its group (BR-12, FR-22, FR-30, FR-32)",
+    "One item, with its recipient's notes and details, its timeline, and its shipment while shipped, for members and buyers of its group, and for a former buyer while it is their purchased item (BR-11, BR-12, FR-22, FR-30, FR-32)",
   params,
   response: itemWithDetailsSchema,
   handler: async ({ params }, { db, user, language }) =>
