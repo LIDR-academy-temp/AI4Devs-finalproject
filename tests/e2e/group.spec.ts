@@ -362,6 +362,7 @@ for (const language of ["es", "en"] as const) {
     await signUpOnboarded(page, { language });
     const screen = group(page, language);
     await page.goto("/group");
+    await waitUntilHydrated(screen.inviteBuyer);
     await screen.inviteBuyer.click();
     await screen.inviteeName.fill("Carlos");
     await page.route("**/api/v1/groups/*/invitations", (route) =>

@@ -85,9 +85,15 @@ export function readTestFiles(root = ROOT): TestFile[] {
 }
 
 /** The level of a test file, from its folder under tests/. */
+/**
+ * The level of a file the test runners run, from its folder under tests/;
+ * undefined for any other file, such as a helper. Vitest runs `*.test.ts`
+ * (vitest.config.mts), and Playwright `*.spec.ts` and `*.test.ts`.
+ */
 function levelOf(file: string): Level | undefined {
   const folder = file.split("/")[1] as keyof typeof LEVELS;
-  return LEVELS[folder];
+  const runs = folder === "e2e" ? /\.(spec|test)\.ts$/ : /\.test\.ts$/;
+  return runs.test(file) ? LEVELS[folder] : undefined;
 }
 
 const SKIPPING = new Set(["skip", "fixme", "todo", "fail"]);
@@ -205,7 +211,7 @@ export function buildReport(criteria: Criterion[], tests: NamedTest[]): Report {
   const lines = [
     "Part of the project documentation ([readme](../readme.md)). It lists every acceptance criterion tagged M1 in [PRD §17](01-PRD.md#17-acceptance-criteria), with each test whose name starts with its ID ([Security and testing §2.6](07-SECURITY-AND-TESTING.md#26-coverage-targets)): its level, its file, and its name. Whether the tests pass is shown by each pull request's CI run.",
     "",
-    "This document is generated from the PRD and the test files by `npm run report:acceptance`. A unit test fails when it is out of date, so it is never edited by hand.",
+    "This document is generated from the PRD and the test files by `npm run report:acceptance`. A unit test fails when it is out of date, so it is never edited by hand. A test name with `${…}` is one test repeated for each value, such as each language, and is listed once, as written.",
     "",
     `**Summary:** ${m1.length} criteria tagged M1, ${m1.length - missing.length} of them with at least one test. Tests named after them: ${count("Unit")} unit, ${count("Integration")} integration, and ${count("Browser")} browser tests.`,
   ];

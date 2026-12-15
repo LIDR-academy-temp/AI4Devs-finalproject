@@ -1,10 +1,13 @@
 import { expect, type Page, test } from "@playwright/test";
-import { createTranslator } from "next-intl";
+import { createFormatter, createTranslator } from "next-intl";
+
+import { calendarDate, formats } from "../../src/i18n/formats";
 
 import {
   type Language,
   messages,
   newEmail,
+  readMe,
   waitUntilHydrated,
 } from "./support";
 
@@ -23,9 +26,12 @@ function translate(language: Language) {
   return createTranslator({ locale: language, messages: messages[language] });
 }
 
-/** The text before `{name}` in a message, such as "Reserved by ". */
-function before(message: string): string {
-  return message.split("{")[0]!;
+/** A calendar date as the shipping block shows it (src/i18n/formats.ts). */
+function longDate(language: Language, date: string): string {
+  return createFormatter({ locale: language, formats }).dateTime(
+    calendarDate(date),
+    "long",
+  );
 }
 
 function tab(page: Page, language: Language, name: keyof Messages["tabs"]) {
@@ -106,6 +112,8 @@ for (const language of ["es", "en"] as const) {
     expect(buyer.viewportSize()).toEqual(member.viewportSize());
     let itemPath = "";
     let invitationPath = "";
+    let buyerName = "";
+    let shipDate = "";
 
     await test.step("A: a new member signs up and lands on Lists", async () => {
       await member.goto("/");
@@ -116,6 +124,10 @@ for (const language of ["es", "en"] as const) {
       await completeOneLastStep(member, language);
       await expect(member).toHaveURL("/lists");
       await expect(member.locator("html")).toHaveAttribute("lang", language);
+      // The group's first list (FR-05).
+      await expect(
+        member.getByRole("heading", { name: t.groups.startingListName }),
+      ).toBeVisible();
     });
 
     await test.step("B: the member adds an item with the quick field", async () => {
@@ -195,6 +207,9 @@ for (const language of ["es", "en"] as const) {
       await expect(buyer).toHaveURL(invitationPath);
       await buyer.getByRole("button", { name: t.invitation.accept }).click();
       await expect(buyer).toHaveURL("/to-buy");
+      await expect(buyer.locator("html")).toHaveAttribute("lang", language);
+      buyerName = (await readMe(buyer)).name;
+      expect(buyerName).toBeTruthy();
       await expect(
         buyer.getByRole("heading", { level: 1, name: t.toBuy.title }),
       ).toBeVisible();
@@ -213,7 +228,7 @@ for (const language of ["es", "en"] as const) {
       await tab(member, language, "lists").click();
       await expect(member).toHaveURL("/lists");
       await expect(await refreshedCard(member, language)).toContainText(
-        before(t.item.reservedBy),
+        t.item.reservedBy.replace("{name}", buyerName),
       );
     });
 
@@ -234,7 +249,7 @@ for (const language of ["es", "en"] as const) {
       );
 
       await expect(await refreshedCard(member, language)).toContainText(
-        before(t.item.purchasedBy),
+        t.item.purchasedBy.replace("{name}", buyerName),
       );
     });
 
@@ -258,9 +273,10 @@ for (const language of ["es", "en"] as const) {
           .getByRole("combobox", { name: tr("shipping.shipTo") })
           .locator("option:checked"),
       ).toHaveText(new RegExp(PLACE));
-      await expect(sheet.getByLabel(tr("shipping.shipDate"))).not.toHaveValue(
-        "",
-      );
+      // The ship date starts as today, and is shown on the item later.
+      const date = sheet.getByLabel(tr("shipping.shipDate"));
+      await expect(date).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+      shipDate = await date.inputValue();
       await sheet
         .getByRole("textbox", { name: tr("shipping.agency") })
         .fill(AGENCY);
@@ -279,22 +295,26 @@ for (const language of ["es", "en"] as const) {
       // item's address; the member finds it in Lists' Shipped section.
       await buyer.goto(itemPath);
       await refreshedCard(member, language);
-      await member
+      // The Shipped section appears once the refresh has arrived.
+      const shipped = member
         .getByRole("button", {
           name: t.lists.shipped.replace("{count}", "1"),
         })
-        .and(member.locator("[aria-expanded]"))
-        .click();
+        .and(member.locator("[aria-expanded]"));
+      await expect(shipped).toBeVisible();
+      await shipped.click();
       await member
         .getByRole("main")
         .getByRole("link", { name: new RegExp(ITEM) })
         .click();
       await expect(member).toHaveURL(itemPath);
+      await expect(buyer.locator("html")).toHaveAttribute("lang", language);
 
       for (const person of [buyer, member]) {
         const block = person.getByRole("region", {
           name: tr("status.shipped"),
         });
+        await expect(block).toContainText(longDate(language, shipDate));
         await expect(block).toContainText(tr("shipping.services.air"));
         await expect(block).toContainText(AGENCY);
         await expect(block).toContainText(tr("shipping.to", { place: PLACE }));

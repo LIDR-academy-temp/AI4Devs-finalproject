@@ -50,8 +50,16 @@ describe("acceptance test report", () => {
       existsSync(REPORT_PATH),
       "Run `npm run report:acceptance` to create the report.",
     ).toBe(true);
-    const committed = splitReport(readFileSync(REPORT_PATH, "utf8")).body;
+    const { header, body: committed } = splitReport(
+      readFileSync(REPORT_PATH, "utf8"),
+    );
 
+    expect(
+      header,
+      "The report's title and version line are missing. Run `npm run report:acceptance`.",
+    ).toMatch(
+      /^# Acceptance test report\n\n\*\*Assisted Shopping Platform: ComproParaTi\*\* · \*\*Version:\*\* \d+\.\d+ · \*\*Date:\*\* [A-Z][a-z]+ \d{1,2}, \d{4}$/,
+    );
     expect(
       committed,
       "The acceptance test report is out of date. Run `npm run report:acceptance`.",
@@ -112,6 +120,15 @@ describe("reading the PRD and the tests", () => {
     expect(read("tests/unit/x.test.ts", 'it("AC-01 a", () => {});')).toEqual([
       { id: "AC-01", level: "Unit", name: "AC-01 a" },
     ]);
+  });
+
+  it("T-17 a file the test runners don't run doesn't count", () => {
+    const text = 'test("AC-01 in a helper", () => {});';
+
+    expect(read("tests/e2e/support.ts", text)).toEqual([]);
+    expect(read("tests/unit/helpers.ts", text)).toEqual([]);
+    expect(read("tests/integration/x.spec.ts", text)).toEqual([]);
+    expect(read("tests/support/x.test.ts", text)).toEqual([]);
   });
 
   it("T-17 a skipped test, or one inside a skipped group, doesn't count", () => {
