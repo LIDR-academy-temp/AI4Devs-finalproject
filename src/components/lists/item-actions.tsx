@@ -70,8 +70,17 @@ export function ItemActions({
   children: ReactNode;
   /** Shown after the actions, such as the item's timeline. */
   after?: ReactNode;
-  /** What the shipping sheet offers, when the main action is `ship`. */
-  ship?: { groupId: string; groupName: string; choices: ShippingChoices };
+  /**
+   * What the shipping sheet offers, when the main action is `ship`, and where
+   * a former buyer goes after the shipment (design decision 3 of the T-40
+   * change).
+   */
+  ship?: {
+    groupId: string;
+    groupName: string;
+    choices: ShippingChoices;
+    afterShipping?: string;
+  };
 }) {
   const t = useTranslations("item");
   const tCommon = useTranslations("common");
@@ -313,8 +322,10 @@ export function ItemActions({
           groupName={shipSheet.groupName}
           items={[item]}
           choices={shipSheet.choices}
+          afterShipping={shipSheet.afterShipping}
           onSettled={(shipped) => {
-            if (shipped) settle(tStatus("shipped"));
+            // A former buyer is leaving the page, so nothing is announced here.
+            if (shipped && !shipSheet.afterShipping) settle(tStatus("shipped"));
           }}
         />
       )}

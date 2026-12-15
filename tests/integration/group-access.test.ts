@@ -9,11 +9,13 @@ import * as schema from "../../src/server/db/schema";
 import {
   requireMemberAccess,
   resolveGroupAccess,
+  resolveItemAccess,
 } from "../../src/server/services/access";
 import {
   ForbiddenError,
   NotAvailableError,
 } from "../../src/server/services/errors";
+import { loadItem } from "../../src/server/services/items";
 
 // Verifies the membership check against the seed (docs/04-DATA-MODEL.md, section 3).
 
@@ -21,7 +23,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const db = drizzle(pool, { schema });
 afterAll(() => pool.end());
 
-const { users, groups } = seedIds;
+const { users, groups, items } = seedIds;
 
 describe("resolveGroupAccess", () => {
   it("BR-12 a member's access resolves as member", async () => {
@@ -82,5 +84,32 @@ describe("requireMemberAccess", () => {
     await expect(
       requireMemberAccess(db, users.ana, groups.perez),
     ).rejects.toBeInstanceOf(NotAvailableError);
+  });
+});
+
+describe("resolveItemAccess", () => {
+  async function item(itemId: string) {
+    const loaded = await loadItem(db, itemId);
+    if (!loaded) throw new Error(`Seed item ${itemId} is missing.`);
+    return loaded;
+  }
+
+  it("T-40 an ended membership gives access to the item the user purchased", async () => {
+    await expect(
+      resolveItemAccess(db, users.pedro, await item(items.purchasedByPedro)),
+    ).resolves.toEqual({
+      groupId: groups.garcia,
+      userId: users.pedro,
+      former: true,
+    });
+    await expect(
+      resolveItemAccess(db, users.pedro, await item(items.pending)),
+    ).rejects.toBeInstanceOf(NotAvailableError);
+  });
+
+  it("BR-12 an active buyer's access to an item resolves from their membership", async () => {
+    await expect(
+      resolveItemAccess(db, users.juan, await item(items.pending)),
+    ).resolves.toMatchObject({ type: "buyer", former: false });
   });
 });

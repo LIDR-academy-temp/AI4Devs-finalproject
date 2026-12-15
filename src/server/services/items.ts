@@ -13,7 +13,7 @@ import {
   statusHistory,
   users,
 } from "../db/schema";
-import { requireMemberAccess, resolveGroupAccess } from "./access";
+import { requireMemberAccess, resolveItemAccess } from "./access";
 import {
   InvalidFieldsError,
   ItemChangedError,
@@ -304,7 +304,8 @@ export async function createItem(
 
 /**
  * One item with its recipient's notes and details, for members and buyers of
- * its group (BR-12, BR-13, FR-22).
+ * its group, and for a former buyer while the item is their purchase (BR-11,
+ * BR-12, BR-13, FR-22).
  */
 export async function getItem(
   db: Database,
@@ -312,25 +313,52 @@ export async function getItem(
   itemId: string,
   language: Language,
 ): Promise<ItemWithDetailsView> {
+  return (await getItemWithGroup(db, userId, itemId, language)).item;
+}
+
+/** How the user reaches an item: through their membership, or BR-11. */
+export type ItemRole = "member" | "buyer" | "former";
+
+/**
+ * The item as `getItem` reads it, with its group and the user's role there,
+ * for the item page (design decision 2 of the T-40 change). A former buyer
+ * has no membership to name the group, so the item's own row does.
+ */
+export async function getItemWithGroup(
+  db: Database,
+  userId: string,
+  itemId: string,
+  language: Language,
+): Promise<{
+  item: ItemWithDetailsView;
+  group: { id: string; name: string };
+  role: ItemRole;
+}> {
   const item = await loadItem(db, itemId);
   if (!item) throw new NotAvailableError();
-  await resolveGroupAccess(db, userId, item.groupId);
-  const view = await readItem(db, itemId, language);
+  const access = await resolveItemAccess(db, userId, item);
+  const [row] = await selectItems(db, eq(items.id, itemId));
+  if (!row) throw new NotAvailableError();
+  const view = toView(row, language);
   const recipient = view.recipient
     ? await readRecipient(db, view.recipient.id)
     : null;
   return {
-    ...view,
-    recipient: recipient && {
-      id: recipient.id,
-      name: recipient.name,
-      notes: recipient.notes,
-      details: recipient.details,
+    item: {
+      ...view,
+      recipient: recipient && {
+        id: recipient.id,
+        name: recipient.name,
+        notes: recipient.notes,
+        details: recipient.details,
+      },
+      timeline: await readTimeline(db, itemId, language),
+      shipment: view.shipmentId
+        ? await readShipmentDetails(db, view.shipmentId, itemId)
+        : null,
     },
-    timeline: await readTimeline(db, itemId, language),
-    shipment: view.shipmentId
-      ? await readShipmentDetails(db, view.shipmentId, itemId)
-      : null,
+    group: { id: row.groupId, name: row.groupName },
+    role: access.former ? "former" : access.type,
   };
 }
 

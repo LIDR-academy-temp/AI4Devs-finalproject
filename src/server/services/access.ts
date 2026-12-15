@@ -100,3 +100,32 @@ export async function resolveShippingAccess(
   if (!purchase) throw new NotAvailableError();
   return { groupId, userId, former: true };
 }
+
+/**
+ * Who may read one item: an active member or buyer of its group, or, after
+ * their membership ended, the item's own buyer while it is purchased (BR-11;
+ * design decision 1 of the T-40 change). The check is on the item, so it never
+ * opens the rest of the group. Anyone else gets NotAvailableError (BR-13).
+ */
+export type ItemAccess =
+  | (GroupAccess & { former: false })
+  | { groupId: string; userId: string; former: true };
+
+export async function resolveItemAccess(
+  db: Database,
+  userId: string,
+  item: { groupId: string; status: string; buyerId: string | null },
+): Promise<ItemAccess> {
+  try {
+    return {
+      ...(await resolveGroupAccess(db, userId, item.groupId)),
+      former: false,
+    };
+  } catch (error) {
+    if (!(error instanceof NotAvailableError)) throw error;
+  }
+  if (item.status !== "purchased" || item.buyerId !== userId) {
+    throw new NotAvailableError();
+  }
+  return { groupId: item.groupId, userId, former: true };
+}
