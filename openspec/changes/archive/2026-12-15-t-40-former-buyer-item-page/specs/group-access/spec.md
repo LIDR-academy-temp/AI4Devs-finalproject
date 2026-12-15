@@ -2,7 +2,7 @@
 
 ### Requirement: Access is decided from the user's membership
 
-Before a domain service reads or changes a group's data, it SHALL resolve the user's active membership in that group and its type, member or buyer, as BR-12 requires. Pages and endpoints SHALL reach group data only through services that do this, as Architecture §1.1 describes. BR-11 leaves a user whose membership ended two exceptions, each resolved by a service in place of the membership: shipping in a group while they have purchased items there to ship, and reading one item they purchased and haven't shipped. Anything else stays refused as not available.
+Before a domain service reads or changes a group's data, it SHALL resolve the user's active membership in that group and its type, member or buyer, as BR-12 requires. Pages and endpoints SHALL reach group data only through services that do this, as Architecture §1.1 describes. After a membership ends, BR-11 leaves two exceptions: shipping while the user has purchased items to ship, and reading such an item.
 
 #### Scenario: BR-12 a member's access resolves as member
 

@@ -78,7 +78,7 @@ Creating an item, and each status change an edit causes, SHALL add a row to the 
 
 ### Requirement: Content outside the user's groups, deleted, or archived is not available
 
-Requests for an item or list in a group the user has no active membership in, an item that doesn't exist or was deleted, and an item or list in an archived list SHALL get the same `404 NOT_AVAILABLE` (BR-13).
+Requests for an item or list in a group the user has no active membership in, an item that doesn't exist or was deleted, and an item or list in an archived list SHALL get the same `404 NOT_AVAILABLE` (BR-13). Under BR-11, a user whose membership ended SHALL still read an item they purchased there and haven't shipped, as an active buyer does; nothing else.
 
 #### Scenario: AC-25 a buyer of one group opens an item from another group
 
@@ -103,6 +103,34 @@ Requests for an item or list in a group the user has no active membership in, an
 - **GIVEN** the seed's archived list, with an item in it
 - **WHEN** a member of the group requests the list's items, the item, or creates an item in the list
 - **THEN** each response is 404 `NOT_AVAILABLE`
+
+#### Scenario: T-40 a former buyer reads the item they purchased
+
+- **GIVEN** a buyer who purchased an item for a recipient with details and notes, whose membership in the group then ended (docs/08-WORK-TICKETS.md, T-40)
+- **WHEN** they request that item
+- **THEN** the response is `200` with the same item an active buyer of the group gets: its notes, the recipient's details and notes (FR-22), and its timeline
+- Verified by an integration test.
+
+#### Scenario: T-40 a former buyer can't read any other item of the group
+
+- **GIVEN** the seed former buyer Pedro, a pending item and the item Juan purchased in the García Group, and an item ID that doesn't exist
+- **WHEN** Pedro requests each of them
+- **THEN** each response is 404 `NOT_AVAILABLE`, with identical bodies (BR-13)
+- Verified by an integration test.
+
+#### Scenario: T-40 the item is no longer available to the former buyer once shipped
+
+- **GIVEN** a group of its own with a list and an item purchased by a buyer whose membership then ended, who reads that item
+- **WHEN** they mark it as shipped and request it again
+- **THEN** the second response is 404 `NOT_AVAILABLE`, identical to the response for an item that doesn't exist (BR-11, BR-13)
+- Verified by an integration test.
+
+#### Scenario: T-40 a former buyer changes nothing else on the item
+
+- **GIVEN** the seed former buyer Pedro, and the item he purchased in the García Group
+- **WHEN** he edits it, deletes it, reserves it, releases it, marks it as purchased, or says he couldn't buy it
+- **THEN** each response is 404 `NOT_AVAILABLE`, and the item is unchanged
+- Verified by an integration test.
 
 ### Requirement: Only members change items
 

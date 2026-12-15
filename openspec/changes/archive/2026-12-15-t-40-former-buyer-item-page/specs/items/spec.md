@@ -2,7 +2,7 @@
 
 ### Requirement: Content outside the user's groups, deleted, or archived is not available
 
-Requests for an item or list in a group the user has no active membership in, an item that doesn't exist or was deleted, and an item or list in an archived list SHALL get the same `404 NOT_AVAILABLE` (BR-13). The one exception is BR-11's: a user whose membership in the group ended SHALL still read, with `GET /items/{itemId}`, an item they purchased there and haven't shipped, in a list that isn't archived, and get the same response an active buyer gets. Any other item of that group, and the same item once shipped, SHALL get the `404 NOT_AVAILABLE` of an item that doesn't exist, and every other item request SHALL stay refused for them.
+Requests for an item or list in a group the user has no active membership in, an item that doesn't exist or was deleted, and an item or list in an archived list SHALL get the same `404 NOT_AVAILABLE` (BR-13). Under BR-11, a user whose membership ended SHALL still read an item they purchased there and haven't shipped, as an active buyer does; nothing else.
 
 #### Scenario: AC-25 a buyer of one group opens an item from another group
 
