@@ -207,6 +207,10 @@ test.describe("shipping", () => {
     await screen.done.click();
 
     await expect(screen.sheet(2)).toBeHidden();
+    // The refresh after the shipment ends before the next screen opens.
+    await expect(
+      page.getByRole("main").getByText(screen.t("purchases.empty")),
+    ).toBeVisible();
     for (const item of items) {
       await open(page, `/items/${item.id}`);
       await expect(screen.block).toContainText("To: Mom's house");
@@ -329,6 +333,41 @@ test.describe("shipping", () => {
     await expect(screen.service("maritime")).toBeChecked();
     // Juan's item stays as it is.
     await screen.close.click();
+  });
+
+  test("FR-29 a refused item leaves the sheet, and the rest can be shipped", async ({
+    page,
+  }) => {
+    const { items, buyerEmail } = await buyerWithPurchases(page, {
+      language: "en",
+      items: ["Coffee", "Soap"],
+    });
+    const screen = shipping(page, "en");
+    await open(page, "/purchases");
+    await screen.select("Coffee").check();
+    await screen.select("Soap").check();
+    await screen.shipSelected(2).click();
+    await fillIn(screen);
+    // Meanwhile the purchase of Soap was undone.
+    await setItemStatus(items[1]!.id, "reserved", buyerEmail);
+
+    await screen.done.click();
+
+    await expect(screen.sheet(1).getByRole("alert")).toHaveText(
+      screen.t("errors.ITEM_CHANGED"),
+    );
+    await expect(screen.agency).toHaveValue("Express Cargo");
+    await screen.done.click();
+    await expect(screen.sheet(1)).toBeHidden();
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: /Coffee/ })).toHaveCount(0);
+    await expect(
+      main
+        .getByRole("region", {
+          name: screen.t("purchases.reserved", { count: "1" }),
+        })
+        .getByRole("link", { name: /Soap/ }),
+    ).toBeVisible();
   });
 
   test("FR-29 a deleted address is no longer offered", async ({

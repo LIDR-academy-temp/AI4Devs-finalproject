@@ -141,6 +141,14 @@ export function PurchasesView({
   }
 
   const { reserved, purchasedByGroup } = arrangePurchases(items, locale);
+  // After a refresh the sheet ships only the selected items that are still
+  // purchased here: one that was refused leaves the selection.
+  const stillPurchased = new Set(
+    items.filter(({ status }) => status === "purchased").map(({ id }) => id),
+  );
+  const shipmentItems = shipment?.items.filter(({ id }) =>
+    stillPurchased.has(id),
+  );
   const nameGroups = new Set(reserved.map(({ group }) => group.id)).size > 1;
 
   return (
@@ -202,7 +210,7 @@ export function PurchasesView({
           onOpenChange={setSheetOpen}
           groupId={shipment.group.id}
           groupName={shipment.group.name}
-          items={shipment.items}
+          items={shipmentItems ?? []}
           // The latest choices, such as the addresses after one was deleted.
           choices={shipping[shipment.group.id] ?? shipment.choices}
           onSettled={(done) => {

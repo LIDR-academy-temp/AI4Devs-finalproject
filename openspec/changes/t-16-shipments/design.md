@@ -182,7 +182,7 @@ With one contact, the button is a link to `https://wa.me/{number without +}?text
 ## Risks / Trade-offs
 
 - [`itemIds` has no upper limit in the docs] → The request body is bounded by the route's body limit, and every ID must be the user's own purchased item, so a long list costs only one conditional update.
-- [The device's date and the server's check disagree around midnight] → Both use the same rule, and the server uses the zone the device reported. A stale page whose date is now tomorrow can only lag behind, never run ahead.
+- [The device's date and the server's check disagree around midnight, or before the time zone cookie is set] → Both use the same rule, and the server uses the zone the device reported in the `time_zone` cookie, which `TimeZoneSync` writes on the first app page; without it the server uses UTC, and its refusal shows inline on Ship date. A stale page whose date is now tomorrow can only lag behind, never run ahead. The cookie is the user's own, so it can move "today" by at most a day; nothing else depends on it.
 - [Clipboard writes need a secure context and may be refused] → Production and localhost are secure. On a refusal the button stays as it was, as in the invite sheet, and the address is visible to copy by hand.
 - [A former buyer gets the addresses but no WhatsApp button] → Follows BR-04. They can still choose an address, or ship without one when the group has none.
 

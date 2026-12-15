@@ -167,6 +167,13 @@ export function ShipSheet({
     }
   }
 
+  // An address deleted meanwhile leaves the choices with the refresh: the
+  // value follows what Ship to now shows, so Done checks and sends the same
+  // address, and "no longer available" stays until the buyer acts.
+  if (address && address.id !== values.deliveryAddressId) {
+    setValues({ ...values, deliveryAddressId: address.id });
+  }
+
   function changeOpen(next: boolean) {
     // While the shipment is being sent the sheet stays open, so its answer
     // can't arrive after it closed.
@@ -532,7 +539,12 @@ export function ShipSheet({
           </fieldset>
 
           <DialogFooter>
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button
+              type="submit"
+              // With every item refused, nothing is left to ship.
+              disabled={pending || items.length === 0}
+              aria-busy={pending}
+            >
               <CheckIcon aria-hidden />
               {tItem("done")}
             </Button>
