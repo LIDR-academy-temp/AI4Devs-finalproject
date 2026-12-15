@@ -5,7 +5,7 @@ import { fieldLimits } from "../../shared/limits";
 import type { Clock } from "../clock";
 import type { Database } from "../db/client";
 import { deliveryAddresses, groups } from "../db/schema";
-import { requireMemberAccess, resolveGroupAccess } from "./access";
+import { requireMemberAccess, resolveShippingAccess } from "./access";
 import { NotAvailableError, RuleViolationError } from "./errors";
 
 // A group's delivery addresses (FR-27, BR-27). Members and buyers see them;
@@ -100,13 +100,17 @@ async function readLocked(tx: Transaction, addressId: string) {
   return address;
 }
 
-/** The group's addresses, the default first, then by when they were added (FR-27). */
+/**
+ * The group's addresses, the default first, then by when they were added
+ * (FR-27), for its members and buyers, and for a former buyer while they have
+ * purchased items there to ship (BR-11, BR-28).
+ */
 export async function listDeliveryAddresses(
   db: Database,
   userId: string,
   groupId: string,
 ): Promise<DeliveryAddressView[]> {
-  await resolveGroupAccess(db, userId, groupId);
+  await resolveShippingAccess(db, userId, groupId);
   const rows = await db
     .select(columns)
     .from(deliveryAddresses)

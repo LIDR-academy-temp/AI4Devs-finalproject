@@ -273,5 +273,32 @@
     "deleteAddressBody": "Los compradores ya no verán esta dirección.",
     "addressRequired": "Escribe la dirección.",
     "receiverPhoneRequired": "Escribe el teléfono de quien recibe, con su país."
+  },
+  "shipping": {
+    "shipIt": "Ya lo envié",
+    "title": "Marcar como enviado ({count, plural, one {1 artículo} other {# artículos}})",
+    "shipSelected": "Enviar {count, plural, one {1 seleccionado} other {# seleccionados}}",
+    "select": "Seleccionar {name}",
+    "shipTo": "Enviar a",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "noAddress": "Este grupo todavía no tiene dirección de entrega",
+    "messageOnWhatsApp": "Escribir por WhatsApp",
+    "chooseContact": "¿A quién quieres escribir?",
+    "addressMessage": "Hola {name}, ¿a qué dirección envío las cosas de {group}?",
+    "shipDate": "Fecha de envío",
+    "agency": "Agencia de envío",
+    "service": "Servicio",
+    "services": {
+      "maritime": "Marítimo",
+      "air": "Aéreo"
+    },
+    "shipDateRequired": "Escribe la fecha de envío.",
+    "shipDateLater": "La fecha de envío no puede ser posterior a hoy.",
+    "agencyRequired": "Escribe la agencia de envío.",
+    "serviceRequired": "Elige un servicio.",
+    "addressUnavailable": "Esta dirección ya no está disponible. Elige otra.",
+    "to": "Enviado a: {place}",
+    "sameShipment": "Mismo envío: {count, plural, one {1 artículo más} other {# artículos más}}"
   }
 }

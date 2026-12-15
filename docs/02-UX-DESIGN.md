@@ -1,6 +1,6 @@
 # UX design
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.18 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.19 · **Date:** December 14, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -238,6 +238,7 @@ The same page serves everyone. The example shows the buyer who reserved the item
 └───────────────────────────────┘
 ```
 
+- The block shows "To:" with the address's place name only when the shipment has an address. **Same shipment** appears when the shipment has other items; it expands in place to their names, each opening its page.
 - **Edit shipment** opens the shipping sheet with the saved values; changes apply to every item in the shipment. **Undo** moves only this item back to Purchased.
 
 **To buy (buyer, mobile)**
@@ -287,7 +288,7 @@ The same page serves everyone. The example shows the buyer who reserved the item
 └───────────────────────────────┘
 ```
 
-- Purchased items are grouped by group, and a selection can include items from only one group (BR-28).
+- Purchased items are grouped by group, each with a checkbox. Each group's section ends with its own **Ship N selected** button, which ships only that section's selected items, so a shipment never mixes groups (BR-28).
 - **I shipped it** on the item page opens the same sheet for that single item.
 
 **Mark as shipped (sheet)**
@@ -343,6 +344,9 @@ The same page serves everyone. The example shows the buyer who reserved the item
   - EN: "Hi {name}, {inviter} invited you to {group} on ComproParaTi as a {type}: {link}", with the type in lowercase (member or buyer). Without an invitee name, it starts "Hi,".
   - ES: «Hola {nombre}, {invitador} te invitó a {grupo} en ComproParaTi como {tipo}: {enlace}», with the type in lowercase (miembro o comprador). Without an invitee name, it starts «Hola,».
 - **Reminder** under the button: "If you agree on a change, write it in the item's notes."
+- **No delivery address** (**Message on WhatsApp** in the shipping sheet, [section 2.7](#27-empty-states-loading-and-errors)): goes to the group's member, or the buyer chooses among the group's members when there are several. Not offered to a buyer who has left the group (BR-04). In the buyer's language:
+  - EN: "Hi {name}, which address should I send the things for {group} to?"
+  - ES: «Hola {nombre}, ¿a qué dirección envío las cosas de {grupo}?»
 - **Daily email (FR-36, BR-31):** subject "Updates in {group}", one line per item grouped by Purchased, Shipped, and Unavailable, and a **View list** button. Turned on or off with one switch in Profile.
 
 ### 2.7 Empty states, loading, and errors
@@ -456,7 +460,18 @@ The same page serves everyone. The example shows the buyer who reserved the item
 | Shipping agency | Agencia de envío |
 | Service | Servicio |
 | Maritime / Air | Marítimo / Aéreo |
-| Ship N selected | Enviar N seleccionados |
+| Ship 1 selected / Ship N selected | Enviar 1 seleccionado / Enviar N seleccionados |
+| Mark as shipped (1 item) / Mark as shipped (N items) | Marcar como enviado (1 artículo) / Marcar como enviado (N artículos) |
+| To: {place} | Enviado a: {lugar} |
+| Same shipment: 1 more item / Same shipment: N more items | Mismo envío: 1 artículo más / Mismo envío: N artículos más |
+| Copied | Copiado |
+| Select {name} | Seleccionar {nombre} |
+| Enter the ship date. | Escribe la fecha de envío. |
+| The ship date can't be later than today. | La fecha de envío no puede ser posterior a hoy. |
+| Enter the shipping agency. | Escribe la agencia de envío. |
+| Choose a service. | Elige un servicio. |
+| This address is no longer available. Choose another one. | Esta dirección ya no está disponible. Elige otra. |
+| Who do you want to write to? | ¿A quién quieres escribir? |
 | Same shipment | Mismo envío |
 | Delivery addresses | Direcciones de entrega |
 | + Add address | + Agregar dirección |

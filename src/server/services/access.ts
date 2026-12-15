@@ -1,8 +1,8 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Database } from "../db/client";
-import { memberships } from "../db/schema";
+import { items, lists, memberships } from "../db/schema";
 import { ForbiddenError, NotAvailableError } from "./errors";
 
 // The membership check every service runs before it reads or changes a group's
@@ -59,4 +59,44 @@ export async function requireMemberAccess(
   const access = await resolveGroupAccess(db, userId, groupId);
   if (access.type !== "member") throw new ForbiddenError();
   return access;
+}
+
+/**
+ * Who may ship in a group: an active member or buyer, or, after their
+ * membership ended, a user who still has items they purchased there, in a
+ * list that isn't archived, until they ship them (BR-11; design decision 4 of
+ * the T-16 change). Anyone else gets NotAvailableError (BR-13).
+ */
+export type ShippingAccess =
+  | (GroupAccess & { former: false })
+  | { groupId: string; userId: string; former: true };
+
+export async function resolveShippingAccess(
+  db: Database,
+  userId: string,
+  groupId: string,
+): Promise<ShippingAccess> {
+  try {
+    return {
+      ...(await resolveGroupAccess(db, userId, groupId)),
+      former: false,
+    };
+  } catch (error) {
+    if (!(error instanceof NotAvailableError)) throw error;
+  }
+  const [purchase] = await db
+    .select({ id: items.id })
+    .from(items)
+    .innerJoin(lists, eq(lists.id, items.listId))
+    .where(
+      and(
+        eq(lists.groupId, groupId),
+        isNull(lists.archivedAt),
+        eq(items.buyerId, userId),
+        eq(items.status, "purchased"),
+      ),
+    )
+    .limit(1);
+  if (!purchase) throw new NotAvailableError();
+  return { groupId, userId, former: true };
 }

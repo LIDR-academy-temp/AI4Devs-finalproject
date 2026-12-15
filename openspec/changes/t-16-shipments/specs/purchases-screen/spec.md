@@ -42,5 +42,5 @@ Each purchased item SHALL have a checkbox, labeled with the item's name, beside 
 
 - **GIVEN** a buyer whose membership in a group with two addresses ended, with one purchased item there; browser tests change no seed data
 - **WHEN** they open My purchases, select the item, tap **Ship 1 selected**, choose the address that isn't the default, fill in the sheet, and tap **Done**
-- **THEN** Ship to offered both of the group's addresses; after Done, the item leaves My purchases, and the screen shows its empty state
+- **THEN** Ship to offered both of the group's addresses; after Done, the item is shipped, and with nothing left to ship and no buyer membership, My purchases is no longer one of their tabs (FR-08), so the screen shows that the page isn't available
 - Verified by a browser test.

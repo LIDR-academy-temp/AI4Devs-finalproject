@@ -175,9 +175,9 @@ describe("itemActions", () => {
       menu: ["edit"],
       secondary: [],
     });
-    // Once purchased, the buyer's next step (I shipped it) comes with T-16.
+    // Once purchased, the buyer's next step is I shipped it (FR-29).
     expect(itemActions({ status: "purchased", buyer: juan }, buyer)).toEqual({
-      main: null,
+      main: "ship",
       menu: [],
       secondary: [],
     });
@@ -193,6 +193,40 @@ describe("itemActions", () => {
     expect(
       itemActions(unavailableByJuan, { userId: juan.id, isMember: true }),
     ).toEqual({ main: "edit", menu: ["delete"], secondary: [] });
+  });
+});
+
+describe("itemActions for purchased and shipped items", () => {
+  it("BR-22 which actions a purchased or shipped item has", () => {
+    const juan = { id: "user-juan", name: "Juan" };
+    const none = { main: null, menu: [], secondary: [] };
+    const ship = { main: "ship", menu: [], secondary: [] };
+    const purchasedByJuan = { status: "purchased", buyer: juan } as const;
+    const shippedByJuan = { status: "shipped", buyer: juan } as const;
+    // The buyer's own purchased item, as a buyer and as a member.
+    expect(
+      itemActions(purchasedByJuan, { userId: juan.id, isMember: false }),
+    ).toEqual(ship);
+    expect(
+      itemActions(purchasedByJuan, { userId: juan.id, isMember: true }),
+    ).toEqual(ship);
+    // Someone else's purchased item, for a buyer and for a member.
+    expect(
+      itemActions(purchasedByJuan, { userId: "user-luis", isMember: false }),
+    ).toEqual(none);
+    expect(
+      itemActions(purchasedByJuan, { userId: "user-ana", isMember: true }),
+    ).toEqual(none);
+    // A shipped item has no actions for anyone, its buyer included, until
+    // Edit shipment and Undo in milestone 2.
+    for (const viewer of [
+      { userId: juan.id, isMember: false },
+      { userId: juan.id, isMember: true },
+      { userId: "user-ana", isMember: true },
+      { userId: "user-luis", isMember: false },
+    ]) {
+      expect(itemActions(shippedByJuan, viewer)).toEqual(none);
+    }
   });
 });
 

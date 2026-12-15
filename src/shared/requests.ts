@@ -148,6 +148,35 @@ export const updateRecipientRequest = z
   .object(updateRecipientRequestShape)
   .refine(namesAField, { message: "nothing to change" });
 
+/** The shipping services (BR-28), in the order the sheet offers them. */
+export const SHIPPING_SERVICES = ["maritime", "air"] as const;
+
+export type ShippingService = (typeof SHIPPING_SERVICES)[number];
+
+/**
+ * Mark as shipped (FR-29, BR-28): the items, each once, the ship date, the
+ * agency, the service, and the delivery address, null only when the group has
+ * none. Whether the date is later than today depends on the buyer's day, so
+ * the service and the sheet check it with `notAfterToday`.
+ */
+export const createShipmentRequestShape = {
+  itemIds: z
+    .array(z.uuid())
+    .min(1)
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: "invalid",
+    }),
+  shipDate: fields.shipDate,
+  agency: fields.agency,
+  service: z.enum(SHIPPING_SERVICES),
+  deliveryAddressId: z
+    .uuid()
+    .nullish()
+    .transform((value) => value ?? null),
+};
+
+export const createShipmentRequest = z.object(createShipmentRequestShape);
+
 /** A new delivery address (FR-27): label, receiver's name, phone, address, and country (BR-32). */
 export const createDeliveryAddressRequestShape = {
   label: fields.name,

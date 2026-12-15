@@ -3,10 +3,12 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import type { ItemView, ItemWithDetailsView } from "@/server/services/items";
+import type { ShippingChoices } from "@/server/services/shipments";
 import { itemActions } from "@/shared/items";
 
 import { ItemActions } from "./item-actions";
 import { ListColumn, sideBySideClassName } from "./list-column";
+import { ShippingBlock } from "./shipping-block";
 import { ItemTimeline } from "./item-timeline";
 import { ItemStatusChip } from "./status-chip";
 
@@ -14,7 +16,9 @@ import { ItemStatusChip } from "./status-chip";
 // the status, who it is for, the quantity, the buyer note and why the buyer
 // couldn't buy the item (FR-25, FR-26), the notes as plain text, then the
 // recipient's details and notes (FR-15, FR-22, BR-16), Open in store, and the
-// actions the user has for the status, and the timeline last (FR-32). For
+// actions the user has for the status, and the timeline last (FR-32). A
+// shipped item shows its shipping block after the status (FR-30), and the
+// buyer's purchased item has I shipped it (FR-29). For
 // members, from 1024px, the item's list is beside it (design decision 6 of
 // T-10).
 
@@ -61,15 +65,20 @@ export function ItemPage({
   userId,
   isMember,
   groupId,
+  groupName,
   lists,
   listItems,
+  shipping,
 }: {
   item: ItemWithDetailsView;
   userId: string;
   isMember: boolean;
   groupId: string;
+  groupName: string;
   lists: readonly { id: string; name: string }[];
   listItems: readonly ItemView[];
+  /** What the shipping sheet offers, for the user's own purchased item. */
+  shipping: ShippingChoices | null;
 }) {
   const t = useTranslations("item");
   const { main, menu, secondary } = itemActions(item, { userId, isMember });
@@ -87,6 +96,7 @@ export function ItemPage({
       menu={menu}
       secondary={secondary}
       after={<ItemTimeline entries={item.timeline} userId={userId} />}
+      ship={shipping ? { groupId, groupName, choices: shipping } : undefined}
     >
       <div className="flex flex-col gap-3">
         <ItemStatusChip item={item} userId={userId} className="self-start" />
@@ -99,6 +109,9 @@ export function ItemPage({
           <span>{t("quantity", { count: String(item.quantity) })}</span>
         </p>
       </div>
+      {item.status === "shipped" && item.shipment && (
+        <ShippingBlock shipment={item.shipment} />
+      )}
       {item.status === "unavailable" && item.unavailableNote && (
         <BuyerNote
           id="unavailable-reason"
