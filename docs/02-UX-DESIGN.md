@@ -1,6 +1,6 @@
 # UX design
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.17 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.18 · **Date:** December 13, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -102,7 +102,7 @@ Header:  [García Group ▾]      ↻     (avatar)
 |---|---|---|---|---|
 | 1 | Welcome | All | Product name ([PRD §16](01-PRD.md#16-product-decisions)), language selector, "Continue with Google" button | 01, 37 |
 | 2 | One last step | All | Language, prefilled with the Welcome choice; checkbox "I am 18 or older and accept the terms"; WhatsApp number | 02, 03, 33 |
-| 3 | Invitation | Invitee | Who is inviting, to which group, and as member or buyer, "Accept" and "Decline" buttons; message if the link was used, expired, or cancelled, or if the user already belongs to the group | 05, 06, 17 |
+| 3 | Invitation | Invitee | Who is inviting, to which group, and as member or buyer, with one line on what that role does; "Accept" and "Decline" buttons; message if the link was used, expired, or cancelled, or if the user already belongs to the group | 05, 06, 17 |
 | 4 | Lists | Members | Lists, items with their status, quick add, "Notify buyer", rename, archive, and delete list | 05, 11, 12, 13, 35 |
 | 5 | Add or edit item | Members | Short form (see [section 2.4](#24-key-screens)) | 13, 14, 16 |
 | 6 | Item page | All | Item notes, person's details, status and timeline, buyer note, shipping details, WhatsApp, "Updated" marker for the buyer, and the actions the user can take (see [section 2.4](#24-key-screens) and [section 2.5](#25-item-statuses-and-actions)) | 15, 16, 22 to 26, 29 to 32, 34 |
@@ -487,6 +487,8 @@ The same page serves everyone. The example shows the buyer who reserved the item
 | {name} invites you | {name} te invita |
 | Group you're joining | Grupo al que te unes |
 | You're invited as | Te invitan como |
+| You'll request products, keep each person's details, and manage the group's lists. | Podrás pedir productos, guardar los datos de cada persona y organizar las listas del grupo. |
+| You'll see what the family needs, reserve items, buy them, and record shipments. | Podrás ver lo que la familia necesita, reservar artículos, comprarlos y registrar los envíos. |
 | Sign in to accept the invitation. | Inicia sesión para aceptar la invitación. |
 | Accept | Aceptar |
 | Decline | Rechazar |
