@@ -302,3 +302,23 @@ test.describe("languages and accessibility", () => {
     });
   }
 });
+
+test.describe("languages and accessibility", () => {
+  for (const language of ["es", "en"] as const) {
+    test(`T-17 To buy after a failed reservation has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      await buyerOfNewGroup(page, language, ["Milk"]);
+      await open(page, "/to-buy");
+      const screen = toBuy(page, language);
+      await page.route("**/api/v1/items/*/reservation", (route) =>
+        route.abort(),
+      );
+
+      await screen.reserve("Milk").click();
+
+      await expect(screen.alert).toContainText(screen.t.common.couldNotSave);
+      await expectNoAccessibilityViolations(page);
+    });
+  }
+});

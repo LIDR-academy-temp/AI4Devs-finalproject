@@ -280,5 +280,34 @@ test.describe("languages and accessibility", () => {
       await expect(screen.empty).toBeVisible();
       await expectNoAccessibilityViolations(page);
     });
+
+    test(`T-17 My purchases with items selected has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      // A member who purchased two items, one of them selected for shipping.
+      const email = await signUpOnboarded(page, { language });
+      const {
+        lists: [first],
+      } = await myGroup(page);
+      for (const name of ["Milk", "Bread"]) {
+        const item = await createItem(page, first!.id, { name });
+        await setItemStatus(item.id, "purchased", email);
+      }
+      const t = createTranslator({
+        locale: language,
+        messages: messages[language],
+      });
+
+      await open(page, "/purchases");
+      await page
+        .getByRole("checkbox", { name: t("shipping.select", { name: "Milk" }) })
+        .check();
+      await expect(
+        page.getByRole("button", {
+          name: t("shipping.shipSelected", { count: 1 }),
+        }),
+      ).toBeEnabled();
+      await expectNoAccessibilityViolations(page);
+    });
   }
 });

@@ -17,6 +17,13 @@ Group SHALL show skeletons while it loads and the shared error state if loading 
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
 
+#### Scenario: T-17 a pending invitation after a failed cancel has no accessibility violations
+
+- **GIVEN** a member who tapped Cancel invitation and got no answer
+- **WHEN** the invitation shows that the change couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
 ### Requirement: The delivery addresses section is accessible and in the user's language
 
 The delivery addresses section, the address form, and the delete confirmation SHALL be in the user's language, with all their text from the translation files, and pass the automated accessibility checks (docs/02-UX-DESIGN.md §2.8). While Group loads, the section SHALL show skeletons.
@@ -31,5 +38,12 @@ The delivery addresses section, the address form, and the delete confirmation SH
 
 - **GIVEN** a member in the address form whose **Save** got no answer
 - **WHEN** the form shows that the address couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.
+
+#### Scenario: T-17 an address after a failed delete has no accessibility violations
+
+- **GIVEN** a member who confirmed deleting an address and got no answer
+- **WHEN** the address card shows that the change couldn't be saved, in Spanish and in English on a phone-size screen
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.

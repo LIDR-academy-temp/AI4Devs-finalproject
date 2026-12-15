@@ -355,6 +355,50 @@ for (const language of ["es", "en"] as const) {
     ).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });
+
+  test(`T-17 the invite sheet after a failed save has no accessibility violations (${language})`, async ({
+    page,
+  }) => {
+    await signUpOnboarded(page, { language });
+    const screen = group(page, language);
+    await page.goto("/group");
+    await screen.inviteBuyer.click();
+    await screen.inviteeName.fill("Carlos");
+    await page.route("**/api/v1/groups/*/invitations", (route) =>
+      route.request().method() === "POST" ? route.abort() : route.continue(),
+    );
+
+    await screen.createLink.click();
+
+    await expect(
+      screen.sheet.getByRole("alert").filter({
+        hasText: screen.t.common.couldNotSave,
+      }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test(`T-17 a pending invitation after a failed cancel has no accessibility violations (${language})`, async ({
+    page,
+  }) => {
+    await signUpOnboarded(page, { language });
+    await createInvitation(page.request, { type: "buyer" });
+    const screen = group(page, language);
+    await page.goto("/group");
+    await expect(screen.pendingHeading(1)).toBeVisible();
+    await page.route("**/api/v1/invitations/*", (route) =>
+      route.request().method() === "DELETE" ? route.abort() : route.continue(),
+    );
+
+    await screen.cancel.first().click();
+
+    await expect(
+      page.getByRole("main").getByRole("alert").filter({
+        hasText: screen.t.common.couldNotSave,
+      }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
 }
 
 // Delivery addresses on Group (FR-27, BR-27; docs/02-UX-DESIGN.md, sections
@@ -886,6 +930,60 @@ for (const language of ["es", "en"] as const) {
         t.group.nowDefault.replace("{place}", "Mom's house"),
       ),
     ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test(`T-17 the address form after a failed save has no accessibility violations (${language})`, async ({
+    page,
+  }) => {
+    await signUpOnboarded(page, { language });
+    const screen = addresses(page, language);
+    await page.goto("/group");
+    await screen.add.click();
+    await fillAddressForm(screen, {
+      label: "Grandma's house",
+      receiver: "Carmen García",
+      national: "5 123 4567",
+      address: "Calle Central #456",
+    });
+    await page.route("**/api/v1/groups/*/delivery-addresses", (route) =>
+      route.request().method() === "POST" ? route.abort() : route.continue(),
+    );
+
+    await screen.save.click();
+
+    await expect(
+      screen.sheet.getByRole("alert").filter({
+        hasText: screen.t.common.couldNotSave,
+      }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test(`T-17 an address after a failed delete has no accessibility violations (${language})`, async ({
+    page,
+  }) => {
+    await signUpOnboarded(page, { language });
+    await addAddress(page, { label: "Grandma's house" });
+    const screen = addresses(page, language);
+    const { t } = screen;
+    await page.goto("/group");
+    await page.route("**/api/v1/delivery-addresses/*", (route) =>
+      route.request().method() === "DELETE" ? route.abort() : route.continue(),
+    );
+
+    await screen
+      .card("Grandma's house")
+      .getByRole("button", { name: t.item.delete })
+      .click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: t.item.delete })
+      .click();
+
+    await expect(
+      screen.card("Grandma's house").getByRole("alert"),
+    ).toContainText(t.common.couldNotSave);
     await expectNoAccessibilityViolations(page);
   });
 }

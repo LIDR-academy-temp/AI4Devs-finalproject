@@ -5,6 +5,7 @@ import {
   addMember,
   createItem,
   expectNoAccessibilityViolations,
+  expectNoAccessibilityViolationsAfterRefresh,
   type Language,
   messages,
   myGroup,
@@ -492,6 +493,53 @@ test.describe("languages and accessibility", () => {
       await expect(screen.sheet(1).getByRole("listitem")).toHaveCount(2);
       await expect(screen.sheet(1)).toContainText(t("shipping.noAddress"));
       await expectNoAccessibilityViolations(page);
+    });
+
+    test(`T-17 the sheet's field errors have no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      const t = translate(language);
+      const { items } = await buyerWithPurchases(page, {
+        language,
+        items: ["Coffee"],
+      });
+      const screen = shipping(page, language);
+      await open(page, `/items/${items[0]!.id}`);
+      await screen.shipIt.click();
+
+      // No service and a date later than today (AC-70, AC-71).
+      await screen.shipDate.fill(deviceToday(1));
+      await screen.agency.fill("Express Cargo");
+      await screen.done.click();
+
+      await expect(screen.sheet(1)).toContainText(t("shipping.shipDateLater"));
+      await expect(screen.sheet(1)).toContainText(
+        t("shipping.serviceRequired"),
+      );
+      await expectNoAccessibilityViolations(page);
+    });
+
+    test(`T-17 the sheet after a refused shipment has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      const t = translate(language);
+      const { items, buyerEmail } = await buyerWithPurchases(page, {
+        language,
+        items: ["Coffee"],
+      });
+      const screen = shipping(page, language);
+      await open(page, `/items/${items[0]!.id}`);
+      await screen.shipIt.click();
+      await fillIn(screen);
+      // Meanwhile the purchase was undone.
+      await setItemStatus(items[0]!.id, "reserved", buyerEmail);
+
+      await screen.done.click();
+
+      await expect(screen.sheet(1).getByRole("alert")).toHaveText(
+        t("errors.ITEM_CHANGED"),
+      );
+      await expectNoAccessibilityViolationsAfterRefresh(page);
     });
   }
 });

@@ -347,3 +347,26 @@ test.describe("languages and accessibility", () => {
     });
   }
 });
+
+test.describe("languages and accessibility", () => {
+  for (const language of ["es", "en"] as const) {
+    test(`T-17 the person page after a failed save has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      await signUpOnboarded(page, { language });
+      const screen = people(page, language);
+      await open(page, "/people/new");
+      await page.route("**/api/v1/groups/*/recipients", (route) =>
+        route.request().method() === "POST" ? route.abort() : route.continue(),
+      );
+
+      await screen.name.fill("Anthony");
+      await screen.save.click();
+
+      await expect(page.getByRole("main").getByRole("alert")).toContainText(
+        screen.t.common.couldNotSave,
+      );
+      await expectNoAccessibilityViolations(page);
+    });
+  }
+});

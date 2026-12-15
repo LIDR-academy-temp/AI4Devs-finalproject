@@ -1,6 +1,6 @@
 # Architecture
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.12 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.13 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -187,9 +187,9 @@ Every package the project installs. Milestone 1 packages are installed with the 
 
 | Package | Purpose | Milestone |
 | --- | --- | --- |
-| `typescript` | Type checking in strict mode | 1 |
+| `typescript` | Type checking in strict mode, and reading the test names for the acceptance test report | 1 |
 | `drizzle-kit` | Generates and applies migrations | 1 |
-| `tsx` | Runs the TypeScript scripts: seed data and OpenAPI generation | 1 |
+| `tsx` | Runs the TypeScript scripts: seed data, OpenAPI generation, and the acceptance test report | 1 |
 | `yaml` | Writes the generated `docs/openapi.yaml` | 1 |
 | `@tailwindcss/postcss` | Builds Tailwind CSS in Next.js | 1 |
 | `eslint`, `eslint-config-next` | Linting, including the accessibility rules in `eslint-plugin-jsx-a11y` | 1 |
@@ -240,10 +240,10 @@ Planned layout of the repository:
 │   ├── integration/              API endpoints against a real database
 │   ├── e2e/                      Browser tests of the main flows
 │   └── support/                  Test database address and test setup
-├── scripts/                      Setup, seed, documentation link check, OpenAPI generation, and GitHub issue setup scripts
+├── scripts/                      Setup, seed, documentation link check, OpenAPI generation, acceptance test report, and GitHub issue setup scripts
 ├── .github/                      CI workflow and Dependabot configuration
 ├── .claude/                      Claude Code settings, hooks, agents, and skills
-├── docs/                         This documentation, the setup checklist (09-SETUP-CHECKLIST.md), and the generated openapi.yaml
+├── docs/                         This documentation, the setup checklist (09-SETUP-CHECKLIST.md), and the generated openapi.yaml and acceptance test report (10-ACCEPTANCE-TEST-REPORT.md)
 ├── design/stitch/                Stitch screen mockups, one folder per screen
 ├── openspec/                     OpenSpec specs and changes, one change per work ticket
 ├── PRODUCT.md                    Product brief for design work: role priority, positioning, principles

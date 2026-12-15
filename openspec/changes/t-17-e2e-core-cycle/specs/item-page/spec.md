@@ -36,3 +36,10 @@ All text on the item page SHALL come from the translation files in the user's la
 - **WHEN** the sheet shows that the change couldn't be saved, keeping the note, in Spanish and in English on a phone-size screen
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
+
+#### Scenario: T-17 the Couldn't buy it sheet after a failed save has no accessibility violations
+
+- **GIVEN** the buyer of a reserved item in the Couldn't buy it sheet whose save got no answer
+- **WHEN** the sheet shows that the change couldn't be saved, in Spanish and in English on a phone-size screen
+- **THEN** the automated accessibility checks report no violations
+- Verified by a browser test.

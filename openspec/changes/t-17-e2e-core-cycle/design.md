@@ -69,6 +69,12 @@ Each new check follows the existing tests' pattern: Spanish and English, `expect
 | The Invitation screen after a failed accept | `tests/e2e/invitations.spec.ts`, beside the T-08 check | `page.route` aborts `**/accept`, then **Accept**, as "T-08 a failed accept keeps the invitation on screen" does |
 | The item page after a failed release | `tests/e2e/item-page.spec.ts`, "languages and accessibility" | `page.route` aborts the release, then **Release**, as "T-12 Release with no answer changes nothing" does |
 | The I bought it sheet after a failed save | `tests/e2e/item-page.spec.ts`, "languages and accessibility" | `page.route` aborts the purchase, then save the sheet, as "T-12 I bought it with no answer keeps the sheet and the note" does |
+| The Couldn't buy it sheet after a failed save | `tests/e2e/item-page.spec.ts`, "languages and accessibility" | `page.route` aborts `**/items/*/unavailable`, then save the sheet with a note |
+| A pending invitation after a failed cancel | `tests/e2e/group.spec.ts`, beside the T-08 check | `page.route` aborts the invitation `DELETE`, then **Cancel invitation** |
+| An address after a failed delete | `tests/e2e/group.spec.ts`, beside the T-15 check | `page.route` aborts the address `DELETE`, then confirm the delete |
+| The New list sheet after a failed save | `tests/e2e/lists.spec.ts`, "languages and accessibility" | `page.route` aborts `**/groups/*/lists`, then save a name |
+| The person page after a failed save | `tests/e2e/people.spec.ts`, "languages and accessibility" | `page.route` aborts `**/groups/*/recipients`, then save a name |
+| Welcome after a failed sign-in | `tests/e2e/welcome.spec.ts` | Open `/?error=sign-in`, where Google sign-in returns after a failure |
 
 The two error screens are checked by hand (proposal, decision 1): on a local run, `src/app/(app)/error.tsx`'s screen is reached by making a screen in the shell throw while it renders, and `src/app/error.tsx`'s by making a screen outside it throw. The same `AxeBuilder` rules run in Spanish and in English from a one-off Playwright script in the scratch folder, not in `tests/`, and the throw is removed. The results go in the pull request.
 
