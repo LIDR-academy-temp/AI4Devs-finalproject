@@ -276,6 +276,33 @@ declare const messages: {
     "deleteAddressBody": "Buyers will no longer see this address.",
     "addressRequired": "Enter the address.",
     "receiverPhoneRequired": "Enter the receiver's phone, with its country."
+  },
+  "shipping": {
+    "shipIt": "I shipped it",
+    "title": "Mark as shipped ({count, plural, one {1 item} other {# items}})",
+    "shipSelected": "Ship {count, plural, one {1 selected} other {# selected}}",
+    "select": "Select {name}",
+    "shipTo": "Ship to",
+    "copy": "Copy",
+    "copied": "Copied",
+    "noAddress": "This group has no delivery address yet",
+    "messageOnWhatsApp": "Message on WhatsApp",
+    "chooseContact": "Who do you want to write to?",
+    "addressMessage": "Hi {name}, which address should I send the things for {group} to?",
+    "shipDate": "Ship date",
+    "agency": "Shipping agency",
+    "service": "Service",
+    "services": {
+      "maritime": "Maritime",
+      "air": "Air"
+    },
+    "shipDateRequired": "Enter the ship date.",
+    "shipDateLater": "The ship date can't be later than today.",
+    "agencyRequired": "Enter the shipping agency.",
+    "serviceRequired": "Choose a service.",
+    "addressUnavailable": "This address is no longer available. Choose another one.",
+    "to": "To: {place}",
+    "sameShipment": "Same shipment: {count, plural, one {1 more item} other {# more items}}"
   }
 };
 export default messages;

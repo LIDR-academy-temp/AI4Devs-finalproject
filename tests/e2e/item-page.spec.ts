@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createTranslator } from "next-intl";
 
 import { seedIds } from "../../scripts/seed-data";
 import { fieldLimits } from "../../src/shared/limits";
@@ -1143,6 +1144,176 @@ test.describe("languages and accessibility", () => {
       expect(response.status()).toBe(204);
       await page.goto(`/items/${deleted.id}`);
       await expect(screen.notAvailable).toBeVisible();
+      await expectNoAccessibilityViolations(page);
+    });
+  }
+});
+
+test.describe("shipping", () => {
+  /** The shipping block's region and texts in `language`. */
+  function shipping(page: Page, language: Language) {
+    const t = createTranslator({
+      locale: language,
+      messages: messages[language],
+    });
+    return {
+      t,
+      block: page.getByRole("region", { name: t("status.shipped") }),
+      shipIt: page.getByRole("button", { name: t("shipping.shipIt") }),
+      sameShipment: (count: number) =>
+        page.getByText(t("shipping.sameShipment", { count })),
+    };
+  }
+
+  /**
+   * A member's item, purchased by a new buyer, who ships it, with the other
+   * names as items of the same shipment, through the API. With a place name,
+   * the group has that address. The buyer is signed in at the end.
+   */
+  async function shippedItems(
+    page: Page,
+    language: Language,
+    names: string[],
+    place?: string,
+  ) {
+    const { email, groupId, listId } = await newItem(page, language, {
+      name: "Unused",
+    });
+    let addressId: string | undefined;
+    if (place) {
+      const response = await page.request.post(
+        `/api/v1/groups/${groupId}/delivery-addresses`,
+        {
+          data: {
+            label: place,
+            receiverName: "Carmen Pérez",
+            phone: "+5351234567",
+            address: "Calle 23 #456, Vedado",
+            country: "CU",
+          },
+          headers: sameOrigin(),
+        },
+      );
+      expect(response.status()).toBe(201);
+      addressId = (await response.json()).id;
+    }
+    const items = [];
+    for (const name of names)
+      items.push(await createItem(page, listId, { name }));
+    const buyerEmail = await signUpOnboarded(page, { language });
+    await addMember(buyerEmail, groupId, "buyer");
+    for (const { id } of items)
+      await setItemStatus(id, "purchased", buyerEmail);
+    const response = await page.request.post(
+      `/api/v1/groups/${groupId}/shipments`,
+      {
+        data: {
+          itemIds: items.map(({ id }) => id),
+          shipDate: "2026-10-10",
+          agency: "Express Cargo",
+          service: "air",
+          deliveryAddressId: addressId ?? null,
+        },
+        headers: sameOrigin(),
+      },
+    );
+    expect(response.status()).toBe(201);
+    return { memberEmail: email, buyerEmail, addressId, items };
+  }
+
+  test("US-19 the buyer opens the sheet from a purchased item", async ({
+    page,
+  }) => {
+    await signInAsSeedUser(page, "juan");
+    const screen = shipping(page, "es");
+    await open(page, `/items/${seedIds.items.purchasedByJuan}`);
+
+    await screen.shipIt.click();
+
+    await expect(
+      page.getByRole("dialog", {
+        name: screen.t("shipping.title", { count: 1 }),
+      }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: screen.t("common.close") }).click();
+
+    await signInAsSeedUser(page, "ana");
+    await open(page, `/items/${seedIds.items.purchasedByJuan}`);
+    await expect(screen.shipIt).toHaveCount(0);
+  });
+
+  test("AC-72 each item names the rest of its shipment", async ({ page }) => {
+    await signInAsSeedUser(page, "ana");
+    const screen = shipping(page, "en");
+    await open(page, `/items/${seedIds.items.shippedFirst}`);
+
+    await expect(screen.block).toContainText("January 6, 2026 · Maritime");
+    await expect(screen.block).toContainText("Example Cargo");
+    await expect(screen.block).toContainText("To: Grandma's house");
+    await screen.sameShipment(1).click();
+    await screen.block.getByRole("link", { name: "Socks" }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Socks" }),
+    ).toBeVisible();
+  });
+
+  test("AC-75 the block shows the address as shipped", async ({ page }) => {
+    const { memberEmail, addressId, items } = await shippedItems(
+      page,
+      "en",
+      ["Coffee"],
+      "Grandma's house",
+    );
+    await signInAs(page, memberEmail);
+    const response = await page.request.patch(
+      `/api/v1/delivery-addresses/${addressId}`,
+      { data: { label: "Grandma's new house" }, headers: sameOrigin() },
+    );
+    expect(response.ok()).toBe(true);
+    const screen = shipping(page, "en");
+
+    await open(page, `/items/${items[0]!.id}`);
+
+    await expect(screen.block).toContainText("To: Grandma's house");
+    await expect(screen.block).not.toContainText("new house");
+  });
+
+  test("FR-30 a shipment with no address and no other items", async ({
+    page,
+  }) => {
+    const { items } = await shippedItems(page, "en", ["Coffee"]);
+    const screen = shipping(page, "en");
+
+    await open(page, `/items/${items[0]!.id}`);
+
+    await expect(screen.block).toContainText("October 10, 2026 · Air");
+    await expect(screen.block).toContainText("Express Cargo");
+    await expect(screen.block).not.toContainText("To:");
+    await expect(screen.block.locator("details")).toHaveCount(0);
+  });
+
+  for (const language of ["es", "en"] as const) {
+    test(`T-16 the shipping block has no accessibility violations (${language})`, async ({
+      page,
+    }) => {
+      const { items } = await shippedItems(
+        page,
+        language,
+        ["Coffee", "Soap"],
+        "Grandma's house",
+      );
+      const screen = shipping(page, language);
+      await open(page, `/items/${items[0]!.id}`);
+
+      await expect(screen.block).toContainText(
+        screen.t("shipping.to", { place: "Grandma's house" }),
+      );
+      await expectNoAccessibilityViolations(page);
+      await screen.sameShipment(1).click();
+      await expect(
+        screen.block.getByRole("link", { name: "Soap" }),
+      ).toBeVisible();
       await expectNoAccessibilityViolations(page);
     });
   }

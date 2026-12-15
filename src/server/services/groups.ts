@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, isNotNull, ne, sql } from "drizzle-orm";
 
 import type { Language } from "../../shared/languages";
 import { fieldLimits } from "../../shared/limits";
@@ -119,6 +119,54 @@ export async function getGroup(
       .filter((person) => person.type === "buyer")
       .map(({ id, name, whatsappNumber }) => ({ id, name, whatsappNumber })),
   };
+}
+
+/** A member someone can message on WhatsApp (FR-33). */
+export type MemberContact = {
+  id: string;
+  name: string;
+  whatsappNumber: string;
+};
+
+/**
+ * The group's active members other than the user, with their WhatsApp numbers,
+ * for a WhatsApp button that writes to a member (FR-33, BR-30): first the one
+ * who joined first. The caller checks the user's access; numbers are shown
+ * only to people in the group (BR-04). Deleted accounts have no number
+ * (BR-05) and are left out.
+ */
+export async function listMemberContacts(
+  db: Database,
+  userId: string,
+  groupId: string,
+  language: Language,
+): Promise<MemberContact[]> {
+  const rows = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      whatsappNumber: users.whatsappNumber,
+      deletedAt: users.deletedAt,
+    })
+    .from(memberships)
+    .innerJoin(users, eq(users.id, memberships.userId))
+    .where(
+      and(
+        eq(memberships.groupId, groupId),
+        eq(memberships.status, "active"),
+        eq(memberships.type, "member"),
+        ne(memberships.userId, userId),
+        isNull(users.deletedAt),
+        isNotNull(users.whatsappNumber),
+      ),
+    )
+    .orderBy(asc(memberships.joinedAt), asc(users.id));
+  return rows.map((person) => ({
+    id: person.id,
+    name: personName(person, language),
+    whatsappNumber: person.whatsappNumber ?? "",
+  }));
 }
 
 const characters = (text: string) => Array.from(text);

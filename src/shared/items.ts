@@ -224,7 +224,13 @@ export function arrangePurchases<T extends BuyerItemFacts>(
 }
 
 export type ItemAction =
-  "reserve" | "edit" | "delete" | "purchase" | "release" | "unavailable";
+  | "reserve"
+  | "edit"
+  | "delete"
+  | "purchase"
+  | "release"
+  | "unavailable"
+  | "ship";
 
 export type Viewer = { userId: string; isMember: boolean };
 
@@ -232,8 +238,9 @@ export type Viewer = { userId: string; isMember: boolean };
  * The item page's main button, its ⋯ menu, and its secondary actions. The
  * item's own buyer marks it as purchased, releases it, or says they couldn't
  * buy it (FR-26), and a member who reserved it can still edit it (BR-19), with
- * no mode switch (FR-08). An unavailable item waits for a member; its buyer's
- * Undo comes in milestone 2 (BR-24).
+ * no mode switch (FR-08). The buyer of a purchased item marks it as shipped
+ * (FR-29); a shipped item shows its shipping block instead of actions (FR-30).
+ * An unavailable item waits for a member; Undo comes in milestone 2 (BR-24).
  */
 export function itemActions(
   item: Pick<ItemFacts, "status" | "buyer">,
@@ -265,6 +272,9 @@ export function itemActions(
       if (!viewer.isMember) return none;
       return { main: "edit", menu: ["delete"], secondary: [] };
     case "purchased":
+      return item.buyer?.id === viewer.userId
+        ? { main: "ship", menu: [], secondary: [] }
+        : none;
     case "shipped":
       return none;
   }

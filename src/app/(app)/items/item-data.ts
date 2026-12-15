@@ -6,6 +6,7 @@ import { NotAvailableError } from "@/server/services/errors";
 import { getItem, listItems } from "@/server/services/items";
 import { listLists, loadList } from "@/server/services/lists";
 import { listRecipients } from "@/server/services/recipients";
+import { shippingChoices } from "@/server/services/shipments";
 
 import { loadShell } from "../shell-data";
 
@@ -39,15 +40,22 @@ export const loadItemPage = cache(async (itemId: string) => {
         listRecipients(db, user.id, list.groupId),
       ])
     : [[], [], []];
+  // The buyer's own purchased item can be shipped from here (FR-29).
+  const shipping =
+    item.status === "purchased" && item.buyer?.id === user.id
+      ? await shippingChoices(db, user.id, list.groupId, language)
+      : null;
 
   return {
     user,
     item,
     groupId: list.groupId,
+    groupName: membership.groupName,
     isMember,
     lists,
     listItems: items,
     people,
+    shipping,
   };
 });
 

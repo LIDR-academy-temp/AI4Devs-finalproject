@@ -40,6 +40,8 @@ export const fields = {
     .max(recipientDetails.maxCount),
   link: z.url({ protocol: /^https?$/ }).max(fieldLimits.link.max),
   agency: text(fieldLimits.agency),
+  /** A calendar date, `YYYY-MM-DD`, such as a shipment's ship date (BR-28). */
+  shipDate: z.iso.date(),
   deliveryAddress: text(fieldLimits.deliveryAddress),
   /** A delivery address's country, by its ISO 3166-1 alpha-2 code (FR-27). */
   country: z
@@ -74,7 +76,10 @@ function valueAt(input: unknown, path: readonly PropertyKey[]): unknown {
 
 function fieldError(issue: z.core.$ZodIssue, input: unknown): FieldError {
   switch (issue.code) {
-    case "invalid_type": {
+    // A missing value is required, whether the field takes any value of a type
+    // or one of a set, such as an enum.
+    case "invalid_type":
+    case "invalid_value": {
       const value = valueAt(input, issue.path);
       return value === undefined || value === null ? "required" : "invalid";
     }

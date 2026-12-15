@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
+import { notAfterToday, todayIn } from "../../src/shared/dates";
 import { fieldErrors, fields } from "../../src/shared/fields";
 import { fieldLimits } from "../../src/shared/limits";
 
@@ -141,6 +142,29 @@ describe("BR-27 delivery addresses", () => {
   });
 });
 
+describe("BR-28 ship dates", () => {
+  it("BR-28 a ship date later than today is refused", () => {
+    expect(notAfterToday("2026-10-10", "2026-10-10")).toBe(true);
+    expect(notAfterToday("2026-09-30", "2026-10-10")).toBe(true);
+    expect(notAfterToday("2026-10-11", "2026-10-10")).toBe(false);
+    expect(notAfterToday("2027-01-01", "2026-12-31")).toBe(false);
+    expect(fields.shipDate.parse("2026-10-10")).toBe("2026-10-10");
+    for (const date of ["10/10/2026", "2026-13-01", "2026-10-1", "today"]) {
+      expect(errorFor(fields.shipDate, date)).toBe("invalid");
+    }
+    expect(errorFor(fields.shipDate, undefined)).toBe("required");
+  });
+
+  it("BR-28 today depends on the time zone", () => {
+    // 23:30 on October 10 in UTC is already October 11 in Madrid and still
+    // October 10 in Havana.
+    const now = new Date("2026-10-10T23:30:00Z");
+    expect(todayIn("UTC", now)).toBe("2026-10-10");
+    expect(todayIn("Europe/Madrid", now)).toBe("2026-10-11");
+    expect(todayIn("America/Havana", now)).toBe("2026-10-10");
+  });
+});
+
 describe("fieldErrors", () => {
   it("names each failing field by its path, with the first problem found", () => {
     const schema = z.object({
@@ -154,5 +178,12 @@ describe("fieldErrors", () => {
       name: "required",
       "details.0.value": "too_long",
     });
+  });
+
+  it("calls a missing choice required and an unknown one invalid", () => {
+    const choice = z.enum(["maritime", "air"]);
+    expect(errorFor(choice, undefined)).toBe("required");
+    expect(errorFor(choice, null)).toBe("required");
+    expect(errorFor(choice, "boat")).toBe("invalid");
   });
 });

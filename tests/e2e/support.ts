@@ -8,7 +8,7 @@ import {
   type Page,
   test,
 } from "@playwright/test";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -190,6 +190,25 @@ export async function addMember(
       type,
       joinedAt: new Date(),
     });
+  });
+}
+
+/**
+ * Ends the membership of the user with this email in the group, as leaving
+ * or being removed would (BR-04, BR-11). Those endpoints come with later
+ * tickets, so this writes to the test database.
+ */
+export async function endMembership(email: string, groupId: string) {
+  await withTestDatabase(async (db) => {
+    await db
+      .update(schema.memberships)
+      .set({ status: "ended", endedAt: new Date() })
+      .where(
+        and(
+          eq(schema.memberships.groupId, groupId),
+          eq(schema.memberships.userId, await userIdOf(db, email)),
+        ),
+      );
   });
 }
 

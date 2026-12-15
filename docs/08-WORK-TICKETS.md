@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.30 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.31 · **Date:** December 14, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -83,7 +83,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-15 | [#41](https://github.com/ojordan0/AI4Devs-finalproject/issues/41) | Delivery addresses | E-06 | US-18 | Full stack | 5 | D3 | M | T-08 | `feat/t-15-delivery-addresses` |
 | T-16 | [#42](https://github.com/ojordan0/AI4Devs-finalproject/issues/42) | Marking items as shipped | E-06 | US-19, US-21 | Full stack | 5 | D3 | L | T-12, T-15 | `feat/t-16-shipments` |
 | T-17 | [#43](https://github.com/ojordan0/AI4Devs-finalproject/issues/43) | End-to-end test of the core cycle and test suite completion | E-08 | None | QA | All | D3 | M | T-16 | `chore/t-17-e2e-core-cycle` |
-| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | S | T-06, T-17, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38, T-39 | `docs/t-18-final-documentation` |
+| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | S | T-06, T-17, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38, T-39, T-40 | `docs/t-18-final-documentation` |
 | T-19 | [#62](https://github.com/ojordan0/AI4Devs-finalproject/issues/62) | Tests that survive a restyle | E-08 | None | Design | All | D2 | S | None | `chore/t-19-restyle-safe-tests` |
 | T-20 | [#63](https://github.com/ojordan0/AI4Devs-finalproject/issues/63) | Design tokens and base components | E-08 | None | Design | All | D2 | M | T-19, T-05 | `feat/t-20-design-foundation` |
 | T-21 | [#64](https://github.com/ojordan0/AI4Devs-finalproject/issues/64) | Welcome design | E-08 | None | Design | 1 | D2 | S | T-20, T-04 | `feat/t-21-design-welcome` |
@@ -105,6 +105,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-37 | [#93](https://github.com/ojordan0/AI4Devs-finalproject/issues/93) | Notifications label | E-08 | None | Frontend | 2 | D2 | S | T-08 | `fix/t-37-notifications-label` |
 | T-38 | [#99](https://github.com/ojordan0/AI4Devs-finalproject/issues/99) | Required field marks and the WhatsApp help callout | E-08 | None | Design | All | D3 | S | T-20, T-04, T-10 | `fix/t-38-required-marks-help-callout` |
 | T-39 | [#109](https://github.com/ojordan0/AI4Devs-finalproject/issues/109) | Role description on the Invitation screen | E-02 | None | Frontend | 2 | D3 | S | T-08, T-23 | `feat/t-39-invitation-role-description` |
+| T-40 | [#112](https://github.com/ojordan0/AI4Devs-finalproject/issues/112) | A former buyer's item page | E-02 | None | Full stack | 5 | D3 | S | T-16 | `fix/t-40-former-buyer-item-page` |
 
 ## 4. Tickets
 
@@ -374,7 +375,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 ### T-18 Deployment evidence and final documentation
 
-**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-06, T-17, the design tickets T-21 to T-35, T-36, T-37, T-38, and T-39
+**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-06, T-17, the design tickets T-21 to T-35, T-36, T-37, T-38, T-39, and T-40
 
 **Goal:** everything the final course delivery requires, besides the code.
 
@@ -642,3 +643,13 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 **Problem:** the Invitation screen names the role, member or buyer, but not what it means, so a person with little digital experience accepts without knowing what they will do in the group. [UX §2.3](02-UX-DESIGN.md#23-screens), screen 3, now gives the screen one line on what the role does, with its text in [UX §2.10](02-UX-DESIGN.md#210-spanish-interface-strings). Found in T-23, which leaves the line out because it changes no content.
 
 **Done when:** the Invitation screen shows the line for the invitation's role under the role ([UX §2.10](02-UX-DESIGN.md#210-spanish-interface-strings), "You're invited as"), signed out and signed in, with the text from the translation files in Spanish and English; the line follows [DESIGN.md](../DESIGN.md) and the role row of `design/stitch/03-invitation`; a browser test checks the line for a member and a buyer invitation; the screen is checked at 360 px and 1280 px in both languages; and all tests pass.
+
+### T-40 A former buyer's item page
+
+**Epic:** E-02 · **Stories:** None · **Type:** Full stack · **Increment:** 5 · **Delivery:** D3 · **Size:** S · **Depends on:** T-16
+
+**Goal:** a buyer who left a group opens the items they purchased there and still have to ship, as BR-11 allows.
+
+**Problem:** BR-11 keeps a buyer's access to the items they purchased until they mark them as shipped, and My purchases lists those items after the buyer leaves ([UX §2.7](02-UX-DESIGN.md#27-empty-states-loading-and-errors), "No groups"). But `GET /items/{itemId}` and the item page accept only an active membership, so each of those cards opens "This page isn't available." The buyer can still ship the items from My purchases (T-16), but can't read their notes and recipient details or use **I shipped it**. Found in T-16, which leaves it out to keep its size.
+
+**Done when:** a buyer whose membership ended opens, from My purchases, the page of an item they purchased in that group and haven't shipped, and sees it as an active buyer does, with **I shipped it** opening the Mark as shipped sheet and Back leading to My purchases; any other item of that group, and the same item once shipped, answers "This page isn't available." and `404 NOT_AVAILABLE` (BR-13); integration and browser tests cover each case; and all tests pass.

@@ -10,11 +10,13 @@ import {
   createDeliveryAddressRequestShape,
   createListRequestShape,
   createRecipientRequestShape,
+  createShipmentRequestShape,
   ITEM_STATUSES,
   itemFiltersShape,
   namesAField,
   onboardingRequestShape,
   purchaseRequestShape,
+  SHIPPING_SERVICES,
   toBuyFiltersShape,
   unavailableRequestShape,
   updateDeliveryAddressRequestShape,
@@ -291,6 +293,78 @@ export const timelineEntrySchema = openApiRegistry.register(
 );
 
 /** One item, with its recipient's notes and details (FR-22) and its timeline (FR-32). */
+// Shipments (docs/05-API.md, sections 2 and 3).
+
+export const shippingServiceSchema = openApiRegistry.register(
+  "ShippingService",
+  z.enum(SHIPPING_SERVICES),
+);
+
+/** The copy of the delivery address a shipment keeps (BR-28). */
+export const shipmentAddressSchema = openApiRegistry.register(
+  "ShipmentAddress",
+  z
+    .object({
+      label: z.string(),
+      receiverName: z.string(),
+      phone: z.string().meta({ description: "E.164" }),
+      address: z.string(),
+      country: z.string().length(2).meta({ description: "ISO 3166-1 alpha-2" }),
+    })
+    .meta({
+      description:
+        "Copy of the delivery address as shipped; later edits to the address don't change it",
+    }),
+);
+
+export const createShipmentRequestSchema = openApiRegistry.register(
+  "CreateShipmentRequest",
+  z.object(createShipmentRequestShape).extend({
+    itemIds: createShipmentRequestShape.itemIds.meta({
+      description:
+        "Each once. Every item must be purchased by the current user and in a list of this group that isn't archived. An ID that isn't an item of this group, whether or not it exists, is a VALIDATION_FAILED field error.",
+    }),
+    shipDate: createShipmentRequestShape.shipDate.meta({
+      description:
+        "Not later than today in the time zone the browser reported (the time_zone cookie), or in UTC without one. A later date is a VALIDATION_FAILED field error.",
+    }),
+    deliveryAddressId: createShipmentRequestShape.deliveryAddressId.meta({
+      description:
+        "One of the group's addresses; null only when the group has none. Otherwise a VALIDATION_FAILED field error.",
+    }),
+  }),
+);
+
+export const shipmentSchema = openApiRegistry.register(
+  "Shipment",
+  z.object({
+    id: z.uuid(),
+    groupId: z.uuid(),
+    buyer: personRefSchema,
+    shipDate: z.iso.date(),
+    agency: z.string(),
+    service: shippingServiceSchema,
+    address: shipmentAddressSchema.nullable(),
+    itemIds: z.array(z.uuid()),
+  }),
+);
+
+/** A shipped item's shipment, on its page (FR-30). */
+export const shipmentDetailsSchema = openApiRegistry.register(
+  "ShipmentDetails",
+  z.object({
+    id: z.uuid(),
+    shipDate: z.iso.date(),
+    agency: z.string(),
+    service: shippingServiceSchema,
+    address: shipmentAddressSchema.nullable(),
+    otherItems: z.array(z.object({ id: z.uuid(), name: z.string() })).meta({
+      description:
+        "The other items in the same shipment, in the order they were added, without items in archived lists",
+    }),
+  }),
+);
+
 export const itemWithDetailsSchema = openApiRegistry.register(
   "ItemWithDetails",
   itemSchema.extend({
@@ -298,6 +372,9 @@ export const itemWithDetailsSchema = openApiRegistry.register(
     timeline: z
       .array(timelineEntrySchema)
       .meta({ description: "Oldest first" }),
+    shipment: shipmentDetailsSchema
+      .nullable()
+      .meta({ description: "Only on shipped items (FR-30)" }),
   }),
 );
 

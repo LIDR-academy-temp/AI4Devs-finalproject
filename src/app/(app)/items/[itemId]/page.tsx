@@ -15,16 +15,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ItemRoute({ params }: Props) {
-  const { user, item, groupId, isMember, lists, listItems } =
-    await loadItemPage((await params).itemId);
+  const {
+    user,
+    item,
+    groupId,
+    groupName,
+    isMember,
+    lists,
+    listItems,
+    shipping,
+  } = await loadItemPage((await params).itemId);
   return (
     <ItemPage
       item={item}
       userId={user.id}
       isMember={isMember}
       groupId={groupId}
+      groupName={groupName}
       lists={lists}
       listItems={listItems}
+      shipping={shipping}
     />
   );
 }

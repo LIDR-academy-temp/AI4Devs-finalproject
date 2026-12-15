@@ -8,6 +8,7 @@ import {
   PencilIcon,
   ShoppingCartIcon,
   Trash2Icon,
+  TruckIcon,
   UndoDotIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -17,6 +18,7 @@ import { type MouseEvent, type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { sendJson } from "@/components/api";
+import { ShipSheet } from "@/components/buyer/ship-sheet";
 import { FormAlert } from "@/components/form-alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +36,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { ShippingChoices } from "@/server/services/shipments";
 import type { ItemAction } from "@/shared/items";
 
 import { useItemRefusal } from "./item-refusals";
@@ -43,7 +46,8 @@ import { NoteDialog } from "./note-dialog";
 // 2.5; design decision 7): Back, the item's name, the ⋯ menu, the main button,
 // the secondary actions, and the delete confirmation. The item's buyer marks
 // it as purchased or says they couldn't buy it in a sheet, or releases it at
-// once (T-12, T-14). A refused action
+// once (T-12, T-14), and marks it as shipped in the shipping sheet (T-16).
+// A refused action
 // shows why and refreshes (BR-20, BR-23). The details between come from the
 // server. The refresh after an action can replace the button that had the
 // focus, so focus moves to the item's name, and a new status is announced.
@@ -56,6 +60,7 @@ export function ItemActions({
   secondary,
   children,
   after,
+  ship,
 }: {
   item: { id: string; name: string; listId: string };
   backHref: string;
@@ -65,10 +70,13 @@ export function ItemActions({
   children: ReactNode;
   /** Shown after the actions, such as the item's timeline. */
   after?: ReactNode;
+  /** What the shipping sheet offers, when the main action is `ship`. */
+  ship?: { groupId: string; groupName: string; choices: ShippingChoices };
 }) {
   const t = useTranslations("item");
   const tCommon = useTranslations("common");
   const tStatus = useTranslations("status");
+  const tShipping = useTranslations("shipping");
   const router = useRouter();
   const handleRefusal = useItemRefusal();
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -79,6 +87,12 @@ export function ItemActions({
   const [confirming, setConfirming] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
   const [reportingUnavailable, setReportingUnavailable] = useState(false);
+  const [shipping, setShipping] = useState(false);
+  // The sheet stays mounted once the item could be shipped, so a refresh that
+  // takes the action away (after a shipment or a refusal) keeps it on screen
+  // until it closes and hands back the focus.
+  const [shipSheet, setShipSheet] = useState(ship);
+  if (ship && ship !== shipSheet) setShipSheet(ship);
   const [pending, setPending] = useState<ItemAction>();
 
   const editHref = `/items/${item.id}/edit`;
@@ -216,6 +230,18 @@ export function ItemActions({
           {t("purchase")}
         </Button>
       )}
+      {main === "ship" && ship && (
+        <Button
+          onClick={() => {
+            setAlert(undefined);
+            setShipping(true);
+          }}
+          disabled={pending !== undefined}
+        >
+          <TruckIcon aria-hidden />
+          {tShipping("shipIt")}
+        </Button>
+      )}
       {main === "edit" && (
         <Button asChild>
           <Link href={editHref}>
@@ -278,6 +304,20 @@ export function ItemActions({
           settle(saved ? tStatus("unavailable") : undefined)
         }
       />
+
+      {shipSheet && (
+        <ShipSheet
+          open={shipping}
+          onOpenChange={setShipping}
+          groupId={shipSheet.groupId}
+          groupName={shipSheet.groupName}
+          items={[item]}
+          choices={shipSheet.choices}
+          onSettled={(shipped) => {
+            if (shipped) settle(tStatus("shipped"));
+          }}
+        />
+      )}
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent

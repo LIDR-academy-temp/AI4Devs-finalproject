@@ -1,6 +1,6 @@
 # Screens and Stitch folders
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.10 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 14, 2026
 
 Part of the project documentation ([readme](../readme.md)). Maps each screen in [UX §2.3](../docs/02-UX-DESIGN.md#23-screens), and each state the code builds, to its route, its components, its Stitch folder in [design/stitch/](stitch/), and its tickets in [Work tickets](../docs/08-WORK-TICKETS.md#3-ticket-overview). How to use the Stitch folders, and the differences to ignore in each, are in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
@@ -32,14 +32,14 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | 4 Lists | `/lists` | `src/app/(app)/lists/page.tsx`, `src/components/lists/list-column.tsx`, `list-menu.tsx`, `quick-add.tsx`, `item-filters.tsx`, `item-card.tsx`, `status-chip.tsx` | `04-lists` | T-10 → T-24 | Reskin | Restyled |
 | 5 Add item | `/items/new` | `src/app/(app)/items/new/page.tsx`, `src/components/lists/item-form-screen.tsx`, `item-form.tsx`, `character-count.tsx` | `05-item-form` | T-10 → T-25 | Reskin | Placeholder |
 | 5 Edit item | `/items/[itemId]/edit` | `src/app/(app)/items/[itemId]/edit/page.tsx`, `src/components/lists/item-form-screen.tsx`, `item-form.tsx`, `character-count.tsx` | `05-item-form` | T-10 → T-25 | Reskin | Placeholder |
-| 6 Item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/page.tsx`, `src/components/lists/item-page.tsx`, `item-actions.tsx`, `item-timeline.tsx` | `06-item-page` | T-10, T-12, T-14 → T-26 | Restructure | Placeholder |
+| 6 Item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/page.tsx`, `src/components/lists/item-page.tsx`, `item-actions.tsx`, `item-timeline.tsx`, `shipping-block.tsx` | `06-item-page` | T-10, T-12, T-14, T-16 → T-26 | Restructure | Placeholder |
 | 7 People (list) | `/people` | `src/app/(app)/people/page.tsx`, `src/components/people/people-list.tsx` | `07-person-list` | T-13 → T-27 | Reskin | Placeholder |
 | 7 People (person page) | `/people/[recipientId]`, `/people/new` | `src/app/(app)/people/[recipientId]/page.tsx`, `src/app/(app)/people/new/page.tsx`, `src/components/people/person-form.tsx` | `07-person-detail` | T-13 → T-27 | Reskin | Placeholder |
 | 8 Group | `/group` | `src/app/(app)/group/page.tsx`, `src/components/group/group-header.tsx`, `invite-sheet.tsx`, `pending-invitations.tsx`, `people-section.tsx`, `delivery-addresses.tsx` | `08-group` | T-08, T-15 → T-28 | Reskin | Placeholder |
 | 8 Group: address form | `/group` | `src/components/group/address-sheet.tsx` | `08-group` | T-15 → T-28 | Reskin | Placeholder |
 | 9 To buy | `/to-buy` | `src/app/(app)/to-buy/page.tsx`, `src/components/buyer/to-buy-view.tsx`, `to-buy-card.tsx` | `09-to-buy` | T-12 → T-29 | Restructure | Placeholder |
-| 10 My purchases | `/purchases` | `src/app/(app)/purchases/page.tsx`, `src/components/buyer/purchases-view.tsx`, `src/components/lists/item-card.tsx` | `10-my-purchases` | T-12 → T-30 | Restructure | Placeholder |
-| 11 Mark as shipped | — | — | `11-mark-as-shipped` | — → T-31 | Not built | Placeholder |
+| 10 My purchases | `/purchases` | `src/app/(app)/purchases/page.tsx`, `src/components/buyer/purchases-view.tsx`, `ship-sheet.tsx`, `src/components/lists/item-card.tsx` | `10-my-purchases` | T-12, T-16 → T-30 | Restructure | Placeholder |
+| 11 Mark as shipped | — (a sheet on `/purchases` and `/items/[itemId]`) | `src/components/buyer/ship-sheet.tsx` | `11-mark-as-shipped` | T-16 → T-31 | Reskin | Placeholder |
 | 6 Item page: "No lo pude comprar" sheet | `/items/[itemId]` | `src/components/lists/note-dialog.tsx` | None | T-14 → T-33 | No Stitch design | Placeholder |
 | 12 Profile | `/profile` | `src/app/(app)/profile/page.tsx`, `src/app/(app)/profile/profile-form.tsx` | `12-profile` | T-04 → T-32 | Reskin | Restyled |
 
@@ -69,12 +69,14 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | Delete item confirmation | `/items/[itemId]` | `src/components/lists/item-actions.tsx` | None | T-10 → T-26 | No Stitch design | Placeholder |
 | Delete address confirmation | `/group` | `src/components/group/delivery-addresses.tsx` | None (the Stitch screen uses the browser's `confirm()`) | T-15 → T-28 | No Stitch design | Placeholder |
 | "I bought it" sheet | `/items/[itemId]` | `src/components/lists/note-dialog.tsx` | None | T-12, T-14 → T-26 | No Stitch design | Placeholder |
+| Mark as shipped: no delivery address | `/purchases`, `/items/[itemId]` | `src/components/buyer/ship-sheet.tsx` | None | T-16 → T-31 | No Stitch design | Placeholder |
+| Mark as shipped: Message on WhatsApp picker | `/purchases`, `/items/[itemId]` | `src/components/buyer/ship-sheet.tsx` | None | T-16 → T-31 | No Stitch design | Placeholder |
 | Success toast | `/group` | `src/components/ui/toast.tsx` | `08-group` | T-08 → T-28 | Reskin | Placeholder |
 
 ## Not matched
 
 - **Undo confirmation** ([UX §2.4](../docs/02-UX-DESIGN.md#24-key-screens)): not built, and no Stitch folder. No design ticket names it, though T-26 designs the item page "for each status and role", which may include it.
-- **Mark as shipped route:** the code has none and Architecture §2 names none. Mark as shipped is a sheet opened from My purchases and the item page.
+- **Mark as shipped route:** the code has none and Architecture §2 names none. Mark as shipped is a sheet in `src/components/buyer/ship-sheet.tsx`, opened from My purchases and the item page.
 - **Profile sections beyond FR-04:** the Stitch screen also shows groups, create a group, report a problem, and delete account. The code builds only contact, preferences, and sign out (milestone 1), and no ticket in the overview builds the rest.
 - **App shell:** built in T-05 and restyled in T-20. It appears in every Stitch screen but is not a screen in UX §2.3, so it has no row.
 - **Development sign-in form** on Welcome (`src/app/(public)/welcome-actions.tsx`): shown only when the development sign-in is on. It is not in UX §2.3 or Stitch, and has no row.

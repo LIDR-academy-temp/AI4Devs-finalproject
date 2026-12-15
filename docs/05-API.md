@@ -1,6 +1,6 @@
 # API specification
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.14 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.15 · **Date:** December 14, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -67,7 +67,7 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 | POST | `/items/{itemId}/undo` | Undo the last step | BR-24 |
 | GET | `/me/to-buy` | Pending items in all the user's groups, as a member or a buyer, each with its list and group; filterable by group and list | FR-21 |
 | GET | `/me/purchases` | The user's reserved and purchased items, each with its list and group, including purchased items in a group they left | FR-21, BR-11 |
-| GET, POST | `/groups/{groupId}/delivery-addresses` | List the group's addresses, the default first, for members and buyers; add one. Members only for adding; the group's first address becomes its default. | FR-27, BR-12, BR-27 |
+| GET, POST | `/groups/{groupId}/delivery-addresses` | List the group's addresses, the default first, for members and buyers, and for a former buyer while they have purchased items there to ship; add one. Members only for adding; the group's first address becomes its default. | FR-27, BR-11, BR-12, BR-27 |
 | PATCH, DELETE | `/delivery-addresses/{addressId}` | Edit; make default with `isDefault: true`, which takes the default from the previous one; or delete. Members only. | FR-27, BR-12, BR-27 |
 | POST | `/groups/{groupId}/shipments` | Mark one or more items as shipped | BR-28 |
 | PATCH | `/shipments/{shipmentId}` | Edit a shipment | BR-29 |

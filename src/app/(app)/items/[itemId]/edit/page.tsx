@@ -21,8 +21,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function EditItemPage({ params }: Props) {
-  const { user, item, groupId, isMember, lists, listItems, people } =
-    await loadItemPage((await params).itemId);
+  const {
+    user,
+    item,
+    groupId,
+    groupName,
+    isMember,
+    lists,
+    listItems,
+    people,
+    shipping,
+  } = await loadItemPage((await params).itemId);
   if (!isMember) notFound();
 
   if (!canEdit(item.status)) {
@@ -32,8 +41,10 @@ export default async function EditItemPage({ params }: Props) {
         userId={user.id}
         isMember={isMember}
         groupId={groupId}
+        groupName={groupName}
         lists={lists}
         listItems={listItems}
+        shipping={shipping}
       />
     );
   }

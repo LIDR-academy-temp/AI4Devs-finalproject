@@ -22,6 +22,7 @@ import {
 import { requireListAccess } from "./lists";
 import { personName } from "./people";
 import { readRecipient, type RecipientView } from "./recipients";
+import { readShipmentDetails, type ShipmentDetailsView } from "./shipments";
 
 // Items (FR-13, FR-16): create, read, edit, move, and delete, within BR-19 and
 // the version check of BR-20, with creation and status changes in the status
@@ -59,6 +60,8 @@ export type ItemView = {
 export type ItemWithDetailsView = Omit<ItemView, "recipient"> & {
   recipient: RecipientView | null;
   timeline: TimelineEntryView[];
+  /** The item's shipment, while it is shipped (FR-30). */
+  shipment: ShipmentDetailsView | null;
 };
 
 /**
@@ -325,6 +328,9 @@ export async function getItem(
       details: recipient.details,
     },
     timeline: await readTimeline(db, itemId, language),
+    shipment: view.shipmentId
+      ? await readShipmentDetails(db, view.shipmentId, itemId)
+      : null,
   };
 }
 

@@ -203,9 +203,30 @@ describe("GET /groups/{groupId}/delivery-addresses", () => {
     expect(await response.json()).toEqual(asMember);
   });
 
+  it("BR-11 a former buyer with items to ship lists the group's addresses", async () => {
+    const asMember = await (await listAddresses("ana", garcia)).json();
+    const response = await listAddresses("pedro", garcia);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(asMember);
+  });
+
   it("BR-13 a user outside the group can't list its addresses", async () => {
     const outsider = await newGroup();
-    for (const who of [outsider.member, "pedro"] as const) {
+    // A former buyer whose items in the group are all shipped.
+    const former = await createUser(db, { onboardedAt: new Date() });
+    await createMembership(db, {
+      groupId: garcia,
+      userId: former.id,
+      type: "buyer",
+      status: "ended",
+      endedAt: new Date(),
+    });
+    const formerBuyer: SessionUser = {
+      id: former.id,
+      language: "en",
+      onboarded: true,
+    };
+    for (const who of [outsider.member, formerBuyer]) {
       const response = await listAddresses(who, garcia);
       expect(response.status).toBe(404);
       expect((await errorOf(response)).code).toBe("NOT_AVAILABLE");

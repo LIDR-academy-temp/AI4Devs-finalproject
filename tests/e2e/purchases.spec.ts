@@ -1,14 +1,17 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createTranslator } from "next-intl";
 
 import {
   addMember,
   addMemberGroup,
   createItem,
   createList,
+  endMembership,
   expectNoAccessibilityViolations,
   type Language,
   messages,
   myGroup,
+  readMe,
   sameOrigin,
   setItemStatus,
   signInAsSeedUser,
@@ -100,6 +103,138 @@ test.describe("items", () => {
     await open(page, "/purchases");
 
     await expect(purchases(page, "en").empty).toBeVisible();
+  });
+});
+
+/** A new member's group with one item; the member stays signed in. */
+async function groupWithItem(page: Page, item: string) {
+  const email = await signUpOnboarded(page, { language: "en" });
+  const {
+    groupId,
+    lists: [first],
+  } = await myGroup(page);
+  const groupName: string = (await readMe(page)).memberships[0].groupName;
+  const created = await createItem(page, first!.id, { name: item });
+  return { email, groupId, groupName, item: created };
+}
+
+test.describe("shipping from My purchases", () => {
+  const t = createTranslator({ locale: "en", messages: messages.en });
+  const shipSelected = (page: Page, count: number) =>
+    page.getByRole("button", { name: t("shipping.shipSelected", { count }) });
+  const select = (page: Page, name: string) =>
+    page.getByRole("checkbox", { name: t("shipping.select", { name }) });
+  const sheet = (page: Page) =>
+    page.getByRole("dialog", { name: t("shipping.title", { count: 1 }) });
+
+  async function ship(page: Page) {
+    await page.getByLabel(t("shipping.shipDate")).fill("2026-10-10");
+    await page
+      .getByRole("textbox", { name: t("shipping.agency") })
+      .fill("Express Cargo");
+    await page.getByRole("radio", { name: t("shipping.services.air") }).check();
+    await page.getByRole("button", { name: t("item.done") }).click();
+    await expect(sheet(page)).toBeHidden();
+  }
+
+  test("AC-73 a selection in two groups gives two separate shipments", async ({
+    page,
+  }) => {
+    const first = await groupWithItem(page, "Coffee");
+    const second = await groupWithItem(page, "Soap");
+    const buyerEmail = await signUpOnboarded(page, { language: "en" });
+    for (const { groupId, item } of [first, second]) {
+      await addMember(buyerEmail, groupId, "buyer");
+      await setItemStatus(item.id, "purchased", buyerEmail);
+    }
+    const screen = purchases(page, "en");
+    await open(page, "/purchases");
+
+    await select(page, "Coffee").check();
+    await select(page, "Soap").check();
+    const firstSection = screen.purchased(first.groupName, 1);
+    const secondSection = screen.purchased(second.groupName, 1);
+    await expect(shipSelected(page, 1)).toHaveCount(2);
+    await firstSection
+      .getByRole("button", { name: t("shipping.shipSelected", { count: 1 }) })
+      .click();
+    await ship(page);
+
+    // Only the first section's item was shipped.
+    await expect(screen.item("Coffee")).toHaveCount(0);
+    await expect(
+      secondSection.getByRole("link", { name: /Soap/ }),
+    ).toBeVisible();
+    await expect(
+      secondSection.getByRole("button", {
+        name: t("shipping.shipSelected", { count: 1 }),
+      }),
+    ).toBeEnabled();
+    await secondSection
+      .getByRole("button", { name: t("shipping.shipSelected", { count: 1 }) })
+      .click();
+    await ship(page);
+    await expect(screen.item("Soap")).toHaveCount(0);
+  });
+
+  test("FR-29 the button counts the section's selection", async ({ page }) => {
+    await signInAsSeedUser(page, "juan");
+    const tEs = createTranslator({ locale: "es", messages: messages.es });
+    const screen = purchases(page, "es");
+    await open(page, "/purchases");
+    const section = screen.purchased("García Group", 1);
+    const button = (count: number) =>
+      section.getByRole("button", {
+        name: tEs("shipping.shipSelected", { count }),
+      });
+
+    await expect(button(0)).toBeDisabled();
+    await section
+      .getByRole("checkbox", {
+        name: tEs("shipping.select", { name: "Backpack" }),
+      })
+      .check();
+    await expect(button(1)).toBeEnabled();
+    await expect(screen.reserved(1).getByRole("checkbox")).toHaveCount(0);
+  });
+
+  test("BR-11 the former buyer ships from My purchases", async ({ page }) => {
+    const { groupId, item } = await groupWithItem(page, "Vitamins");
+    for (const label of ["Grandma's house", "Mom's house"]) {
+      const response = await page.request.post(
+        `/api/v1/groups/${groupId}/delivery-addresses`,
+        {
+          data: {
+            label,
+            receiverName: "Marta Pérez",
+            phone: "+5357654321",
+            address: "Avenida 5 #12, Miramar",
+            country: "CU",
+          },
+          headers: sameOrigin(),
+        },
+      );
+      expect(response.status()).toBe(201);
+    }
+    const buyerEmail = await signUpOnboarded(page, { language: "en" });
+    await addMember(buyerEmail, groupId, "buyer");
+    await setItemStatus(item.id, "purchased", buyerEmail);
+    await endMembership(buyerEmail, groupId);
+    await open(page, "/purchases");
+
+    await select(page, "Vitamins").check();
+    await shipSelected(page, 1).click();
+    const shipTo = page.getByRole("combobox", { name: t("shipping.shipTo") });
+    await expect(shipTo.locator("option")).toHaveText([
+      "Grandma's house",
+      "Mom's house",
+    ]);
+    await shipTo.selectOption({ label: "Mom's house" });
+    await ship(page);
+
+    await expect(
+      page.getByRole("heading", { name: t("errors.NOT_AVAILABLE") }),
+    ).toBeVisible();
   });
 });
 
