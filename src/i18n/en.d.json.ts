@@ -229,6 +229,10 @@ declare const messages: {
     "invitesYou": "{name} invites you",
     "groupLabel": "Group you're joining",
     "invitedAs": "You're invited as",
+    "roleDescription": {
+      "member": "You'll request products, keep each person's details, and manage the group's lists.",
+      "buyer": "You'll see what the family needs, reserve items, buy them, and record shipments."
+    },
     "signInToAccept": "Sign in to accept the invitation.",
     "accept": "Accept",
     "decline": "Decline",

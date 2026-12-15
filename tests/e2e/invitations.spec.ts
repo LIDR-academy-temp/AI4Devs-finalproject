@@ -321,3 +321,70 @@ for (const language of ["es", "en"] as const) {
     await expectNoAccessibilityViolations(page);
   });
 }
+
+/**
+ * The role line, member or buyer, in a language (UX §2.3, screen 3). It is
+ * looked for on the whole page, so a check that it's absent covers every
+ * landmark, not only `main`.
+ */
+function roleLine(
+  page: Page,
+  type: "member" | "buyer",
+  language: Language = "en",
+) {
+  return page.getByText(messages[language].invitation.roleDescription[type], {
+    exact: true,
+  });
+}
+
+for (const language of ["es", "en"] as const) {
+  test(`T-39 a signed-out person sees what a buyer does (${language})`, async ({
+    page,
+  }) => {
+    const { t } = screen(page, language);
+    await chooseLanguage(page, language);
+
+    await page.goto(`/invitations/${seedInvitationCode("pending")}`);
+
+    await expect(
+      page.getByRole("main").getByText(t.invitation.signInToAccept),
+    ).toBeVisible();
+    await expect(roleLine(page, "buyer", language)).toBeVisible();
+    await expect(roleLine(page, "member", language)).toHaveCount(0);
+  });
+
+  test(`T-39 a signed-in user sees what a member does (${language})`, async ({
+    page,
+    request,
+  }) => {
+    const { path } = await inviteFromNewMember(request, { type: "member" });
+    const { accept, decline } = screen(page, language);
+    await signUpOnboarded(page, { language });
+
+    await page.goto(path);
+
+    await expect(accept).toBeVisible();
+    await expect(decline).toBeVisible();
+    await expect(roleLine(page, "member", language)).toBeVisible();
+    await expect(roleLine(page, "buyer", language)).toHaveCount(0);
+  });
+}
+
+test("T-39 a message screen shows no role line", async ({ page }) => {
+  const { noLongerValid, alreadyInGroup } = screen(page);
+  const expectNoRoleLine = async () => {
+    for (const language of ["es", "en"] as const) {
+      await expect(roleLine(page, "member", language)).toHaveCount(0);
+      await expect(roleLine(page, "buyer", language)).toHaveCount(0);
+    }
+  };
+
+  await page.goto(`/invitations/${seedInvitationCode("expired")}`);
+  await expect(noLongerValid).toBeVisible();
+  await expectNoRoleLine();
+
+  await signInAsSeedUser(page, "ana");
+  await page.goto(`/invitations/${seedInvitationCode("pending")}`);
+  await expect(alreadyInGroup).toBeVisible();
+  await expectNoRoleLine();
+});

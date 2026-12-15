@@ -226,6 +226,10 @@
     "invitesYou": "{name} te invita",
     "groupLabel": "Grupo al que te unes",
     "invitedAs": "Te invitan como",
+    "roleDescription": {
+      "member": "Podrás pedir productos, guardar los datos de cada persona y organizar las listas del grupo.",
+      "buyer": "Podrás ver lo que la familia necesita, reservar artículos, comprarlos y registrar los envíos."
+    },
     "signInToAccept": "Inicia sesión para aceptar la invitación.",
     "accept": "Aceptar",
     "decline": "Rechazar",
