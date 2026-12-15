@@ -122,9 +122,9 @@ First focus goes to the close button (DESIGN.md, Sheet Focus).
 
 ### 8. Selection in My purchases
 
-- `PurchasesView` keeps rendering the reserved section. Each purchased group's section becomes `PurchasedGroup` (client, in `purchases-view.tsx`), which holds that section's selected IDs.
+- `PurchasesView` (now a client component, rendering the heading as To buy does) keeps rendering the reserved section. Each purchased group's section is a `PurchasedGroup` in `purchases-view.tsx`. `PurchasesView` holds each section's selected IDs, by group, and the one `ShipSheet`, which stays mounted once opened, so a refresh that removes the shipped items or their whole section doesn't take the sheet, its message, or its values with it.
 - `ItemCard` gains an optional `select` prop: `{ checked, onCheckedChange, label }`. It renders the `Checkbox` from `src/components/ui/checkbox.tsx` inside the `li`, before the link, so the checkbox and the link stay separate targets of at least 48 px. The checkbox's accessible name is "Select {name}".
-- The section ends with **Ship N selected**, disabled at 0, which opens the sheet for the selected items.
+- The section ends with **Ship N selected**, disabled at 0, which opens the sheet for that section's selected items. On the item page, `ItemActions` likewise keeps the sheet mounted with the last choices it got.
 - Selections are per section, so a shipment can't mix groups without any extra rule in the interface (AC-73). The server still refuses a mix (decision 3). This departs from UX §2.4's single bottom button and `design/stitch/10-my-purchases` (proposal decision 3), so UX §2.4 and DESIGN.md's differences for `10-my-purchases` are updated.
 - After a shipment, `router.refresh()` drops the shipped items, and the selection clears.
 

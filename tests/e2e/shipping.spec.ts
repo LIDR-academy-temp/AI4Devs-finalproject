@@ -331,6 +331,63 @@ test.describe("shipping", () => {
     await screen.close.click();
   });
 
+  test("FR-29 a deleted address is no longer offered", async ({
+    page,
+    browser,
+  }) => {
+    const { items, memberEmail, groupId } = await buyerWithPurchases(page, {
+      language: "en",
+      items: ["Coffee"],
+      addresses: ["Grandma's house", "Mom's house"],
+    });
+    const screen = shipping(page, "en");
+    await open(page, `/items/${items[0]!.id}`);
+    await screen.shipIt.click();
+    await fillIn(screen);
+    // Meanwhile a member makes Mom's house the default and deletes
+    // Grandma's house, the one chosen.
+    const memberContext = await browser.newContext();
+    const member = await memberContext.newPage();
+    await signInAs(member, memberEmail);
+    const listed = await member.request.get(
+      `/api/v1/groups/${groupId}/delivery-addresses`,
+    );
+    const { deliveryAddresses } = (await listed.json()) as {
+      deliveryAddresses: { id: string; label: string }[];
+    };
+    const idOf = (label: string) =>
+      deliveryAddresses.find((address) => address.label === label)!.id;
+    const origin = new URL(page.url()).origin;
+    expect(
+      (
+        await member.request.patch(
+          `/api/v1/delivery-addresses/${idOf("Mom's house")}`,
+          { data: { isDefault: true }, headers: { origin } },
+        )
+      ).ok(),
+    ).toBe(true);
+    expect(
+      (
+        await member.request.delete(
+          `/api/v1/delivery-addresses/${idOf("Grandma's house")}`,
+          { headers: { origin } },
+        )
+      ).ok(),
+    ).toBe(true);
+    await memberContext.close();
+
+    await screen.done.click();
+
+    await expect(screen.sheet(1)).toContainText(
+      screen.t("shipping.addressUnavailable"),
+    );
+    await expect(screen.shipTo.locator("option")).toHaveText(["Mom's house"]);
+    await expect(screen.agency).toHaveValue("Express Cargo");
+    await screen.done.click();
+    await expect(screen.sheet(1)).toBeHidden();
+    await expect(screen.block).toContainText("To: Mom's house");
+  });
+
   test("FR-29 a refused shipment refreshes the screen", async ({ page }) => {
     const { items, buyerEmail } = await buyerWithPurchases(page, {
       language: "en",

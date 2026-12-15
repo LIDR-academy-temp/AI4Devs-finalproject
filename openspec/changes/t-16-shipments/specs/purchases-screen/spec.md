@@ -22,7 +22,7 @@ My purchases SHALL show the items the user reserved, in a "Reserved" section wit
 
 ### Requirement: Purchased items are selected and shipped one group at a time
 
-Each purchased item SHALL have a checkbox, labeled with the item's name, beside its card. Each group's purchased section SHALL end with its own **Ship N selected** button, counting that section's selected items and disabled while none is selected. The button SHALL open the Mark as shipped sheet for that section's selected items only, so one shipment never mixes groups (BR-28, docs/02-UX-DESIGN.md §2.4). Reserved items SHALL have no checkbox. After the items are shipped, they SHALL leave My purchases, and when nothing is left the screen SHALL show its empty state.
+Each purchased item SHALL have a checkbox, labeled with the item's name, beside its card. Each group's purchased section SHALL end with its own **Ship N selected** button, counting that section's selected items and disabled while none is selected. The button SHALL open the Mark as shipped sheet for that section's selected items only, so one shipment never mixes groups (BR-28, docs/02-UX-DESIGN.md §2.4). Reserved items SHALL have no checkbox. After the items are shipped, they SHALL leave My purchases, and when nothing is left the screen SHALL show its empty state, while the user still has the My purchases tab (FR-08).
 
 #### Scenario: AC-73 a selection in two groups gives two separate shipments
 

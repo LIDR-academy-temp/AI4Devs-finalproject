@@ -62,7 +62,7 @@ The ship date, agency, and service SHALL be required, and the ship date SHALL NO
 
 ### Requirement: Only the buyer's own purchased items in this group can be shipped
 
-Every item SHALL be purchased, reserved by the current user, and in a list of the group of the request that isn't archived (BR-28, BR-12). For a user with access to the group, an `itemIds` entry that isn't such an item of the group, because it doesn't exist, belongs to another group, or is in an archived list, SHALL be a field error on `itemIds`, `422 VALIDATION_FAILED`, the same in every case, so a request never reveals whether an item exists in another group (BR-13). An item of the group that isn't purchased, or is someone else's, SHALL get `409 ITEM_CHANGED`. A request for a group the user can't see SHALL get `404 NOT_AVAILABLE`. In every case nothing SHALL change.
+Every item SHALL be purchased by the current user, and in a list of the group of the request that isn't archived (BR-28, BR-12). For a user with access to the group, an `itemIds` entry that isn't such an item of the group, because it doesn't exist, belongs to another group, or is in an archived list, SHALL be a field error on `itemIds`, `422 VALIDATION_FAILED`, the same in every case, so a request never reveals whether an item exists in another group (BR-13). An item of the group that isn't purchased, or is someone else's, SHALL get `409 ITEM_CHANGED`. A request for a group the user can't see SHALL get `404 NOT_AVAILABLE`. In every case nothing SHALL change.
 
 #### Scenario: AC-73 items from two groups can't be shipped together
 
