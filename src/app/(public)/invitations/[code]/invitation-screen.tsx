@@ -82,7 +82,7 @@ async function MessageCard({
   );
 }
 
-/** Who invites, to which group, and as what (FR-06). */
+/** Who invites, to which group, and as what, with what that role does (FR-06). */
 async function InvitationDetails({
   invitation,
   children,
@@ -119,11 +119,16 @@ async function InvitationDetails({
           </p>
         </div>
       </div>
-      <div className="bg-muted flex flex-wrap items-center justify-between gap-2 rounded-xl p-4">
-        <p className="text-label-lg">{t("invitedAs")}</p>
-        <p className="bg-primary text-primary-foreground text-label-lg inline-flex items-center gap-2 rounded-full px-3 py-1">
-          <TypeIcon className="size-4" aria-hidden />
-          {tCommon(`membershipTypes.${invitation.type}`)}
+      <div className="bg-muted flex flex-col gap-3 rounded-xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-label-lg">{t("invitedAs")}</p>
+          <p className="bg-primary text-primary-foreground text-label-lg inline-flex items-center gap-2 rounded-full px-3 py-1">
+            <TypeIcon className="size-4" aria-hidden />
+            {tCommon(`membershipTypes.${invitation.type}`)}
+          </p>
+        </div>
+        <p className="text-body-lg text-muted-foreground">
+          {t(`roleDescription.${invitation.type}`)}
         </p>
       </div>
       {children}
