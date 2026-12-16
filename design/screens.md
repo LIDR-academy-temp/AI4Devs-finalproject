@@ -1,6 +1,6 @@
 # Screens and Stitch folders
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.16 · **Date:** December 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.16 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). Maps each screen in [UX §2.3](../docs/02-UX-DESIGN.md#23-screens), and each state the code builds, to its route, its components, its Stitch folder in [design/stitch/](stitch/), and its tickets in [Work tickets](../docs/08-WORK-TICKETS.md#3-ticket-overview). How to use the Stitch folders, and the differences to ignore in each, are in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
@@ -44,6 +44,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | 12 Profile | `/profile` | `src/app/(app)/profile/page.tsx`, `src/app/(app)/profile/profile-form.tsx` | `12-profile` | T-04 → T-32 | Reskin | Restyled |
 | 13 Privacy Policy | `/privacy` | `src/app/(public)/privacy/page.tsx`, `src/components/legal/legal-page.tsx` | None | T-41 → T-41 | No Stitch design | Restyled |
 | 14 Terms of Service | `/terms` | `src/app/(public)/terms/page.tsx`, `src/components/legal/legal-page.tsx` | None | T-41 → T-41 | No Stitch design | Restyled |
+| 15 About | `/about` | `src/app/(public)/about/page.tsx`, `src/components/about/about-page.tsx` | None | T-41 → T-41 | No Stitch design | Restyled |
 
 ## States
 

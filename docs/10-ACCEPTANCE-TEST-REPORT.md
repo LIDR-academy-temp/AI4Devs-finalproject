@@ -1,12 +1,12 @@
 # Acceptance test report
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.1 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.2 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). It lists every acceptance criterion tagged M1 in [PRD §17](01-PRD.md#17-acceptance-criteria), with each test whose name starts with its ID ([Security and testing §2.6](07-SECURITY-AND-TESTING.md#26-coverage-targets)): its level, its file, and its name. Whether the tests pass is shown by each pull request's CI run.
 
 This document is generated from the PRD and the test files by `npm run report:acceptance`. A unit test fails when it is out of date, so it is never edited by hand. A test name with `${…}` is one test repeated for each value, such as each language, and is listed once, as written.
 
-**Summary:** 62 criteria tagged M1, 62 of them with at least one test. Tests named after them: 2 unit, 54 integration, and 57 browser tests.
+**Summary:** 63 criteria tagged M1, 63 of them with at least one test. Tests named after them: 2 unit, 54 integration, and 59 browser tests.
 
 ## 17.1 Account
 
@@ -26,6 +26,7 @@ This document is generated from the PRD and the test files by `npm run report:ac
 | AC-104 | Browser | [legal-pages.spec.ts](../tests/e2e/legal-pages.spec.ts) | AC-104 a person who isn't signed in reads the Terms of Service |
 | AC-105 | Browser | [welcome.spec.ts](../tests/e2e/welcome.spec.ts) | AC-105 Welcome links to the Privacy Policy and the Terms of Service |
 | AC-106 | Browser | [onboarding.spec.ts](../tests/e2e/onboarding.spec.ts) | AC-106 opening the Terms of Service from One last step keeps the answers |
+| AC-107 | Browser | [about-page.spec.ts](../tests/e2e/about-page.spec.ts) | AC-107 a person who isn't signed in reads what ComproParaTi is |
 
 ## 17.2 Groups, invitations, and access
 
@@ -143,6 +144,7 @@ This document is generated from the PRD and the test files by `npm run report:ac
 | Criterion | Level | File | Test |
 | --- | --- | --- | --- |
 | AC-99 | Unit | [formats.test.ts](../tests/unit/formats.test.ts) | AC-99 dates and numbers use the English format |
+| AC-99 | Browser | [about-page.spec.ts](../tests/e2e/about-page.spec.ts) | AC-99 the About page in English |
 | AC-99 | Browser | [app-shell.spec.ts](../tests/e2e/app-shell.spec.ts) | AC-99 the shell in English |
 | AC-99 | Browser | [item-form.spec.ts](../tests/e2e/item-form.spec.ts) | AC-99 the item form in English |
 | AC-99 | Browser | [item-page.spec.ts](../tests/e2e/item-page.spec.ts) | AC-99 the item page in English |

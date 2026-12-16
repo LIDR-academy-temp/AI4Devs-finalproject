@@ -1,6 +1,6 @@
 # Setup checklist
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.1 · **Date:** December 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.1 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). The steps that can't be automated ([Infrastructure §7](06-INFRASTRUCTURE.md#7-configuration)), in the order to do them. Each step ends with how to tell it worked. What each variable means is in [Infrastructure §7](06-INFRASTRUCTURE.md#7-configuration); this checklist says where its value comes from.
 
@@ -78,13 +78,13 @@ Google verifies the brand only for domains its owner has verified. Do this with 
 
 ### 3.4 Brand the consent screen
 
-Needs the app deployed ([section 6](#6-deploy-and-check)), with the Privacy Policy and the Terms of Service public at the public URL, and the domain verified ([section 3.3](#33-verify-the-domain)). Google checks that the home page says what the app does and links to the Privacy Policy, which Welcome does (FR-40).
+Needs the app deployed ([section 6](#6-deploy-and-check)), with the About page, the Privacy Policy, and the Terms of Service public at the public URL, and the domain verified ([section 3.3](#33-verify-the-domain)). Google checks that the home page says what the app does, explains why it asks for Google data, and links to the Privacy Policy, and doesn't accept a page that is only a sign-in page. The About page is that home page (FR-41).
 
 1. In **Google Auth Platform → Branding**, fill in:
    - **App name:** `ComproParaTi`.
    - **User support email:** the support address, `support@comproparati.com`, if it is a Google group or an address of the account; otherwise the account's own address.
    - **App logo:** upload [design/brand/google-oauth-logo.png](../design/brand/google-oauth-logo.png), the 120 × 120 logo ([DESIGN.md, Logo](../DESIGN.md#logo)).
-   - **Application home page:** `https://app.comproparati.com`.
+   - **Application home page:** `https://app.comproparati.com/about`.
    - **Application privacy policy link:** `https://app.comproparati.com/privacy`.
    - **Application terms of service link:** `https://app.comproparati.com/terms`.
    - **Authorized domains:** `comproparati.com`.
@@ -135,7 +135,7 @@ Never set `DEV_SIGN_IN` in Vercel: the app refuses to start with it on outside l
    - Welcome loads, offers Google sign-in, and doesn't offer the development sign-in.
    - Signing in with a Google account that has never used the app lands on One last step; after completing it and signing out, signing in again goes straight into the app.
    - In the browser's developer tools, the session cookie is `HttpOnly`, `Secure`, and `SameSite=Lax`.
-   - `/privacy` and `/terms` open without signing in and show `support@comproparati.com`, and an email to it arrives.
+   - `/about`, `/privacy`, and `/terms` open without signing in and show `support@comproparati.com`, and an email to it arrives.
 
 Then brand the consent screen ([section 3.4](#34-brand-the-consent-screen)).
 

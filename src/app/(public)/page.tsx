@@ -16,8 +16,9 @@ import { WelcomeLanguage } from "./welcome-language";
 
 // Welcome (docs/02-UX-DESIGN.md, section 2.3, screen 1): the logo, the product
 // name, a language selector, Continue with Google, and, below the card, what
-// the app does and links to the Privacy Policy and the Terms of Service. A signed-in user goes on to
-// onboarding or to their main screen (design decision 4 of the T-05 change).
+// the app does and links to the About page, the Privacy Policy, and the Terms
+// of Service. A signed-in user goes on to onboarding or to their main screen
+// (design decision 4 of the T-05 change).
 
 export default async function WelcomePage({
   searchParams,
@@ -31,6 +32,7 @@ export default async function WelcomePage({
 
   const t = await getTranslations("welcome");
   const tLegal = await getTranslations("legal");
+  const tAbout = await getTranslations("about");
   const { error } = await searchParams;
 
   return (
@@ -54,13 +56,16 @@ export default async function WelcomePage({
           signInError={Boolean(error)}
         />
       </section>
-      {/* What the app does and its policies: Google's sign-in asks the home
-          page for both (FR-40, docs/02-UX-DESIGN.md, section 2.3, screen 1). */}
+      {/* What the app does, and links to the public pages (FR-40, FR-41,
+          docs/02-UX-DESIGN.md, section 2.3, screen 1). */}
       <footer className="flex flex-col items-center gap-2 text-center">
         <p className="text-body-md text-muted-foreground max-w-[44ch] text-balance">
           {t("about")}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
+          <Button asChild variant="link">
+            <Link href="/about">{tAbout("title")}</Link>
+          </Button>
           <Button asChild variant="link">
             <Link href="/privacy">{tLegal("privacyPolicy")}</Link>
           </Button>

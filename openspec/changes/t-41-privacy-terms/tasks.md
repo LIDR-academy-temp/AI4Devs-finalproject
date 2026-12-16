@@ -118,20 +118,20 @@
 
 ## 7. The About page (proposal, decision 11)
 
-- [ ] 7.1 In `docs/01-PRD.md`, update the date, then:
+- [x] 7.1 In `docs/01-PRD.md`, update the date, then:
   - add FR-41 "About page" to §13.1 after FR-40: anyone, signed in or not, can read what the app is, how it works, and how it uses the Google account, in their language, with links to the legal pages; Welcome links to it, and it is the home page given to Google;
   - add AC-107 (M1) to §17.1, as the spec's scenario describes it;
   - add the FR-41 row to §19 (stories: None; BR-01; no endpoint; no table; increment 1).
 
   Verify with `npm run check:links`.
-- [ ] 7.2 In `docs/02-UX-DESIGN.md`, update the date, then:
+- [x] 7.2 In `docs/02-UX-DESIGN.md`, update the date, then:
   - add screen 15, About, to §2.3 (anyone, signed in or not; FR 01, 37, 41), with design decision 8's contents;
   - in screen 1 (Welcome), add the link to the About page, and 41 to its FR column;
   - in §2.8, add the About page to the places with the language selector;
   - add design decision 8's strings to §2.10.
 
   Verify with `npm run check:links`.
-- [ ] 7.3 Update these documents and their dates:
+- [x] 7.3 Update these documents and their dates:
   - `DESIGN.md`: an About Page entry under Components (design decision 8's layout, with the same type styles); the Legal Page's header described as the shared public header; the Logo entry's `40px` header including the About page; and the About link in the Welcome row of Using the Stitch Screens;
   - `design/screens.md`: a row for About (`/about`), with components `src/app/(public)/about/page.tsx` and `src/components/about/about-page.tsx`, no Stitch folder, Tickets "T-41 → T-41", Fit "No Stitch design", and status Restyled;
   - `docs/03-ARCHITECTURE.md`: the `(public)` line adds the About page;
@@ -139,12 +139,12 @@
   - `PRODUCT.md`: Brand Commitments, Logo points to [DESIGN.md, Logo](../../../DESIGN.md#logo); raise the version.
 
   Verify with `npm run check:links`.
-- [ ] 7.4 Move the legal pages' header to `PublicHeader` in `src/components/brand/public-header.tsx`, and use it in `LegalPage`. Change no markup. Verify with `npx playwright test legal-pages`.
-- [ ] 7.5 Write the `about` namespace in `src/i18n/en.json` and `src/i18n/es.json` with design decision 8's strings, and add `about.title` as the Welcome link's label. Regenerate `src/i18n/en.d.json.ts`. Verify with `npm test -- translations`.
-- [ ] 7.6 Add `src/components/about/about-page.tsx`, presentational with typed props, following DESIGN.md's About Page entry, and `src/app/(public)/about/page.tsx` (design decision 8): no redirect, `WelcomeLanguage` only for a person who isn't signed in, `supportEmail()` for the contact line, and `generateMetadata` with the title and description. In Welcome's footer, add the link to `/about` before the legal links. Verify with `npx tsc --noEmit` and `npm run lint`.
-- [ ] 7.7 Add to `tests/e2e/about-page.spec.ts`: `AC-107 a person who isn't signed in reads what ComproParaTi is` (including the language selector), `AC-99 the About page in English`, and `T-41 the About page links to the legal pages`. Both follow the legal links inside the footer (`getByRole("contentinfo")`), since the Google section also links the Privacy Policy. Add `/about` to `T-41 a signed-in user reads the public pages in their own language` and `T-41 the public pages have no accessibility violations` in `tests/e2e/legal-pages.spec.ts`, renaming them as the spec does. Add `T-41 Welcome links to the About page` to `tests/e2e/welcome.spec.ts`. Verify with `npx playwright test about-page legal-pages welcome`.
-- [ ] 7.8 Check the About page and Welcome at 360 px and 1280 px, in Spanish and English, against DESIGN.md (Content Constraints, 48 px touch targets), and check the About page's text against design decision 8's sources. Record both checks in the pull request. Expect conflicts in `design/screens.md` and the work tickets' header if PR #124 merges first.
-- [ ] 7.9 Run `npm run report:acceptance` and commit `docs/10-ACCEPTANCE-TEST-REPORT.md`, which now lists AC-107. Verify that `npm run lint`, `npx tsc --noEmit`, `npm test`, and `npm run test:e2e` pass, and that `package.json` has no new dependency.
+- [x] 7.4 Move the legal pages' header to `PublicHeader` in `src/components/brand/public-header.tsx`, and use it in `LegalPage`. Change no markup. Verify with `npx playwright test legal-pages`.
+- [x] 7.5 Write the `about` namespace in `src/i18n/en.json` and `src/i18n/es.json` with design decision 8's strings, and add `about.title` as the Welcome link's label. Regenerate `src/i18n/en.d.json.ts`. Verify with `npm test -- translations`.
+- [x] 7.6 Add `src/components/about/about-page.tsx`, presentational with typed props, following DESIGN.md's About Page entry, and `src/app/(public)/about/page.tsx` (design decision 8): no redirect, `WelcomeLanguage` only for a person who isn't signed in, `supportEmail()` for the contact line, and `generateMetadata` with the title and description. In Welcome's footer, add the link to `/about` before the legal links. Verify with `npx tsc --noEmit` and `npm run lint`.
+- [x] 7.7 Add to `tests/e2e/about-page.spec.ts`: `AC-107 a person who isn't signed in reads what ComproParaTi is` (including the language selector), `AC-99 the About page in English`, and `T-41 the About page links to the legal pages`. Both follow the legal links inside the footer (`getByRole("contentinfo")`), since the Google section also links the Privacy Policy. Add `/about` to `T-41 a signed-in user reads the public pages in their own language` and `T-41 the public pages have no accessibility violations` in `tests/e2e/legal-pages.spec.ts`, renaming them as the spec does. Add `T-41 Welcome links to the About page` to `tests/e2e/welcome.spec.ts`. Verify with `npx playwright test about-page legal-pages welcome`.
+- [x] 7.8 Check the About page and Welcome at 360 px and 1280 px, in Spanish and English, against DESIGN.md (Content Constraints, 48 px touch targets), and check the About page's text against design decision 8's sources. Record both checks in the pull request. Expect conflicts in `design/screens.md` and the work tickets' header if PR #124 merges first.
+- [x] 7.9 Run `npm run report:acceptance` and commit `docs/10-ACCEPTANCE-TEST-REPORT.md`, which now lists AC-107. Verify that `npm run lint`, `npx tsc --noEmit`, `npm test`, and `npm run test:e2e` pass, and that `package.json` has no new dependency.
 
 ## Workflow follow-up
 

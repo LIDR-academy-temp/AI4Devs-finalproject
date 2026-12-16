@@ -71,6 +71,27 @@ declare const messages: {
     "legalLinks": "Read the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
     "whatsappHelp": "The members and buyers of your groups use it to reach you on WhatsApp. You can change it later."
   },
+  "about": {
+    "title": "About ComproParaTi",
+    "lead": "Many people buy products for relatives in countries where those products are hard to find. ComproParaTi keeps what the family needs in shared lists, with each person's sizes and preferences, so everyone can see where each item stands, from the request to the shipment.",
+    "howItWorks": "How it works",
+    "requestTitle": "Request",
+    "request": "A member of the family adds an item to a shared list, with notes for whoever buys it.",
+    "reserveTitle": "Reserve",
+    "reserve": "A buyer the family invited reserves it, so no one buys it twice.",
+    "purchaseTitle": "Purchase",
+    "purchase": "The buyer buys it in a store, outside the app, and marks it as purchased.",
+    "shipTitle": "Ship",
+    "ship": "The buyer records when, how, and to which address it was sent, and the family sees it.",
+    "notAStoreTitle": "Free, and not a store",
+    "notAStore": "ComproParaTi is a free, personal project with no ads. It sells nothing and handles no money: the family and its buyers agree on payments and shipping among themselves, and talk on WhatsApp.",
+    "googleTitle": "Your Google account",
+    "google": "You sign in with Google. ComproParaTi receives your basic profile from Google: your name, email address, profile picture, and Google account ID. It uses them only to create your account and sign you in, and to show your name to the people in your groups. The <privacy>Privacy Policy</privacy> explains what the app keeps and why.",
+    "whoCanUseTitle": "Who can use it",
+    "whoCanUse": "To use it, you need to be 18 or older and have a Google account.",
+    "getStarted": "Get started",
+    "contact": "Questions? Write to <mail>{email}</mail>."
+  },
   "legal": {
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",

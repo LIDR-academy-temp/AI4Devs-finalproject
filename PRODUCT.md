@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.0 · **Date:** November 8, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.1 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](readme.md)). This document is the product brief for design work: who the product serves, what sets it apart, and the principles that settle design trade-offs. It owns the role priority, what the positioning means for design, and the product principles below. Every other fact is owned by the document it links to; where they differ, the [PRD](docs/01-PRD.md) and the [UX design](docs/02-UX-DESIGN.md) take precedence. Visual design is in [DESIGN.md](DESIGN.md).
 
@@ -49,7 +49,7 @@ A family favor, not a store ([PRD §16](docs/01-PRD.md#16-product-decisions)). F
 
 - **Name:** ComproParaTi, one name in both languages, explained in English as "I buy for you" ([PRD §16](docs/01-PRD.md#16-product-decisions)).
 - **Voice:** everyday language ([UX §2.1](docs/02-UX-DESIGN.md#21-design-principles)). The Spanish strings address the user as *tú* ([UX §2.10](docs/02-UX-DESIGN.md#210-spanish-interface-strings)).
-- **Logo:** none exists yet.
+- **Logo:** the ComproParaTi logo, a white mark on a green tile ([DESIGN.md, Logo](DESIGN.md#logo)).
 
 ## Evidence on Hand
 

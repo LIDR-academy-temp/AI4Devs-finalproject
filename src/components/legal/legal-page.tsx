@@ -2,7 +2,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Logo } from "../brand/logo";
+import { PublicHeader } from "../brand/public-header";
 import { Button } from "../ui/button";
 
 // The Privacy Policy and the Terms of Service (docs/02-UX-DESIGN.md, section
@@ -58,16 +58,7 @@ export function LegalPage({
 }) {
   return (
     <main className="px-margin py-space-xl md:px-margin-desktop gap-space-lg mx-auto flex min-h-dvh w-full max-w-[720px] flex-col">
-      <header className="gap-space-md flex flex-wrap items-center justify-between">
-        <Link
-          href="/"
-          className="focus-visible:ring-ring text-headline-md flex min-h-12 items-center gap-3 rounded-md font-semibold outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-        >
-          <Logo size={40} />
-          {productName}
-        </Link>
-        {languageSwitch}
-      </header>
+      <PublicHeader productName={productName} languageSwitch={languageSwitch} />
 
       <div className="flex flex-col gap-2">
         <h1 className="text-headline-xl-mobile md:text-headline-xl tracking-tight text-balance">

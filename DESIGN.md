@@ -104,7 +104,7 @@ spacing:
 
 # Design system: Warm Utilitarian Care
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](readme.md)). This document owns the visual design: tokens, components, and layout. Behavior, screens, and interface text are defined in [UX design](docs/02-UX-DESIGN.md) and the [PRD](docs/01-PRD.md); where they differ from this document or from the Stitch screens, they take precedence.
 
@@ -283,7 +283,7 @@ Built in `src/components/ui/dropdown-menu.tsx` on the Dropdown Menu primitive in
 - **Saved Confirmation** (Profile): Once the WhatsApp number is saved, a check icon and the saved message appear beside the Save button in `#065F46`, in a region screen readers announce.
 
 ### Logo
-The ComproParaTi logo is a white "C" around a white dot, with a `#34D399` dot beside it, on a `#0D5F4D` tile whose corners round at 20% of its size. Welcome opens with it at `96px`, One last step at `80px`, and the Privacy Policy and the Terms of Service at `40px` in their header, each with the Level 1 shadow. It is decorative there, since a heading next to it names the product.
+The ComproParaTi logo is a white "C" around a white dot, with a `#34D399` dot beside it, on a `#0D5F4D` tile whose corners round at 20% of its size. Welcome opens with it at `96px`, One last step at `80px`, and the About page, the Privacy Policy, and the Terms of Service at `40px` in their header, each with the Level 1 shadow. It is decorative there, since a heading next to it names the product.
 
 - **Master files**: [design/brand/logo-inverse.svg](design/brand/logo-inverse.svg) is the mark the app uses, and [design/brand/logo.svg](design/brand/logo.svg), a green mark on a `#F8FAFC` tile, is kept as a master only: on white, its tile disappears.
 - **Icons**: the browser icon, `src/app/icon.svg`, is a copy of `logo-inverse.svg`. The home-screen icon, `src/app/apple-icon.png` (`180px`), and the logo uploaded to Google's sign-in screen, [design/brand/google-oauth-logo.png](design/brand/google-oauth-logo.png) (`120px`), draw `logo-inverse.svg` edge to edge, square and opaque, since iOS and Google round the image themselves. They are rendered from the SVG; when the logo changes, render them again at the same sizes.
@@ -291,9 +291,20 @@ The ComproParaTi logo is a white "C" around a white dot, with a `#34D399` dot be
 ### Legal Page
 The Privacy Policy and the Terms of Service share one layout on the canvas, at most `720px` wide:
 
-- **Header**: the `40px` logo and the product name in `headline-md`, together a link to the app's start, and, for a person who isn't signed in, the compact language selector at the right.
+- **Header**: the public header, which the [About Page](#about-page) shares: the `40px` logo and the product name in `headline-md`, together a link to the app's start, and, for a person who isn't signed in, the compact language selector at the right.
 - **Title**: `headline-xl` (`headline-xl-mobile` on phones), then "Vigente desde el {fecha}" in `body-md` `#334155`.
 - **Document**: one card (see [Cards & List Rows](#cards--list-rows)) holding the sections: `headline-md` headings with `24px` above them, `body-lg` paragraphs and bulleted lists, and lines at most `70ch` long. Links use the `Button` `link` style, inline.
+
+### About Page
+The About page describes the app to people who aren't signed in, and is the home page given to Google. It uses the Legal Page's canvas, width, and header:
+
+- **Title**: `headline-xl` (`headline-xl-mobile` on phones), then the lead paragraph in `body-lg` `#334155`.
+- **How it works**: a `headline-md` heading, then the four steps as an ordered list. Each step has a `40px` `primary` circle with its number in white `label-lg`, the step's name in `headline-md`, and one sentence in `body-lg`.
+- **Free, and not a store** and **Your Google account**: one card each (see [Cards & List Rows](#cards--list-rows)), with a `headline-md` heading and a `body-lg` paragraph.
+- **Who can use it**: a `headline-md` heading, one sentence, and the primary "Get started" button, full width on phones and fitted to its text from `768px`.
+- **Footer**: the links to the Privacy Policy and the Terms of Service in the `Button` `link` style, and the contact line in `body-md` with the address as a link.
+
+Lines are at most `70ch` long. The page shows no users, figures, prices, partners, or pictures of the product ([Content Constraints](#content-constraints)).
 
 ### Screen States
 The shared states from [UX §2.7](docs/02-UX-DESIGN.md#27-empty-states-loading-and-errors), in `src/components/screen-states.tsx`, and the loading skeleton.
@@ -313,7 +324,7 @@ The folders in [design/stitch/](design/stitch/) are screens exported from Google
 
 | # | Screen ([UX §2.3](docs/02-UX-DESIGN.md#23-screens)) | Folder | Differences to ignore |
 |---|---|---|---|
-| 1 | Welcome | `01-welcome` | The script's text still includes a terms sentence and a help line; neither is shown. Welcome has the logo in place of the shopping-bag tile ([Logo](#logo)), and, below the card, its own sentence on what the app does and the links to the Privacy Policy and the Terms of Service ([UX §2.3](docs/02-UX-DESIGN.md#23-screens)). |
+| 1 | Welcome | `01-welcome` | The script's text still includes a terms sentence and a help line; neither is shown. Welcome has the logo in place of the shopping-bag tile ([Logo](#logo)), and, below the card, its own sentence on what the app does and the links to the About page, the Privacy Policy, and the Terms of Service ([UX §2.3](docs/02-UX-DESIGN.md#23-screens)). |
 | 2 | One last step | `02-one-last-step` | "Verificada" badge, back arrow, the promise of WhatsApp notices, and the "Al continuar, crearemos tu primer grupo…" notice. The unchecked checkbox must look empty. One last step has the logo in place of the shopping-bag tile ([Logo](#logo)), and the line of legal links under the checkbox ([UX §2.3](docs/02-UX-DESIGN.md#23-screens)). |
 | 3 | Invitation | `03-invitation` | None. The tabs show the states: active, signed out, already a member, and no longer valid. |
 | 4 | Lists | `04-lists` | The header button reads "Avisar al comprador". |

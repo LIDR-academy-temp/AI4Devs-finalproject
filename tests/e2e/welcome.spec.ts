@@ -68,6 +68,17 @@ test.describe("Welcome in a browser that prefers English", () => {
     );
   });
 
+  test("T-41 Welcome links to the About page", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("link", { name: messages.en.about.title }).click();
+
+    await expect(page).toHaveURL("/about");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      messages.en.about.title,
+    );
+  });
+
   test("T-41 Welcome shows the logo", async ({ page }) => {
     await page.goto("/");
 

@@ -1,6 +1,6 @@
 # Product Requirements Document: Assisted Shopping Platform (MVP)
 
-**Version:** 1.17 · **Date:** December 15, 2026  
+**Version:** 1.17 · **Date:** December 16, 2026  
 **Project Manager and Product owner:** Odalys Jordan Enriquez  
 **Product Name:** ComproParaTi ("I buy for you", [section 16](#16-product-decisions))
 
@@ -347,6 +347,7 @@ Each requirement describes what users can do. The rules that apply are reference
 - **FR-03 Age declaration.** Onboarding includes the "I am 18 or older and accept the terms" checkbox, and the user cannot continue without it (BR-01).
 - **FR-04 Profile.** The user can change their language and WhatsApp number (BR-04), turn email notifications on or off, sign out, and delete their account (BR-05).
 - **FR-40 Privacy Policy and Terms of Service.** Anyone, signed in or not, can read the Privacy Policy and the Terms of Service in their language (FR-37), without being sent to another screen. Welcome says what the app does and links to both, and One last step links to both under the age and terms box (FR-03). The Privacy Policy describes only what the app does; the tickets that start email (FR-36), data from the link (FR-14), and thumbnail storage update it and its date.
+- **FR-41 About page.** Anyone, signed in or not, can read what ComproParaTi is, how it works, and what it does with the Google account, in their language (FR-37), without being sent to another screen. It links to the Privacy Policy and the Terms of Service, and Welcome links to it. It is the home page given to Google for brand verification, and like the Privacy Policy it describes only what the app does.
 
 ### 13.2 Groups and invitations
 
@@ -537,6 +538,7 @@ Each criterion has at least one automated test ([Security and testing §2](07-SE
 | AC-104 | M1 | A person who isn't signed in, in a browser that prefers English | Opens the Terms of Service | They are shown in English, with their effective date and the contact address, without signing in (FR-40, FR-37) |
 | AC-105 | M1 | A person who isn't signed in, on Welcome | Follows the Privacy Policy link, then the Terms of Service link | Welcome says what the app does, and each link opens its page (FR-40) |
 | AC-106 | M1 | A new user who filled in "One last step" | Follows the Terms of Service link | The terms open in a new tab, and "One last step" still shows what they entered (FR-40, FR-03) |
+| AC-107 | M1 | A person who isn't signed in, in a browser that prefers English | Opens the About page, then follows "Get started" | It is shown in English, says what the app does, how it works, and how it uses the Google account, links to the Privacy Policy and the Terms of Service, and shows the contact address; "Get started" opens Welcome (FR-41, FR-37) |
 
 ### 17.2 Groups, invitations, and access
 
@@ -743,3 +745,4 @@ Each functional requirement, with the user stories, business rules, API endpoint
 | FR-38 Formatting | US-25 | None | None (translation files) | users | 1 |
 | FR-39 Field validation | US-10 | BR-32 | All endpoints that change data | All | 1 |
 | FR-40 Privacy Policy and Terms of Service | None | BR-01 | None (public pages) | None | 1 |
+| FR-41 About page | None | BR-01 | None (public page) | None | 1 |

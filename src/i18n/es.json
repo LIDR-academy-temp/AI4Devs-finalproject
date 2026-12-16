@@ -68,6 +68,27 @@
     "legalLinks": "Lee los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.",
     "whatsappHelp": "Los miembros y compradores de tus grupos lo usan para escribirte por WhatsApp. Puedes cambiarlo después."
   },
+  "about": {
+    "title": "Qué es ComproParaTi",
+    "lead": "Muchas personas compran productos para familiares que viven en países donde es difícil conseguirlos. ComproParaTi reúne lo que la familia necesita en listas compartidas, con las tallas y preferencias de cada persona, para que todos vean en qué punto está cada artículo, desde el pedido hasta el envío.",
+    "howItWorks": "Cómo funciona",
+    "requestTitle": "Pedir",
+    "request": "Un miembro de la familia agrega un artículo a una lista compartida, con notas para quien lo compre.",
+    "reserveTitle": "Reservar",
+    "reserve": "Un comprador invitado por la familia lo reserva, para que nadie lo compre dos veces.",
+    "purchaseTitle": "Comprar",
+    "purchase": "El comprador lo compra en una tienda, fuera de la aplicación, y lo marca como comprado.",
+    "shipTitle": "Enviar",
+    "ship": "El comprador anota cuándo, cómo y a qué dirección lo envió, y la familia lo ve.",
+    "notAStoreTitle": "Gratis, y no es una tienda",
+    "notAStore": "ComproParaTi es un proyecto personal y gratuito, sin anuncios. No vende nada ni maneja dinero: la familia y sus compradores acuerdan entre ellos los pagos y el envío, y conversan por WhatsApp.",
+    "googleTitle": "Tu cuenta de Google",
+    "google": "Entras con Google. ComproParaTi recibe de Google tu perfil básico: tu nombre, tu correo, tu foto de perfil y el identificador de tu cuenta de Google. Los usa solo para crear tu cuenta e iniciar tu sesión, y para mostrar tu nombre a las personas de tus grupos. La <privacy>Política de privacidad</privacy> explica qué guarda la aplicación y por qué.",
+    "whoCanUseTitle": "Quién puede usarla",
+    "whoCanUse": "Para usarla, necesitas tener 18 años o más y una cuenta de Google.",
+    "getStarted": "Comenzar",
+    "contact": "¿Tienes preguntas? Escribe a <mail>{email}</mail>."
+  },
   "legal": {
     "privacyPolicy": "Política de privacidad",
     "termsOfService": "Términos del servicio",

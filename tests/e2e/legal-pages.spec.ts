@@ -15,7 +15,9 @@ import {
 } from "./support";
 
 // The Privacy Policy and the Terms of Service (FR-40; docs/02-UX-DESIGN.md,
-// section 2.3, screens 13 and 14), and the icons every page declares.
+// section 2.3, screens 13 and 14), the About page where it shares their
+// rules (FR-41, screen 15; its own tests are in about-page.spec.ts), and the
+// icons every page declares.
 
 const pages = {
   privacy: {
@@ -41,6 +43,17 @@ function effective(document: Document, language: Language) {
     timeZone: "UTC",
   }).format(new Date(Date.UTC(year!, month! - 1, day!)));
   return messages[language].legal.effective.replace("{date}", date);
+}
+
+/** Checks that the About page is shown, in one language, with no selector. */
+async function expectAboutForUser(page: Page, language: Language) {
+  await page.goto("/about");
+  await expect(page).toHaveURL("/about");
+  await expect(page.locator("html")).toHaveAttribute("lang", language);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    messages[language].about.title,
+  );
+  await expect(page.getByRole("radiogroup")).toHaveCount(0);
 }
 
 /** Checks that the page shows the whole document in one language. */
@@ -84,11 +97,12 @@ test.describe("Legal pages in a browser that prefers English", () => {
     await expectDocument(page, "terms", "en");
   });
 
-  test("T-41 a signed-in user reads both pages in their own language", async ({
+  test("T-41 a signed-in user reads the public pages in their own language", async ({
     page,
   }) => {
     // A user who hasn't finished onboarding isn't sent to One last step.
     await signInAs(page);
+    await expectAboutForUser(page, "en");
     for (const document of ["privacy", "terms"] as const) {
       await page.goto(pages[document].path);
       await expectDocument(page, document, "en");
@@ -98,6 +112,7 @@ test.describe("Legal pages in a browser that prefers English", () => {
     // An onboarded user reads them in the language saved in their profile.
     await page.context().clearCookies();
     await signUpOnboarded(page, { language: "es" });
+    await expectAboutForUser(page, "es");
     for (const document of ["privacy", "terms"] as const) {
       await page.goto(pages[document].path);
       await expectDocument(page, document, "es");
@@ -178,14 +193,16 @@ test.describe("Legal pages in a browser that prefers Spanish", () => {
 });
 
 for (const language of ["es", "en"] as const) {
-  for (const document of ["privacy", "terms"] as const) {
-    test(`T-41 the legal pages have no accessibility violations (${document}, ${language})`, async ({
+  for (const document of ["about", "privacy", "terms"] as const) {
+    test(`T-41 the public pages have no accessibility violations (${document}, ${language})`, async ({
       page,
     }) => {
       await chooseLanguage(page, language);
-      await page.goto(pages[document].path);
+      await page.goto(document === "about" ? "/about" : pages[document].path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        messages[language].legal[pages[document].title],
+        document === "about"
+          ? messages[language].about.title
+          : messages[language].legal[pages[document].title],
       );
       await expectNoAccessibilityViolations(page);
     });
