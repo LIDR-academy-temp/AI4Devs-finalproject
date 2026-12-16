@@ -1,7 +1,6 @@
 "use client";
 
-import { ShoppingBagIcon, UsersIcon } from "lucide-react";
-import Link from "next/link";
+import { ShoppingBagIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
@@ -9,7 +8,6 @@ import { flushSync } from "react-dom";
 
 import { sendJson } from "@/components/api";
 import { FormAlert } from "@/components/form-alert";
-import { Chip, ChipRow } from "@/components/lists/item-filters";
 import { useItemRefusal } from "@/components/lists/item-refusals";
 import { EmptyState } from "@/components/screen-states";
 import type { BuyerItemView } from "@/server/services/buyer-items";
@@ -21,7 +19,9 @@ import {
   type ToBuyFilters,
 } from "@/shared/items";
 
-import { ToBuyCard } from "./to-buy-card";
+import { ReservedMessage } from "./reserved-message";
+import { ToBuyFilterRows } from "./to-buy-filters";
+import { ToBuySection } from "./to-buy-section";
 
 // To buy (FR-21; docs/02-UX-DESIGN.md, section 2.4; design decisions 1 and 4
 // of the T-12 change): the heading, the group and list filters over the loaded
@@ -98,84 +98,44 @@ export function ToBuyView({ items }: { items: readonly BuyerItemView[] }) {
     heading.current?.focus();
   }
 
+  // The header, the alert and the message share one block, so the status
+  // region, always present, adds no space while it is empty.
   return (
-    <>
-      <h1
-        ref={heading}
-        tabIndex={-1}
-        className="text-headline-xl-mobile md:text-headline-xl font-bold outline-none"
-      >
-        {t("title")}
-      </h1>
-      {alert && <FormAlert>{alert}</FormAlert>}
-      {/* Present from the start, so the message is announced when it appears. */}
-      <div role="status" aria-live="polite">
-        {reserved && (
-          <p
-            key={reserved.count}
-            className="border-secondary-foreground/30 bg-secondary text-secondary-foreground text-body-lg flex flex-wrap items-center gap-x-3 rounded-xl border-[1.5px] px-4 py-2"
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col">
+        <div className="border-secondary-foreground/30 bg-secondary rounded-xl border-[1.5px] px-4 py-4">
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className="text-headline-xl-mobile md:text-headline-xl font-bold [overflow-wrap:anywhere] outline-none"
           >
-            <span className="[overflow-wrap:anywhere]">
-              {t("reserved", { name: reserved.name })}
-            </span>
-            <Link
-              href="/purchases"
-              className="text-primary hover:text-primary-hover inline-flex min-h-12 items-center font-semibold underline underline-offset-4"
-            >
-              {t("seeInPurchases")}
-            </Link>
-          </p>
+            {t("title")}
+          </h1>
+        </div>
+        {alert && (
+          <div className="mt-4">
+            <FormAlert>{alert}</FormAlert>
+          </div>
         )}
+        {/* Present from the start, so the message is announced when it appears. */}
+        <div role="status" aria-live="polite">
+          {reserved && (
+            <ReservedMessage key={reserved.count} name={reserved.name} />
+          )}
+        </div>
       </div>
 
       {items.length === 0 ? (
         <EmptyState icon={ShoppingBagIcon}>{t("empty")}</EmptyState>
       ) : (
         <>
-          <div className="flex flex-col gap-3">
-            {groups.length > 0 && (
-              <ChipRow label={t("byGroup")}>
-                <Chip
-                  pressed={groupId === "all"}
-                  onClick={() => choose(NO_TO_BUY_FILTERS)}
-                >
-                  <UsersIcon aria-hidden />
-                  {t("all")}
-                </Chip>
-                {groups.map((group) => (
-                  <Chip
-                    key={group.id}
-                    pressed={groupId === group.id}
-                    onClick={() => choose({ groupId: group.id, listId: "all" })}
-                  >
-                    {group.name}
-                  </Chip>
-                ))}
-              </ChipRow>
-            )}
-            <ChipRow label={t("byList")}>
-              <Chip
-                pressed={listId === "all"}
-                onClick={() => choose({ groupId, listId: "all" })}
-              >
-                {t("all")}
-              </Chip>
-              {lists.map((list) => (
-                <Chip
-                  key={list.id}
-                  pressed={listId === list.id}
-                  onClick={() => choose({ groupId, listId: list.id })}
-                >
-                  {list.groupName
-                    ? t("listInGroup", {
-                        list: list.name,
-                        group: list.groupName,
-                      })
-                    : list.name}
-                </Chip>
-              ))}
-            </ChipRow>
-          </div>
+          <ToBuyFilterRows
+            groups={groups}
+            lists={lists}
+            groupId={groupId}
+            listId={listId}
+            onChoose={choose}
+          />
 
           {sections.length === 0 && (
             <p className="text-body-lg text-muted-foreground py-4 text-center">
@@ -183,36 +143,18 @@ export function ToBuyView({ items }: { items: readonly BuyerItemView[] }) {
             </p>
           )}
 
-          {sections.map(({ person, items: sectionItems }) => {
-            const headingId = `${id}-${person?.id ?? "none"}`;
-            return (
-              <section
-                key={person?.id ?? "none"}
-                aria-labelledby={headingId}
-                className="flex flex-col gap-3"
-              >
-                <h2
-                  id={headingId}
-                  className="text-headline-md font-semibold [overflow-wrap:anywhere]"
-                >
-                  {person ? person.name : t("noPerson")}
-                </h2>
-                <ul className="flex flex-col gap-3">
-                  {sectionItems.map((item) => (
-                    <ToBuyCard
-                      key={item.id}
-                      item={item}
-                      busy={pendingId === item.id}
-                      disabled={pendingId !== undefined}
-                      onReserve={(button) => reserve(item, button)}
-                    />
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
+          {sections.map(({ person, items: sectionItems }) => (
+            <ToBuySection
+              key={person?.id ?? "none"}
+              person={person}
+              items={sectionItems}
+              headingId={`${id}-${person?.id ?? "none"}`}
+              pendingId={pendingId}
+              onReserve={reserve}
+            />
+          ))}
         </>
       )}
-    </>
+    </div>
   );
 }
