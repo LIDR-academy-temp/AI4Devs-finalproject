@@ -83,7 +83,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-15 | [#41](https://github.com/ojordan0/AI4Devs-finalproject/issues/41) | Delivery addresses | E-06 | US-18 | Full stack | 5 | D3 | M | T-08 | `feat/t-15-delivery-addresses` |
 | T-16 | [#42](https://github.com/ojordan0/AI4Devs-finalproject/issues/42) | Marking items as shipped | E-06 | US-19, US-21 | Full stack | 5 | D3 | L | T-12, T-15 | `feat/t-16-shipments` |
 | T-17 | [#43](https://github.com/ojordan0/AI4Devs-finalproject/issues/43) | End-to-end test of the core cycle and test suite completion | E-08 | None | QA | All | D3 | M | T-16 | `chore/t-17-e2e-core-cycle` |
-| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | S | T-06, T-17, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38, T-39, T-40, T-41 | `docs/t-18-final-documentation` |
+| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | S | T-06, T-17, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38, T-39, T-40, T-42 | `docs/t-18-final-documentation` |
 | T-19 | [#62](https://github.com/ojordan0/AI4Devs-finalproject/issues/62) | Tests that survive a restyle | E-08 | None | Design | All | D2 | S | None | `chore/t-19-restyle-safe-tests` |
 | T-20 | [#63](https://github.com/ojordan0/AI4Devs-finalproject/issues/63) | Design tokens and base components | E-08 | None | Design | All | D2 | M | T-19, T-05 | `feat/t-20-design-foundation` |
 | T-21 | [#64](https://github.com/ojordan0/AI4Devs-finalproject/issues/64) | Welcome design | E-08 | None | Design | 1 | D2 | S | T-20, T-04 | `feat/t-21-design-welcome` |
@@ -106,7 +106,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-38 | [#99](https://github.com/ojordan0/AI4Devs-finalproject/issues/99) | Required field marks and the WhatsApp help callout | E-08 | None | Design | All | D3 | S | T-20, T-04, T-10 | `fix/t-38-required-marks-help-callout` |
 | T-39 | [#109](https://github.com/ojordan0/AI4Devs-finalproject/issues/109) | Role description on the Invitation screen | E-02 | None | Frontend | 2 | D3 | S | T-08, T-23 | `feat/t-39-invitation-role-description` |
 | T-40 | [#112](https://github.com/ojordan0/AI4Devs-finalproject/issues/112) | A former buyer's item page | E-02 | None | Full stack | 5 | D3 | S | T-16 | `fix/t-40-former-buyer-item-page` |
-| T-41 | [#123](https://github.com/ojordan0/AI4Devs-finalproject/issues/123) | Dropdown option lists | E-08 | None | Design | All | D3 | S | T-20, T-04, T-10, T-15, T-16, T-31 | `fix/t-41-select-option-list` |
+| T-42 | [#123](https://github.com/ojordan0/AI4Devs-finalproject/issues/123) | Dropdown option lists | E-08 | None | Design | All | D3 | S | T-20, T-04, T-10, T-15, T-16, T-31 | `fix/t-42-select-option-list` |
 
 ## 4. Tickets
 
@@ -376,7 +376,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 ### T-18 Deployment evidence and final documentation
 
-**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-06, T-17, the design tickets T-21 to T-35, T-36, T-37, T-38, T-39, T-40, and T-41
+**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-06, T-17, the design tickets T-21 to T-35, T-36, T-37, T-38, T-39, T-40, and T-42
 
 **Goal:** everything the final course delivery requires, besides the code.
 
@@ -655,7 +655,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 **Done when:** a buyer whose membership ended opens, from My purchases, the page of an item they purchased in that group and haven't shipped, and sees it as an active buyer does, with **I shipped it** opening the Mark as shipped sheet and Back leading to My purchases; any other item of that group, and the same item once shipped, answers "This page isn't available." and `404 NOT_AVAILABLE` (BR-13); integration and browser tests cover each case; and all tests pass.
 
-### T-41 Dropdown option lists
+### T-42 Dropdown option lists
 
 **Epic:** E-08 · **Stories:** None · **Type:** Design · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-20, T-04, T-10, T-15, T-16, T-31
 
