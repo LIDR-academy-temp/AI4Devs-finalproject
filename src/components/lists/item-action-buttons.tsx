@@ -1,12 +1,12 @@
 "use client";
 
 import {
+  BanIcon,
   CircleCheckIcon,
-  CircleOffIcon,
+  LockOpenIcon,
   PencilIcon,
   ShoppingCartIcon,
   TruckIcon,
-  UndoDotIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -16,8 +16,11 @@ import { Button } from "@/components/ui/button";
 import type { ItemAction } from "@/shared/items";
 
 // The item page's main button and secondary actions for the user and the
-// status (docs/02-UX-DESIGN.md, section 2.5). Reserve and release get the
-// pressed button, which takes the focus back when there is no answer.
+// status (docs/02-UX-DESIGN.md, section 2.5), in a card (the Stitch screen
+// 06-item-page): the main button across the card, and Release and Couldn't
+// buy it as secondary buttons side by side, stacking when their labels don't
+// fit. Reserve and release get the pressed button, which takes the focus back
+// when there is no answer.
 
 export function ItemActionButtons({
   main,
@@ -47,9 +50,15 @@ export function ItemActionButtons({
   const t = useTranslations("item");
   const tShipping = useTranslations("shipping");
   const busy = pending !== undefined;
+  const showsMain =
+    main === "reserve" ||
+    main === "purchase" ||
+    main === "edit" ||
+    (main === "ship" && canShip);
+  if (!showsMain && secondary.length === 0) return null;
 
   return (
-    <>
+    <div className="border-border bg-card shadow-card p-space-md flex flex-col gap-3 rounded-xl border-[1.5px]">
       {main === "reserve" && (
         <Button
           onClick={(event: MouseEvent<HTMLButtonElement>) =>
@@ -84,28 +93,34 @@ export function ItemActionButtons({
       )}
 
       {secondary.length > 0 && (
-        <div className="flex flex-wrap justify-center gap-x-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2">
           {secondary.includes("release") && (
             <Button
-              variant="link"
+              variant="secondary"
+              className="px-3 text-center"
               onClick={(event: MouseEvent<HTMLButtonElement>) =>
                 onRelease(event.currentTarget)
               }
               disabled={busy}
               aria-busy={pending === "release"}
             >
-              <UndoDotIcon aria-hidden />
+              <LockOpenIcon aria-hidden />
               {t("release")}
             </Button>
           )}
           {secondary.includes("unavailable") && (
-            <Button variant="link" onClick={onUnavailable} disabled={busy}>
-              <CircleOffIcon aria-hidden />
+            <Button
+              variant="secondary"
+              className="px-3 text-center"
+              onClick={onUnavailable}
+              disabled={busy}
+            >
+              <BanIcon aria-hidden />
               {t("unavailable")}
             </Button>
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }

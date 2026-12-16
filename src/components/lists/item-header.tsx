@@ -19,24 +19,22 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { ItemAction } from "@/shared/items";
 
-// The item page's header (docs/02-UX-DESIGN.md, section 2.4): Back, the
-// item's name, and the ⋯ menu with Edit and Delete when the user has them.
-// The name takes the focus after an action, through `headingRef`.
+// The item page's header (docs/02-UX-DESIGN.md, section 2.4; the Stitch
+// screen 06-item-page): Back, and More actions with Edit and Delete when the
+// user has them, each with its icon and text (DESIGN.md: no icon-only
+// controls). Where the row is too narrow for both, More actions wraps to its
+// own line, on the right.
 
 export function ItemHeader({
-  name,
   backHref,
   editHref,
   menu,
-  headingRef,
   menuButtonRef,
   onDelete,
 }: {
-  name: string;
   backHref: string;
   editHref: string;
   menu: readonly ItemAction[];
-  headingRef: Ref<HTMLHeadingElement>;
   menuButtonRef: Ref<HTMLButtonElement>;
   /** Opens the delete confirmation. */
   onDelete: () => void;
@@ -44,19 +42,13 @@ export function ItemHeader({
   const t = useTranslations("item");
 
   return (
-    <header className="flex items-start gap-2">
-      <Button asChild variant="secondary" className="px-3">
-        <Link href={backHref} aria-label={t("back")}>
+    <header className="flex flex-wrap items-center gap-2">
+      <Button asChild variant="secondary" className="px-4">
+        <Link href={backHref}>
           <ArrowLeftIcon aria-hidden />
+          {t("back")}
         </Link>
       </Button>
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="text-headline-xl-mobile md:text-headline-xl min-w-0 flex-1 self-center font-bold [overflow-wrap:anywhere] outline-none"
-      >
-        {name}
-      </h1>
       {menu.length > 0 && (
         // Not modal, like the other menus: a modal menu hides the page from
         // screen readers while its controls stay focusable.
@@ -65,10 +57,10 @@ export function ItemHeader({
             <Button
               ref={menuButtonRef}
               variant="secondary"
-              className="px-3"
-              aria-label={t("moreActions")}
+              className="ml-auto px-4"
             >
               <EllipsisIcon aria-hidden />
+              {t("moreActions")}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" collisionPadding={16}>

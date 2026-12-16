@@ -14,18 +14,21 @@ import type { ItemAction } from "@/shared/items";
 import { DeleteItemDialog } from "./delete-item-dialog";
 import { ItemActionButtons } from "./item-action-buttons";
 import { ItemHeader } from "./item-header";
+import { ItemSummary } from "./item-summary";
 import { useItemRefusal } from "./item-refusals";
 import { NoteDialog } from "./note-dialog";
 
 // The item page's frame and actions (docs/02-UX-DESIGN.md, sections 2.4 and
 // 2.5; design decision 7): the state and requests behind the header
-// (ItemHeader), the main and secondary buttons (ItemActionButtons), the
-// sheets, and the delete confirmation (DeleteItemDialog). The item's buyer
-// marks it as purchased or says they couldn't buy it in a sheet, or releases
-// it at once (T-12, T-14), and marks it as shipped in the shipping sheet
-// (T-16). A refused action shows why and refreshes (BR-20, BR-23). The details between come from the
-// server. The refresh after an action can replace the button that had the
-// focus, so focus moves to the item's name, and a new status is announced.
+// (ItemHeader), the summary card with the item's name (ItemSummary), the
+// main and secondary buttons (ItemActionButtons), the sheets, and the delete
+// confirmation (DeleteItemDialog). The item's buyer marks it as purchased or
+// says they couldn't buy it in a sheet, or releases it at once (T-12, T-14),
+// and marks it as shipped in the shipping sheet (T-16). A refused action
+// shows why and refreshes (BR-20, BR-23). The chip, the details, and the
+// sections between come from the server. The refresh after an action can
+// replace the button that had the focus, so focus moves to the item's name,
+// and a new status is announced.
 
 export function ItemActions({
   item,
@@ -33,6 +36,7 @@ export function ItemActions({
   main,
   menu,
   secondary,
+  summary,
   children,
   after,
   ship,
@@ -42,6 +46,8 @@ export function ItemActions({
   main: ItemAction | null;
   menu: readonly ItemAction[];
   secondary: readonly ItemAction[];
+  /** The summary card's status chip, and who the item is for with its quantity. */
+  summary: { chip: ReactNode; meta: ReactNode };
   children: ReactNode;
   /** Shown after the actions, such as the item's timeline. */
   after?: ReactNode;
@@ -123,13 +129,11 @@ export function ItemActions({
   }
 
   return (
-    <article className="flex min-w-0 flex-col gap-5">
+    <article className="gap-space-md flex min-w-0 flex-col">
       <ItemHeader
-        name={item.name}
         backHref={backHref}
         editHref={editHref}
         menu={menu}
-        headingRef={heading}
         menuButtonRef={menuButton}
         onDelete={() => setConfirming(true)}
       />
@@ -138,6 +142,13 @@ export function ItemActions({
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}
       </span>
+
+      <ItemSummary
+        name={item.name}
+        headingRef={heading}
+        chip={summary.chip}
+        meta={summary.meta}
+      />
 
       {children}
 

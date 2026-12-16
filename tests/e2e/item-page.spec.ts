@@ -923,7 +923,7 @@ test.describe("recipient details", () => {
     const text = await screen.item.innerText();
     expect(text.indexOf("Size 4, blue if possible")).toBeGreaterThan(-1);
     expect(text.indexOf("Size 4, blue if possible")).toBeLessThan(
-      text.indexOf("Shoe: 4"),
+      text.indexOf("Shoe:"),
     );
   });
 
@@ -966,7 +966,7 @@ test.describe("recipient details", () => {
     // The item's notes come first (FR-15, BR-16).
     const text = await screen.item.innerText();
     expect(text.indexOf("in white")).toBeGreaterThan(-1);
-    expect(text.indexOf("in white")).toBeLessThan(text.indexOf("Shoe: 4"));
+    expect(text.indexOf("in white")).toBeLessThan(text.indexOf("Shoe:"));
   });
 
   test("FR-22 a recipient with no details or notes has no section", async ({
