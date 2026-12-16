@@ -10,9 +10,10 @@ import type { BuyerItemView } from "@/server/services/buyer-items";
 import { PurchaseCard } from "./purchase-card";
 
 // The sections of My purchases (FR-21; docs/02-UX-DESIGN.md, section 2.4):
-// each a region named by its heading. A group's purchased section holds its
-// own selection and ends with Ship N selected, so a shipment never mixes
-// groups (FR-29, BR-28; design decision 8 of the T-16 change).
+// each a region named by its heading, which wraps rather than being cut off.
+// A group's purchased section holds its own selection and ends with a
+// full-width Ship N selected, so a shipment never mixes groups (FR-29, BR-28;
+// design decision 8 of the T-16 change).
 
 export function PurchasesSection({
   title,
@@ -26,7 +27,7 @@ export function PurchasesSection({
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <h2
         id={id}
-        className="text-headline-md font-semibold [overflow-wrap:anywhere]"
+        className="text-headline-md font-bold [overflow-wrap:anywhere]"
       >
         {title}
       </h2>
@@ -112,6 +113,7 @@ export function PurchasedSection({
       </ul>
       {canShip && (
         <Button
+          className="mt-1 w-full"
           disabled={selectedItems.length === 0}
           onClick={() => onShip(selectedItems)}
         >

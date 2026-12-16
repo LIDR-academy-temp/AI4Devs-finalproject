@@ -19,7 +19,8 @@ import { ShipSheet } from "./ship-sheet";
 // ends with Ship N selected, so a shipment never mixes groups (FR-29, BR-28;
 // design decision 8 of the T-16 change). After a shipment the screen
 // refreshes, the new status is announced, and the heading takes the focus,
-// since the section may be gone.
+// since the section may be gone. The heading sits plain on the canvas, as in
+// the Stitch screen, with the sections 24px apart.
 
 /** The shipment being recorded: its group, items, and what the sheet offers. */
 type Shipment = {
@@ -75,15 +76,16 @@ export function PurchasesView({
   const nameGroups = new Set(reserved.map(({ group }) => group.id)).size > 1;
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <h1
         ref={heading}
         tabIndex={-1}
-        className="text-headline-xl-mobile md:text-headline-xl font-bold outline-none"
+        className="text-headline-xl-mobile md:text-headline-xl font-bold [overflow-wrap:anywhere] outline-none"
       >
         {t("title")}
       </h1>
-      {/* Present from the start, so the new status is announced when it appears. */}
+      {/* Present from the start, so the new status is announced when it
+          appears; out of the flow, so it adds no space. */}
       <span role="status" aria-live="polite" className="sr-only">
         {shipped > 0 && <span key={shipped}>{tStatus("shipped")}</span>}
       </span>
@@ -136,6 +138,6 @@ export function PurchasesView({
           }}
         />
       )}
-    </>
+    </div>
   );
 }
