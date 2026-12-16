@@ -20,7 +20,10 @@ import type { BuyerItemView } from "@/server/services/buyer-items";
 // a checked card has the selected border (DESIGN.md, Border Hierarchy), with
 // the padding taking up the difference so nothing moves. The circles are
 // decorative, so the link's name stays the item's text. My purchases holds
-// only reserved and purchased items, never the open item.
+// only reserved and purchased items, never the open item. The status circle,
+// name and chip repeat the Lists card (item-card.tsx) on purpose, so either
+// screen can be restyled without changing the other; a change to DESIGN.md's
+// Item Card is made in both.
 
 export function PurchaseCard({
   item,
