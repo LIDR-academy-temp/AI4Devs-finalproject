@@ -2,9 +2,15 @@
 
 import {
   CheckIcon,
+  ChevronDownIcon,
   CopyIcon,
+  InfoIcon,
+  MapPinIcon,
   MessageCircleIcon,
-  TriangleAlertIcon,
+  PhoneIcon,
+  PlaneIcon,
+  ShipIcon,
+  TruckIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -48,7 +54,8 @@ import { whatsappLink } from "@/shared/whatsapp";
 // today; and the agency and service, starting with the buyer's last ones.
 // Fields are checked on Done and, from then on, as the buyer types (FR-39).
 // A refusal stays inline with the values, and the screen refreshes. First
-// focus goes to the sheet's close button (DESIGN.md, Sheet Focus).
+// focus goes to the sheet's close button (DESIGN.md, Sheet Focus). Styled to
+// DESIGN.md and design/stitch/11-mark-as-shipped.
 
 type Field = "deliveryAddressId" | "shipDate" | "agency" | "service";
 
@@ -69,6 +76,9 @@ const FIELDS: readonly Field[] = [
 ];
 
 const COPIED_FOR_MS = 3000;
+
+// Decorative: each option's label names the service.
+const SERVICE_ICONS = { maritime: ShipIcon, air: PlaneIcon } as const;
 
 /** Today on this device, as the date field takes it (BR-28). */
 function deviceToday(): string {
@@ -318,77 +328,124 @@ export function ShipSheet({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{t("title", { count: items.length })}</DialogTitle>
+          <div className="flex items-center gap-3">
+            {/* Decorative: the truck in the Shipped colors (DESIGN.md,
+                Status Color Pairing Rules). */}
+            <span
+              aria-hidden
+              className="bg-status-shipped-bg text-status-shipped-text flex size-10 shrink-0 items-center justify-center rounded-full"
+            >
+              <TruckIcon className="size-5" />
+            </span>
+            <DialogTitle>{t("title", { count: items.length })}</DialogTitle>
+          </div>
         </DialogHeader>
         <form onSubmit={done} noValidate className="flex flex-col gap-5">
           {alert && <FormAlert>{alert}</FormAlert>}
 
           {address ? (
             <div className="flex flex-col gap-2">
-              <Label htmlFor={`${id}-deliveryAddressId`} required>
-                {t("shipTo")}
-              </Label>
-              <select
-                ref={(element) => {
-                  refs.current.deliveryAddressId = element;
-                }}
-                id={`${id}-deliveryAddressId`}
-                className={cn(fieldClassName, "appearance-auto")}
-                value={address.id}
-                required
-                aria-invalid={errors.deliveryAddressId ? true : undefined}
-                aria-describedby={describedBy(
-                  "deliveryAddressId",
-                  `${id}-address-details`,
-                )}
-                onChange={(event) => {
-                  // Choosing another address answers "no longer available".
-                  setErrors((now) => ({
-                    ...now,
-                    deliveryAddressId: undefined,
-                  }));
-                  change("deliveryAddressId", event.target.value);
-                }}
-              >
-                {addresses.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              {errorFor("deliveryAddressId")}
-              <div
-                id={`${id}-address-details`}
-                className="border-border bg-muted text-body-md flex flex-col gap-1 rounded-lg border-[1.5px] p-4 [overflow-wrap:anywhere]"
-              >
-                <p>
-                  {address.receiverName} · {address.phone}
-                </p>
-                <p className="whitespace-pre-wrap">{address.address}</p>
-                <p suppressHydrationWarning>
-                  {countryName(names, address.country)}
-                </p>
+              <div className="flex items-center gap-2">
+                <MapPinIcon
+                  className="text-primary size-5 shrink-0"
+                  aria-hidden
+                />
+                <Label htmlFor={`${id}-deliveryAddressId`} required>
+                  {t("shipTo")}
+                </Label>
               </div>
-              <Button
-                type="button"
-                variant="secondary"
-                className="self-end"
-                onClick={copy}
-              >
-                {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-                {copied ? t("copied") : t("copy")}
-              </Button>
+              {/* Native select, so the phone's own picker opens; only the
+                  arrow is drawn (DESIGN.md, Input Fields & Selectors). */}
+              <div className="relative">
+                <select
+                  ref={(element) => {
+                    refs.current.deliveryAddressId = element;
+                  }}
+                  id={`${id}-deliveryAddressId`}
+                  className={cn(
+                    fieldClassName,
+                    "cursor-pointer appearance-none pr-12",
+                  )}
+                  value={address.id}
+                  required
+                  aria-invalid={errors.deliveryAddressId ? true : undefined}
+                  aria-describedby={describedBy(
+                    "deliveryAddressId",
+                    `${id}-address-receiver ${id}-address-place`,
+                  )}
+                  onChange={(event) => {
+                    // Choosing another address answers "no longer available".
+                    setErrors((now) => ({
+                      ...now,
+                      deliveryAddressId: undefined,
+                    }));
+                    change("deliveryAddressId", event.target.value);
+                  }}
+                >
+                  {addresses.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDownIcon
+                  className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"
+                  aria-hidden
+                />
+              </div>
+              {errorFor("deliveryAddressId")}
+              {/* The chosen address, with Copy at its top right but last in
+                  reading order, after the address it copies. Ship to's
+                  description is the receiver and the place, never Copy. */}
+              <div className="bg-secondary text-body-md text-foreground grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 rounded-md p-4 [overflow-wrap:anywhere]">
+                <div
+                  id={`${id}-address-receiver`}
+                  className="flex min-h-12 flex-col justify-center gap-1"
+                >
+                  <p className="text-body-lg font-semibold">
+                    {address.receiverName}
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <PhoneIcon
+                      className="text-secondary-foreground size-4 shrink-0"
+                      aria-hidden
+                    />
+                    {address.phone}
+                  </p>
+                </div>
+                <div
+                  id={`${id}-address-place`}
+                  className="col-span-2 flex flex-col gap-1"
+                >
+                  <p className="whitespace-pre-wrap">{address.address}</p>
+                  <p suppressHydrationWarning>
+                    {countryName(names, address.country)}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="col-start-2 row-start-1 px-4"
+                  onClick={copy}
+                >
+                  {copied ? (
+                    <CheckIcon aria-hidden />
+                  ) : (
+                    <CopyIcon aria-hidden />
+                  )}
+                  {copied ? t("copied") : t("copy")}
+                </Button>
+              </div>
               <span aria-live="polite" className="sr-only">
                 {copied ? t("copied") : ""}
               </span>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              <p className="border-status-reserved-border bg-status-reserved-bg text-body-md text-status-reserved-text flex items-start gap-3 rounded-lg border-[1.5px] p-4">
-                <TriangleAlertIcon
-                  className="mt-0.5 size-5 shrink-0"
-                  aria-hidden
-                />
+              {/* An information callout: the items can still be shipped
+                  (DESIGN.md, Alerts & Callouts). */}
+              <p className="bg-secondary text-body-md text-secondary-foreground flex items-start gap-3 rounded-lg p-4">
+                <InfoIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
                 {t("noAddress")}
               </p>
               {contacts.length === 1 && (
@@ -511,40 +568,47 @@ export function ShipSheet({
           </div>
 
           <fieldset
-            className="flex flex-col gap-2"
+            className="group/service flex flex-col gap-2"
             aria-invalid={errors.service ? true : undefined}
             aria-describedby={describedBy("service")}
           >
             <legend className="text-label-lg text-foreground mb-2 font-semibold">
               {t("service")} <span aria-hidden>*</span>
             </legend>
-            <div className="flex flex-wrap gap-3">
-              {SHIPPING_SERVICES.map((service, index) => (
-                <label
-                  key={service}
-                  className="border-input has-[:checked]:border-primary has-[:focus-visible]:ring-ring flex min-h-12 flex-1 cursor-pointer items-center gap-3 rounded-lg border-[1.5px] px-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2"
-                >
-                  <input
-                    ref={
-                      index === 0
-                        ? (element) => {
-                            refs.current.service = element;
-                          }
-                        : undefined
-                    }
-                    type="radio"
-                    name={`${id}-service`}
-                    value={service}
-                    checked={values.service === service}
-                    required
-                    className="accent-primary size-5 outline-none"
-                    onChange={() => change("service", service)}
-                  />
-                  <span className="text-body-lg">
-                    {t(`services.${service}`)}
-                  </span>
-                </label>
-              ))}
+            {/* Stacked tiles; the chosen one is filled (DESIGN.md, Checkboxes &
+                Radio Controls, Border Hierarchy). The circle is the native
+                radio itself. */}
+            <div className="flex flex-col gap-3">
+              {SHIPPING_SERVICES.map((service, index) => {
+                const Icon = SERVICE_ICONS[service];
+                return (
+                  <label
+                    key={service}
+                    className="border-input bg-card text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:checked]:hover:border-primary-hover has-[:checked]:hover:bg-primary-hover group-aria-invalid/service:border-destructive has-[:focus-visible]:ring-ring not-has-[:checked]:hover:bg-muted flex min-h-14 cursor-pointer items-center gap-3 rounded-md border-2 px-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2"
+                  >
+                    <input
+                      ref={
+                        index === 0
+                          ? (element) => {
+                              refs.current.service = element;
+                            }
+                          : undefined
+                      }
+                      type="radio"
+                      name={`${id}-service`}
+                      value={service}
+                      checked={values.service === service}
+                      required
+                      className="border-input bg-card checked:border-card checked:bg-primary size-6 shrink-0 cursor-pointer appearance-none rounded-full border-2 outline-none checked:shadow-[inset_0_0_0_5px_var(--color-card)] forced-colors:appearance-auto"
+                      onChange={() => change("service", service)}
+                    />
+                    <Icon className="size-5 shrink-0" aria-hidden />
+                    <span className="text-body-lg font-semibold">
+                      {t(`services.${service}`)}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
             {errorFor("service")}
           </fieldset>
@@ -552,6 +616,7 @@ export function ShipSheet({
           <DialogFooter>
             <Button
               type="submit"
+              className="w-full"
               // With every item refused, nothing is left to ship.
               disabled={pending || items.length === 0}
               aria-busy={pending}

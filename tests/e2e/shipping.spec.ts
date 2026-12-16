@@ -543,3 +543,146 @@ test.describe("languages and accessibility", () => {
     });
   }
 });
+
+// The Mark as shipped sheet on the dialog's sheet variant: T-24's sheet test
+// (docs/08-WORK-TICKETS.md, T-24 and T-31; DESIGN.md, Collapsible Groups &
+// Sheets), opened from My purchases. Both projects emulate phones; the wider
+// checks resize the page.
+test.describe("Mark as shipped sheet", () => {
+  const desktopWidths = [
+    { width: 768, height: 1024 },
+    { width: 1280, height: 900 },
+  ];
+
+  /** A buyer with two purchased items, on My purchases. */
+  async function onPurchases(page: Page, language: Language = "en") {
+    await buyerWithPurchases(page, {
+      language,
+      items: ["Coffee", "Soap"],
+      addresses: ["Grandma's house"],
+    });
+    const screen = shipping(page, language);
+    await open(page, "/purchases");
+    for (const name of ["Coffee", "Soap"]) await screen.select(name).check();
+    return screen;
+  }
+
+  /** Opens the sheet for the two selected items. */
+  async function openSheet(screen: ReturnType<typeof shipping>) {
+    await screen.shipSelected(2).click();
+    await expect(screen.sheet(2)).toBeVisible();
+    return screen.sheet(2);
+  }
+
+  test("T-31 Close has first focus in the Mark as shipped sheet at every screen size", async ({
+    page,
+  }) => {
+    const screen = await onPurchases(page);
+    await openSheet(screen);
+    await expect(screen.close).toBeFocused();
+    await expect(screen.shipTo).not.toBeFocused();
+    await expect(screen.agency).not.toBeFocused();
+
+    for (const size of desktopWidths) {
+      await page.keyboard.press("Escape");
+      await page.setViewportSize(size);
+      await openSheet(screen);
+      await expect(screen.close).toBeFocused();
+    }
+  });
+
+  test("T-31 Close and Escape close the Mark as shipped sheet", async ({
+    page,
+  }) => {
+    const screen = await onPurchases(page);
+    const sheet = await openSheet(screen);
+
+    await screen.close.click();
+    await expect(sheet).toBeHidden();
+
+    await openSheet(screen);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+  });
+
+  for (const language of ["es", "en"] as const) {
+    test(`T-31 the Mark as shipped sheet's text comes from the translation files (${language})`, async ({
+      page,
+    }) => {
+      const screen = await onPurchases(page, language);
+      const { t } = screen;
+      const sheet = await openSheet(screen);
+
+      await expect(
+        sheet.getByRole("heading", { name: t("shipping.title", { count: 2 }) }),
+      ).toBeVisible();
+      await expect(screen.close).toHaveText(t("common.close"));
+      await expect(screen.shipTo).toBeVisible();
+      await expect(
+        sheet.getByRole("button", { name: t("shipping.copy") }),
+      ).toBeVisible();
+      await expect(screen.shipDate).toBeVisible();
+      await expect(screen.agency).toBeVisible();
+      await expect(
+        sheet.getByRole("group", { name: t("shipping.service") }),
+      ).toBeVisible();
+      await expect(screen.service("maritime")).toBeVisible();
+      await expect(screen.service("air")).toBeVisible();
+      await expect(screen.done).toHaveText(t("item.done"));
+    });
+  }
+
+  for (const language of ["es", "en"] as const) {
+    test(`T-31 the Mark as shipped sheet keeps Done at the bottom edge below 768px (${language})`, async ({
+      page,
+    }) => {
+      const screen = await onPurchases(page, language);
+      const sheet = await openSheet(screen);
+      const viewport = page.viewportSize()!;
+      expect(viewport.width).toBeLessThan(768);
+
+      const box = (await sheet.boundingBox())!;
+      const done = (await screen.done.boundingBox())!;
+      // The sheet sits on the bottom edge, and Done is its last row, above the
+      // footer's 20px bottom padding.
+      expect(
+        Math.abs(box.y + box.height - viewport.height),
+      ).toBeLessThanOrEqual(1);
+      expect(viewport.height - (done.y + done.height)).toBeLessThanOrEqual(24);
+      expect(Math.abs(box.width - viewport.width)).toBeLessThanOrEqual(1);
+
+      // On a screen too short for the sheet, its content scrolls and Done
+      // stays in view at the bottom edge, before any scrolling.
+      await page.setViewportSize({ width: viewport.width, height: 260 });
+      const scroll = await sheet.evaluate((el) => ({
+        overflows: el.scrollHeight > el.clientHeight,
+        top: el.scrollTop,
+      }));
+      expect(scroll).toEqual({ overflows: true, top: 0 });
+      const short = (await screen.done.boundingBox())!;
+      expect(short.y + short.height).toBeLessThanOrEqual(260);
+      expect(260 - (short.y + short.height)).toBeLessThanOrEqual(24);
+    });
+  }
+
+  test("T-31 the Mark as shipped sheet opens as a centered dialog from 768px", async ({
+    page,
+  }) => {
+    await page.setViewportSize(desktopWidths[0]!);
+    const screen = await onPurchases(page);
+    const sheet = await openSheet(screen);
+
+    for (const size of desktopWidths) {
+      await page.setViewportSize(size);
+      const box = (await sheet.boundingBox())!;
+      expect(
+        Math.abs(box.x + box.width / 2 - size.width / 2),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(box.y + box.height / 2 - size.height / 2),
+      ).toBeLessThanOrEqual(1);
+      expect(box.y + box.height).toBeLessThan(size.height);
+      expect(box.width).toBeLessThan(size.width);
+    }
+  });
+});
