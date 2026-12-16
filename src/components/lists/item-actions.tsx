@@ -1,54 +1,29 @@
 "use client";
 
-import {
-  ArrowLeftIcon,
-  CircleCheckIcon,
-  CircleOffIcon,
-  EllipsisIcon,
-  PencilIcon,
-  ShoppingCartIcon,
-  Trash2Icon,
-  TruckIcon,
-  UndoDotIcon,
-} from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type MouseEvent, type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { sendJson } from "@/components/api";
 import { ShipSheet } from "@/components/buyer/ship-sheet";
 import { FormAlert } from "@/components/form-alert";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import type { ShippingChoices } from "@/server/services/shipments";
 import type { ItemAction } from "@/shared/items";
 
+import { DeleteItemDialog } from "./delete-item-dialog";
+import { ItemActionButtons } from "./item-action-buttons";
+import { ItemHeader } from "./item-header";
 import { useItemRefusal } from "./item-refusals";
 import { NoteDialog } from "./note-dialog";
 
 // The item page's frame and actions (docs/02-UX-DESIGN.md, sections 2.4 and
-// 2.5; design decision 7): Back, the item's name, the ⋯ menu, the main button,
-// the secondary actions, and the delete confirmation. The item's buyer marks
-// it as purchased or says they couldn't buy it in a sheet, or releases it at
-// once (T-12, T-14), and marks it as shipped in the shipping sheet (T-16).
-// A refused action
-// shows why and refreshes (BR-20, BR-23). The details between come from the
+// 2.5; design decision 7): the state and requests behind the header
+// (ItemHeader), the main and secondary buttons (ItemActionButtons), the
+// sheets, and the delete confirmation (DeleteItemDialog). The item's buyer
+// marks it as purchased or says they couldn't buy it in a sheet, or releases
+// it at once (T-12, T-14), and marks it as shipped in the shipping sheet
+// (T-16). A refused action shows why and refreshes (BR-20, BR-23). The details between come from the
 // server. The refresh after an action can replace the button that had the
 // focus, so focus moves to the item's name, and a new status is announced.
 
@@ -74,9 +49,7 @@ export function ItemActions({
   ship?: { groupId: string; groupName: string; choices: ShippingChoices };
 }) {
   const t = useTranslations("item");
-  const tCommon = useTranslations("common");
   const tStatus = useTranslations("status");
-  const tShipping = useTranslations("shipping");
   const router = useRouter();
   const handleRefusal = useItemRefusal();
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -131,10 +104,10 @@ export function ItemActions({
     else settle();
   }
 
-  const reserve = (event: MouseEvent<HTMLButtonElement>) =>
-    changeStatus("reserve", "POST", t("reservedByYou"), event.currentTarget);
-  const release = (event: MouseEvent<HTMLButtonElement>) =>
-    changeStatus("release", "DELETE", tStatus("pending"), event.currentTarget);
+  const reserve = (button: HTMLButtonElement) =>
+    changeStatus("reserve", "POST", t("reservedByYou"), button);
+  const release = (button: HTMLButtonElement) =>
+    changeStatus("release", "DELETE", tStatus("pending"), button);
 
   async function remove() {
     setAlert(undefined);
@@ -151,55 +124,15 @@ export function ItemActions({
 
   return (
     <article className="flex min-w-0 flex-col gap-5">
-      <header className="flex items-start gap-2">
-        <Button asChild variant="secondary" className="px-3">
-          <Link href={backHref} aria-label={t("back")}>
-            <ArrowLeftIcon aria-hidden />
-          </Link>
-        </Button>
-        <h1
-          ref={heading}
-          tabIndex={-1}
-          className="text-headline-xl-mobile md:text-headline-xl min-w-0 flex-1 self-center font-bold [overflow-wrap:anywhere] outline-none"
-        >
-          {item.name}
-        </h1>
-        {menu.length > 0 && (
-          // Not modal, like the other menus: a modal menu hides the page from
-          // screen readers while its controls stay focusable.
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                ref={menuButton}
-                variant="secondary"
-                className="px-3"
-                aria-label={t("moreActions")}
-              >
-                <EllipsisIcon aria-hidden />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" collisionPadding={16}>
-              {menu.includes("edit") && (
-                <DropdownMenuItem asChild>
-                  <Link href={editHref}>
-                    <PencilIcon aria-hidden />
-                    {t("edit")}
-                  </Link>
-                </DropdownMenuItem>
-              )}
-              {menu.includes("delete") && (
-                <DropdownMenuItem
-                  className="text-destructive"
-                  onSelect={() => setConfirming(true)}
-                >
-                  <Trash2Icon aria-hidden />
-                  {t("delete")}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </header>
+      <ItemHeader
+        name={item.name}
+        backHref={backHref}
+        editHref={editHref}
+        menu={menu}
+        headingRef={heading}
+        menuButtonRef={menuButton}
+        onDelete={() => setConfirming(true)}
+      />
 
       {alert && <FormAlert>{alert}</FormAlert>}
       <span role="status" aria-live="polite" className="sr-only">
@@ -208,77 +141,27 @@ export function ItemActions({
 
       {children}
 
-      {main === "reserve" && (
-        <Button
-          onClick={reserve}
-          disabled={pending !== undefined}
-          aria-busy={pending === "reserve"}
-        >
-          <ShoppingCartIcon aria-hidden />
-          {t("reserve")}
-        </Button>
-      )}
-      {main === "purchase" && (
-        <Button
-          onClick={() => {
-            setAlert(undefined);
-            setPurchasing(true);
-          }}
-          disabled={pending !== undefined}
-        >
-          <CircleCheckIcon aria-hidden />
-          {t("purchase")}
-        </Button>
-      )}
-      {main === "ship" && ship && (
-        <Button
-          onClick={() => {
-            setAlert(undefined);
-            setShipping(true);
-          }}
-          disabled={pending !== undefined}
-        >
-          <TruckIcon aria-hidden />
-          {tShipping("shipIt")}
-        </Button>
-      )}
-      {main === "edit" && (
-        <Button asChild>
-          <Link href={editHref}>
-            <PencilIcon aria-hidden />
-            {t("edit")}
-          </Link>
-        </Button>
-      )}
-
-      {secondary.length > 0 && (
-        <div className="flex flex-wrap justify-center gap-x-4">
-          {secondary.includes("release") && (
-            <Button
-              variant="link"
-              onClick={release}
-              disabled={pending !== undefined}
-              aria-busy={pending === "release"}
-            >
-              <UndoDotIcon aria-hidden />
-              {t("release")}
-            </Button>
-          )}
-          {secondary.includes("unavailable") && (
-            <Button
-              variant="link"
-              onClick={() => {
-                setAlert(undefined);
-                setReportingUnavailable(true);
-              }}
-              disabled={pending !== undefined}
-            >
-              <CircleOffIcon aria-hidden />
-              {t("unavailable")}
-            </Button>
-          )}
-        </div>
-      )}
+      <ItemActionButtons
+        main={main}
+        secondary={secondary}
+        editHref={editHref}
+        pending={pending}
+        canShip={ship !== undefined}
+        onReserve={reserve}
+        onPurchase={() => {
+          setAlert(undefined);
+          setPurchasing(true);
+        }}
+        onShip={() => {
+          setAlert(undefined);
+          setShipping(true);
+        }}
+        onRelease={release}
+        onUnavailable={() => {
+          setAlert(undefined);
+          setReportingUnavailable(true);
+        }}
+      />
 
       {after}
 
@@ -319,35 +202,20 @@ export function ItemActions({
         />
       )}
 
-      <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent
-          onCloseAutoFocus={(event) => {
-            // The menu item that opened the dialog is gone; the menu button
-            // takes the focus back.
-            event.preventDefault();
-            menuButton.current?.focus();
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t("deleteTitle", { name: item.name })}</DialogTitle>
-            <DialogDescription>{t("deleteDescription")}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="secondary">{tCommon("cancel")}</Button>
-            </DialogClose>
-            <Button
-              variant="destructive"
-              onClick={remove}
-              disabled={pending !== undefined}
-              aria-busy={pending === "delete"}
-            >
-              <Trash2Icon aria-hidden />
-              {t("delete")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DeleteItemDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        name={item.name}
+        deleting={pending === "delete"}
+        disabled={pending !== undefined}
+        onConfirm={remove}
+        onCloseAutoFocus={(event) => {
+          // The menu item that opened the dialog is gone; the menu button
+          // takes the focus back.
+          event.preventDefault();
+          menuButton.current?.focus();
+        }}
+      />
     </article>
   );
 }
