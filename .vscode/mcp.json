@@ -1,0 +1,15 @@
+{
+  "servers": {
+    "azure-devops-supen": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@azure-devops/mcp",
+        "supen",
+        "--authentication",
+        "pat"
+      ]
+    }
+  }
+}

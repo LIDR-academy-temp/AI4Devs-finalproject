@@ -37,8 +37,12 @@ El detalle SHALL mostrar código, título, tipo, nombre de archivo, fecha de pub
 - **THEN** el detalle muestra «Vigencia indefinida»
 
 #### Scenario: Documento inexistente o no elegible
-- **WHEN** el código no existe o el documento dejó de ser elegible
+- **WHEN** el código no existe
 - **THEN** el API responde 404 y la UI muestra «El documento no está disponible» con opción de volver al listado
+
+#### Scenario: Documento caducado con archivo existente
+- **WHEN** se abre un documento cuya `FechaCaduca` ya venció y su binario existe
+- **THEN** el API devuelve sus metadatos y el archivo puede consultarse/previsualizarse como para un documento no caducado
 
 ### Requirement: Datos sin contenido binario
 Los metadatos y el listado MUST NOT incluir el contenido binario del documento; el binario SHALL obtenerse solo mediante el endpoint de archivo.
@@ -58,6 +62,10 @@ La UI SHALL indicar si el archivo está **Disponible**, **No disponible** o **No
 - **WHEN** el nombre de archivo o el contenido es nulo
 - **THEN** la UI muestra «No disponible» y no intenta la previsualización
 
+#### Scenario: Documento caducado sin binario
+- **WHEN** se abre un documento caducado cuyo contenido binario es nulo o vacío
+- **THEN** la caducidad no causa el rechazo, pero la UI indica «No disponible» y no intenta la previsualización
+
 #### Scenario: Fallo al verificar
 - **WHEN** la verificación falla por error de red o de servicio
 - **THEN** la UI muestra «No se pudo verificar», ofrece reintentar y conserva los datos del documento
@@ -65,17 +73,13 @@ La UI SHALL indicar si el archivo está **Disponible**, **No disponible** o **No
 ### Requirement: Previsualización del archivo
 La UI SHALL previsualizar dentro del detalle los archivos PDF disponibles y MUST NOT ejecutar scripts ni inyectar el contenido como HTML.
 
-#### Scenario: Archivo PDF
-- **WHEN** el archivo disponible es PDF y no excede el límite de tamaño
+#### Scenario: Archivo PDF de cualquier tamaño
+- **WHEN** el archivo disponible es PDF y cumple las validaciones aprobadas de formato y tipo de contenido
 - **THEN** la UI lo muestra en un contenedor con título accesible
 
 #### Scenario: Formato no previsualizable
 - **WHEN** el archivo es `.doc`, `.docx`, `.ppt` o `.pptx`
 - **THEN** la UI muestra «Vista previa no disponible para este formato» sin error y conserva los datos y la disponibilidad
-
-#### Scenario: Archivo excede el límite
-- **WHEN** el archivo supera el límite de tamaño definido
-- **THEN** la UI informa que no se previsualiza y no descarga su contenido
 
 #### Scenario: Salida del detalle
 - **WHEN** la persona usuaria sale del detalle

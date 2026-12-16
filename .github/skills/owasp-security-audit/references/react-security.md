@@ -1,0 +1,4 @@
+# React/browser security
+Review authentication/session lifecycle, token storage, XSS, dangerous HTML/URL sinks, cross-origin requests, CSRF where relevant, public build variables, file upload UX and dependency integrity. UI visibility is not authorization; verify server enforcement. Treat every browser-delivered value as public. Do not reproduce sensitive values in evidence.
+
+Inspect actual package scripts and lockfile before execution. Approved checks may include `npm audit --json` (external advisory query), `npm outdated` (inventory), lint, unit tests and local build. Do not use `npx` to download tools without approval, or run `npm audit fix`. Use approved Playwright MCP with isolated test data and authorization. For VES follow project-specific commands and avoid version-incrementing builds.

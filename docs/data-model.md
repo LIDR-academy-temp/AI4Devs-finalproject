@@ -377,6 +377,15 @@ The API response contracts and MAPI contracts have equivalent names and fields, 
 
 The script declares `NombreArchivo` as `varchar(30)` in the table and `varchar(50)` in the `SubirArchivo` parameter; the column limits the persisted length. `BajarArchivo` is labeled in the script itself as a reference procedure provided by the user, so its presence and signature in the target database require verification.
 
+### Upload Limits and Binary Storage (`STI_Documentos.Documento`)
+
+- `image` is a deprecated SQL Server type with the same maximum capacity as `varbinary(max)` (2^31-1 bytes), so it does not restrict a 25 MiB (26,214,400 bytes) file. Changing the type is a DBA decision; the application must not alter it.
+- The 25 MiB maximum applies to **uploads only**; downloads have no application-level size limit. Source: requester decision dated 2026-11-10 recorded in `openspec/changes/descargar-documento-mediante-botonera/tasks.md` (task 3.3); `readme.md` RN-DOC-07 lists it as a proposal pending infrastructure approval. It is not defined in `docs/api-spec.yml`, whose 10 MB limit and extensions apply to preview (V-T02).
+- Allowed upload extensions: `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.pptx` (requester decision dated 2026-11-13; same list as `readme.md` RN-DOC-07). `docs/api-spec.yml` lists a different set (`.pdf`, `.doc`, `.docx`, `.ppt`, `.pptx`) that applies to preview only; `.xls`/`.xlsx` are therefore uploadable but not previewable, and `.ppt` is not uploadable. MIME types are still not approved.
+- HTTP limits configured in the API (`VES/Bccr.Supen.Ves.Api/Codigo/API/appsettings.Development.json`, `RequestLimits`): `DefaultMaxContentLengthBytes` = 28,672,000 and `UploadMaxContentLengthBytes` = 104,857,600. Non-development values are deployment tokens (`#{request.*}#`) and unverified. The IIS limit is described in the API `README.md` (28 MB general, 100 MB for `STIArchivo`). The existing upload limit filter applies only to routes marked with `UploadRequestSizeLimitFilter`; a new endpoint must use it or the default limit (about 27.3 MiB, close to 25 MiB plus multipart overhead) applies.
+- The existing `STIArchivoController` (`EscribaElArchivoEnElDirectorioAsync`) writes to a file-system directory; it does not use `STI_Documentos` and is not an edit or upload endpoint for it.
+- Whether the `SubirArchivo` binary parameter type supports 25 MiB has not been verified (V-DAT-07).
+
 ## Entity Relationship Diagram
 
 The following diagram combines conceptual associations among API contracts with the physical relationship declared in the supplied SQL for STI document tables. It does not imply that these tables are currently deployed.

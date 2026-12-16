@@ -14,7 +14,7 @@
 | Elemento solicitado por el checklist | Dónde encontrarlo | Estado de evidencia |
 |---|---|---|
 | Identificación, objetivo, alcance y arquitectura | Secciones 0–4 | Descritos; arquitectura institucional de referencia, no despliegue acreditado |
-| Historias, tareas y criterios de aceptación | Secciones 5–6 | Cuatro historias priorizadas, tareas con avances y pendientes |
+| Historias, tareas y criterios de aceptación | Secciones 5–6 | Cinco historias priorizadas, incluida HU-05 en planificación y con bloqueos explícitos |
 | Registro del uso de IA y criterio humano | [`prompts.md`](prompts.md), en particular su «Resumen ejecutivo de IA» y secciones 11–12 | Prompts originales disponibles; modelos exactos por ejecución aún por acreditar |
 | Funcionalidades y pruebas | Sección «Pruebas — evidencia para Opción B» y sección 12 | Hay registros de ejecución local; pendientes y bloqueos declarados |
 | Video de demostración (2–3 min, no listado) | Sección 10 | URL registrada; duración, privacidad y acceso pendientes de comprobar |
@@ -68,7 +68,7 @@ Proyecto académico de **investigación aplicada y demostración del apoyo de la
 
 **Limitaciones comprobadas por el responsable:** no cuenta con acceso a servidores de producción y no producción para los ambientes de API - MAPI y UIO, se tiene acceso al ambiente de no producción de bases de datos, no obstante no tiene acceso a ambientes institucionales para realizar implementaciones, integraciones o despliegues. Por tanto, **no se promete una puesta en producción, aplicación de PR's. La ejecución de MAPI/SQL institucional será n modo local contra la BD de no producción y la demostración funcional será en modo local**. Cuando sea viable, el resultado se evidenciará con un video ejecutando la aplicación en local; en caso contrario, mediante artefactos verificables (especificaciones, código propuesto, pruebas diseñadas y revisiones). Cualquier prueba no ejecutada se marcará como pendiente.
 
-El alcance funcional inicial se limita a cuatro historias ordenadas: **(1) listado por tipo, (2) botonera estándar SUPEN integrada con permisos de la base de datos de pruebas, (3) consulta de metadatos y previsualización mediante la botonera y (4) descarga mediante la botonera**. La botonera se ajustará a los componentes SUPEN disponibles y consultará permisos efectivos del ambiente de pruebas mediante los servicios autorizados; no se publicará su implementación interna. Se excluyen comentarios, altas, modificaciones, cargas, eliminación y despliegue productivo de este incremento.
+El alcance funcional de esta entrega académica comprende cinco historias: **(1) listado por tipo, (2) botonera estándar SUPEN con opciones disponibles para el usuario, (3) consulta de metadatos y previsualización, (4) descarga y (5) creación y edición de documentos con carga o sustitución atómica del archivo**. HU-05 se incorpora según el cambio OpenSpec `editar-datos-documento-y-subir-documentos` (Feature 29798); sus campos, permisos, límites, formatos y condiciones de carga siguen pendientes y bloquean la implementación. Su inclusión en el alcance académico no afirma que esté implementada, probada integralmente ni desplegada. Se excluyen eliminación, comentarios, publicación productiva y despliegues.
 
 ### 0.4. URL del proyecto
 
@@ -110,7 +110,7 @@ No registrar credenciales, tokens ni cadenas de conexión en este documento. Si 
 3. Activar la opción **Abrir** (o el nombre exacto observado y autorizado en la botonera de referencia), mostrando metadatos y previsualización embebida si el archivo y el navegador lo permiten; permitir **Regresar** conservando filtros, página y selección.
 4. Activar la opción **Descargar** desde la misma botonera sobre el documento seleccionado, controlando archivo ausente, permiso denegado y errores.
 
-**Fuera de alcance de las cuatro historias:** CRUD de documentos, carga/sustitución, eliminación, comentarios, roles productivos, SQL institucional y despliegues. Las funcionalidades documentadas previamente quedan como antecedentes o posibles etapas futuras sin tickets comprometidos.
+**Fuera de alcance de las cinco historias:** eliminación de documentos, comentarios, roles productivos, cambios directos al esquema/procedimientos SQL institucionales y despliegues. La gestión incluida en HU-05 se limita a creación, edición y carga/sustitución atómica conforme a decisiones y contratos aprobados; no implica autorización para modificar infraestructura institucional.
 
 ### 1.3. Diseño y experiencia de usuario
 
@@ -136,8 +136,9 @@ La pantalla principal agrupará selector de tipo, tabla/listado y botonera. La c
 | 2 | HU-02 | Especificación de la botonera SUPEN y matriz de permisos de pruebas | Habilitar/deshabilitar Consultar y Descargar por usuario de prueba |
 | 3 | HU-03 | Pantalla de metadatos, visor y navegación | Consultar una fila y regresar sin perder contexto |
 | 4 | HU-04 | Contrato de descarga, errores y pruebas | Descargar un PDF sintético autorizado |
+| 5 | HU-05 | Especificación de creación/edición, carga/sustitución atómica y validaciones pendientes | Prototipo sintético solo si se resuelven bloqueos y recursos; no representa integración institucional |
 
-La prioridad es **demostrar y evaluar el proceso asistido por IA**; la ejecución de un prototipo es un resultado deseable, pero depende de recursos y habilidades disponibles y no constituye un compromiso de implantación.
+La prioridad es **demostrar y evaluar el proceso asistido por IA**. HU-05 forma parte del alcance de análisis y planificación de esta entrega, pero su implementación permanece bloqueada hasta resolver las decisiones funcionales, de seguridad y DBA del Feature 29798. La ejecución de un prototipo es deseable, no constituye compromiso de implantación.
 
 ### 1.6. Reglas de negocio y puntos de validación
 
@@ -365,7 +366,7 @@ La API deberá traducir datos `DataSet`/SOAP cuando el adaptador legacy así lo 
 
 ## 5. Historias de usuario
 
-Estas cuatro historias sustituyen la priorización anterior. Son **funcionalidades desplegadas**. Se redactan desde el usuario y describen lo que debe demostrarse o, si no es ejecutable, especificarse y someterse a revisión. La secuencia es HU-01 → HU-02 → HU-03 → HU-04.
+Estas cinco historias definen el alcance funcional de la propuesta académica; **no son afirmaciones de funcionalidades desplegadas**. Se redactan desde el usuario y describen lo que debe demostrarse o, si no es ejecutable, especificarse y someterse a revisión. La secuencia es HU-01 → HU-02 → HU-03 → HU-04 → HU-05.
 
 ### HU-01 — Listar documentos por tipo
 
@@ -427,13 +428,27 @@ Estas cuatro historias sustituyen la priorización anterior. Son **funcionalidad
 
 **Prueba funcional principal PF-04:** descargar el PDF de ejemplo y verificar nombre/contenido; repetir con permiso denegado, sin selección y archivo ausente, dejando evidencia o estado pendiente.
 
-**Fuera del backlog inmediato:** creación, edición, carga, sustitución y eliminación de documentos, comentarios, autenticación institucional y despliegue. Si llegan a proponerse, se requerirá una decisión de alcance nueva y otras historias independientes.
+### HU-05 — Eliminar documentos STI de forma atómica.
+
+**Como** persona usuaria autorizada para gestionar documentos STI, **quiero** eliminar documentos y sus metadatos, pudiendo ver antes de su borrado los metadatos y el archivo mismo, **para** mantener los documentos actualizados sin dejar persistencia parcial.
+
+**Alcance:** Eliminación de metadatos y archivo, aunque en el registro no exista archivo. Los metadatos y el archivo, si existiera, eliminados en una operación deben confirmarse de forma atómica. 
+
+**Criterios de aceptación previstos, sujetos a cerrar los bloqueos del Feature 29798:**
+
+1. Solo se aceptan operaciones de eliminación con identidad, permiso, campos y datos que cumplan el contrato aprobado; la validación debe ocurrir en servidor.
+2. Una eliminación sin archivo elimina el registro.
+3. Metadatos y archivo, si existe, eliminados en el guardado se confirman juntos o ninguno queda parcialmente eliminado.
+4. Un resultado de transporte incierto no se presenta como éxito ni como rollback confirmado; la persona usuaria puede verificar el estado según la estrategia aprobada.
+5. Los errores se presentan en español sin exponer SQL, rutas, credenciales ni contenido binario, y el listado conserva su contexto al regresar.
+
+**Prueba funcional principal PF-05:** verificar eliminación, del archivo con y sin reemplazo, rollback ante fallos de persistencia, permisos y resultado de comunicación incierto. Hasta contar con contratos y ambiente autorizados, cada caso se registra como especificado o bloqueado, no como aprobado.
 
 ---
 
 ## 6. Tickets de trabajo
 
-Los tickets mantienen la estructura **identificador, tipo, componente, objetivo, trabajo, aceptación y prueba funcional**, y están organizados por cada una de las cuatro historias. Ninguno se considera ejecutado solo por figurar aquí. Cuando una tarea requiera sistemas inaccesibles, su salida válida será una **especificación/revisión o un mock local declarado**, nunca una integración simulada presentada como real. Se consultarán las reglas de OpenSpec únicamente si los archivos existen en la rama disponible.
+Los tickets mantienen la estructura **identificador, tipo, componente, objetivo, trabajo, aceptación y prueba funcional**, y están organizados por las cinco historias. Ninguno se considera ejecutado solo por figurar aquí. Cuando una tarea requiera sistemas inaccesibles, su salida válida será una **especificación/revisión o un mock local declarado**, nunca una integración simulada presentada como real. HU-05 se traza al Feature 29798 y sus tareas activas en OpenSpec; no se inventan tickets secundarios ni se marca como implementada. Se consultarán las reglas de OpenSpec únicamente si los archivos existen en la rama disponible.
 
 ### 6.1. Tickets de HU-01 — Listado de documentos por tipo
 
@@ -603,7 +618,7 @@ Los tickets mantienen la estructura **identificador, tipo, componente, objetivo,
 
 **Aceptación:** reporte trazable y sin atribuir ejecución a pruebas pendientes. **Prueba relacionada:** PF-04.
 
-### 6.5. Definition of Done (DoD) y trazabilidad
+### 6.6. Definition of Done (DoD) y trazabilidad
 
 **Ticket de análisis terminado:** documento/contrato entregado, fuentes y supuestos visibles, revisión humana registrada. **Ticket de código propuesto terminado:** cambios localizables y revisados; compilación/pruebas solo si se ejecutaron. **Ticket de demostración terminado:** caso observado con archivo/captura y entorno indicado. La imposibilidad de acceso institucional no se sustituye por afirmaciones de éxito.
 
@@ -615,6 +630,7 @@ Los tickets mantienen la estructura **identificador, tipo, componente, objetivo,
 | HU-02 | Botonera y permisos de pruebas | HU02-T01 a HU02-T05 | PF-02 |
 | HU-03 | Consulta, metadatos y previsualización | HU03-T01 a HU03-T05 | PF-03 |
 | HU-04 | Descarga por botonera | HU04-T01 a HU04-T05 | PF-04 |
+| HU-05 | Eliminación atómica | Feature 29905 / tareas OpenSpec | PF-05 |
 
 ---
 
@@ -715,12 +731,13 @@ Esta sección sintetiza los **resultados declarados en la sección 12**, sin tra
 | HU-02: botonera y permisos | Botonera compartida integrada según evidencia local de apertura/descarga (secciones 12.2–12.3) | No se acreditó prueba negativa 401/403 ni autorización del lado servidor; no confundir visibilidad de botón con control de acceso efectivo |
 | HU-03: abrir, consultar y previsualizar | UI 18/18 en módulo indicado; pruebas filtradas BW 16, DA 7, MAPI 12, API 17, SI.SG 9; visualización de PDF en navegadores registrada (sección 12.2) | Verificación limitada a Development; pendiente DBA, tipos inactivos, sin tipo y seguridad integrada |
 | HU-04: descargar mediante botonera | UI 25/25 en módulo; API 196/196, SI.SG 224/224; E2E local Playwright con confirmación visual (sección 12.3) | Revisión adversarial **FAIL**; permiso solo en botonera, faltan escenarios negativos, controles de UI y validación adicional del archivo; no declararla aceptada |
+| HU-05: crear/editar con carga atómica | Plan y requisitos registrados en Feature 29798 / OpenSpec; no se reporta implementación | No implementada; bloqueada por decisiones de campos, permisos, política de archivos, concurrencia/idempotencia y verificación DBA |
 
 **Alcance de la suite:** se registran pruebas unitarias, filtradas por componente y recorridos E2E locales para los flujos indicados. **No se acredita una ejecución completa de integración y E2E de todas las historias** ni se inventan casos ausentes. La sección 12 conserva los detalles, las cifras por sesión, los bloqueos y las decisiones de cada cambio.
 
 **Resultado de la revisión adversarial:** conservar el detalle de las secciones 11 y 12 para el registro de trabajo, pero **no publicar detalles explotables de configuración de seguridad ni rutas internas** sin autorización institucional. En una versión pública aprobada, resumir únicamente el tipo de hallazgo, su severidad, el estado abierto/cerrado y la decisión correctiva.
 
-**Pasos para revisar la evidencia académica sin acceso al código:** (1) leer las cuatro historias en la sección 5; (2) comparar pruebas y limitaciones en esta sección; (3) visualizar el video de la sección 10; (4) consultar el resumen de IA y los prompts realmente digitados en `prompts.md`. No se solicita acceso a repositorios, bases, redes ni credenciales institucionales.
+**Pasos para revisar la evidencia académica sin acceso al código:** (1) leer las cinco historias en la sección 5; (2) comparar pruebas y limitaciones en esta sección; (3) visualizar el video de la sección 10; (4) consultar el resumen de IA y los prompts realmente digitados en `prompts.md`. No se solicita acceso a repositorios, bases, redes ni credenciales institucionales.
 
 **Evidencia faltante antes de formalizar:** confirmar duración/acceso del video; enlaces o capturas públicas autorizadas si existen; evidencia de autorización negativa o declaración explícita de bloqueo; resolución o aceptación formal de hallazgos críticos; verificación de que los resultados citados no exponen información confidencial.
 

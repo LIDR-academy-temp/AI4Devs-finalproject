@@ -41,7 +41,7 @@ technical documentation before applying a project-specific rule.
 | Pattern detection | Identify duplication | Flag recurring patterns and extract abstractions only where there is a genuine shared rule |
 | English only | Consistency | Not adopted literally: VES primarily uses Spanish; preserve external names where compatibility requires them |
 | Skills in `ai-specs/skills` | Reuse instructions | Retained according to the documented project structure |
-| Planning with a specific model | Improve reasoning quality | Do not mandate a vendor/model; use the available workflow and capabilities without changing settings to satisfy a generic rule |
+| Planning with a specific model | Improve reasoning quality | Improve reasoning quality |
 | `ai-specs` as universal canonical source | Avoid duplication | Use the documented canonical location for each artifact; do not assume all artifacts must reside in `ai-specs` |
 | Multi-agent symlinks | Preserve portability | Verify references/symlinks where present; do not require them where they are not portable |
 | OpenSpec post-apply | Maintain specifications as the source of truth | Retained for active OpenSpec changes, with mandatory sequence defined below |

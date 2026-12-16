@@ -45,7 +45,7 @@ tags:
   - name: Fondos
     description: Consultas de fondos disponibles para una entidad.
   - name: Documentos
-    description: Consultas de tipos y documentos STI; operaciones de solo lectura.
+    description: Consultas STI y eliminación física de documentos.
 
 paths:
   /healthcheckVES:
@@ -292,6 +292,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentoDetalle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: El documento no existe.
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+    delete:
+      operationId: eliminarDocumento
+      summary: Eliminar físicamente un documento STI y su archivo asociado
+      description: |
+        Protegido con `[Authorize]`, sin un perfil adicional en el controlador.
+        Requiere un código positivo. Devuelve 204 cuando MAPI confirma la
+        eliminación y 404 si el documento no existe; errores de MAPI no se
+        convierten en éxito. Verificado localmente el 2026-12-10: GET previo
+        devolvió 200, DELETE devolvió 204 y el GET posterior devolvió 404 para
+        el registro desechable 103. La configuración Development puede aplicar
+        bypass según el mecanismo local y no demuestra 401/403 ni producción.
+        Las pruebas completas de integración siguen bloqueadas por el paquete
+        privado `NU1101`.
+      x-verification-status: implemented-unit-and-local-delete-tested-integration-blocked
+      tags:
+        - Documentos
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/apiVersion'
+        - name: codigoDocumento
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      responses:
+        '204':
+          description: MAPI confirmó la eliminación física del documento y su archivo asociado.
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':

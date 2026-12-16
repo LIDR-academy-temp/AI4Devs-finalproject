@@ -53,44 +53,112 @@ rules:
   tasks:
     - For documentation-only changes, include documentary validation and traceability tasks only; do not require software build, test execution, branches or deployments unless separately authorized.
     - For authorized implementation changes, preserve all mandatory testing and documentation steps below; distinguish blocked tests from passing tests.
-    - Break tasks into chunks of max 2 hours
+    - Break tasks into small, coherent and independently verifiable units of work.
+    - Organize tasks according to functional and technical dependencies rather than fixed execution times.
+    - Define expected outcomes, acceptance criteria,verification requirements and required evidence.
+    - Identify tasks requiring human decisions,approvals or supervision.
+    - Do not use the number of generated tasks as a measure of effort or productivity.
     - For backend changes, follow the backend implementation plan structure
     - "All backend tasks must include mandatory steps: Create Feature Branch, Review/Update Tests, Run Tests, Manual Testing, Documentation Update"
     - For UI changes or UI-API integration also include E2E Testing with Playwright MCP (the agent must execute it)
     - Report path for verification reports - openspec/changes/<change-name>/specs/<capability>/reports/YYYY-MM-DD-step-N+1-unit-test-and-db-verification.md
+    - Before generating tasks.md, review design.md for
+      unresolved questions and architectural decisions.
+    - Resolve decisions that determine implementation scope,
+      API contracts, security behavior, or architecture
+      before finalizing the task list.
+    - Technical verification activities may remain as
+      preliminary tasks when their expected outcomes and
+      dependent tasks are clearly documented.
+    - Do not convert unresolved functional decisions into
+      assumed implementation requirements.
   # Backend-specific implementation rules (original backend section; preserved as tasks guidance)
     - |
-      Adopt backend-developer role; clean architecture
-      layers [VES: respect the existing API Controller -> SI.SG -> IRequestsHandler and MAPI Controller -> BW -> DA layers];
-      all implementation follows TDD [VES: test-first when it adds value; tests are mandatory by risk and behavior].
-      Branch naming: VES: feature/[ticket-id] or feature/[change-name], no -backend suffix;
-      base branch dev for UI and MAPI, main for API, per each repository README/AGENT.md].
+      Backend implementation and branching:
+      - Adopt the backend-developer role when applicable.
+      - Preserve the existing VES architecture:
+        API Controller -> SI.SG -> IRequestsHandler -> MAPI.
+        MAPI Controller -> BW -> DA -> SQL Server.
+      - Apply test-first development when supported by the
+        existing test infrastructure and the type of change.
+      - Use RED-GREEN-REFACTOR for suitable behavioral changes.
+      - Use appropriate verification for documentation-only
+        and configuration-only changes.
+      - Verify the repository-specific branching policy.
+      - Use feature/[ticket-id] or feature/[change-name]
+        according to the repository conventions.
+      - The documented default base branches are dev for
+        UI and MAPI, and main for API; verify before use.
+      - Read-only analysis and dependency verification may
+        occur before creating feature branches.
+      - Create feature branches before modifying source code,
+        once implementation is explicitly authorized.
+      - Do not create branches in unrelated repositories.
     - |
-      MANDATORY steps in backend implementation plans —
-      Step 0: Create Feature Branch (FIRST).
-      Step N: Review and update existing unit tests (MSTest/xUnit; do not introduce Jest or other frameworks).
-      Step N+1: Run unit tests and verify database state (with report artifact; database baseline only when the run can touch a real SQL Server).
-      Step N+2: Manual endpoint testing with curl (agent must execute; API end to end, MAPI directly when its contract changes).
-      Step N+3: Update technical documentation (per docs/documentation-standards.md).
-      [VES: E2E Testing with Playwright MCP is Step N+3 and documentation is Step N+4, as defined in docs/openspec-tasks-mandatory-steps.md]
+      Mandatory implementation and verification sequence:
+      - Follow docs/openspec-tasks-mandatory-steps.md for
+        the applicable mandatory verification activities.
+      - Step 0: Verify implementation authorization,
+        repository policies, and prerequisites; create
+        the feature branch before modifying source code.
+      - Organize tasks into coherent implementation groups
+        according to their technical dependencies.
+      - Each implementation group must include its own
+        applicable unit tests, validation activities,
+        verification evidence, and documentation updates.
+      - Apply RED-GREEN-REFACTOR when appropriate.
+      - Do not defer component-specific tests or required
+        documentation updates to the final task group.
+      - After component implementation, execute the required
+        cross-component integration and manual endpoint tests.
+      - Execute applicable E2E tests using Playwright MCP
+        against the authorized running environment.
+      - Record unavailable or blocked verification activities
+        explicitly; never report them as passed.
+      - Use the final task group only for integration-level
+        verification, final consistency checks, and evidence
+        that spans multiple components.
+      - Preserve the mandatory verification requirements
+        defined in docs/openspec-tasks-mandatory-steps.md.
+      - If that document requires a conflicting task order,
+        report the inconsistency before generating tasks;
+        do not silently override either instruction.
     - |
-      Common implementation order — validation function, service method,
-      controller method, route, then unit tests (success, validation errors, 404,
-      reference validation, server errors, edge cases).
-      [VES: MAPI — DA (stored procedure mapping) -> BW (rules/validation) -> MAPI controller; API — DTOs/contracts in Abstracciones
-      -> SI.SG gateway -> API controller (route, [Authorize], api-version); then unit tests per layer. SQL schema/stored procedure changes go through DBA.]
+      Component implementation order:
+      - Preserve the existing VES architecture and contracts.
+      - MAPI: Abstracciones -> DA -> BW -> MAPI Controller.
+      - API: Abstracciones -> SI.SG -> API Controller.
+      - For behavioral changes suitable for TDD, define and
+        execute failing tests before implementing each behavior.
+      - Implement the minimum code required to pass the tests.
+      - Refactor while preserving passing tests.
+      - For configuration-only changes, use the appropriate
+        configuration and integration verification.
+      - Cover success, validation errors, not-found conditions,
+        server errors, and relevant boundary cases.
+      - Database schema and stored procedure changes remain
+        under DBA responsibility.
     - |
       Testing — review/update all impacted tests; new tests passing; full suite green;
-      restore database after tests; manual curl on new endpoints;
-      CREATE/UPDATE/DELETE tests restore DB; cover validation and 404 errors.
-      [VES: dotnet build + dotnet test of each affected solution; unit tests must not need SQL Server; restore test data
-      through application operations or the DBA; never alter schema/stored procedures or generate EF migrations.]
+      restore database after tests unless the authorized non-production exception in
+      docs/openspec-tasks-mandatory-steps.md section 4.4 applies; manual curl on new endpoints;
+      CREATE/UPDATE/DELETE tests verify persistent state; cover validation and 404 errors.
+      [VES: dotnet build + dotnet test of each affected solution; unit tests must not need SQL Server; when required,
+      restore test data through application operations or the DBA; never alter schema/stored procedures or generate EF migrations.]
     - |
-      Documentation — data-model changes → VES: docs/data-model.md and MAPI Documentacion/SCHEMA.md;
-      API changes → docs/api-spec.yml and the API endpoint guide;
-      standards changes → relevant docs/*-standards.md]; VES: Spanish, preserving real identifiers.
-    - Error responses must specify JSON bodies and HTTP status mapping.
-    - Verification checklist covers code quality, functionality, testing, integration, documentation updates.
+      Documentation maintenance:
+      - Update docs/data-model.md when documented API/MAPI
+        DTOs or transfer contracts change.
+      - Update MAPI Documentacion/SCHEMA.md only when verified
+        database structures, stored procedures, or their
+        documented contracts change.
+      - Update docs/api-spec.yml when API endpoints,
+        request formats, responses, or contracts change.
+      - Update component guides only when their documented
+        procedures or configurations change.
+      - Preserve Spanish terminology and existing identifiers.
+      - Do not modify unrelated documentation merely to
+        satisfy a generic completion checklist.
   # Frontend-specific implementation rules (original frontend section; preserved as tasks guidance)
     - |
       Adopt frontend-developer role; React 19 + JavaScript/JSX + Vite (no TypeScript, no Create React App); Material UI v7 for new visual code;
@@ -118,6 +186,15 @@ rules:
       10. Next Steps After Implementation
       11. Implementation Verification
     - Apply the implementation-plan sections above when the design concerns a backend implementation; behavior requirements belong in the specs artifact.
+    - For file uploads, distinguish the maximum allowed
+      file size from the total HTTP request body size.
+    - Account for multipart overhead and configured limits
+      across UI, API, HTTP gateway, MAPI, and hosting.
+    - Verify the exact file-size boundary conditions.
+    - Identify unresolved DBA, security, infrastructure,
+      and architecture dependencies before implementation.
+    - Document unresolved decisions and their impact
+      on dependent implementation tasks.
 
   # Specifications describe behavior and evidence, not a mandatory internal class-by-class implementation plan.
   specs:
@@ -136,3 +213,47 @@ operations:
       - For authorized implementation, execute applicable unit, manual and E2E tests as required by docs/openspec-tasks-mandatory-steps.md; generate verification reports and update affected technical documentation before marking tasks complete.
       - If a test or infrastructure check cannot be run with available authorized access, record the block and keep the corresponding task unverified rather than asserting a pass.
       - For documentation-only apply work, preserve the scope restriction and verify YAML, links, references and diffs without touching software or databases.
+      - Before implementing a task, verify that all
+        prerequisites and external dependencies are satisfied.
+      - Do not implement tasks that depend on unresolved
+        DBA, security, architecture, or contract decisions.
+      - Record blocked tasks and their dependencies explicitly.
+      - Continue only with independent, authorized tasks.
+      - Preserve the approved security model for the change.
+      - Do not introduce mocked permissions or authentication
+        unless explicitly authorized for the current scope.
+      - Do not bypass existing security controls.
+      - When implementation reveals changes to approved
+        requirements, scenarios, design decisions, or tasks,
+        update the affected OpenSpec artifacts before proceeding.
+      - For implementation defects that do not change approved
+        behavior, correct the code and execute regression tests
+        without unnecessary specification changes.
+      - Do not perform unrelated refactoring, dependency
+        upgrades, infrastructure changes, or database
+        schema modifications.
+
+  archive:
+    guidance:
+      - Review the completion status of all tasks in tasks.md
+        before archiving the change.
+      - Verify that mandatory unit, integration, manual, and E2E
+        tests have documented execution results when applicable.
+      - Do not treat blocked, skipped, or unexecuted tests
+        as successful verification.
+      - Confirm that proposal.md, design.md, specifications,
+        and tasks.md remain consistent with the approved scope.
+      - Verify that API contracts, DTOs, technical documentation,
+        and related artifacts have been updated when required.
+      - Confirm that the specifications accurately describe
+        the approved and verified system behavior.
+      - Identify unresolved conflicts between institutional
+        standards and VES-specific implementation standards.
+      - Preserve traceability between requirements, implementation,
+        tests, verification reports, and approvals.
+      - Do not modify application code, databases, dependencies,
+        or infrastructure during archiving without explicit
+        authorization.
+      - If mandatory verification activities remain incomplete,
+        report the blockers and request an explicit decision
+        before proceeding.

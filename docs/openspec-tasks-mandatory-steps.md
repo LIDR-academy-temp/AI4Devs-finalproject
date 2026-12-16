@@ -1,438 +1,1619 @@
 ---
-description: Enforce mandatory steps from openspec/config.yaml when creating tasks.md artifacts and ensure agent executes all manual tests
+description: Enforce mandatory OpenSpec task creation, implementation verification, testing, and documentation procedures for VES.
 alwaysApply: true
 ---
 
 # OpenSpec Tasks: Mandatory Steps Enforcement
 
-> **Adapted to the VES architecture.** VES is made of **three separate components**,
-> not one backend and one frontend:
+> **Adapted to the VES architecture.**
 >
-> ```text
-> Bccr.Supen.Ves.UI (React 19 / Vite / Vitest)
->    │ HTTP/HTTPS
->    ▼
-> Bccr.Supen.Ves.Api (.NET 8)   API Controller → SI.SG → IRequestsHandler
->    │ HTTP/HTTPS
->    ▼
-> Bccr.Supen.Ves.Mapi (.NET 8)  MAPI Controller → BW → DA → EF Core / stored procedures
->    │
->    ▼
-> SQL Server (schema and stored procedures owned by DBA)
-> ```
+> This document complements `openspec/config.yaml`. It defines
+> mandatory procedures for planning implementation tasks,
+> executing verification activities, collecting evidence,
+> and updating documentation.
 >
-> Wherever the original text said "backend" read **API and/or MAPI** (whichever
-> the change touches), and wherever it said "frontend" read **UI**. The UI must
-> only call the API, never MAPI or SQL Server. Steps that do not apply to VES
-> are not removed; they are marked.
+> Only apply implementation requirements to explicitly
+> authorized implementation work.
+
+## VES Architecture
+
+VES consists of three separate components:
+
+```text
+Bccr.Supen.Ves.UI
+React 19 / JavaScript / JSX / Vite / Vitest / MUI v7
+          |
+          | HTTP/HTTPS
+          v
+Bccr.Supen.Ves.Api
+.NET 8 / API Controller / SI.SG / IRequestsHandler
+          |
+          | HTTP/HTTPS
+          v
+Bccr.Supen.Ves.Mapi
+.NET 8 / MAPI Controller / BW / DA / EF Core
+          |
+          | Stored procedures / SQL Server
+          v
+SQL Server
+Database schema and stored procedures owned by DBA
+```
+
+- The UI communicates only with the API.
+- The API communicates with MAPI through SI.SG and
+  IRequestsHandler.
+- The UI must never access MAPI or SQL Server directly.
+- API and MAPI use separate Abstracciones components.
+- Preserve existing Spanish identifiers, routes, DTOs,
+  stored procedure names, and component conventions.
+- When instructions refer to "backend", interpret them
+  as API and/or MAPI, according to the affected scope.
+- When instructions refer to "frontend", interpret them
+  as UI.
 
 ## Scope Control: Exploration vs. Implementation
 
-- **Read-only (`/opsx:explore`)**: review the user story, source code, contracts, and documentation; identify affected files and present an impact assessment matrix. **Do not** create branches, tasks, reports, or files; **do not** run tests or commands with side effects, or modify code, OpenSpec, Azure DevOps, or databases.
-- **Propose documentation**: create or update `tasks.md` only when explicitly authorized to write OpenSpec artifacts. Such authorization **does not** permit source-code changes or implementation execution.
-- **Implement (`/opsx:apply`)**: requires explicit approval to modify source code and the affected components. When implementation proceeds, all mandatory steps below apply.
-- **Unavailable tools or access**: record each affected test as **BLOCKED / NOT VERIFIED**, stating the reason. Never fabricate results or mark the task as completed. Do not access production or execute data-modifying SQL.
-- The `AGENT.md`, `openspec/config.yaml`, and design manifest files are repository references. If unavailable, explicitly document that limitation.
+### Read-only exploration
 
-When creating or updating `tasks.md` artifacts in OpenSpec changes, you MUST:
+During `/opsx:explore` or equivalent analysis activities:
 
-## 1. Read openspec/config.yaml First
+- Review requirements, specifications, architecture,
+  contracts, source code, and relevant documentation.
+- Identify affected components and files.
+- Identify technical dependencies and unresolved decisions.
+- Prepare an impact assessment when requested.
+- Do not create branches or modify application code.
+- Do not execute commands with unauthorized side effects.
+- Do not modify databases, environments, Azure DevOps,
+  dependencies, or deployment infrastructure.
+- Do not create artifacts unless explicitly authorized.
 
-**BEFORE** creating or updating any `tasks.md` file, you MUST read `openspec/config.yaml` to understand:
-- API, MAPI and UI-specific mandatory steps
-- Branch naming conventions
-- Task structure requirements
-- Testing and documentation requirements
+### OpenSpec documentation
 
-> **VES note:** at the time of this adaptation `openspec/config.yaml` only
-> declares `schema: spec-driven` and has no custom `rules`/`context`; in that
-> case this document is the source of the mandatory steps. You MUST ALSO read,
-> for each affected component, its `README.md`, `AGENT.md` and `SPEC.md`
-> (when present), plus the applicable standards in `docs/`
-> ([base](./base-standards.md), [backend](./backend-standards.md),
-> [frontend](./frontend-standards.md), [documentation](./documentation-standards.md))
-> and [development guide](./development_guide.md).
+When the user authorizes OpenSpec documentation work:
 
-> For API changes, you MUST also consult the
-> [endpoint guide](../VES/Bccr.Supen.Ves.Api/Documentacion/ComoCrearUnNuevoEndpoint.md) and the
-> [deployment guide](../VES/Bccr.Supen.Ves.Api/Documentacion/Deploy.md).
+- Create or update only the authorized artifacts.
+- Follow the active OpenSpec workflow and schema.
+- Read applicable standards before creating artifacts.
+- Do not interpret documentation authorization as
+  permission to implement source code.
+- Do not execute implementation tests or deployments
+  unless separately authorized.
 
-> For MAPI changes, you MUST also consult the
-> [implementation guide](../VES/Bccr.Supen.Ves.Mapi/Documentacion/ComoImplementarUnMAPI.md) and the
-> [environment verification guide](../VES/Bccr.Supen.Ves.Mapi/Documentacion/VerificacionEntorno.md).
+### Authorized implementation
 
-> For UI changes, you MUST also consult the
-> [deployment guide](../VES/Bccr.Supen.Ves.UI/Documentacion/Deploy.md),
-> [development guide](../VES/Bccr.Supen.Ves.UI/Documentacion/DEVELOPMENT.md), and
-> [usability guide](../VES/Bccr.Supen.Ves.UI/Documentacion/USABILIDAD.md).
+Before implementing tasks:
 
-> For visual design, follow the guidelines in
-> `VES/Bccr.Supen.Ves.UI/Prototipo-UI/data-load-design-system.html` (present in the repository; its visual correspondence with the current UI still requires verification),
-> the [design handoff guide](../VES/Bccr.Supen.Ves.UI/Prototipo-UI/DESIGN-HANDOFF.md),
-> the [design system guide](../VES/Bccr.Supen.Ves.UI/Prototipo-UI/DESIGN-SYSTEM.md), and
-> `VES/Bccr.Supen.Ves.UI/Prototipo-UI/DESIGN-MANIFEST.json` (present in the repository; its correspondence with screens and components still requires verification).
+- Confirm explicit implementation authorization.
+- Identify the components and repositories in scope.
+- Verify relevant design decisions and prerequisites.
+- Create required feature branches before source changes.
+- Execute all applicable mandatory verification activities.
+- Record results and update affected documentation.
+- Request authorization before privileged, external,
+  or otherwise unauthorized mutating operations.
 
-> **UI screens (mandatory reuse):** before defining screen implementation tasks, inspect `Codigo/src/componentes` and reuse existing shared components instead of creating custom controls. In particular, standard actions (`Abrir`, `Nuevo`, `Eliminar`, `Descargar`, etc.) are generated through the shared `Botonera` component, according to the user's security options stored in the database (see [frontend-standards.md](./frontend-standards.md)). Tasks must explicitly identify the shared component being reused.
+### Unavailable tools and blocked activities
 
-> **Local manual testing without GAUDI:** when `RequiereJwt=false`, the API authenticates as `localhost`; therefore, HTTP 401/403 behavior cannot be verified and those acceptance criteria must be reported as **NOT VERIFIED**. If the BCCR Event Log logger fails with `SecurityException`, register the component's event sources (e.g., `VES`, `VES.API`) instead of suppressing logging, or document the blocker.
+- Record unavailable tests as BLOCKED / NOT VERIFIED.
+- Explain the blocker and its impact.
+- Never fabricate successful test results.
+- Never mark blocked mandatory activities as completed.
+- Continue only with independent, authorized work.
+- Never use production data for development testing.
+
+## 1. Read OpenSpec Configuration and Documentation
+
+> **VES configuration:** `openspec/config.yaml` contains the
+> active project context, artifact-specific rules, and
+> operation guidance.
+>
+> Before creating or updating `tasks.md`, read the current
+> configuration and all applicable component standards.
+>
+> This document defines the mandatory verification and
+> execution procedures. It must remain consistent with
+> `config.yaml` and the active OpenSpec workflow.
+>
+> If conflicting instructions are detected, report the
+> conflict before generating or modifying affected tasks.
+> Do not silently override either source.
 
 
-## 2. Mandatory Steps
+Before creating or updating `tasks.md`, read:
 
-All implementation tasks MUST include these steps in the correct order:
+- `openspec/config.yaml`
+- The active change's proposal, specifications, and design
+- `docs/base-standards.md`
+- `docs/documentation-standards.md`
+- `docs/development_guide.md`
+- The standards applicable to affected components
+- The README.md, AGENT.md, and SPEC.md of each affected
+  component, when these files exist
 
-### Step 0: Create Feature Branch (MUST BE FIRST)
-- **Location**: Must be the very first step (Step 0)
-- **Branch naming**: `feature/[ticket-id]` or `feature/[change-name]`
-  - VES does not require a `-backend`/`-frontend` suffix; use `feature/<description>` (or `fix/<description>`, `refactor/<description>`) as in each repository's README/AGENT.md
-  - **Base branch depends on the component**: `Bccr.Supen.Ves.UI` and `Bccr.Supen.Ves.Mapi` branch from `dev` (PR back to `dev`); `Bccr.Supen.Ves.Api` branches from `main` (PR to `main`). Confirm in the component's README/AGENT.md before creating the branch
-  - A change that touches more than one component creates one branch **per affected repository/folder** following that component's flow
-- **Action**: Create and switch to feature branch before any code changes
+The current `openspec/config.yaml` defines project context,
+artifact-specific rules, and operation guidance.
 
-### Mandatory Steps (Must Be Included):
-- **Step N**: Review and Update Existing Unit Tests (MANDATORY)
-  - Frameworks per component: UI → Vitest + React Testing Library; API → MSTest (`Bccr.Supen.Ves.Api.UnitTests`, `SI.SG.Pruebas`) and xUnit (`API.IntegrationTests`); MAPI → MSTest (`DA.Pruebas`, `BW.Pruebas`, `MAPI.UnitTests`). Do not introduce Jest, Cypress, xUnit/NUnit into MSTest suites, or other frameworks
-- **Step N+1**: Run Unit Tests and Verify Database State (MANDATORY)
-- **Step N+2**: Manual Endpoint Testing with curl (MANDATORY) - **AGENT MUST EXECUTE**
-- **Step N+3**: E2E Testing with Playwright MCP (MANDATORY if applicable) - **AGENT MUST EXECUTE**
-- **Step N+4**: Update Technical Documentation (MANDATORY)
+This document defines mandatory execution and verification
+procedures that complement that configuration.
 
-## 3. Manual Testing Requirements - CRITICAL: Agent Must Execute
+If instructions conflict, report the contradiction before
+generating or executing affected tasks. Do not silently
+override an applicable requirement.
 
-**IMPORTANT**: The coding agent (AI) MUST perform all manual testing steps itself. **NEVER delegate testing to the user**. These tests must be executed by the agent to mark tasks as completed in `tasks.md`.
+### Backend references
 
-**VES environment rules for every manual test step:**
-- Start the components in dependency order: **MAPI → API → UI** (see [development guide, section 5](./development_guide.md)). The API may point to the shared development MAPI when the team procedure allows it.
-- Confirm the **effective** URL/port from the process output, `launchSettings.json`, `ApiEndpoints` and the UI configuration (`Codigo/config/{environment}.json`); do not assume ports and do not change code to match an "expected" port.
-- Never test against production, never use real/production credentials or certificates, and never write secrets, tokens, certificates or connection strings in reports, `tasks.md` or commits.
-- Development-only authentication/certificate bypass decorators must not be moved to other environments.
-- The SQL Server schema and stored procedures are owned by the DBA: do not alter schema/procedures, do not generate EF migrations and do not run ad-hoc mutating SQL to "restore" or prepare state. Restore state through the application operations (API/MAPI endpoints) or coordinate with the DBA.
+For API changes, consult:
 
-### Step N+1: Run Unit Tests and Verify Database State (MANDATORY)
+- `docs/backend-standards.md`
+- `docs/backend-examples.md`, when present
+- `VES/Bccr.Supen.Ves.Api/Documentacion/ComoCrearUnNuevoEndpoint.md`
+- `VES/Bccr.Supen.Ves.Api/Documentacion/Deploy.md`
 
-**Agent Responsibility**: The coding agent MUST execute unit tests, validate database integrity before/after execution, and produce a test report artifact in the change spec folder. This is NOT optional and cannot be delegated to the user.
+For MAPI changes, consult:
 
-**Implementation Steps** (Agent must perform):
-1. **Prepare Test Environment**:
-   - Ensure required services are available (database, dependencies). Unit tests in VES must NOT need SQL Server, private NuGet feeds beyond restore, production certificates or external services; the BCCR network/VPN and SQL Server development access are only needed for restore, integration suites or the manual steps below
-   - Capture pre-test database state relevant to the change (counts, key records, checksums, or snapshots) **only when the test run or the change can touch a real SQL Server instance** (integration suites, manual flow). Use read-only means authorized for the environment (read operations exposed by API/MAPI or DBA-provided access); unit-test-only runs record "N/A - unit suites are isolated from the database"
-   - Document the exact test command(s) that will be executed
+- `docs/backend-standards.md`
+- `docs/backend-examples.md`, when present
+- `VES/Bccr.Supen.Ves.Mapi/Documentacion/ComoImplementarUnMAPI.md`
+- `VES/Bccr.Supen.Ves.Mapi/Documentacion/VerificacionEntorno.md`
 
-2. **Run Targeted Unit Tests First**:
-   - Execute focused tests for the modified module(s) and related behavior (for example `dotnet test <project>.csproj --filter <...>` for API/MAPI, or `npx vitest run <path>` for UI)
-   - Confirm failures are resolved and no new regressions appear in targeted scope
-   - Capture command output summary (passed/failed/skipped)
+Consult `docs/backend-examples.md` when present and relevant.
 
-3. **Run Broader Unit Test Suite**:
-   - Execute the project/unit suite required by `openspec/config.yaml` (or justified subset if configured). Minimum per component, from the component's `Codigo/` folder:
-     - **UI**: `npm run lint`, `npm test`, `npm run build:local` (do NOT run `build:pruebas`/`build:produccion`: they increment the `package.json` version)
-     - **API**: `dotnet build Bccr.Supen.Ves.Api.sln`, `dotnet test Bccr.Supen.Ves.Api.sln`
-     - **MAPI**: `dotnet build Bccr.Supen.Ves.Mapi.sln --no-restore`, `dotnet test Bccr.Supen.Ves.Mapi.sln` (coverage when required: `--collect:"XPlat Code Coverage"`)
-     - Cross-component changes (API ↔ MAPI, UI ↔ API): run the suites of every affected component and verify the contract (route, HTTP verb, version, parameters, DTO/serialization, authentication and mTLS) on both sides
-   - Record total test counts, failures, runtime, and any flaky behavior observed, plus relevant new build warnings and Quality Gate/analysis findings. Do not invent a universal coverage percentage; respect the pipeline's Quality Gate
+### Frontend references
 
-4. **Verify Post-Test Database State**:
-   - Re-check the same database indicators captured before tests (when a baseline was required)
-   - Confirm no unintended mutations remain after tests complete
-   - If any mutation occurred, restore state through application operations or the DBA and document the restoration
-   - Run `git status`/`git diff` to confirm the validation did not alter files unexpectedly (for example version bumps)
+For UI changes, consult:
 
-5. **Create Unit Test Verification Report in Spec Folder**:
-   - Save report under the current change folder in `specs/<change-name>/reports/` (in this workspace: `openspec/changes/<change-name>/specs/<capability>/reports/`, following the layout already used by the active change)
-   - Use this filename pattern: `YYYY-MM-DD-step-N+1-unit-test-and-db-verification.md`
-   - Include executed commands, summarized results, database pre/post comparison, and cleanup actions
+- `docs/frontend-standards.md`
+- `docs/frontend-examples.md`, when present
+- `VES/Bccr.Supen.Ves.UI/Documentacion/Deploy.md`
+- `VES/Bccr.Supen.Ves.UI/Documentacion/DEVELOPMENT.md`
+- `VES/Bccr.Supen.Ves.UI/Documentacion/USABILIDAD.md`
 
-6. **Mark Task as Completed**: Only after unit tests pass (or approved exceptions are documented), database state is verified/restored, and the report file is created, mark Step N+1 as completed in `tasks.md`.
+For visual design, review the applicable assets under:
 
-**Report Template** (store in `specs/<change-name>/reports/`):
+- `VES/Bccr.Supen.Ves.UI/Prototipo-UI/`
+
+In particular:
+
+- `data-load-design-system.html`
+- `DESIGN-HANDOFF.md`
+- `DESIGN-SYSTEM.md`
+- `DESIGN-MANIFEST.json`
+
+Verify that prototype guidance reflects the current
+implemented UI before treating it as authoritative.
+
+### Mandatory UI component reuse
+
+Before creating UI implementation tasks:
+
+- Inspect `Codigo/src/componentes`.
+- Identify existing reusable components.
+- Prefer the shared `Botonera` for standard actions
+  such as Abrir, Nuevo, Editar, Eliminar, and Descargar,
+  when supported by the current implementation.
+- Verify applicable security options and permissions.
+- Do not invent buttons, permission identifiers,
+  or authentication behavior.
+- Identify the reused shared component in the task.
+- Follow existing MUI v7 patterns and accessibility
+  requirements.
+
+### Local authentication and logging
+
+- Confirm the effective authentication configuration.
+- When `RequiereJwt=false`, do not claim that HTTP
+  401/403 behavior has been verified if the local
+  environment bypasses those checks.
+- Record unavailable authorization scenarios as
+  NOT VERIFIED.
+- Do not introduce mocked security without approval.
+- Do not suppress required application logging.
+- If BCCR Event Log configuration causes a
+  SecurityException, follow the approved environment
+  setup or record the blocker.
+
+
+## 2. Mandatory Task Planning and Implementation Steps
+
+### 2.1 Review prerequisites before generating tasks
+
+Before creating or updating `tasks.md`:
+
+1. Read the current specifications and `design.md`.
+2. Review all unresolved design questions.
+3. Identify the affected UI, API, and MAPI components.
+4. Identify dependencies on security, architecture,
+   infrastructure, external services, and DBA activities.
+5. Verify existing API routes, contracts, and DTOs.
+6. Distinguish approved requirements from assumptions.
+7. Identify any tasks blocked by unresolved decisions.
+
+Decisions that determine functionality, API contracts,
+security behavior, or architecture must be resolved
+before the implementation plan is finalized.
+
+Technical investigations may remain as preliminary tasks
+when their expected results and dependent tasks are explicit.
+
+Do not convert unresolved questions into assumed
+implementation requirements.
+
+### 2.2 Mandatory task organization
+
+Organize `tasks.md` according to technical dependencies.
+
+- Use numbered Markdown headings for task groups.
+- Every tracked task must use `- [ ] X.Y`.
+- Each task must identify the affected component.
+- Each task must have observable completion criteria.
+- Include the command, test, behavior, or artifact
+  that verifies its completion.
+- Keep tasks small enough for a single work session;
+  follow the maximum duration defined in `config.yaml`.
+- Separate independent work from blocked activities.
+- Include tests and documentation in the implementation
+  group responsible for the corresponding change.
+- Do not defer component-specific testing or
+  documentation until the final group.
+- Reserve the final group for cross-component
+  integration, E2E testing when applicable,
+  verification evidence, and consistency checks.
+- Omit components not affected by the change.
+
+### 2.3 Step 0: Implementation Preparation and Feature Branch
+
+This is the first task group of an authorized implementation.
+
+Before modifying application source code:
+
+1. Confirm implementation authorization.
+2. Identify the affected repositories.
+3. Verify repository-specific Git branching rules.
+4. Confirm that required technical decisions are resolved.
+5. Create and switch to the appropriate feature branch.
+6. Verify the active branch with:
+
+   `git branch --show-current`
+
+Approved branch naming follows repository conventions:
+
+- `feature/[ticket-id]`
+- `feature/[change-name]`
+
+Documented default base branches:
+
+- UI: `dev`
+- API: `main`
+- MAPI: `dev`
+
+Verify these defaults against each component's
+README.md or AGENT.md before creating branches.
+
+For changes affecting multiple components, create
+the necessary branch in each affected repository.
+
+Do not create branches in unrelated repositories.
+
+Read-only exploration and OpenSpec documentation
+may occur before this step.
+
+### 2.4 Mandatory verification activities
+
+The following activities are mandatory when applicable
+to the authorized change.
+
+#### Review and update existing tests
+
+- Identify tests affected by the implementation.
+- Update tests made obsolete by approved changes.
+- Preserve existing test frameworks and conventions.
+- Add regression tests for relevant defects.
+- Use RED-GREEN-REFACTOR for suitable behavior changes.
+- Verify observable behavior and relevant edge cases.
+
+#### Execute unit tests and builds
+
+- Execute focused tests for each affected component.
+- Execute the required broader tests and builds.
+- Record passed, failed, skipped, and blocked results.
+- Document command execution and verification evidence.
+- Do not report tests as successful unless executed.
+
+#### Execute manual endpoint tests
+
+- Execute applicable curl tests for changed API contracts.
+- Verify MAPI contracts directly when they change.
+- Validate status codes, responses, and error handling.
+- Include relevant boundary and invalid-input cases.
+- Use authorized non-production environments.
+- Verify persistent state and restore test data safely, unless the
+  explicit non-production exception in section 4.4 applies.
+
+#### Execute E2E tests
+
+- Use Playwright MCP for applicable UI workflows.
+- Test the complete UI -> API -> MAPI interaction.
+- Verify success, validation, error, and recovery flows.
+- Include accessibility checks when relevant.
+- Record BLOCKED if required tools are unavailable.
+- Do not substitute unexecuted tests with assertions.
+
+#### Update technical documentation
+
+- Update documentation affected by implemented behavior.
+- Keep API and MAPI contracts consistent.
+- Preserve existing Spanish names and identifiers.
+- Update specifications when approved requirements change.
+- Document changes within the relevant component group.
+- Do not modify unrelated documentation.
+
+#### Final integration verification
+
+The final group may include:
+
+- Cross-component contract verification.
+- Broader build and regression verification.
+- Manual curl integration tests.
+- Applicable Playwright MCP E2E tests.
+- Verification of test-data restoration or an authorized exception.
+- Review of verification reports.
+- Final consistency and traceability checks.
+- Identification of unresolved blockers.
+
+Do not use the final group to postpone tests or
+documentation owed by earlier implementation groups.
+
+### 2.5 Test framework restrictions
+
+Use the existing frameworks for each component.
+
+UI:
+
+- Vitest
+- React Testing Library
+- Existing React 19 / JavaScript / JSX conventions
+
+API:
+
+- MSTest for existing unit-test projects
+- xUnit only in existing xUnit-based projects,
+  such as applicable integration-test projects
+
+MAPI:
+
+- MSTest for DA.Pruebas, BW.Pruebas,
+  and MAPI.UnitTests, where present
+
+Do not introduce Jest, Cypress, or a replacement
+framework without explicit approval.
+
+Do not introduce EF Core migrations or database
+schema changes outside the approved DBA process.
+
+### 2.6 Test report convention
+
+For capability-specific verification evidence, use:
+
+`openspec/changes/<change-name>/specs/<capability>/reports/`
+
+Use the established filename pattern:
+
+`YYYY-MM-DD-step-N+1-unit-test-and-db-verification.md`
+
+The historical `step-N+1` identifier is retained
+for compatibility with existing VES reports.
+It does not require placing all unit tests
+at the end of the implementation.
+
+For manual or E2E reports, use a descriptive filename
+that identifies the date and verification activity.
+
+Each verification report must identify:
+
+- Change name and capability.
+- Affected components.
+- Date and responsible agent.
+- Commands or scenarios executed.
+- Expected and actual results.
+- Passed, failed, skipped, and blocked checks.
+- Environment and relevant limitations.
+- Database verification and restoration results.
+- Outstanding issues and final outcome.
+
+Do not include secrets, tokens, private certificates,
+credentials, or connection strings in reports.
+
+
+## 3. Unit Testing and Database Verification
+
+### 3.1 Agent responsibility
+
+The coding agent MUST execute applicable unit tests
+and builds for every authorized implementation change.
+
+The agent must:
+
+- Prepare the authorized test environment.
+- Execute targeted tests for modified behavior.
+- Execute the required broader test suites.
+- Verify database state when applicable.
+- Generate verification reports.
+- Record failures and blockers accurately.
+- Mark testing tasks complete only when their
+  defined verification requirements are satisfied.
+
+Testing must not be delegated to the user.
+
+If the environment does not allow execution,
+record the activity as BLOCKED / NOT VERIFIED.
+
+### 3.2 Database verification policy
+
+- Isolated unit tests must not require live SQL Server.
+- Unit tests must use suitable isolation or mocks.
+- For isolated unit tests, record database verification
+  as "N/A - isolated unit tests".
+- Database baselines are required only for authorized
+  integration, manual, or E2E activities that may
+  modify persistent data.
+- Use authorized read-only application operations
+  or DBA-provided mechanisms to inspect database state.
+- Capture relevant baseline indicators before testing.
+- Compare the same indicators after testing.
+- Do not execute unauthorized SQL modifications.
+- Do not alter schema or stored procedures.
+- Do not generate EF Core migrations.
+- Restore state only through approved application
+  operations or an authorized DBA procedure.
+
+### 3.3 Prepare the test environment
+
+Before running tests:
+
+1. Identify affected components and test projects.
+2. Verify the required .NET and Node.js toolchains.
+3. Verify that approved dependencies are available.
+4. Determine whether any test requires external services.
+5. Verify configuration without exposing secrets.
+6. Record the test commands to be executed.
+7. Capture a database baseline only when required.
+
+Do not require SQL Server, production certificates,
+or external services for isolated unit tests.
+
+Private package feeds or network dependencies
+must be handled using authorized access.
+
+### 3.4 Execute targeted unit tests
+
+Run tests covering the changed functionality first.
+
+For API and MAPI, use the appropriate existing
+test projects and supported `dotnet test` options.
+
+Example:
+
+```powershell
+dotnet test <test-project>.csproj --filter "<filter>"
+```
+
+For UI, use the existing Vitest configuration.
+
+Example:
+
+```powershell
+npx vitest run <test-path>
+```
+
+Verify:
+
+- Tests fail for the expected reason during RED,
+  when TDD is applicable.
+- The corresponding implementation makes them pass.
+- No unexpected regression is introduced.
+- Validation and error cases are covered.
+- Relevant boundary conditions are tested.
+- Failures are not hidden or misclassified.
+
+### 3.5 Execute required component builds and suites
+
+Run commands from the applicable component's
+`Codigo/` directory, subject to its verified guide.
+
+#### UI
+
+```powershell
+npm run lint
+npm test
+npm run build:local
+```
+
+Do not use these commands as local validation:
+
+```text
+npm run build:pruebas
+npm run build:produccion
+```
+
+Those commands may change the package version or
+perform environment-specific build actions.
+
+#### API
+
+```powershell
+dotnet build Bccr.Supen.Ves.Api.sln
+dotnet test Bccr.Supen.Ves.Api.sln
+```
+
+#### MAPI
+
+```powershell
+dotnet build Bccr.Supen.Ves.Mapi.sln --no-restore
+dotnet test Bccr.Supen.Ves.Mapi.sln
+```
+
+If required packages have not been restored,
+perform only the approved restore procedure.
+
+When coverage is required, use the collector
+supported by the existing test infrastructure.
+
+For changes affecting multiple components,
+execute the required suites of each affected component.
+
+Verify cross-component contracts, including:
+
+- Routes and HTTP verbs.
+- API versions.
+- Request and response DTOs.
+- Serialization behavior.
+- Validation and error responses.
+- Authentication and authorization.
+- Client certificate requirements, when applicable.
+
+### 3.6 Database state verification
+
+For tests that may modify persistent data:
+
+1. Capture authorized pre-test state indicators.
+2. Use isolated, synthetic test data when possible, or data
+   specifically authorized under section 4.4.
+3. Execute the approved scenarios.
+4. Capture post-test state indicators.
+5. Restore data using the approved procedure, unless the
+   non-production exception in section 4.4 applies.
+6. Confirm that no unintended mutations remain.
+7. Document restoration results or the authorized exception.
+
+Examples of relevant indicators:
+
+- Record counts.
+- Document identifiers and metadata.
+- Document content or file hashes.
+- Status and publication values.
+- Relationships and audit information.
+
+Use only indicators that are relevant and
+available through authorized mechanisms.
+
+Do not assume that restoring visible values
+also restores audit records or related entities.
+
+### 3.7 Verify repository state
+
+After executing validation commands, inspect:
+
+```powershell
+git status
+git diff
+```
+
+Check that test execution has not unintentionally:
+
+- Modified source code.
+- Updated project dependencies.
+- Changed package versions.
+- Generated unapproved files.
+- Modified environment configuration.
+- Introduced unrelated repository changes.
+
+Report unexpected changes before proceeding.
+
+### 3.8 Unit test verification report
+
+Save reports under:
+
+`openspec/changes/<change-name>/specs/<capability>/reports/`
+
+Use the filename:
+
+`YYYY-MM-DD-step-N+1-unit-test-and-db-verification.md`
+
+Use this report structure:
+
 ```markdown
-# Step N+1 Report - Unit Tests and Database Verification
+# Unit Test and Database Verification Report
 
-- Date: YYYY-MM-DD
-- Change: <change-name>
-- Agent: <agent-name>
-- Components affected: UI / API / MAPI
+## Identification
+
+- Date:
+- Change:
+- Capability:
+- Agent:
+- Affected components:
+- Environment:
 
 ## Commands Executed
-- `<command 1>`
-- `<command 2>`
 
-## Unit Test Results
-- Targeted tests: X passed, Y failed, Z skipped
-- Full/required suite: X passed, Y failed, Z skipped (per component)
-- Runtime: <duration>
-- Notes: <flaky tests, retries, exceptions, new warnings>
+- Command:
+- Execution result:
 
-## Database State Verification
-- Pre-test baseline (or "N/A - unit suites isolated from SQL Server"):
-  - <metric/table/check>: <value>
-- Post-test validation:
-  - <metric/table/check>: <value>
-- State restored: Yes/No/N/A
-- Restoration actions (if any): <actions>
+## Targeted Test Results
 
-## Outcome
-- Step N+1 status: PASS/FAIL
-- Blocking issues: <none or list>
+- Passed:
+- Failed:
+- Skipped:
+- Blocked:
+
+## Broader Test Suite Results
+
+- Passed:
+- Failed:
+- Skipped:
+- Blocked:
+- Build warnings:
+- Runtime:
+
+## Database Verification
+
+- Baseline required: Yes / No
+- Pre-test state:
+- Post-test state:
+- State restored: Yes / No / N/A
+- Restoration procedure:
+- Verification evidence:
+
+## Outstanding Issues
+
+- Blockers:
+- Failed scenarios:
+- Unverified scenarios:
+
+## Final Outcome
+
+- Status: PASS / FAIL / BLOCKED
+- Evidence location:
+- Notes:
 ```
 
-**Dependencies**:
-- Test runner and project test dependencies installed (npm / .NET 8 SDK; install only what the project requires)
-- Database access for state verification/restoration (only when the run can touch a real SQL Server instance)
-- Permission to create report files in `specs/<change-name>/reports/`
+### 3.9 Completion criteria
 
-**Notes**:
-- **The agent MUST execute tests itself** - never ask the user to run tests
-- This step is mandatory even when code changes look small
-- Report naming must follow the required pattern for traceability
-- **Task completion in tasks.md can only be marked after report creation**
-- If an environment blocker exists (VPN, private feed, SQL access), document it in the report and do not claim completion
+A verification task may be marked complete only when:
 
-### Step N+2: Manual Endpoint Testing with curl (MANDATORY)
+- The required commands were executed.
+- Expected tests passed.
+- Failures were resolved or handled under an
+  explicitly approved exception.
+- Database state was verified where applicable.
+- Required cleanup was completed and verified.
+- The verification report was created.
+- No mandatory blocker is represented as PASS.
 
-**Agent Responsibility**: The coding agent MUST execute all curl commands and verify responses. This is NOT optional and cannot be delegated to the user.
+If any mandatory verification remains blocked,
+leave its task unfinished and document the reason.
 
-**Scope in VES**: endpoints are exposed by `Bccr.Supen.Ves.Api` (public contract consumed by the UI) and by `Bccr.Supen.Ves.Mapi` (internal service called by the API through SI.SG). Test the API endpoints end to end; test MAPI endpoints directly when the change adds or modifies a MAPI contract. Routes, properties and identifiers are in Spanish (for example `/Documentos/Documentos/ListarDocumentosAsync`) and must be preserved as implemented.
+## 4. Manual Endpoint Testing with curl
 
-**Implementation Steps** (Agent must perform):
-1. **Prepare Test Environment**:
-   - Ensure the backend server is running (start if needed): MAPI first (`dotnet run` from `Codigo/MAPI`), then API (`IIS-development` profile or `dotnet run`), or API pointing to the shared development MAPI
-   - Verify database connection is active (MAPI `GET /healthcheckVES`, which checks every configured SQL connection, and API `GET /healthcheck?api-version=1`)
-   - Note the current database state (if testing CREATE/UPDATE/DELETE endpoints) using read endpoints, so it can be restored through the application
-   - Resolve authentication: business endpoints are `[Authorize]` and API↔MAPI may require mTLS client certificates; use the authorized mechanism for the environment (never record tokens/certificates). Use `-k` only for local development certificates
+### 4.1 Agent responsibility
 
-2. **Test GET Endpoints** (if any):
-   - Create curl command to test GET endpoint
-   - Execute curl command: `curl -X GET [endpoint-url] [headers]` (include `api-version`, for example `?api-version=1`, when the endpoint requires it)
-   - Verify response status code (200, 404, etc.)
-   - Verify response body structure and content
-   - Document the curl command and response in the task completion
+The coding agent MUST execute applicable manual
+endpoint tests for authorized implementation changes.
 
-3. **Test POST Endpoints** (CREATE operations):
-   - Create curl command with request body: `curl -X POST [endpoint-url] -H "Content-Type: application/json" -d '[json-body]'`; for file uploads use `multipart/form-data` (`-F "archivo=@<ruta>"`) with the allowed extensions/size limits of the change
-   - Execute curl command and capture response
-   - Verify response status code (201, 400, 422, etc.)
-   - Verify response body contains created resource
-   - **Restore Database State**: After testing, delete the created record to restore database to original state (through the DELETE operation of the API/MAPI; use clearly identifiable test data)
-   - Document the curl command, response, and cleanup action
+Do not delegate endpoint testing to the user.
 
-4. **Test PUT/PATCH Endpoints** (UPDATE operations):
-   - Create curl command with updated data: `curl -X PUT [endpoint-url] -H "Content-Type: application/json" -d '[json-body]'` (VES may implement updates as `POST` "Guardar..." operations; use the verb actually implemented)
-   - Execute curl command and capture response
-   - Verify response status code (200, 404, 400, etc.)
-   - Verify response body contains updated resource
-   - **Restore Database State**: After testing, revert the updated record to its original values to restore database state
-   - Document the curl command, response, and cleanup action
+Test the API endpoints used by the UI.
 
-5. **Test DELETE Endpoints**:
-   - Create curl command: `curl -X DELETE [endpoint-url]`
-   - Execute curl command and capture response
-   - Verify response status code (200, 204, 404, etc.)
-   - Verify deletion was successful
-   - **Restore Database State**: After testing, recreate the deleted record with original values to restore database state (prefer deleting only test records created in step 3)
-   - Document the curl command, response, and cleanup action
+When a change adds or modifies a MAPI contract,
+test the affected MAPI endpoint directly as well.
 
-6. **Test Error Cases**:
-   - Test with invalid data (validation errors)
-   - Test with non-existent resources (404 errors)
-   - Test with unauthorized access (if applicable: no/invalid authentication, missing client certificate)
-   - Test download/upload edge cases when applicable (binary response, missing file, disallowed extension, size limit)
-   - Verify error response format matches the implemented API contract and that MAPI/SQL errors are not turned into success responses nor leak sensitive data
+Use the existing routes, HTTP methods, API versions,
+DTOs, and authentication mechanisms.
 
-7. **Mark Task as Completed**: Only after all curl tests pass and database state is restored, mark the task as completed in `tasks.md`
+Do not invent endpoints or change existing contracts
+solely to simplify testing.
 
-**Dependencies**:
-- Backend server running (agent must start if needed): MAPI and API
-- Database access for state restoration (through the application operations; direct SQL only if authorized and read-only)
-- curl command-line tool
+### 4.2 Prepare the environment
 
-**Notes**:
-- This step is MANDATORY for all new endpoints
-- **The agent MUST execute all curl commands itself** - never ask the user to run tests
-- All CREATE/UPDATE/DELETE operations must restore database to original state after testing
-- Document all curl commands and responses for future reference in a report in the spec folder with proper naming (redact tokens, certificates and connection strings)
-- Verify that database state matches pre-test state after cleanup
-- Do not skip manual testing even if unit tests pass
-- **Task completion in tasks.md can only be marked after successful execution of all curl tests**
+Start required services in dependency order:
 
-### Step N+3: E2E Testing with Playwright MCP (MANDATORY if applicable)
+1. MAPI.
+2. API.
+3. UI, only when required for the scenario.
 
-**Agent Responsibility**: The coding agent MUST execute all E2E tests using Playwright MCP tools. This is NOT optional and cannot be delegated to the user.
+Confirm the effective URLs, ports, and profiles using:
 
-> **VES note:** UI tests use Vitest + React Testing Library and no E2E dependency must be added to the repositories. Playwright MCP here is an **agent tool** used to drive the browser against the running UI; it does not add a dependency. If the tools are not available in the session, document the blocker and do not mark the step as completed.
+- Process startup output.
+- `launchSettings.json`.
+- API `ApiEndpoints` configuration.
+- UI `Codigo/config/{environment}.json`.
+- Applicable component documentation.
 
-**When This Applies**:
-- UI changes (`Bccr.Supen.Ves.UI`, STI/SEC screens) that affect user workflows
-- Integration between UI and API endpoints (UI → API → MAPI)
-- User-facing features that require browser interaction
+The API may use an approved shared development MAPI
+when the team procedure explicitly allows it.
 
-**Implementation Steps** (Agent must perform):
-1. **Prepare Test Environment**:
-   - Ensure both frontend and backend servers are running (start if needed): MAPI → API → UI (`npm start` from `Bccr.Supen.Ves.UI/Codigo`, served by Vite, normally at `http://localhost:3000`; the `localdev` configuration points to the local API, normally `http://localhost:62525/`; confirm effective URLs)
-   - Verify database is in a known state (through read operations of the application)
-   - Check available Playwright MCP tools using MCP file system
+Verify applicable health endpoints, when implemented:
 
-2. **Navigate to Application**:
-   - Use Playwright MCP `browser_navigate` to open the application URL
-   - Wait for page to load completely
-   - Take a snapshot to verify initial state
+- MAPI: `/healthcheckVES`
+- API: `/healthcheck?api-version=1`
 
-3. **Execute User Workflows**:
-   - Use Playwright MCP tools to interact with the UI:
-     - `browser_click` for button clicks and navigation
-     - `browser_type` or `browser_fill` for form inputs
-     - `browser_snapshot` to verify state changes
-     - `browser_wait` for async operations
-   - Test the complete user workflow from start to finish
-   - Verify expected outcomes at each step
-   - Verify that the UI calls the API (browser network requests) and never MAPI or SQL Server directly, and that no sensitive data is shown in errors or the console
+Use the actual route and version configuration.
 
-4. **Test Error Scenarios**:
-   - Test form validation errors
-   - Test error messages display correctly
-   - Test error recovery flows
+Never assume a service is available merely because
+a development URL appears in documentation.
 
-5. **Verify Data Persistence**:
-   - After creating/updating data through UI, verify it persists correctly
-   - Check database state matches UI state (verify through API/MAPI read operations rather than direct SQL, unless authorized)
-   - Verify data appears correctly in lists/details views
+### 4.3 Authentication and transport security
 
-6. **Restore Test Environment**:
-   - Clean up any test data created during E2E tests
-   - Restore database to original state (through the application's delete/revert operations)
-   - Close browser sessions
+- Use approved non-production credentials.
+- Preserve existing authorization requirements.
+- Use approved client certificates when mTLS is required.
+- Never include credentials, tokens, or certificates
+  in reports or committed files.
+- Do not disable authentication to make tests pass.
+- Do not change shared or production security settings.
+- Use curl `-k` only for explicitly authorized local
+  development with untrusted development certificates.
+- Do not promote development-only bypass configuration
+  to testing, staging, or production environments.
 
-7. **Mark Task as Completed**: Only after all E2E tests pass and environment is restored, mark the task as completed in `tasks.md`
+When `RequiereJwt=false` bypasses authentication locally,
+record tests requiring real authentication as NOT VERIFIED.
 
-**Dependencies**:
-- Frontend server running (agent must start if needed)
-- Backend server running (agent must start if needed): API and MAPI
-- Playwright MCP tools available
-- Database access for verification and cleanup (through the application)
-- An authorized test user for the UI authentication (GAUDI/OpenID) when the workflow requires it; never record credentials
+### 4.4 Safe test data and database restoration
 
-**Notes**:
-- **The agent MUST execute all E2E tests itself** - never ask the user to run tests
-- Use incremental waits (1-3 seconds) with snapshot checks rather than long waits
-- Always restore database state after tests that modify data
-- Document test scenarios and outcomes in a report in the spec folder with proper naming
-- **Task completion in tasks.md can only be marked after successful execution of all E2E tests**
+These rules apply to every state-changing test.
 
-### Step N+4: Update Technical Documentation (MANDATORY)
+- Prefer isolated, synthetic test records.
+- Never test destructive behavior against production.
+- Do not modify existing business records without explicit
+  authorization and a verified restoration plan, unless the
+  non-production exception below applies.
+- Verify restoration feasibility before running the test, unless
+  the non-production exception below applies.
+- Restore data only through approved application operations
+  or an authorized DBA procedure.
+- Do not assume that recreating a deleted record restores
+  its identity, relationships, files, or audit history.
+- Check identifiers, related records, binary content,
+  metadata, and traceability when applicable.
+- Never execute unauthorized mutating SQL for cleanup.
+- If safe restoration cannot be guaranteed and the exception
+  below does not apply, stop the destructive scenario and mark it
+  BLOCKED.
+- Document the final persistent state and cleanup evidence.
 
-- Follow [documentation-standards.md(./documentation-standards.md): identify the affected component and update only the documents whose statements become false, incomplete or misleading (see its "Change-to-document decision matrix"). Examples of VES destinations: component `README.md`/`AGENT.md`/`SPEC.md`, API `ComoCrearUnNuevoEndpoint.md`, MAPI `ComoImplementarUnMAPI.md` and `SCHEMA.md`, UI `Documentacion/DEVELOPMENT.md`
-- Document contract changes on **both** sides (API and MAPI `Abstracciones` are separate, not one shared library)
-- Preserve Spanish routes, properties and stored procedure names; never include real secrets
-- Mark contracts as verified only after they were implemented and tested; do not describe a planned contract as implemented
-- Update OpenSpec artifacts (`tasks.md`, specs/scenarios) before the code when a requirement changes after `/opsx:apply`
-- Report what was edited, verified and not verified
+#### Authorized non-production exception
 
-## 4. Verification Checklist
+An explicitly authorized state-changing test may leave specified
+non-production data changed or deleted without restoration only when:
 
-Before finalizing any `tasks.md` file, verify:
-- [ ] Step 0 (Create Feature Branch) is the FIRST step
-- [ ] All mandatory steps from config.yaml are included
-- [ ] Steps are numbered sequentially
-- [ ] Mandatory steps are clearly marked with "(MANDATORY)" label
-- [ ] Branch naming follows the convention: `feature/[name]` (no `-backend` suffix required in VES; base branch `dev` for UI/MAPI and `main` for API, per each repository)
-- [ ] Step N+1 includes report path and naming convention in `specs/<change-name>/reports/`
-- [ ] Manual testing steps explicitly state "AGENT MUST EXECUTE"
-- [ ] Tasks include database state restoration steps
-- [ ] E2E testing step is included if frontend changes are involved
-- [ ] Each task names the affected component (UI, API or MAPI) and the commands run from its `Codigo/` folder
-- [ ] No task introduces Prisma, Docker/PostgreSQL, Cypress, Jest, EF migrations or SQL schema/procedure changes outside the DBA process
-- [ ] `npm run build:pruebas`/`build:produccion` are not used as local validation
+1. The effective environment and data have been verified as
+   non-production before the operation.
+2. The user explicitly identifies and authorizes the target data,
+   operation, and its expected persistent effects, and explicitly
+   accepts that restoration will not be performed.
+3. The known scope includes relevant associated records and files;
+   unresolved potentially unintended effects block the operation.
+4. Pre-test and post-test state are captured through authorized
+   means, unintended changes are checked, and the final persistent
+   state and lack of restoration are recorded in the test evidence.
 
-## 5. When This Applies
+Authorization for one target or operation does not authorize others,
+schema changes, or direct SQL. If any condition is unmet, follow the
+normal restoration requirements and mark unsafe scenarios BLOCKED.
 
-This rule applies when:
-- Creating `tasks.md` via `/opsx:ff` (fast-forward) or `openspec-ff-change` skill 
-- Creating `tasks.md` via `/opsx:propose` or the `openspec-propose` skill (the workflow actually available in this workspace)
-- Creating `tasks.md` via `/opsx:continue` (continue change) or `openspec-continue-change` skill 
-- Updating existing `tasks.md` files (including via `/opsx:update` or the `openspec-update-change` skill)
-- Any task creation that involves backend changes (API and/or MAPI) or UI changes
-- Implementing tasks from `tasks.md` via `/opsx:apply` or `openspec-apply-change` skill - the agent must execute manual tests
+For tests that modify documents, preserve and verify
+the original metadata and file contents when restoration
+is required and supported.
 
-## 6. Example Structure
+### 4.5 Test GET endpoints
+
+For each affected GET endpoint:
+
+1. Identify its approved contract.
+2. Verify the effective URL and API version.
+3. Execute the appropriate curl request.
+4. Verify the expected HTTP status.
+5. Verify the response body structure.
+6. Verify returned values and filtering behavior.
+7. Test applicable error scenarios.
+8. Record the command and summarized response.
+
+Example:
+
+```powershell
+curl.exe -X GET "<endpoint-url>" `
+  -H "Accept: application/json"
+```
+
+Adjust headers and authentication to the actual contract.
+
+Do not assume that every GET endpoint must return
+the same status code for missing data.
+
+### 4.6 Test POST endpoints
+
+For applicable creation operations:
+
+1. Use explicitly authorized synthetic test data.
+2. Verify the request contract and content type.
+3. Execute the request using curl.
+4. Verify the expected success status and response.
+5. Verify that the resource was created correctly.
+6. Execute approved restoration if required.
+7. Verify the resulting persistent state.
+8. Record commands, results, and cleanup evidence.
+
+Example for JSON:
+
+```powershell
+curl.exe -X POST "<endpoint-url>" `
+  -H "Content-Type: application/json" `
+  --data-binary "@request.json"
+```
+
+For file uploads, use the approved multipart field
+names and the actual endpoint contract.
+
+Example:
+
+```powershell
+curl.exe -X POST "<endpoint-url>" `
+  -F "archivo=@C:\temp\archivo-prueba.pdf"
+```
+
+Do not manually force a multipart Content-Type boundary;
+let curl construct the multipart request.
+
+### 4.7 Test PUT and PATCH endpoints
+
+For applicable update operations:
+
+1. Preserve the approved pre-test state.
+2. Verify the endpoint's actual HTTP method.
+3. Execute the authorized update request.
+4. Verify HTTP status and response contract.
+5. Re-read the affected resource.
+6. Verify changes were applied only to the target.
+7. Restore the original state using an approved procedure, unless
+   the exception in section 4.4 applies.
+8. Verify the final state and record restoration or exception evidence.
+
+Example:
+
+```powershell
+curl.exe -X PUT "<endpoint-url>" `
+  -H "Content-Type: application/json" `
+  --data-binary "@request.json"
+```
+
+Some existing VES update operations may use POST
+rather than PUT or PATCH.
+
+Use the method defined by the verified contract.
+
+### 4.8 Test DELETE endpoints
+
+For applicable deletion operations:
+
+1. Use an isolated resource created specifically
+   for the test whenever possible.
+2. Verify that deletion and its effects are authorized.
+3. Confirm the approved cleanup strategy or the exception in section 4.4.
+4. Execute the DELETE operation.
+5. Verify status and observable behavior.
+6. Check associated records and audit effects.
+7. Restore test state through an approved procedure unless the
+   exception in section 4.4 applies.
+8. Record the final state and verification evidence.
+
+Example:
+
+```powershell
+curl.exe -X DELETE "<endpoint-url>"
+```
+
+Do not delete existing business records merely to demonstrate
+successful endpoint behavior without the authorization and safeguards
+in section 4.4.
+
+If the original state cannot be restored reliably and the exception
+in section 4.4 does not apply, mark the scenario BLOCKED.
+
+### 4.9 Test errors and boundary conditions
+
+Include applicable scenarios such as:
+
+- Invalid field values.
+- Missing required fields.
+- Nonexistent resource identifiers.
+- Invalid or missing authorization.
+- Unsupported file extensions.
+- Unsupported MIME types.
+- File-size boundary conditions.
+- Invalid multipart requests.
+- Network or dependency failures.
+- Invalid response mappings from MAPI.
+- Rejected operations and expected conflicts.
+- Missing or unavailable binary content.
+
+Verify error bodies and HTTP status mappings
+against the approved API contract.
+
+Do not expose internal SQL errors, secrets,
+stack traces, or other sensitive details.
+
+For file uploads, distinguish:
+
+- Maximum accepted file size.
+- Total multipart HTTP request size.
+- Effective API and MAPI request limits.
+- Hosting and gateway request limits.
+
+Do not assume that a file of 25 MiB produces
+an HTTP request of exactly 25 MiB.
+
+### 4.10 Manual test report
+
+For each affected capability, record:
+
+- Date, change, capability, and component.
+- Authorized test environment.
+- Actual endpoint and HTTP method.
+- Sanitized curl command.
+- Request type and relevant parameters.
+- Expected and actual HTTP status.
+- Expected and actual response behavior.
+- Test-data identifiers.
+- Persistent-state verification.
+- Cleanup and restoration evidence.
+- Failed, skipped, or blocked scenarios.
+- Final outcome.
+
+Store the report in the capability's `reports/`
+directory under the active OpenSpec change.
+
+### 4.11 Manual test completion
+
+Mark a manual testing task complete only when:
+
+- All applicable mandatory scenarios were executed.
+- Expected results were verified.
+- Required persistent-state restoration succeeded, or the exception
+  in section 4.4 and final state were documented.
+- Evidence was documented.
+- No unverified mandatory scenario was treated as PASS.
+
+An unavailable environment, unsafe restoration path without an
+applicable exception, or missing authorization must be recorded as BLOCKED.
+
+Do not mark the corresponding task complete.
+
+## 5. E2E Testing with Playwright MCP
+
+### 5.1 When E2E testing is mandatory
+
+Playwright MCP testing is mandatory when an authorized
+change affects:
+
+- UI workflows.
+- UI-to-API integration.
+- User-facing forms or navigation.
+- Business operations performed through the UI.
+- Other browser interactions defined in the approved scope.
+
+Playwright MCP is an agent tool used to control a browser.
+
+Do not introduce Cypress, Jest, or a new E2E project
+dependency merely to satisfy this requirement.
+
+Preserve the existing UI test stack:
+
+- React 19.
+- JavaScript / JSX.
+- Vite.
+- Vitest.
+- React Testing Library.
+- Material UI v7.
+
+### 5.2 Agent responsibility
+
+The coding agent MUST execute applicable E2E tests
+using the available Playwright MCP tools.
+
+Do not delegate E2E verification to the user.
+
+If Playwright MCP is not available:
+
+- Report the missing capability.
+- Mark the E2E task BLOCKED / NOT VERIFIED.
+- Do not invent browser execution results.
+- Do not claim the workflow passed.
+- Continue only with authorized independent tasks.
+
+### 5.3 Prepare the environment
+
+Start services in dependency order:
+
+1. MAPI.
+2. API.
+3. UI.
+
+Use the actual project commands and verified profiles.
+
+For UI development, consult the existing package scripts
+and component development documentation.
+
+Development configurations may use URLs such as:
+
+- `http://localhost:3000`
+- `http://localhost:62525/`
+
+These are examples, not guaranteed active endpoints.
+
+Confirm actual URLs from configuration and process output.
+
+Before testing:
+
+- Verify that all required services are available.
+- Verify the applicable API and MAPI connectivity.
+- Confirm the effective authorization model.
+- Prepare isolated test data or specifically authorized data under
+  section 4.4.
+- Confirm safe cleanup and restoration procedures, or the authorized
+  exception in section 4.4.
+- Verify that Playwright MCP tools are available.
+- Use an authorized test user when required.
+
+Do not expose credentials, tokens, or certificates.
+
+### 5.4 Navigate to the application
+
+Use the appropriate Playwright MCP capabilities to:
+
+1. Open the UI URL.
+2. Wait for the page to reach a usable state.
+3. Capture an initial accessibility or page snapshot.
+4. Verify the expected screen is displayed.
+5. Confirm that required controls are available.
+
+Use the actual tool names exposed by the connected
+Playwright MCP server.
+
+Do not assume every MCP installation has identical tools.
+
+### 5.5 Execute complete user workflows
+
+For each approved scenario:
+
+1. Navigate through the relevant UI screens.
+2. Select or locate the appropriate test record.
+3. Use the existing shared controls and Botonera.
+4. Enter valid test values.
+5. Execute the relevant business operation.
+6. Verify success feedback and navigation behavior.
+7. Verify resulting data through the application.
+8. Confirm that the UI uses API endpoints only.
+9. Record observable outcomes and supporting evidence.
+
+Use available browser interactions such as:
+
+- Navigation.
+- Clicking controls.
+- Filling form fields.
+- Reading snapshots.
+- Inspecting visible messages.
+- Checking network requests.
+- Waiting for asynchronous application behavior.
+
+Do not assume internal application behavior solely
+from what appears on the screen.
+
+### 5.6 Validate error and recovery behavior
+
+Include relevant scenarios such as:
+
+- Required-field validation.
+- Invalid or unsupported values.
+- Network failures.
+- Business conflicts.
+- Missing resources.
+- Unsupported file types.
+- Oversized file uploads.
+- Unauthorized actions when verifiable.
+- Recovery after a rejected request.
+- Preservation of entered data after an error.
+
+Verify that messages are understandable and do not
+expose sensitive implementation details.
+
+### 5.7 Accessibility and usability checks
+
+Verify applicable UI requirements, including:
+
+- Controls can be reached using the keyboard.
+- Labels identify form inputs.
+- Focus behavior is predictable.
+- Error messages are announced appropriately.
+- Buttons expose meaningful accessible names.
+- Required fields are clearly identified.
+- Loading and disabled states are understandable.
+- Standard components are reused consistently.
+
+Use the current frontend and usability standards
+for detailed acceptance criteria.
+
+Do not claim full accessibility compliance based
+on a limited set of automated checks.
+
+### 5.8 Verify persistence and integration
+
+After a successful operation:
+
+- Re-read the affected resource using approved operations.
+- Verify that data persists as expected.
+- Verify that only the intended resource was modified.
+- Verify the UI displays the updated state.
+- Verify API and MAPI responses are consistent.
+- Verify binary content when the workflow changes files.
+- Check applicable navigation and state preservation.
+
+Avoid direct SQL verification unless separately authorized.
+
+### 5.9 Restore the environment
+
+After state-changing E2E tests:
+
+- Follow the safe database restoration policy.
+- Restore test data where required.
+- Verify restored metadata, files, and related records, or document
+  the authorized exception and final state.
+- Confirm no unintended changes remain.
+- Close browser sessions as appropriate.
+- Document any failed cleanup or restoration.
+
+If a required operation cannot be safely restored and the exception
+in section 4.4 does not apply, stop the destructive scenario and
+report it as BLOCKED.
+
+### 5.10 E2E test report and completion
+
+Store the E2E report under the affected capability's
+`reports/` directory.
+
+Include:
+
+- Change and capability.
+- Test environment.
+- Playwright MCP tools used.
+- User workflows executed.
+- Expected and actual results.
+- UI validation and accessibility findings.
+- API integration observations.
+- Persistence verification.
+- Cleanup and restoration evidence.
+- Screenshots or snapshots when appropriate.
+- Failed, blocked, and unverified scenarios.
+
+Mark an E2E testing task complete only when
+the required scenarios have been executed,
+verified, and documented.
+
+## 6. Technical Documentation Maintenance
+
+### 6.1 Documentation requirements
+
+Every implementation group must update its affected
+technical documentation.
+
+Follow:
+
+`docs/documentation-standards.md`
+
+Only modify documents that become inaccurate,
+incomplete, or misleading because of an approved change.
+
+Do not update unrelated documents merely to satisfy
+a generic checklist.
+
+### 6.2 API documentation
+
+When API contracts change, review and update:
+
+- `docs/api-spec.yml`
+- `docs/data-model.md`, when DTO contracts change
+- Applicable API README.md, AGENT.md, and SPEC.md
+- `ComoCrearUnNuevoEndpoint.md`, when its instructions change
+- Other relevant component documentation
+
+Document the actual verified:
+
+- Routes and HTTP verbs.
+- API versions.
+- Request and response DTOs.
+- Validation rules.
+- Authentication and authorization.
+- Error response bodies and HTTP status codes.
+- File upload and download contracts.
+
+### 6.3 MAPI documentation
+
+When MAPI behavior or contracts change, review:
+
+- Applicable MAPI README.md, AGENT.md, and SPEC.md
+- `docs/data-model.md`, when DTO contracts change
+- `ComoImplementarUnMAPI.md`, when guidance changes
+- `SCHEMA.md`, only when verified SQL structures,
+  stored procedures, or their documented contracts change
+
+Remember that API and MAPI Abstracciones are separate.
+
+Do not treat one component's DTOs as a shared library
+or assume that both sides use identical identifiers.
+
+Never modify database schema or stored procedures
+outside the authorized DBA process.
+
+### 6.4 UI documentation
+
+When UI behavior changes, review:
+
+- Applicable UI README.md, AGENT.md, and SPEC.md
+- `Documentacion/DEVELOPMENT.md`
+- `Documentacion/USABILIDAD.md`
+- Relevant screen and component documentation
+- Approved design system artifacts when affected
+
+Document changes to:
+
+- Screens and workflows.
+- Shared component usage.
+- Client-side validation.
+- API integration behavior.
+- Accessibility and usability.
+- Error and recovery behavior.
+- Relevant build or environment configuration.
+
+### 6.5 OpenSpec artifact consistency
+
+When approved behavior changes during implementation:
+
+1. Identify the affected specification or scenario.
+2. Update the approved requirement as necessary.
+3. Update relevant design decisions.
+4. Update dependent implementation tasks.
+5. Verify consistency before implementing the changed scope.
+
+Do not silently redefine approved functionality
+inside application code.
+
+### 6.6 Documentation verification
+
+Before completing documentation tasks:
+
+- Verify the affected files exist.
+- Verify links and referenced paths.
+- Review changed Markdown and YAML.
+- Confirm documented contracts match verified behavior.
+- Preserve Spanish conventions and existing identifiers.
+- Distinguish planned behavior from implemented behavior.
+- Record any verification that could not be performed.
+- Inspect repository diffs for unintended modifications.
+
+Mark documentation tasks complete only when
+the required updates and checks are finished.
+
+
+## 7. Verification Checklist
+
+Before finalizing `tasks.md`, verify:
+
+### Scope and architecture
+
+- [ ] The change scope and affected components are identified.
+- [ ] The applicable implementation authorization is confirmed.
+- [ ] All relevant OpenSpec artifacts have been reviewed.
+- [ ] Unresolved decisions affecting scope are identified.
+- [ ] UI -> API -> MAPI -> SQL Server is preserved.
+- [ ] API and MAPI Abstracciones remain separate.
+- [ ] Existing component conventions are respected.
+
+### Planning and branching
+
+- [ ] Tasks are ordered by technical dependencies.
+- [ ] Each task identifies an affected component.
+- [ ] Each task has observable completion criteria.
+- [ ] Tasks follow the required duration limits.
+- [ ] Feature branches are created before source changes.
+- [ ] Repository-specific base branches are verified.
+- [ ] Unrelated repositories are not modified.
+- [ ] Blocked dependencies are explicitly identified.
+
+### Testing and documentation
+
+- [ ] Each implementation group includes applicable tests.
+- [ ] Each implementation group includes documentation updates.
+- [ ] Existing test frameworks are preserved.
+- [ ] Unit tests do not require live SQL Server.
+- [ ] Applicable build and test commands are identified.
+- [ ] Manual curl tests are included when applicable.
+- [ ] Playwright MCP E2E tests are included when applicable.
+- [ ] Accessibility checks are included for relevant UI changes.
+- [ ] Verification reports follow the approved convention.
+- [ ] Blocked or skipped checks are never reported as passed.
+- [ ] No unrelated documentation changes are required.
+
+### Data protection and final checks
+
+- [ ] Test data is isolated and synthetic when possible.
+- [ ] Destructive tests have an approved restoration strategy or meet
+      the authorized non-production exception in section 4.4.
+- [ ] Database baselines are captured only when necessary.
+- [ ] No unauthorized SQL or schema modifications are planned.
+- [ ] Production data and credentials remain protected.
+- [ ] The final group covers cross-component verification.
+- [ ] Verification evidence and unresolved blockers are recorded.
+- [ ] All tasks use valid OpenSpec checkbox formatting.
+
+## 8. When These Rules Apply
+
+These procedures apply when:
+
+- Creating `tasks.md` through an OpenSpec workflow.
+- Updating an existing OpenSpec task artifact.
+- Generating implementation tasks from approved
+  specifications and design decisions.
+- Implementing an authorized OpenSpec change.
+- Executing applicable verification and testing activities.
+- Updating technical documentation affected by implementation.
+- Reviewing task completion and verification evidence.
+
+Applicable workflows may include:
+
+- `/opsx:propose`
+- `/opsx:continue`
+- `/opsx:ff`
+- `/opsx:apply`
+
+Use only workflows or skills supported by the installed
+OpenSpec version and the current agent environment.
+
+The command `openspec instructions tasks` displays
+instructions for task generation; it does not itself
+execute implementation or rewrite existing task files.
+
+## 9. Example tasks.md Structure
+
+The following example illustrates a change that affects
+MAPI, API, and UI.
+
+It is illustrative and must be adapted to the actual
+components, contracts, and dependencies of each change.
+
+### Example
 
 ```markdown
-## 0. Setup: Create Feature Branch (MANDATORY - FIRST STEP)
+# Tasks
 
-- [ ] 0.1 Create feature branch `feature/add-ves-documentos-module` from the base branch of each affected component (`dev` for UI/MAPI, `main` for API)
-- [ ] 0.2 Verify branch creation and current branch status (`git branch --show-current`)
+## 0. Implementation Preparation
 
-## 1. MAPI/API: Validator and Business Tests (TDD where it adds value)
-...
+- [ ] 0.1 Confirm implementation authorization and
+      verify unresolved dependencies. Verify: approved
+      scope and dependency status are documented.
 
-## 8. MAPI/API: Review and Update Existing Unit Tests (MANDATORY)
-...
+- [ ] 0.2 Create feature branches in affected repositories.
+      Verify: `git branch --show-current` reports the
+      expected branch in each affected repository.
 
-## 9. MAPI/API/UI: Run Unit Tests and Verify Database State (MANDATORY)
-- [ ] 9.1 Capture pre-test database baseline for impacted entities (only if the run can touch SQL Server; otherwise record N/A)
-- [ ] 9.2 Run targeted unit tests for changed modules
-- [ ] 9.3 Run required broader unit test suite from config (`dotnet test` for API/MAPI, `npm run lint` + `npm test` + `npm run build:local` for UI)
-- [ ] 9.4 Verify post-test database state and restore if needed
-- [ ] 9.5 Create report `specs/<change-name>/reports/YYYY-MM-DD-step-N+1-unit-test-and-db-verification.md`
-- [ ] 9.6 Mark step complete only after tests pass and report exists
+## 1. MAPI Implementation
 
-## 10. API/MAPI: Manual Endpoint Testing with curl (MANDATORY - AGENT MUST EXECUTE)
-- [ ] 10.1 Ensure MAPI and API servers are running (MAPI first) and health checks respond
-- [ ] 10.2 Test GET endpoints with curl and verify responses
-- [ ] 10.3 Test POST endpoints with curl, verify creation, then restore database state
-- [ ] 10.4 Test PUT/PATCH endpoints with curl, verify updates, then restore database state
-- [ ] 10.5 Test DELETE endpoints with curl, verify deletion, then restore database state
-- [ ] 10.6 Test error cases (validation errors, 404, unauthorized, etc.)
-- [ ] 10.7 Document all curl commands and responses
-- [ ] 10.8 Verify database state matches pre-test state
+- [ ] 1.1 Review MAPI contracts and affected existing tests.
+      Verify: changed contracts and test cases are identified.
 
-## 11. UI: E2E Testing with Playwright MCP (MANDATORY if applicable - AGENT MUST EXECUTE)
-- [ ] 11.1 Ensure UI, API and MAPI servers are running
-- [ ] 11.2 Navigate to application using Playwright MCP browser_navigate
-- [ ] 11.3 Execute complete user workflow using Playwright MCP tools
-- [ ] 11.4 Test error scenarios and validation
-- [ ] 11.5 Verify data persistence and UI state
-- [ ] 11.6 Restore test environment and database state
-- [ ] 11.7 Document test scenarios and outcomes
+- [ ] 1.2 Implement approved DA behavior using the existing
+      data access architecture. Verify: targeted DA tests pass.
 
-## 16. Update Technical Documentation (MANDATORY)
-...
+- [ ] 1.3 Implement BW validation and business rules.
+      Verify: targeted BW tests pass.
+
+- [ ] 1.4 Implement the affected MAPI Controller operation.
+      Verify: applicable controller tests pass.
+
+- [ ] 1.5 Execute required MAPI validation and generate
+      verification evidence. Verify: report exists.
+
+- [ ] 1.6 Update affected MAPI documentation.
+      Verify: documented contracts match verified behavior.
+
+## 2. API Implementation
+
+- [ ] 2.1 Review API contracts and affected existing tests.
+      Verify: required scenarios are identified.
+
+- [ ] 2.2 Implement approved API Abstracciones and SI.SG
+      behavior. Verify: targeted tests pass.
+
+- [ ] 2.3 Implement the affected API Controller operation.
+      Verify: route, version, validation, and responses pass
+      the applicable tests.
+
+- [ ] 2.4 Execute required API validation and generate
+      verification evidence. Verify: report exists.
+
+- [ ] 2.5 Update affected API documentation.
+      Verify: documented contracts match verified behavior.
+
+## 3. UI Implementation
+
+- [ ] 3.1 Review UI requirements and existing Vitest/RTL
+      coverage. Verify: relevant test scenarios are identified.
+
+- [ ] 3.2 Implement the approved workflow using existing
+      shared components. Verify: targeted UI tests pass.
+
+- [ ] 3.3 Verify validation, error handling, keyboard
+      interaction, and accessibility. Verify: applicable
+      test results are recorded.
+
+- [ ] 3.4 Execute required UI validation and generate
+      verification evidence. Verify: report exists.
+
+- [ ] 3.5 Update affected UI documentation.
+      Verify: workflows and component usage are accurate.
+
+## 4. Cross-Component Integration Verification
+
+- [ ] 4.1 Verify API and MAPI contract compatibility.
+      Verify: routes, DTOs, status codes, and serialization
+      match the approved interfaces.
+
+- [ ] 4.2 Execute authorized curl integration tests.
+      Verify: required scenarios and responses are documented.
+
+- [ ] 4.3 Execute applicable Playwright MCP E2E tests.
+      Verify: required workflows and outcomes are documented.
+
+- [ ] 4.4 Verify safe restoration of test data or the authorized
+      exception in section 4.4.
+      Verify: pre-test and post-test states are reconciled.
+
+- [ ] 4.5 Review required test and build evidence.
+      Verify: all applicable reports are available.
+
+- [ ] 4.6 Complete final consistency and blocker review.
+      Verify: incomplete requirements and verification
+      activities are explicitly identified.
 ```
 
-## 7. Agent Execution Requirements
+### Example interpretation
 
-**CRITICAL**: When implementing tasks from `tasks.md` (via `openspec-apply-change` skill or `/opsx:apply` command), the coding agent MUST:
+- Each group owns its unit tests and affected documentation.
+- TDD may be applied within individual implementation tasks.
+- The final group verifies integration across components.
+- Manual and E2E tests are executed by the agent.
+- No task is marked complete without required evidence.
+- Missing tools or authorization produce BLOCKED status.
+- Unaffected components must be omitted.
+- Specific test cases must come from approved specifications.
 
-1. **Execute All Manual Tests**: Never ask the user to run curl commands or E2E tests. The agent must:
-   - Start servers if needed (MAPI, API, UI - in that order)
-   - Execute all curl commands for endpoint testing
-   - Execute all E2E tests using Playwright MCP tools
-   - Verify all responses and outcomes
-   - Restore database state after tests (through application operations or the DBA; never by altering schema/procedures)
+## 10. Agent Execution Requirements
 
-2. **Mark Tasks as Completed**: Tasks can ONLY be marked as completed (`[x]`) in `tasks.md` AFTER:
-   - The agent has successfully executed all required tests
-   - All test results have been verified
-   - Database state has been restored (for CREATE/UPDATE/DELETE operations)
-   - All test outcomes have been documented
+### 10.1 Execute required tests
 
-3. **Never Delegate Testing**: The agent must never:
-   - Ask the user to run curl commands
-   - Ask the user to test endpoints manually
-   - Ask the user to run E2E tests
-   - Mark tasks as completed without executing tests
-   - Skip manual testing steps
+The coding agent MUST execute applicable verification
+activities using authorized tools and environments.
 
-4. **Document Test Execution**: The agent must document:
-   - All curl commands executed
-   - All responses received
-   - All E2E test scenarios executed
-   - Database state restoration actions
-   - Any issues encountered and resolutions
+The agent must:
 
-5. **Run the documentation update procedure in accordance with `docs/documentation-standards.md`**
+1. Run relevant component builds and unit tests.
+2. Execute applicable curl endpoint tests.
+3. Execute applicable Playwright MCP E2E tests.
+4. Verify expected and actual outcomes.
+5. Perform authorized test-data restoration, unless the exception
+   in section 4.4 applies.
+6. Generate the required verification reports.
 
-## Failure to Follow
+Do not delegate mandatory execution to the user.
 
-If you create tasks without following these mandatory steps, the user will need to manually fix the tasks.md file. Always read `openspec/config.yaml` first and ensure all mandatory steps are included.
+When tools or access are unavailable, report BLOCKED
+and leave the affected task unfinished.
 
-**If you implement tasks without executing manual tests yourself, you are violating this rule. The agent must execute all tests to mark tasks as completed.**
+### 10.2 Track task completion accurately
+
+Use the following OpenSpec checkbox conventions:
+
+- `[ ]` means incomplete.
+- `[x]` means completed.
+
+Mark a task complete only after its defined
+verification requirements have been satisfied.
+
+For testing tasks, confirm that:
+
+- Required tests have actually executed.
+- Results have been verified.
+- Relevant persistent state has been restored, or the exception in
+  section 4.4 and final state have been documented.
+- Verification evidence has been recorded.
+- No unresolved mandatory blocker is concealed.
+
+Never use a completed checkbox to indicate
+partial progress or an unverified assumption.
+
+### 10.3 Preserve scope and authorizations
+
+The agent MUST NOT:
+
+- Modify unauthorized application components.
+- Change production environments.
+- Execute unauthorized mutating SQL.
+- Modify DBA-owned stored procedures or schemas.
+- Introduce unrelated dependencies.
+- Disable authentication to bypass tests.
+- Replace approved frameworks without authorization.
+- Use real business data when synthetic data is required.
+- Include secrets or credentials in reports.
+- Invent test execution results.
+- Mark blocked verification tasks as completed.
+
+### 10.4 Document verification evidence
+
+Every applicable report must identify:
+
+- Commands or tools executed.
+- Test cases or workflows exercised.
+- Expected and actual results.
+- Errors and failures encountered.
+- Blockers and environmental limitations.
+- Test-data restoration actions.
+- Final verification status.
+- Supporting artifact locations.
+
+Document only results that were actually observed.
+
+### 10.5 Maintain technical documentation
+
+Follow `docs/documentation-standards.md`.
+
+Update only the documents affected by the change.
+
+Verify technical consistency between:
+
+- OpenSpec specifications.
+- OpenSpec design.
+- Implementation tasks.
+- API and MAPI contracts.
+- UI behavior.
+- Tests and verification reports.
+- Component documentation.
+
+## 11. Failure to Follow Mandatory Requirements
+
+If an agent cannot satisfy a mandatory requirement:
+
+1. Stop the affected task when required.
+2. Record the missing requirement or blocker.
+3. Explain the impact on dependent tasks.
+4. Preserve the completed work and available evidence.
+5. Request authorization or clarification when necessary.
+6. Do not claim that an incomplete verification passed.
+
+A task is not complete merely because code was generated.
+
+Implementation completion requires the applicable
+tests, integration verification, documentation,
+and evidence defined by the approved scope.
+
+This document and `openspec/config.yaml` must remain
+consistent with the active OpenSpec workflow.
+

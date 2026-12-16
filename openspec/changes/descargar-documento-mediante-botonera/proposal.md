@@ -7,8 +7,8 @@ seleccionado, pero la pantalla del listado todavía expone únicamente la acció
 `abrir` en la botonera. Aunque el API ya cuenta con un endpoint protegido para
 obtener el archivo y la vista de detalle lo utiliza para disponibilidad y
 previsualización, falta conectar la acción Descargar al flujo de selección,
-demostrar la autorización efectiva y completar PF-04 sin perder el contexto del
-listado.
+confirmar que la opción está disponible para el usuario en la botonera y
+completar PF-04 sin perder el contexto del listado.
 
 ## What Changes
 
@@ -17,15 +17,18 @@ listado.
 - Reutilizar el identificador `CodigoDocumento` y el endpoint protegido de
   archivo sin permitir acceso de la UI a MAPI o SQL Server.
 - Iniciar la descarga en el navegador con nombre, extensión, MIME y contenido
-  coherentes con el archivo autorizado.
+  coherentes con el archivo solicitado.
 - Mantener filtro, orden, página, selección y desplazamiento del listado después
   de la descarga.
-- Validar en el servidor autenticación, autorización, identificador,
-  disponibilidad, extensión, MIME y límite de tamaño, independientemente de la
-  visibilidad del botón.
-- Manejar sin generar archivos falsos la ausencia de selección, permiso
-  denegado, identificador inválido, documento inexistente, archivo ausente,
-  formato no permitido, tamaño excedido y errores del origen.
+- Aplicar la política general de autenticación vigente en el API y validar en
+  el servidor el identificador, disponibilidad, extensión, MIME y límite de
+  tamaño. La opción de seguridad recibida por la botonera determina si se
+  ofrece la acción Descargar; el endpoint no repite una autorización
+  específica para esa acción.
+- Manejar sin generar archivos falsos la ausencia de selección, la opción
+  Descargar no disponible en la botonera, el identificador inválido, el
+  documento inexistente, el archivo ausente, el formato no permitido, el
+  tamaño excedido y los errores del origen.
 - Preparar fixtures sintéticos y pruebas para PF-04, distinguiendo evidencia
   local de autorización o integración institucional real.
 - Documentar el contrato, las decisiones sobre `Content-Disposition`, los
@@ -35,9 +38,9 @@ listado.
 
 ### New Capabilities
 
-- `document-download`: Descarga autorizada y segura del archivo de un documento
-  seleccionado desde la botonera, con conservación del contexto del listado y
-  manejo verificable de errores.
+- `document-download`: Descarga del archivo de un documento seleccionado desde
+  la botonera cuando la opción está disponible, con conservación del contexto
+  del listado y manejo verificable de errores.
 
 ### Modified Capabilities
 
@@ -56,13 +59,18 @@ la consulta `openspec list --specs` no encontró specs existentes.
   salvo que la especificación aprobada determine otro comportamiento.
 - **API:** `DocumentosController.cs` ya expone el endpoint protegido, valida
   código, MIME, extensión y tamaño, y agrega `nosniff`. Debe confirmarse la
-  disposición `inline` frente a `attachment` y la autorización específica de
-  Descargar.
+  disposición `inline` frente a `attachment`. La opción de menú/botonera es la
+  fuente de disponibilidad de Descargar; no se exige una comprobación
+  adicional del permiso específico en ese endpoint. Se conserva la política
+  general de autenticación del API.
 - **MAPI y datos:** `DocumentoConsultaDA.cs` obtiene bytes mediante
   `[VES].[BajarArchivo]`; no se contemplan cambios de esquema ni de
   procedimientos almacenados.
-- **Seguridad:** la autorización efectiva debe validarse del lado servidor; el
-  ocultamiento o habilitación de la opción en la botonera no es suficiente.
+- **Seguridad:** la UI ofrece Descargar solo cuando la opción está presente en
+  las opciones recibidas para el usuario. El endpoint no vuelve a validar ese
+  permiso específico; sus controles de servidor son la política general de
+  autenticación vigente y las validaciones del identificador y archivo. Una
+  llamada directa no queda denegada por la ausencia de la opción en la UI.
 - **Pruebas:** ampliar las pruebas UI/API/MAPI existentes para selección,
   descarga, errores, headers, contenido y PF-04. Las pruebas manuales que
   requieran GAUDI, permisos institucionales o ambiente de pruebas deben

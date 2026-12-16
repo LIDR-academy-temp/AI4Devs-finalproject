@@ -6,15 +6,21 @@ El módulo de documentos depende de páginas Web Forms, eventos de servidor, `Da
 
 ## Primera capacidad a modernizar
 
-El primer vertical debe ser **consulta y gestión básica de documentos**:
+El alcance funcional incluye **consulta y gestión básica de documentos**:
 
 1. listar documentos
 2. filtrar por tipo
 3. consultar el detalle
-4. crear o editar metadatos
-5. cargar un archivo
+4. crear documentos y editar metadatos permitidos
+5. cargar o sustituir el archivo asociado en la misma operación lógica, con persistencia atómica
 6. descargar un archivo
-7. eliminar un documento según permisos simulados y reglas de negocio
+
+La eliminación de documentos queda fuera del alcance. La obligatoriedad del
+archivo al crear, los campos editables, permisos, formatos, límites y reglas de
+concurrencia requieren aprobación antes de implementar. La decisión de incluir
+la creación y exigir atomicidad se registra en
+`openspec/changes/editar-datos-documento-y-subir-documentos/`; no demuestra que
+la funcionalidad esté implementada ni autoriza su despliegue.
 
 ## Principios
 
