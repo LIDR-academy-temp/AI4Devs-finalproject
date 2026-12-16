@@ -393,7 +393,8 @@ export function ShipSheet({
                 />
               </div>
               {errorFor("deliveryAddressId")}
-              {/* The chosen address, with Copy at its top right. Ship to's
+              {/* The chosen address, with Copy at its top right but last in
+                  reading order, after the address it copies. Ship to's
                   description is the receiver and the place, never Copy. */}
               <div className="bg-secondary text-body-md text-foreground grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 rounded-md p-4 [overflow-wrap:anywhere]">
                 <div
@@ -411,19 +412,6 @@ export function ShipSheet({
                     {address.phone}
                   </p>
                 </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="px-4"
-                  onClick={copy}
-                >
-                  {copied ? (
-                    <CheckIcon aria-hidden />
-                  ) : (
-                    <CopyIcon aria-hidden />
-                  )}
-                  {copied ? t("copied") : t("copy")}
-                </Button>
                 <div
                   id={`${id}-address-place`}
                   className="col-span-2 flex flex-col gap-1"
@@ -433,6 +421,19 @@ export function ShipSheet({
                     {countryName(names, address.country)}
                   </p>
                 </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="col-start-2 row-start-1 px-4"
+                  onClick={copy}
+                >
+                  {copied ? (
+                    <CheckIcon aria-hidden />
+                  ) : (
+                    <CopyIcon aria-hidden />
+                  )}
+                  {copied ? t("copied") : t("copy")}
+                </Button>
               </div>
               <span aria-live="polite" className="sr-only">
                 {copied ? t("copied") : ""}
@@ -595,7 +596,7 @@ export function ShipSheet({
                       value={service}
                       checked={values.service === service}
                       required
-                      className="border-input bg-card checked:border-card checked:bg-primary size-6 shrink-0 cursor-pointer appearance-none rounded-full border-2 outline-none checked:shadow-[inset_0_0_0_5px_var(--color-card)]"
+                      className="border-input bg-card checked:border-card checked:bg-primary size-6 shrink-0 cursor-pointer appearance-none rounded-full border-2 outline-none checked:shadow-[inset_0_0_0_5px_var(--color-card)] forced-colors:appearance-auto"
                       onChange={() => change("service", service)}
                     />
                     <Icon className="size-5 shrink-0" aria-hidden />

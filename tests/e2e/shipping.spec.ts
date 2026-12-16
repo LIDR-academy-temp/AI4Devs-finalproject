@@ -632,36 +632,38 @@ test.describe("Mark as shipped sheet", () => {
     });
   }
 
-  test("T-31 the Mark as shipped sheet keeps Done at the bottom edge below 768px", async ({
-    page,
-  }) => {
-    const screen = await onPurchases(page);
-    const sheet = await openSheet(screen);
-    const viewport = page.viewportSize()!;
-    expect(viewport.width).toBeLessThan(768);
+  for (const language of ["es", "en"] as const) {
+    test(`T-31 the Mark as shipped sheet keeps Done at the bottom edge below 768px (${language})`, async ({
+      page,
+    }) => {
+      const screen = await onPurchases(page, language);
+      const sheet = await openSheet(screen);
+      const viewport = page.viewportSize()!;
+      expect(viewport.width).toBeLessThan(768);
 
-    const box = (await sheet.boundingBox())!;
-    const done = (await screen.done.boundingBox())!;
-    // The sheet sits on the bottom edge, and Done is its last row, above the
-    // footer's 20px bottom padding.
-    expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(
-      1,
-    );
-    expect(viewport.height - (done.y + done.height)).toBeLessThanOrEqual(24);
-    expect(Math.abs(box.width - viewport.width)).toBeLessThanOrEqual(1);
+      const box = (await sheet.boundingBox())!;
+      const done = (await screen.done.boundingBox())!;
+      // The sheet sits on the bottom edge, and Done is its last row, above the
+      // footer's 20px bottom padding.
+      expect(
+        Math.abs(box.y + box.height - viewport.height),
+      ).toBeLessThanOrEqual(1);
+      expect(viewport.height - (done.y + done.height)).toBeLessThanOrEqual(24);
+      expect(Math.abs(box.width - viewport.width)).toBeLessThanOrEqual(1);
 
-    // On a screen too short for the sheet, its content scrolls and Done
-    // stays in view at the bottom edge, before any scrolling.
-    await page.setViewportSize({ width: viewport.width, height: 260 });
-    const scroll = await sheet.evaluate((el) => ({
-      overflows: el.scrollHeight > el.clientHeight,
-      top: el.scrollTop,
-    }));
-    expect(scroll).toEqual({ overflows: true, top: 0 });
-    const short = (await screen.done.boundingBox())!;
-    expect(short.y + short.height).toBeLessThanOrEqual(260);
-    expect(260 - (short.y + short.height)).toBeLessThanOrEqual(24);
-  });
+      // On a screen too short for the sheet, its content scrolls and Done
+      // stays in view at the bottom edge, before any scrolling.
+      await page.setViewportSize({ width: viewport.width, height: 260 });
+      const scroll = await sheet.evaluate((el) => ({
+        overflows: el.scrollHeight > el.clientHeight,
+        top: el.scrollTop,
+      }));
+      expect(scroll).toEqual({ overflows: true, top: 0 });
+      const short = (await screen.done.boundingBox())!;
+      expect(short.y + short.height).toBeLessThanOrEqual(260);
+      expect(260 - (short.y + short.height)).toBeLessThanOrEqual(24);
+    });
+  }
 
   test("T-31 the Mark as shipped sheet opens as a centered dialog from 768px", async ({
     page,
