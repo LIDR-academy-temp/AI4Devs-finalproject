@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.32 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.33 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -83,7 +83,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-15 | [#41](https://github.com/ojordan0/AI4Devs-finalproject/issues/41) | Delivery addresses | E-06 | US-18 | Full stack | 5 | D3 | M | T-08 | `feat/t-15-delivery-addresses` |
 | T-16 | [#42](https://github.com/ojordan0/AI4Devs-finalproject/issues/42) | Marking items as shipped | E-06 | US-19, US-21 | Full stack | 5 | D3 | L | T-12, T-15 | `feat/t-16-shipments` |
 | T-17 | [#43](https://github.com/ojordan0/AI4Devs-finalproject/issues/43) | End-to-end test of the core cycle and test suite completion | E-08 | None | QA | All | D3 | M | T-16 | `chore/t-17-e2e-core-cycle` |
-| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | S | T-06, T-17, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38, T-39, T-40, T-42 | `docs/t-18-final-documentation` |
+| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | M | Every other ticket still in D3 at the cutoff | `docs/t-18-final-documentation` |
 | T-19 | [#62](https://github.com/ojordan0/AI4Devs-finalproject/issues/62) | Tests that survive a restyle | E-08 | None | Design | All | D2 | S | None | `chore/t-19-restyle-safe-tests` |
 | T-20 | [#63](https://github.com/ojordan0/AI4Devs-finalproject/issues/63) | Design tokens and base components | E-08 | None | Design | All | D2 | M | T-19, T-05 | `feat/t-20-design-foundation` |
 | T-21 | [#64](https://github.com/ojordan0/AI4Devs-finalproject/issues/64) | Welcome design | E-08 | None | Design | 1 | D2 | S | T-20, T-04 | `feat/t-21-design-welcome` |
@@ -376,16 +376,45 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 ### T-18 Deployment evidence and final documentation
 
-**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-06, T-17, the design tickets T-21 to T-35, T-36, T-37, T-38, T-39, T-40, and T-42
+**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** M · **Depends on:** every other ticket still in D3 at the cutoff
 
-**Goal:** everything the final course delivery requires, besides the code.
+**Goal:** a reviewer can understand, run, and verify the project from the repository alone, and the final delivery is formally submitted.
 
 **Scope:**
 
-- Public URL, screenshots, and a short video of the core cycle on the deployed app.
-- README updated: project and repository URLs, installation commands as built, design screenshots, and work tickets and pull requests sections.
-- `prompts.md` complete for the build.
-- Components recorded in DESIGN.md: once every screen in [design/screens.md](../design/screens.md) is Restyled, run /impeccable document (never with --seed). When it asks how to handle the existing DESIGN.md, choose merge. Keep the front matter tokens, Content Constraints and Using the Stitch Screens as they are; accept only additions that describe components the restyled screens built; list every rejected addition and every contradiction between DESIGN.md and the code in the pull request instead of fixing it; and update DESIGN.md's version and date in its header.
+1. **README matches what was built**
+   - Every template section is complete, including three merged pull requests in §7.
+   - §1.2 names the five complete features in [PRD §8.1](01-PRD.md#81-milestone-1-core-cycle-end-to-end).
+   - Milestone 2 features, services, and endpoints are marked as planned in the README, [Architecture](03-ARCHITECTURE.md), [API](05-API.md), and [Infrastructure](06-INFRASTRUCTURE.md), including their diagrams.
+   - Ticket and endpoint counts, URLs, stack, and installation commands match `main`.
+2. **Test credentials and verification steps**
+   - Local: the seed users, and steps with expected results for the whole core cycle (add, invite, reserve, purchase, ship), plus the test commands.
+   - Deployed app: how to sign in with the reviewer's own Google account, and what one account can verify.
+   - The local steps are followed once from a fresh clone.
+3. **Evidence that it works**
+   - Public URL checked with a new Google account.
+   - Screenshots of the main screens in README §1.3.
+   - Optional, first to cut if time runs short: a 2 to 3 minute video of the core cycle on the deployed app, unlisted on YouTube and linked in the README, with no real personal data.
+4. **Features and tests**
+   - The five features named in README §1.2 are checked on the deployed app.
+   - The unit, integration, and browser tests pass in CI on the delivered commit, and the README links the [acceptance test report](10-ACCEPTANCE-TEST-REPORT.md).
+5. **`prompts.md`**
+   - A summary at the top with the 3 to 5 most representative prompts or workflows of the project, by phase, linking to the existing entries.
+   - Tools, models, context, workflow, and manual adjustments cover the build as well as the planning.
+   - Every session is recorded.
+6. **Secrets**
+   - The files and the git history, including `docs/ai-conversations/`, are scanned for secrets and real credentials. `.env.example` lists every variable with no real values.
+7. **Components recorded in DESIGN.md** (only if T-33 is merged by the cutoff; not a course requirement)
+   - Once every screen in [design/screens.md](../design/screens.md) is Restyled, run /impeccable document (never with --seed). When it asks how to handle the existing DESIGN.md, choose merge. Keep the front matter tokens, Content Constraints and Using the Stitch Screens as they are; accept only additions that describe components the restyled screens built; list every rejected addition and every contradiction between DESIGN.md and the code in the pull request instead of fixing it; and update DESIGN.md's version and date in its header.
+
+**Delivery, after the merge (project owner):**
+
+1. Push `main` to `final-project-OJE`. No pull request is opened.
+2. Check the README, its links, and the video, if there is one, from a signed-out browser.
+3. Submit the [Typeform](https://lidr.typeform.com/proyectoai4devs) with the branch URL and the email used for the course calendar.
+4. Record the submission date in issue #44.
+
+**Done when:** scope items 1 to 6 are checked in the pull request, `final-project-OJE` matches `main`, and the Typeform is submitted.
 
 ### T-19 Tests that survive a restyle
 
