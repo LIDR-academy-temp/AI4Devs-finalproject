@@ -2023,7 +2023,7 @@ paths:
                 $ref: "#/components/schemas/Error"
   /items/{itemId}:
     get:
-      summary: One item, with its recipient's notes and details, its timeline, and its shipment while shipped, for members and buyers of its group (BR-12, FR-22, FR-30, FR-32)
+      summary: One item, with its recipient's notes and details, its timeline, and its shipment while shipped, for members and buyers of its group, and for a former buyer while it is their purchased item (BR-11, BR-12, FR-22, FR-30, FR-32)
       parameters:
         - schema:
             type: string

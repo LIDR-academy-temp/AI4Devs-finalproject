@@ -115,6 +115,7 @@ export function ItemPage({
   item,
   userId,
   isMember,
+  former = false,
   groupId,
   groupName,
   lists,
@@ -124,6 +125,8 @@ export function ItemPage({
   item: ItemWithDetailsView;
   userId: string;
   isMember: boolean;
+  /** A buyer whose membership ended, reading their purchased item (BR-11). */
+  former?: boolean;
   groupId: string;
   groupName: string;
   lists: readonly { id: string; name: string }[];
@@ -163,7 +166,18 @@ export function ItemPage({
         ),
       }}
       after={<ItemTimeline entries={item.timeline} userId={userId} />}
-      ship={shipping ? { groupId, groupName, choices: shipping } : undefined}
+      ship={
+        shipping
+          ? {
+              groupId,
+              groupName,
+              choices: shipping,
+              // Welcome sends a signed-in user on to their main screen, as it
+              // stands after the shipment (design decision 3 of the T-40 change).
+              afterShipping: former ? "/" : undefined,
+            }
+          : undefined
+      }
     >
       {item.status === "shipped" && item.shipment && (
         <ShippingBlock shipment={item.shipment} />

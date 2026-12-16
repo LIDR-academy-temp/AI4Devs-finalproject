@@ -1,6 +1,6 @@
 # Screens and Stitch folders
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.13 · **Date:** December 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.14 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). Maps each screen in [UX §2.3](../docs/02-UX-DESIGN.md#23-screens), and each state the code builds, to its route, its components, its Stitch folder in [design/stitch/](stitch/), and its tickets in [Work tickets](../docs/08-WORK-TICKETS.md#3-ticket-overview). How to use the Stitch folders, and the differences to ignore in each, are in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
@@ -32,7 +32,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | 4 Lists | `/lists` | `src/app/(app)/lists/page.tsx`, `src/components/lists/list-column.tsx`, `list-menu.tsx`, `quick-add.tsx`, `item-filters.tsx`, `item-card.tsx`, `status-chip.tsx` | `04-lists` | T-10 → T-24 | Reskin | Restyled |
 | 5 Add item | `/items/new` | `src/app/(app)/items/new/page.tsx`, `src/components/lists/item-form-screen.tsx`, `item-form.tsx`, `character-count.tsx` | `05-item-form` | T-10 → T-25 | Reskin | Placeholder |
 | 5 Edit item | `/items/[itemId]/edit` | `src/app/(app)/items/[itemId]/edit/page.tsx`, `src/components/lists/item-form-screen.tsx`, `item-form.tsx`, `character-count.tsx` | `05-item-form` | T-10 → T-25 | Reskin | Placeholder |
-| 6 Item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/page.tsx`, `src/components/lists/item-page.tsx`, `item-actions.tsx`, `item-header.tsx`, `item-summary.tsx`, `item-action-buttons.tsx`, `item-timeline.tsx`, `shipping-block.tsx` | `06-item-page` | T-10, T-12, T-14, T-16 → T-26 | Restructure | Restyled |
+| 6 Item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/page.tsx`, `src/components/lists/item-page.tsx`, `item-actions.tsx`, `item-header.tsx`, `item-summary.tsx`, `item-action-buttons.tsx`, `item-timeline.tsx`, `shipping-block.tsx` | `06-item-page` | T-10, T-12, T-14, T-16, T-40 → T-26 | Restructure | Restyled |
 | 7 People (list) | `/people` | `src/app/(app)/people/page.tsx`, `src/components/people/people-list.tsx` | `07-person-list` | T-13 → T-27 | Reskin | Placeholder |
 | 7 People (person page) | `/people/[recipientId]`, `/people/new` | `src/app/(app)/people/[recipientId]/page.tsx`, `src/app/(app)/people/new/page.tsx`, `src/components/people/person-form.tsx` | `07-person-detail` | T-13 → T-27 | Reskin | Placeholder |
 | 8 Group | `/group` | `src/app/(app)/group/page.tsx`, `src/components/group/group-header.tsx`, `invite-sheet.tsx`, `pending-invitations.tsx`, `people-section.tsx`, `delivery-addresses.tsx` | `08-group` | T-08, T-15 → T-28 | Reskin | Placeholder |

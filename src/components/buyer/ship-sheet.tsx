@@ -115,6 +115,7 @@ export function ShipSheet({
   items,
   choices,
   onSettled,
+  afterShipping,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -125,6 +126,12 @@ export function ShipSheet({
   choices: ShippingChoices;
   /** Called as the sheet closes after an answer, with whether the items were shipped. */
   onSettled?: (shipped: boolean) => void;
+  /**
+   * Where to go after a shipment, in place of refreshing the screen: for a
+   * former buyer, whose shipped item is no longer theirs to open (BR-11;
+   * design decision 3 of the T-40 change).
+   */
+  afterShipping?: string;
 }) {
   const t = useTranslations("shipping");
   const tItem = useTranslations("item");
@@ -245,7 +252,8 @@ export function ShipSheet({
     if (result.ok) {
       answer.current = true;
       onOpenChange(false);
-      router.refresh();
+      if (afterShipping) router.replace(afterShipping);
+      else router.refresh();
       return;
     }
     if (!("offline" in result) && result.error.code === "VALIDATION_FAILED") {

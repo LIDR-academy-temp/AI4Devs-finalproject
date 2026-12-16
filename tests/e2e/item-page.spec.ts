@@ -8,6 +8,7 @@ import {
   createItem,
   createPerson,
   deleteItem,
+  endMembership,
   expectNoAccessibilityViolations,
   expectNoAccessibilityViolationsAfterRefresh,
   type Language,
@@ -1400,4 +1401,184 @@ test.describe("languages and accessibility", () => {
       await expectNoAccessibilityViolations(page);
     });
   }
+});
+
+test.describe("a former buyer's purchased item (BR-11)", () => {
+  const t = createTranslator({ locale: "en", messages: messages.en });
+  const shipIt = (page: Page) =>
+    page.getByRole("button", { name: t("shipping.shipIt") });
+  const sheet = (page: Page) =>
+    page.getByRole("dialog", { name: t("shipping.title", { count: 1 }) });
+
+  /**
+   * A new group with Abuela, who has details and notes, an address, and the
+   * named items for her, purchased by a new buyer in no other group, whose
+   * membership then ends. The former buyer is signed in at the end (design decision 5 of the T-40
+   * change).
+   */
+  async function formerBuyersItems(page: Page, names: string[]) {
+    const { groupId, listId } = await newItem(page, "en", { name: "Unused" });
+    const abuela = await createPerson(page, groupId, {
+      name: "Abuela",
+      notes: "Allergic to nuts",
+      details: [{ name: "Shoe", value: "38" }],
+    });
+    const response = await page.request.post(
+      `/api/v1/groups/${groupId}/delivery-addresses`,
+      {
+        data: {
+          label: "Grandma's house",
+          receiverName: "Carmen Pérez",
+          phone: "+5351234567",
+          address: "Calle 23 #456, Vedado",
+          country: "CU",
+        },
+        headers: sameOrigin(),
+      },
+    );
+    expect(response.status()).toBe(201);
+    const items = [];
+    for (const name of names) {
+      items.push(
+        await createItem(page, listId, {
+          name,
+          notes: "The big bottle",
+          quantity: 2,
+          recipientId: abuela.id,
+        }),
+      );
+    }
+    const email = await signUpOnboarded(page, { language: "en" });
+    // Onboarding gives the buyer a group of their own; leaving it too puts
+    // them in no group, so their main screen is My purchases (UX §2.7).
+    await endMembership(email, (await myGroup(page)).groupId);
+    await addMember(email, groupId, "buyer");
+    for (const { id } of items) await setItemStatus(id, "purchased", email);
+    await endMembership(email, groupId);
+    return { email, groupId, items };
+  }
+
+  async function ship(page: Page) {
+    await shipIt(page).click();
+    await page.getByLabel(t("shipping.shipDate")).fill("2026-10-10");
+    await page
+      .getByRole("textbox", { name: t("shipping.agency") })
+      .fill("Express Cargo");
+    await page.getByRole("radio", { name: t("shipping.services.air") }).check();
+    await page.getByRole("button", { name: t("item.done") }).click();
+    await expect(sheet(page)).toBeHidden();
+  }
+
+  test("T-40 the former buyer opens their purchased item from My purchases", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await formerBuyersItems(page, ["Vitamins"]);
+    await open(page, "/purchases");
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: /Vitamins/ })
+      .click();
+    const screen = itemPage(page, "en");
+
+    await expect(screen.heading("Vitamins")).toBeVisible();
+    await expect(screen.item).toContainText(screen.t.status.purchased);
+    await expect(screen.item).toContainText(t("item.for", { name: "Abuela" }));
+    await expect(screen.item).toContainText(t("item.quantity", { count: "2" }));
+    await expect(screen.item).toContainText("The big bottle");
+    const details = screen.item.getByRole("region", {
+      name: t("item.recipientDetails", { name: "Abuela" }),
+    });
+    await expect(details).toContainText("Shoe: 38");
+    await expect(details).toContainText("Allergic to nuts");
+    await expect(screen.timeline.first()).toBeVisible();
+    await expect(shipIt(page)).toBeVisible();
+    await expect(screen.reserve).toHaveCount(0);
+    await expect(screen.moreActions).toHaveCount(0);
+    await expect(screen.editButton).toHaveCount(0);
+    // A buyer gets no list beside the item, even on desktop.
+    await expect(page.locator("[data-layout=wide]")).toHaveCount(0);
+  });
+
+  test("T-40 I shipped it opens the sheet for the former buyer", async ({
+    page,
+  }) => {
+    const { items } = await formerBuyersItems(page, ["Vitamins"]);
+    await open(page, `/items/${items[0]!.id}`);
+
+    await shipIt(page).click();
+
+    await expect(sheet(page)).toBeVisible();
+    await expect(
+      sheet(page).getByRole("combobox", { name: t("shipping.shipTo") }),
+    ).toHaveValue(/.+/);
+    await expect(sheet(page)).toContainText("Carmen Pérez");
+  });
+
+  test("T-40 Back leads the former buyer to My purchases", async ({ page }) => {
+    const { items } = await formerBuyersItems(page, ["Vitamins"]);
+    await open(page, `/items/${items[0]!.id}`);
+
+    await itemPage(page, "en").back.click();
+
+    await expect(page).toHaveURL(/\/purchases$/);
+  });
+
+  test("T-40 another item of the group is not available to the former buyer", async ({
+    page,
+  }) => {
+    await signInAsSeedUser(page, "pedro");
+    await open(page, `/items/${seedIds.items.pending}`);
+    const screen = itemPage(page, "es");
+
+    await expect(screen.notAvailable).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: screen.t.states.goToStart }),
+    ).toHaveAttribute("href", "/purchases");
+  });
+
+  test("T-40 the former buyer goes to My purchases while items remain", async ({
+    page,
+  }) => {
+    const { items } = await formerBuyersItems(page, ["Vitamins", "Aspirin"]);
+    await open(page, `/items/${items[0]!.id}`);
+
+    await ship(page);
+
+    await expect(page).toHaveURL(/\/purchases$/);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: /Aspirin/ })).toBeVisible();
+    await expect(main.getByRole("link", { name: /Vitamins/ })).toHaveCount(0);
+  });
+
+  test("T-40 the former buyer goes to Profile after the last item", async ({
+    page,
+  }) => {
+    const { items } = await formerBuyersItems(page, ["Vitamins", "Aspirin"]);
+    await open(page, `/items/${items[0]!.id}`);
+    await ship(page);
+    await expect(page).toHaveURL(/\/purchases$/);
+    await open(page, `/items/${items[1]!.id}`);
+
+    await ship(page);
+
+    await expect(page).toHaveURL(/\/profile$/);
+  });
+
+  test("T-40 the item is not available to the former buyer once shipped", async ({
+    page,
+  }) => {
+    const { items } = await formerBuyersItems(page, ["Vitamins", "Aspirin"]);
+    await open(page, `/items/${items[0]!.id}`);
+    await ship(page);
+    await expect(page).toHaveURL(/\/purchases$/);
+
+    await open(page, `/items/${items[0]!.id}`);
+
+    const screen = itemPage(page, "en");
+    await expect(screen.notAvailable).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: screen.t.states.goToStart }),
+    ).toHaveAttribute("href", "/purchases");
+  });
 });

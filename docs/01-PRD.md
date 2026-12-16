@@ -1,6 +1,6 @@
 # Product Requirements Document: Assisted Shopping Platform (MVP)
 
-**Version:** 1.15 · **Date:** December 15, 2026  
+**Version:** 1.16 · **Date:** December 15, 2026  
 **Project Manager and Product owner:** Odalys Jordan Enriquez  
 **Product Name:** ComproParaTi ("I buy for you", [section 16](#16-product-decisions))
 
@@ -473,7 +473,7 @@ Each story links to the requirements that implement it and the acceptance criter
 - **Platform:** web application designed mobile-first, from 360 px wide, with a desktop layout ([UX design §2.2](02-UX-DESIGN.md#22-navigation)).
 - **Usability:** short flows, readable text, and large buttons for users with little digital experience; WCAG 2.1 AA ([UX design §2.8](02-UX-DESIGN.md#28-accessibility-language-and-responsive-behavior)).
 - **Security:** the practices in [Security and testing §1](07-SECURITY-AND-TESTING.md#1-security).
-- **Privacy:** collect the minimum. Recipient data (including data about minors) and delivery addresses are visible only to the group's members and buyers, and a member's email only to the members of their groups (BR-12). Account deletion erases personal data (BR-05). Data export is handled on request by email.
+- **Privacy:** collect the minimum. Recipient data (including data about minors) and delivery addresses are visible only to the group's members and buyers, and, after their access ends, to a buyer for the items they still have to ship (BR-11); a member's email is visible only to the members of their groups (BR-12). Account deletion erases personal data (BR-05). Data export is handled on request by email.
 - **Data from the link:** obtaining data from every store is not guaranteed. The lookup runs on the server under the limits in [Security and testing §1](07-SECURITY-AND-TESTING.md#1-security).
 - **Performance:** lists of up to 200 items load in under 2 seconds.
 - **Updates:** screens load fresh data when opened and when the user taps Refresh. There are no live updates; conflicting actions are refused on the server and the screen refreshes (BR-20, BR-23).
@@ -719,7 +719,7 @@ Each functional requirement, with the user stories, business rules, API endpoint
 | FR-19 Removing and leaving | US-05, US-08 | BR-10, BR-11 | `/groups/{groupId}/memberships/{userId}` | memberships, items | 9 |
 | FR-20 Report a problem | US-26 | None | None (email link) | None | 9 |
 | FR-21 To buy | US-14 | None | `/me/to-buy`, `/me/purchases` | items | 4 |
-| FR-22 Recipient details on items | US-09, US-14 | BR-12 | `/items/{itemId}` | recipients, recipient_details | 4 |
+| FR-22 Recipient details on items | US-09, US-14 | BR-11, BR-12 | `/items/{itemId}` | recipients, recipient_details | 4 |
 | FR-23 Store link | US-14 | None | None (link on the item) | items | 4 |
 | FR-24 Reserve and release | US-15 | BR-23 | `/items/{itemId}/reservation` | items, status_history | 4 |
 | FR-25 Buyer note | US-16 | BR-25 | `/items/{itemId}/purchase` | items | 4 |

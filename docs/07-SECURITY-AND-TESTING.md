@@ -1,6 +1,6 @@
 # Security and testing
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.12 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -12,7 +12,7 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 | --- | --- | --- |
 | Authentication | Google sign-in through Better Auth; no passwords. Users are identified by the provider's stable user ID (BR-02). | A user who changes their Gmail address keeps the same account. |
 | Sessions | Database sessions in a signed `httpOnly`, `Secure`, `SameSite=Lax` cookie, expiring under BR-03. Signing out deletes the session. Session caching in the cookie is turned off, so every request checks the database. | A stolen cookie stops working as soon as the user signs out. |
-| Authorization | Every service call checks the user's membership in the group that owns the data (BR-12). Resources outside the user's groups return the same "not available" response as missing ones (BR-13). | A buyer requesting another group's item gets a 404, identical to a deleted item. |
+| Authorization | Every service call checks the user's membership in the group that owns the data (BR-12), or, after it ended, that the data belongs to items the user purchased there and still has to ship (BR-11). Resources outside the user's groups return the same "not available" response as missing ones (BR-13). | A buyer requesting another group's item gets a 404, identical to a deleted item. |
 | Cross-site request forgery | All changes require `POST`, `PATCH`, or `DELETE`, a same-site cookie, and an `Origin` header that matches the app's own address. | A form on another site cannot reserve an item for the user. |
 | Input validation | Zod schemas validate every request body and query against BR-32 before any service runs. | A 5,000-character note is rejected with a field error. |
 | Output encoding | React escapes all user text, and the app never renders user content as HTML. | Notes containing `<script>` display as text (AC-95). |
