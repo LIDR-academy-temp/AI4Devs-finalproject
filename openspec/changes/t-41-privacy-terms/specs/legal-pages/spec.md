@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets anyone, signed in or not, read ComproParaTi's Privacy Policy and Terms of Service in their language. It covers what the Privacy Policy must disclose, and the app icons that carry the logo.
+Lets anyone, signed in or not, read what ComproParaTi is, its Privacy Policy, and its Terms of Service, in their language: the public pages Google's brand verification needs. It covers what the About page says, what the Privacy Policy must disclose, and the app icons that carry the logo.
 
 ## ADDED Requirements
 
@@ -38,10 +38,10 @@ The app SHALL serve the Privacy Policy at `/privacy` and the Terms of Service at
 - **THEN** all its text is in English, from the English message file, with the date formatted in English, and the document language is English
 - Verified by a browser test.
 
-#### Scenario: T-41 a signed-in user reads both pages in their own language
+#### Scenario: T-41 a signed-in user reads the public pages in their own language
 
 - **GIVEN** a user who hasn't finished onboarding, and an onboarded user whose language is Spanish, both in a browser that prefers English
-- **WHEN** each opens `/privacy` and `/terms`
+- **WHEN** each opens `/about`, `/privacy`, and `/terms`
 - **THEN** each page is shown without a redirect, in Spanish for the onboarded user, and without the language selector
 - Verified by a browser test.
 
@@ -52,11 +52,46 @@ The app SHALL serve the Privacy Policy at `/privacy` and the Terms of Service at
 - **THEN** the page switches to Spanish, and Welcome then opens in Spanish
 - Verified by a browser test.
 
-#### Scenario: T-41 the legal pages have no accessibility violations
+#### Scenario: T-41 the public pages have no accessibility violations
 
-- **WHEN** `/privacy` and `/terms` are checked in Spanish and in English on a phone-size screen
+- **WHEN** `/about`, `/privacy`, and `/terms` are checked in Spanish and in English on a phone-size screen
 - **THEN** the automated accessibility checks report no violations
 - Verified by a browser test.
+
+### Requirement: Anyone reads the About page
+
+The app SHALL serve the About page at `/about` to anyone, signed in or not, onboarded or not, without redirecting them (FR-41). It SHALL follow the same language rules as the legal pages, with the language selector for a person who isn't signed in. It is the home page given to Google.
+
+#### Scenario: AC-99 the About page in English
+
+- **GIVEN** a person who chose English on Welcome, in a browser that prefers Spanish (docs/01-PRD.md §17.1, AC-99)
+- **WHEN** they open `/about`
+- **THEN** all its text is in English, from the English message file, and the document language is English
+- Verified by a browser test.
+
+### Requirement: The About page says what ComproParaTi is and does
+
+The About page SHALL have the contents of docs/02-UX-DESIGN.md §2.3, screen 15, with the strings of §2.10: what the app is; the four steps of the cycle; that it is free, has no ads, sells nothing, and handles no money; what it receives from the Google account and why; who can use it (BR-01) and a **Get started** link to `/`; links to both legal pages; and the contact address from `SUPPORT_EMAIL`.
+
+#### Scenario: AC-107 a person who isn't signed in reads what ComproParaTi is
+
+- **GIVEN** a person who isn't signed in, in a browser that prefers English (docs/01-PRD.md §17.1, AC-107)
+- **WHEN** they open `/about`, then follow **Get started**
+- **THEN** the page is shown in English with the language selector, says what the app does, lists the four steps, says how it uses the Google account, links to the Privacy Policy and the Terms of Service, and shows the contact address; **Get started** opens Welcome
+- Verified by a browser test.
+
+#### Scenario: T-41 the About page links to the legal pages
+
+- **GIVEN** a person who isn't signed in, on `/about` in Spanish
+- **WHEN** they follow the Privacy Policy link, go back, and follow the Terms of Service link
+- **THEN** each link opens its page in Spanish
+- Verified by a browser test.
+
+#### Scenario: T-41 the About page claims nothing the app doesn't do
+
+- **WHEN** the About page's messages are read in Spanish and in English
+- **THEN** they state only what milestone 1 does, and show no users, figures, prices, partners, or delivery times (DESIGN.md, Content Constraints; PRODUCT.md, Evidence on Hand)
+- Verified by a documented manual check recorded in the pull request.
 
 ### Requirement: The legal pages show their date, their contact, and a way back
 

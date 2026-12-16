@@ -158,17 +158,51 @@ Each item is one section, or a named part of one. The content states only what t
 12. Governing law: the laws of the State of Florida, United States (proposal, decision 6).
 13. Contact: the support address.
 
+### 8. The About page
+
+`src/app/(public)/about/page.tsx` is a server page built like the legal pages (decision 1): no redirect, the session read only to decide whether to show `WelcomeLanguage`, and a title and description set through `generateMetadata`. The description is Welcome's sentence on what the app does (`welcome.about`), so search results and Google's reviewer see the same summary. It renders `AboutPage` from `src/components/about/about-page.tsx`, a presentational component with typed props.
+
+- **Shared header.** The legal pages' header (the 40 px logo and the product name as a link to `/`, and the language selector) moves from `LegalPage` to `PublicHeader` in `src/components/brand/public-header.tsx`. `LegalPage` and `AboutPage` both use it, and the legal pages render as before.
+- **Layout** (DESIGN.md's new About Page entry, on the Legal Page's canvas and width):
+  - the header;
+  - the title in `headline-xl-mobile`, and `headline-xl` from 768 px, as on the legal pages, then the lead paragraph in `body-lg`;
+  - **How it works**: an ordered list of the four steps, each a numbered `primary` circle, the step's name in `headline-md`, and one sentence in `body-lg`;
+  - **Free, and not a store** and **Your Google account**: one card each, a `headline-md` heading and a paragraph;
+  - **Get started**: who can use it, then the primary `Button` linking to `/`, full width on phones;
+  - a footer with the links to both legal pages (`Button` `link` variant) and the contact line with a `mailto:` link. The Google section also links the Privacy Policy inline, so the page has two links with that name; tests find the footer's inside the `contentinfo` landmark.
+- **Text.** A new `about` namespace. Its strings are added to UX §2.10, since they are interface text, not a legal document. Spanish addresses the user as *tú* and says "aplicación", as the other strings do. The links reuse `legal.privacyPolicy` and `legal.termsOfService`, and the contact line uses the `<mail>` tag (decision 2). The draft, for review against the documents each sentence cites:
+
+  | Key | English | Spanish | Source |
+  | --- | --- | --- | --- |
+  | `title` | About ComproParaTi | Qué es ComproParaTi | |
+  | `lead` | Many people buy products for relatives in countries where those products are hard to find. ComproParaTi keeps what the family needs in shared lists, with each person's sizes and preferences, so everyone can see where each item stands, from the request to the shipment. | Muchas personas compran productos para familiares que viven en países donde es difícil conseguirlos. ComproParaTi reúne lo que la familia necesita en listas compartidas, con las tallas y preferencias de cada persona, para que todos vean en qué punto está cada artículo, desde el pedido hasta el envío. | PRD §1 |
+  | `howItWorks` | How it works | Cómo funciona | PRD §4 |
+  | `requestTitle`, `request` | Request. A member of the family adds an item to a shared list, with notes for whoever buys it. | Pedir. Un miembro de la familia agrega un artículo a una lista compartida, con notas para quien lo compre. | FR-13 |
+  | `reserveTitle`, `reserve` | Reserve. A buyer the family invited reserves it, so no one buys it twice. | Reservar. Un comprador invitado por la familia lo reserva, para que nadie lo compre dos veces. | FR-24, BR-23 |
+  | `purchaseTitle`, `purchase` | Purchase. The buyer buys it in a store, outside the app, and marks it as purchased. | Comprar. El comprador lo compra en una tienda, fuera de la aplicación, y lo marca como comprado. | FR-31, PRD §1 |
+  | `shipTitle`, `ship` | Ship. The buyer records when, how, and to which address it was sent, and the family sees it. | Enviar. El comprador anota cuándo, cómo y a qué dirección lo envió, y la familia lo ve. | FR-29 |
+  | `notAStoreTitle`, `notAStore` | Free, and not a store. ComproParaTi is a free, personal project with no ads. It sells nothing and handles no money: the family and its buyers agree on payments and shipping among themselves, and talk on WhatsApp. | Gratis, y no es una tienda. ComproParaTi es un proyecto personal y gratuito, sin anuncios. No vende nada ni maneja dinero: la familia y sus compradores acuerdan entre ellos los pagos y el envío, y conversan por WhatsApp. | PRD §1, §16 (Money); decisions 6 (item 3) and 7 (item 8); proposal decision 4 |
+  | `googleTitle`, `google` | Your Google account. You sign in with Google. ComproParaTi receives your basic profile from Google: your name, email address, profile picture, and Google account ID. It uses them only to create your account and sign you in, and to show your name to the people in your groups. The `<privacy>`Privacy Policy`</privacy>` explains what the app keeps and why. | Tu cuenta de Google. Entras con Google. ComproParaTi recibe de Google tu perfil básico: tu nombre, tu correo, tu foto de perfil y el identificador de tu cuenta de Google. Los usa solo para crear tu cuenta e iniciar tu sesión, y para mostrar tu nombre a las personas de tus grupos. La `<privacy>`Política de privacidad`</privacy>` explica qué guarda la aplicación y por qué. | FR-01; decision 6, item 6 (`privacy.googleData`) |
+  | `getStartedTitle`, `whoCanUse`, `getStarted` | Get started. To use it, you need to be 18 or older and have a Google account. Get started | Empieza. Para usarla, necesitas tener 18 años o más y una cuenta de Google. Comenzar | BR-01, FR-01 |
+  | `contact` | Questions? Write to `<mail>{email}</mail>`. | ¿Tienes preguntas? Escribe a `<mail>{email}</mail>`. | proposal decision 5 |
+
+  The step names follow the cycle in PRD §4, not the status labels, since they name actions.
+- **Why a separate page.** Google needs a home page that describes the app and isn't only a sign-in page (proposal, decision 11). Welcome's card stays as designed, and its footer gains a link to the About page, labeled with `about.title`.
+
+*Alternative considered:* a longer Welcome for people who aren't signed in. Rejected by the owner: Welcome's design is approved, and the extra text would push "Continue with Google" down for members on small phones.
+
 ## Risks / Trade-offs
 
 - [The text reads as legal advice] → The project owner reviews it before publishing. The pull request says the pages are a draft to review, not legal advice. The pages don't claim compliance; they describe practices.
 - [The text drifts from what the app does] → Each section cites the document that defines the practice. A change to those documents that affects collection, sharing, or retention updates the policy and its date in the same pull request.
-- [Google's automated review rejects Welcome as "only a login page"] → Welcome gains the sentence on what the app does and both links. If Google still asks for more, the checklist says to reply with the policy and home page addresses. Any larger home page would be a separate ticket.
+- [Google's review rejects the home page] → The home page given to Google is the About page, which describes the app, explains its use of Google data, and links to the Privacy Policy. If Google asks for changes, the checklist says to record them in a ticket before changing the app.
+- [Google's check sees the pages in Spanish] → A request with no language preference gets Spanish (`pageLanguage()`). The addresses don't depend on the language, and both languages describe the app and link to the policy. If Google asks for English, record it in a ticket, as the setup checklist says.
 - [`SUPPORT_EMAIL` isn't a working mailbox] → The setup checklist makes a mailbox, or forwarding on `comproparati.com`, a step before publishing.
 - [Long text in the translation files] → The parity test and the section-order test keep the two languages aligned.
 
 ## Migration Plan
 
 1. Merge and deploy, with `SUPPORT_EMAIL` set in Vercel.
-2. The owner follows the setup checklist's new section: verify `comproparati.com` in Search Console, fill in Branding, upload `design/brand/google-oauth-logo.png`, and select **Verify branding**. Then publish the app.
+2. The owner follows the setup checklist's new section: verify `comproparati.com` in Search Console, fill in Branding with `https://app.comproparati.com/about` as the home page, upload `design/brand/google-oauth-logo.png`, and select **Verify branding**. Then publish the app.
 
 Rollback is a revert. No data changes.
