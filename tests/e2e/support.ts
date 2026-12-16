@@ -472,3 +472,23 @@ export async function expectRequiredField(field: Locator, name: string) {
     ),
   ).toBe(true);
 }
+
+/**
+ * Checks that a control has a tap area at least 48px tall that is its own
+ * (DESIGN.md, Touch and Interaction Targets): taps 23px above and below the
+ * middle of its first line land on it, not on the text or controls around it.
+ */
+export async function expectTapArea(control: Locator) {
+  await control.scrollIntoViewIfNeeded();
+  const hits = await control.evaluate((element) => {
+    const line = element.getClientRects()[0]!;
+    const x = line.left + Math.min(8, line.width / 2);
+    const middle = (line.top + line.bottom) / 2;
+    const lands = (y: number) => {
+      const target = document.elementFromPoint(x, y);
+      return target !== null && element.contains(target);
+    };
+    return { above: lands(middle - 23), below: lands(middle + 23) };
+  });
+  expect(hits).toEqual({ above: true, below: true });
+}

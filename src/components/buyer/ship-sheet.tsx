@@ -145,6 +145,7 @@ export function ShipSheet({
 }) {
   const t = useTranslations("shipping");
   const tItem = useTranslations("item");
+  const tCommon = useTranslations("common");
   const tFields = useTranslations("fieldMessages");
   const tErrors = useTranslations("errors");
   const router = useRouter();
@@ -456,7 +457,9 @@ export function ShipSheet({
                   >
                     <MessageCircleIcon aria-hidden />
                     {t("messageOnWhatsApp")}
-                    <span className="sr-only">({tItem("opensInNewTab")})</span>
+                    <span className="sr-only">
+                      ({tCommon("opensInNewTab")})
+                    </span>
                   </a>
                 </Button>
               )}
@@ -502,7 +505,7 @@ export function ShipSheet({
                                   {contact.name}
                                 </span>
                                 <span className="sr-only">
-                                  ({tItem("opensInNewTab")})
+                                  ({tCommon("opensInNewTab")})
                                 </span>
                               </a>
                             </Button>

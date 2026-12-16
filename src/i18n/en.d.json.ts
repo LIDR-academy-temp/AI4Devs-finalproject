@@ -22,7 +22,8 @@ declare const messages: {
     "membershipTypes": {
       "member": "Member",
       "buyer": "Buyer"
-    }
+    },
+    "opensInNewTab": "Opens in a new tab"
   },
   "shell": {
     "navigation": "Main navigation",
@@ -48,6 +49,7 @@ declare const messages: {
   "welcome": {
     "title": "ComproParaTi",
     "tagline": "I buy for you. Shopping lists your family shares.",
+    "about": "Your family keeps shared shopping lists, and the buyers you invite reserve, buy, and ship each item.",
     "continueWithGoogle": "Continue with Google",
     "signingIn": "Signing in…",
     "signInError": "We couldn't sign you in. Try again.",
@@ -66,7 +68,189 @@ declare const messages: {
     "intro": "It only takes a few seconds.",
     "acceptsTerms": "I am 18 or older and accept the terms",
     "acceptsTermsRequired": "Check this box to continue.",
+    "legalLinks": "Read the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
     "whatsappHelp": "The members and buyers of your groups use it to reach you on WhatsApp. You can change it later."
+  },
+  "about": {
+    "title": "About ComproParaTi",
+    "lead": "Many people buy products for relatives in countries where those products are hard to find. ComproParaTi keeps what the family needs in shared lists, with each person's sizes and preferences, so everyone can see where each item stands, from the request to the shipment.",
+    "howItWorks": "How it works",
+    "requestTitle": "Request",
+    "request": "A member of the family adds an item to a shared list, with notes for whoever buys it.",
+    "reserveTitle": "Reserve",
+    "reserve": "A buyer the family invited reserves it, so no one buys it twice.",
+    "purchaseTitle": "Purchase",
+    "purchase": "The buyer buys it in a store, outside the app, and marks it as purchased.",
+    "shipTitle": "Ship",
+    "ship": "The buyer records when, how, and to which address it was sent, and the family sees it.",
+    "notAStoreTitle": "Free, and not a store",
+    "notAStore": "ComproParaTi is a free, personal project with no ads. It sells nothing and handles no money: the family and its buyers agree on payments and shipping among themselves, and talk on WhatsApp.",
+    "googleTitle": "Your Google account",
+    "google": "You sign in with Google. ComproParaTi receives your basic profile from Google: your name, email address, profile picture, and Google account ID. It uses them only to create your account and sign you in, and to show your name to the people in your groups. The <privacy>Privacy Policy</privacy> explains what the app keeps and why.",
+    "whoCanUseTitle": "Who can use it",
+    "whoCanUse": "To use it, you need to be 18 or older and have a Google account.",
+    "getStarted": "Get started",
+    "contact": "Questions? Write to <mail>{email}</mail>."
+  },
+  "legal": {
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "effective": "Effective {date}",
+    "back": "Back to ComproParaTi"
+  },
+  "privacy": {
+    "whoWeAre": {
+      "heading": "Who we are",
+      "p1": "ComproParaTi is a personal, non-commercial project run by an individual. There is no company behind it. It helps families keep shared shopping lists, and lets the buyers they invite reserve, buy, and ship each item.",
+      "p2": "This policy explains what personal information ComproParaTi collects, how it is used, who can see it, and the choices you have. It is also our notice at collection: it describes the information we collect when you sign in and use the app. For any question, write to <mail>{email}</mail>."
+    },
+    "whatWeCollect": {
+      "heading": "What we collect",
+      "p1": "We collect only what the app needs to work:",
+      "li1": "<strong>From your Google account,</strong> when you sign in: your name, your email address, your profile picture, and your Google account ID.",
+      "li2": "<strong>From you:</strong> your WhatsApp number, your language, and your email notification setting.",
+      "li3": "<strong>About other people, entered by the members of a group:</strong> the names, details, and notes of the people the group buys for, which can include health information, such as an allergy, and information about children; the names and phone numbers of the people who receive shipments, and delivery addresses; and the names of the people invited to the group.",
+      "li4": "<strong>About items:</strong> what each group asks for, with its links and notes, and who reserved, bought, or shipped it and when, with the buyer's notes and the shipping details.",
+      "li5": "<strong>From your device:</strong> your browser's description (its user agent), stored with your session, and your time zone. Our hosting provider keeps short-lived technical logs of requests. The app itself does not record IP addresses.",
+      "p2": "We do not collect your precise location, payment card details, or government ID numbers. ComproParaTi handles no payments."
+    },
+    "howWeUse": {
+      "heading": "How we use it",
+      "p1": "We use this information only to provide ComproParaTi:",
+      "li1": "To create your account, sign you in, and keep you signed in.",
+      "li2": "To show the members and buyers of your groups what they need to buy and ship, as the next section describes.",
+      "li3": "To remember your language, your time zone, and your settings.",
+      "li4": "To keep the app secure, prevent abuse, and fix problems.",
+      "li5": "To count, from the app's own data, how groups use it and how items move from requested to shipped, so we can improve it.",
+      "p2": "We do not use your information for advertising, we do not build profiles about you, and we make no automated decisions that affect you."
+    },
+    "whoSees": {
+      "heading": "Who can see it",
+      "p1": "What you enter is visible only inside the groups you belong to:",
+      "li1": "The members of a group see its lists, items, people, and delivery addresses, and the email addresses of the other members.",
+      "li2": "The buyers invited to a group see the items they can buy, with the details of the person each item is for, and the group's delivery addresses. They do not see the members' email addresses.",
+      "li3": "Your WhatsApp number is visible only to the members and buyers of your groups.",
+      "li4": "When a buyer leaves a group or is removed from it, they keep access only to the items they already bought, with those items' details, until they mark them as shipped.",
+      "p2": "Nobody outside your groups can see this information. When you use a button that opens WhatsApp, such as sharing an invitation, WhatsApp receives the message you send, and its own privacy policy applies."
+    },
+    "serviceProviders": {
+      "heading": "Service providers",
+      "p1": "A few providers help us run the app. Each processes information only to provide its service to us:",
+      "li1": "<strong>Google</strong>, to sign you in.",
+      "li2": "<strong>Vercel</strong>, which hosts the app in the United States and keeps short-lived logs.",
+      "li3": "<strong>Neon</strong>, which hosts the database in the United States.",
+      "p2": "We do not sell your personal information, and we do not share it for targeted advertising. We have not done so in the past 12 months, for anyone, including people under 16. We disclose information to others only if the law requires it, or to protect the safety of the people who use the app."
+    },
+    "googleData": {
+      "heading": "Information from your Google account",
+      "p1": "When you sign in with Google, ComproParaTi asks only for your basic profile: your name, email address, profile picture, and Google account ID (the openid, email, and profile permissions). We use them to create your account and sign you in, to show your name to the members and buyers of your groups, and to show your email address to their members.",
+      "p2": "Google also gives the app sign-in tokens, which are stored with your account. ComproParaTi does not use them to access your Google account or any other Google data, and they are deleted with your sign-in identity.",
+      "p3": "ComproParaTi's use and transfer of information received from Google APIs adheres to the <google>Google API Services User Data Policy</google>, including the Limited Use requirements. We do not sell this information, use it for advertising, or let anyone read it except as this policy describes.",
+      "p4": "You can remove ComproParaTi's access at any time in your <googlePermissions>Google account settings</googlePermissions>. You will then need to sign in again to use the app."
+    },
+    "cookies": {
+      "heading": "Cookies and tracking",
+      "p1": "ComproParaTi uses only the cookies it needs to work: one that keeps you signed in, short-lived ones used while you sign in with Google, and ones that remember your language, your time zone, and the group you last opened.",
+      "p2": "We use no analytics, advertising, or tracking cookies, and we let no other company collect information about your activity on ComproParaTi over time or across other websites. The app works the same way whether or not your browser sends a Do Not Track signal, since it does no tracking. Because the app doesn't sell or share personal information, there is nothing for a Global Privacy Control signal to opt you out of, and the app works the same whether or not your browser sends one."
+    },
+    "retention": {
+      "heading": "How long we keep it",
+      "li1": "We keep your account information while you have an account.",
+      "li2": "When your account is deleted, your name, email address, profile picture, WhatsApp number, and sign-in identities are erased, and you appear as “Former user” wherever your name was shown. Groups where you were the only member are deleted.",
+      "li3": "The items, people, and notes you added to a group stay with the group, since its other members rely on them.",
+      "li4": "Hosting logs are kept for a short time, and backup copies of the database are deleted within 30 days."
+    },
+    "yourRights": {
+      "heading": "Your choices and rights",
+      "p1": "You can change your language, your WhatsApp number, and your email notification setting at any time in Profile.",
+      "p2": "Wherever you live, you can ask us to:",
+      "li1": "Tell you what personal information we have about you, and give you a copy.",
+      "li2": "Correct information that is wrong.",
+      "li3": "Delete your account and your personal information.",
+      "p3": "To ask, write to <mail>{email}</mail> from your account's email address. We confirm that we received your request within 10 business days and answer within 45 days. Until you can delete your account in Profile, we take deletion requests by email and complete them within those 45 days.",
+      "p4": "<strong>If you live in California,</strong> the California Consumer Privacy Act gives you the right to know what personal information we collect, use, and disclose; to delete it; to correct it; to opt out of its sale or sharing; to limit the use of sensitive personal information; and not to be treated differently for using these rights. We do not sell or share personal information, and we use sensitive personal information only to provide the app, so there is nothing to opt out of or limit. We verify each request by matching it with your account's email address. You can use an authorized agent: we will ask the agent for your signed permission, and we may ask you to confirm your identity.",
+      "p5": "California's “Shine the Light” law lets residents ask which businesses received their personal information for direct marketing. We give it to no one for that purpose."
+    },
+    "children": {
+      "heading": "Children",
+      "p1": "Only people 18 or older can have an account. Information about a child appears in ComproParaTi only when an adult adds the child as someone their group buys for, and it is visible only inside that group. We do not knowingly collect information from children. If you think a child has an account, write to <mail>{email}</mail> and we will delete it."
+    },
+    "security": {
+      "heading": "Security",
+      "p1": "The app works only over encrypted connections, keeps you signed in with a protected cookie, and checks on every request that you may see what you ask for. We store no government ID numbers or payment details. No system is perfectly secure, but we work to protect your information."
+    },
+    "whereStored": {
+      "heading": "Where your information is stored",
+      "p1": "ComproParaTi's servers and database are in the United States. If you use the app from another country, your information is transferred to and stored in the United States."
+    },
+    "changes": {
+      "heading": "Changes to this policy",
+      "p1": "When this policy changes, we post the new version on this page and update the effective date at the top. We review it at least once a year."
+    },
+    "contact": {
+      "heading": "Contact",
+      "p1": "For any question about this policy or your information, or to get it in another format, write to <mail>{email}</mail>."
+    }
+  },
+  "terms": {
+    "aboutTerms": {
+      "heading": "About these terms",
+      "p1": "ComproParaTi is a personal, non-commercial project run by an individual. These terms are an agreement between you and the person who runs it (“we”). By checking “I am 18 or older and accept the terms” when you start, or by using the app, you accept these terms and our <privacy>Privacy Policy</privacy>."
+    },
+    "eligibility": {
+      "heading": "Who can use it",
+      "p1": "You must be 18 or older to have an account. People under 18 can appear in the app only as someone a group buys for, added by an adult."
+    },
+    "theService": {
+      "heading": "What ComproParaTi is",
+      "p1": "ComproParaTi is a free tool that helps families keep shared shopping lists, and lets the buyers they invite reserve, buy, and ship each item.",
+      "p2": "ComproParaTi is not a store, a payment service, or a shipping company. It sells nothing, handles no money, and buys or ships nothing itself. Members and buyers agree among themselves on what to buy, how to pay for it, and how to send it, and they do so at their own risk. We are not a party to those arrangements and are not responsible for them."
+    },
+    "yourAccount": {
+      "heading": "Your account",
+      "p1": "You sign in with your Google account. Keep it secure: you are responsible for what happens in ComproParaTi under your account. Keep your WhatsApp number up to date, since the members and buyers of your groups use it to reach you."
+    },
+    "acceptableUse": {
+      "heading": "Acceptable use",
+      "p1": "When you use ComproParaTi, you agree not to:",
+      "li1": "Break the law, or ask for or buy goods that are illegal or restricted where they are bought or sent.",
+      "li2": "Harass, threaten, or deceive other people.",
+      "li3": "Enter information about other people unless you have the right to, for example as their parent or guardian, or with their permission.",
+      "li4": "Try to see other groups' information, get around the app's security, or interfere with how it works, including by sending automated requests that overload it."
+    },
+    "yourContent": {
+      "heading": "Your content",
+      "p1": "What you enter in ComproParaTi stays yours. You allow us to store it and show it to the members and buyers of your groups, only to provide the app. You are responsible for what you enter and for having the right to share it."
+    },
+    "privacy": {
+      "heading": "Privacy",
+      "p1": "Our <privacy>Privacy Policy</privacy> explains what information we collect, how we use it, and who can see it."
+    },
+    "freeService": {
+      "heading": "A free service",
+      "p1": "ComproParaTi is free. We may change it, add or remove features, or stop offering it at any time. We cannot promise that the app will always be available or free of errors."
+    },
+    "liability": {
+      "heading": "Disclaimers and liability",
+      "p1": "To the extent the law allows, ComproParaTi is provided “as is” and “as available”, without warranties of any kind.",
+      "p2": "To the extent the law allows, we are not liable for any indirect or consequential loss, or for any loss from purchases, payments, or shipments arranged between the people who use the app. Our total liability for any claim about ComproParaTi is limited to US$50."
+    },
+    "ending": {
+      "heading": "Ending",
+      "p1": "You can stop using ComproParaTi at any time, and ask us to delete your account by writing to <mail>{email}</mail>. We may end your access if you break these terms or put the people who use the app at risk."
+    },
+    "changes": {
+      "heading": "Changes to these terms",
+      "p1": "When these terms change, we post the new version on this page and update the effective date at the top. If you keep using ComproParaTi after that, you accept the new terms."
+    },
+    "governingLaw": {
+      "heading": "Governing law",
+      "p1": "These terms are governed by the laws of the State of Florida, United States, without regard to its conflict of law rules. This does not take away any rights you have under the laws of the place where you live."
+    },
+    "contact": {
+      "heading": "Contact",
+      "p1": "For any question about these terms, write to <mail>{email}</mail>."
+    }
   },
   "phoneField": {
     "label": "WhatsApp number",
@@ -118,7 +302,6 @@ declare const messages: {
     "purchasedByYou": "Purchased by you",
     "notes": "Item notes",
     "openInStore": "Open in store",
-    "opensInNewTab": "Opens in a new tab",
     "reserve": "I'll buy it",
     "edit": "Edit",
     "delete": "Delete",

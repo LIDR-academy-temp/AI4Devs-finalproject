@@ -19,7 +19,8 @@
     "membershipTypes": {
       "member": "Miembro",
       "buyer": "Comprador"
-    }
+    },
+    "opensInNewTab": "Se abre en una pestaña nueva"
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -45,6 +46,7 @@
   "welcome": {
     "title": "ComproParaTi",
     "tagline": "Listas de compras que comparte tu familia.",
+    "about": "Tu familia lleva listas de compras compartidas, y los compradores que invitas reservan, compran y envían cada artículo.",
     "continueWithGoogle": "Continuar con Google",
     "signingIn": "Entrando…",
     "signInError": "No pudimos iniciar tu sesión. Inténtalo de nuevo.",
@@ -63,7 +65,189 @@
     "intro": "Solo te tomará unos segundos.",
     "acceptsTerms": "Tengo 18 años o más y acepto los términos",
     "acceptsTermsRequired": "Marca esta casilla para continuar.",
+    "legalLinks": "Lee los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.",
     "whatsappHelp": "Los miembros y compradores de tus grupos lo usan para escribirte por WhatsApp. Puedes cambiarlo después."
+  },
+  "about": {
+    "title": "Qué es ComproParaTi",
+    "lead": "Muchas personas compran productos para familiares que viven en países donde es difícil conseguirlos. ComproParaTi reúne lo que la familia necesita en listas compartidas, con las tallas y preferencias de cada persona, para que todos vean en qué punto está cada artículo, desde el pedido hasta el envío.",
+    "howItWorks": "Cómo funciona",
+    "requestTitle": "Pedir",
+    "request": "Un miembro de la familia agrega un artículo a una lista compartida, con notas para quien lo compre.",
+    "reserveTitle": "Reservar",
+    "reserve": "Un comprador invitado por la familia lo reserva, para que nadie lo compre dos veces.",
+    "purchaseTitle": "Comprar",
+    "purchase": "El comprador lo compra en una tienda, fuera de la aplicación, y lo marca como comprado.",
+    "shipTitle": "Enviar",
+    "ship": "El comprador anota cuándo, cómo y a qué dirección lo envió, y la familia lo ve.",
+    "notAStoreTitle": "Gratis, y no es una tienda",
+    "notAStore": "ComproParaTi es un proyecto personal y gratuito, sin anuncios. No vende nada ni maneja dinero: la familia y sus compradores acuerdan entre ellos los pagos y el envío, y conversan por WhatsApp.",
+    "googleTitle": "Tu cuenta de Google",
+    "google": "Entras con Google. ComproParaTi recibe de Google tu perfil básico: tu nombre, tu correo, tu foto de perfil y el identificador de tu cuenta de Google. Los usa solo para crear tu cuenta e iniciar tu sesión, y para mostrar tu nombre a las personas de tus grupos. La <privacy>Política de privacidad</privacy> explica qué guarda la aplicación y por qué.",
+    "whoCanUseTitle": "Quién puede usarla",
+    "whoCanUse": "Para usarla, necesitas tener 18 años o más y una cuenta de Google.",
+    "getStarted": "Comenzar",
+    "contact": "¿Tienes preguntas? Escribe a <mail>{email}</mail>."
+  },
+  "legal": {
+    "privacyPolicy": "Política de privacidad",
+    "termsOfService": "Términos del servicio",
+    "effective": "Vigente desde el {date}",
+    "back": "Volver a ComproParaTi"
+  },
+  "privacy": {
+    "whoWeAre": {
+      "heading": "Quiénes somos",
+      "p1": "ComproParaTi es un proyecto personal y sin fines comerciales que lleva una persona. No hay una empresa detrás. Ayuda a las familias a llevar listas de compras compartidas, y permite que los compradores que invitan reserven, compren y envíen cada artículo.",
+      "p2": "Esta política explica qué información personal recoge ComproParaTi, cómo se usa, quién puede verla y qué opciones tienes. También es nuestro aviso en el momento de la recogida: describe la información que recogemos cuando entras y usas la aplicación. Para cualquier pregunta, escribe a <mail>{email}</mail>."
+    },
+    "whatWeCollect": {
+      "heading": "Qué recogemos",
+      "p1": "Recogemos solo lo que la aplicación necesita para funcionar:",
+      "li1": "<strong>De tu cuenta de Google,</strong> cuando entras: tu nombre, tu correo electrónico, tu foto de perfil y el identificador de tu cuenta de Google.",
+      "li2": "<strong>De ti:</strong> tu número de WhatsApp, tu idioma y tu preferencia de avisos por correo.",
+      "li3": "<strong>Sobre otras personas, que agregan los miembros de un grupo:</strong> el nombre, los datos y las notas de las personas para quienes compra el grupo, que pueden incluir información de salud, como una alergia, e información sobre niños; el nombre y el teléfono de quienes reciben los envíos, y las direcciones de entrega; y el nombre de las personas invitadas al grupo.",
+      "li4": "<strong>Sobre los artículos:</strong> lo que pide cada grupo, con sus enlaces y notas, y quién lo reservó, lo compró o lo envió y cuándo, con la nota del comprador y los datos del envío.",
+      "li5": "<strong>De tu dispositivo:</strong> la descripción de tu navegador (su agente de usuario), que se guarda con tu sesión, y tu zona horaria. Nuestro proveedor de alojamiento guarda por poco tiempo registros técnicos de las solicitudes. La aplicación no registra direcciones IP.",
+      "p2": "No recogemos tu ubicación precisa, datos de tarjetas de pago ni números de documentos de identidad. ComproParaTi no maneja pagos."
+    },
+    "howWeUse": {
+      "heading": "Cómo la usamos",
+      "p1": "Usamos esta información solo para ofrecer ComproParaTi:",
+      "li1": "Para crear tu cuenta, hacerte entrar y mantener tu sesión abierta.",
+      "li2": "Para mostrar a los miembros y compradores de tus grupos lo que necesitan comprar y enviar, como explica la sección siguiente.",
+      "li3": "Para recordar tu idioma, tu zona horaria y tus preferencias.",
+      "li4": "Para mantener segura la aplicación, evitar abusos y corregir problemas.",
+      "li5": "Para contar, con los datos de la propia aplicación, cómo la usan los grupos y cómo pasan los artículos de pedidos a enviados, y así mejorarla.",
+      "p2": "No usamos tu información para publicidad, no creamos perfiles sobre ti y no tomamos decisiones automáticas que te afecten."
+    },
+    "whoSees": {
+      "heading": "Quién puede verla",
+      "p1": "Lo que agregas solo se ve dentro de los grupos a los que perteneces:",
+      "li1": "Los miembros de un grupo ven sus listas, artículos, personas y direcciones de entrega, y el correo electrónico de los demás miembros.",
+      "li2": "Los compradores invitados a un grupo ven los artículos que pueden comprar, con los datos de la persona para quien es cada uno, y las direcciones de entrega del grupo. No ven el correo electrónico de los miembros.",
+      "li3": "Tu número de WhatsApp solo lo ven los miembros y compradores de tus grupos.",
+      "li4": "Cuando un comprador sale de un grupo o lo quitan, solo conserva acceso a los artículos que ya compró, con sus datos, hasta que los marca como enviados.",
+      "p2": "Nadie fuera de tus grupos puede ver esta información. Cuando usas un botón que abre WhatsApp, como al compartir una invitación, WhatsApp recibe el mensaje que envías, y se aplica su propia política de privacidad."
+    },
+    "serviceProviders": {
+      "heading": "Proveedores de servicios",
+      "p1": "Algunos proveedores nos ayudan a operar la aplicación. Cada uno trata la información solo para prestarnos su servicio:",
+      "li1": "<strong>Google</strong>, para que entres.",
+      "li2": "<strong>Vercel</strong>, que aloja la aplicación en los Estados Unidos y guarda registros por poco tiempo.",
+      "li3": "<strong>Neon</strong>, que aloja la base de datos en los Estados Unidos.",
+      "p2": "No vendemos tu información personal ni la compartimos para publicidad dirigida. No lo hemos hecho en los últimos 12 meses, con nadie, incluidas las personas menores de 16 años. Solo revelamos información a otros si la ley lo exige, o para proteger la seguridad de quienes usan la aplicación."
+    },
+    "googleData": {
+      "heading": "Información de tu cuenta de Google",
+      "p1": "Cuando entras con Google, ComproParaTi solo pide tu perfil básico: tu nombre, tu correo electrónico, tu foto de perfil y el identificador de tu cuenta de Google (los permisos openid, email y profile). Los usamos para crear tu cuenta y hacerte entrar, para mostrar tu nombre a los miembros y compradores de tus grupos, y para mostrar tu correo electrónico a sus miembros.",
+      "p2": "Google también entrega a la aplicación credenciales de acceso, que se guardan con tu cuenta. ComproParaTi no las usa para acceder a tu cuenta de Google ni a otros datos de Google, y se borran con tu identidad de acceso.",
+      "p3": "El uso y la transferencia que hace ComproParaTi de la información recibida de las API de Google cumplen la <google>Política de datos de usuario de los servicios de API de Google</google>, incluidos los requisitos de uso limitado. No vendemos esta información, no la usamos para publicidad ni dejamos que nadie la lea, salvo como describe esta política.",
+      "p4": "Puedes quitar el acceso de ComproParaTi en cualquier momento en la <googlePermissions>configuración de tu cuenta de Google</googlePermissions>. Después tendrás que volver a entrar para usar la aplicación."
+    },
+    "cookies": {
+      "heading": "Cookies y seguimiento",
+      "p1": "ComproParaTi usa solo las cookies que necesita para funcionar: una que mantiene tu sesión abierta, otras de corta duración que se usan mientras entras con Google, y otras que recuerdan tu idioma, tu zona horaria y el último grupo que abriste.",
+      "p2": "No usamos cookies de análisis, de publicidad ni de seguimiento, y no dejamos que otras empresas recojan información sobre lo que haces en ComproParaTi a lo largo del tiempo o en otros sitios web. La aplicación funciona igual tanto si tu navegador envía la señal Do Not Track como si no, porque no hace seguimiento. Como la aplicación no vende ni comparte información personal, una señal Global Privacy Control no tiene nada que impedir, y la aplicación funciona igual tanto si tu navegador la envía como si no."
+    },
+    "retention": {
+      "heading": "Cuánto tiempo la guardamos",
+      "li1": "Guardamos la información de tu cuenta mientras la tengas.",
+      "li2": "Cuando se borra tu cuenta, se eliminan tu nombre, tu correo electrónico, tu foto de perfil, tu número de WhatsApp y tus identidades de acceso, y apareces como “Antiguo usuario” donde se mostraba tu nombre. Los grupos en los que eras el único miembro se borran.",
+      "li3": "Los artículos, las personas y las notas que agregaste a un grupo se quedan en el grupo, porque los demás miembros los necesitan.",
+      "li4": "Los registros del alojamiento se guardan poco tiempo, y las copias de seguridad de la base de datos se borran en un plazo de 30 días."
+    },
+    "yourRights": {
+      "heading": "Tus opciones y derechos",
+      "p1": "Puedes cambiar tu idioma, tu número de WhatsApp y tu preferencia de avisos por correo en cualquier momento en Perfil.",
+      "p2": "Vivas donde vivas, puedes pedirnos que:",
+      "li1": "Te digamos qué información personal tenemos sobre ti y te demos una copia.",
+      "li2": "Corrijamos la información que esté mal.",
+      "li3": "Borremos tu cuenta y tu información personal.",
+      "p3": "Para pedirlo, escribe a <mail>{email}</mail> desde el correo electrónico de tu cuenta. Confirmamos que recibimos tu petición en un plazo de 10 días hábiles y respondemos en un plazo de 45 días. Mientras no puedas borrar tu cuenta en Perfil, recibimos las peticiones de borrado por correo y las completamos dentro de esos 45 días.",
+      "p4": "<strong>Si vives en California,</strong> la Ley de Privacidad del Consumidor de California te da derecho a saber qué información personal recogemos, usamos y revelamos; a borrarla; a corregirla; a pedir que no se venda ni se comparta; a limitar el uso de la información personal sensible; y a no recibir un trato distinto por ejercer estos derechos. No vendemos ni compartimos información personal, y usamos la información personal sensible solo para ofrecer la aplicación, así que no hay nada que rechazar ni limitar. Verificamos cada petición comparándola con el correo electrónico de tu cuenta. Puedes usar un agente autorizado: le pediremos tu permiso firmado, y podemos pedirte que confirmes tu identidad.",
+      "p5": "La ley “Shine the Light” de California permite a sus residentes preguntar qué empresas recibieron su información personal para marketing directo. No se la damos a nadie con ese fin."
+    },
+    "children": {
+      "heading": "Niños",
+      "p1": "Solo las personas de 18 años o más pueden tener una cuenta. La información sobre un niño aparece en ComproParaTi solo cuando un adulto lo agrega como alguien para quien compra su grupo, y solo se ve dentro de ese grupo. No recogemos a sabiendas información de niños. Si crees que un niño tiene una cuenta, escribe a <mail>{email}</mail> y la borraremos."
+    },
+    "security": {
+      "heading": "Seguridad",
+      "p1": "La aplicación funciona solo con conexiones cifradas, mantiene tu sesión con una cookie protegida y comprueba en cada solicitud que puedes ver lo que pides. No guardamos números de documentos de identidad ni datos de pago. Ningún sistema es totalmente seguro, pero trabajamos para proteger tu información."
+    },
+    "whereStored": {
+      "heading": "Dónde se guarda tu información",
+      "p1": "Los servidores y la base de datos de ComproParaTi están en los Estados Unidos. Si usas la aplicación desde otro país, tu información se transfiere a los Estados Unidos y se guarda allí."
+    },
+    "changes": {
+      "heading": "Cambios en esta política",
+      "p1": "Cuando esta política cambia, publicamos la nueva versión en esta página y actualizamos la fecha de vigencia al principio. La revisamos al menos una vez al año."
+    },
+    "contact": {
+      "heading": "Contacto",
+      "p1": "Para cualquier pregunta sobre esta política o tu información, o para recibirla en otro formato, escribe a <mail>{email}</mail>."
+    }
+  },
+  "terms": {
+    "aboutTerms": {
+      "heading": "Sobre estos términos",
+      "p1": "ComproParaTi es un proyecto personal y sin fines comerciales que lleva una persona. Estos términos son un acuerdo entre tú y la persona que lo lleva (“nosotros”). Al marcar “Tengo 18 años o más y acepto los términos” cuando empiezas, o al usar la aplicación, aceptas estos términos y nuestra <privacy>Política de privacidad</privacy>."
+    },
+    "eligibility": {
+      "heading": "Quién puede usarla",
+      "p1": "Debes tener 18 años o más para tener una cuenta. Las personas menores de 18 años solo pueden aparecer en la aplicación como alguien para quien compra un grupo, agregadas por un adulto."
+    },
+    "theService": {
+      "heading": "Qué es ComproParaTi",
+      "p1": "ComproParaTi es una herramienta gratuita que ayuda a las familias a llevar listas de compras compartidas, y permite que los compradores que invitan reserven, compren y envíen cada artículo.",
+      "p2": "ComproParaTi no es una tienda, ni un servicio de pagos, ni una empresa de envíos. No vende nada, no maneja dinero, y no compra ni envía nada por sí misma. Los miembros y los compradores acuerdan entre ellos qué comprar, cómo pagarlo y cómo enviarlo, y lo hacen bajo su propio riesgo. No somos parte de esos acuerdos ni respondemos por ellos."
+    },
+    "yourAccount": {
+      "heading": "Tu cuenta",
+      "p1": "Entras con tu cuenta de Google. Mantenla segura: eres responsable de lo que pase en ComproParaTi con tu cuenta. Mantén al día tu número de WhatsApp, porque los miembros y compradores de tus grupos lo usan para escribirte."
+    },
+    "acceptableUse": {
+      "heading": "Uso aceptable",
+      "p1": "Cuando usas ComproParaTi, aceptas no:",
+      "li1": "Incumplir la ley, ni pedir o comprar productos que sean ilegales o estén restringidos donde se compran o adonde se envían.",
+      "li2": "Acosar, amenazar ni engañar a otras personas.",
+      "li3": "Agregar información sobre otras personas sin tener derecho a hacerlo, por ejemplo como su padre, madre o tutor, o con su permiso.",
+      "li4": "Intentar ver la información de otros grupos, saltarte la seguridad de la aplicación ni interferir en su funcionamiento, incluido enviar solicitudes automáticas que la sobrecarguen."
+    },
+    "yourContent": {
+      "heading": "Tu contenido",
+      "p1": "Lo que agregas en ComproParaTi sigue siendo tuyo. Nos permites guardarlo y mostrarlo a los miembros y compradores de tus grupos, solo para ofrecer la aplicación. Eres responsable de lo que agregas y de tener derecho a compartirlo."
+    },
+    "privacy": {
+      "heading": "Privacidad",
+      "p1": "Nuestra <privacy>Política de privacidad</privacy> explica qué información recogemos, cómo la usamos y quién puede verla."
+    },
+    "freeService": {
+      "heading": "Un servicio gratuito",
+      "p1": "ComproParaTi es gratuita. Podemos cambiarla, agregar o quitar funciones, o dejar de ofrecerla en cualquier momento. No podemos prometer que la aplicación esté siempre disponible ni libre de errores."
+    },
+    "liability": {
+      "heading": "Garantías y responsabilidad",
+      "p1": "En la medida en que la ley lo permita, ComproParaTi se ofrece “tal cual” y “según disponibilidad”, sin garantías de ningún tipo.",
+      "p2": "En la medida en que la ley lo permita, no respondemos por pérdidas indirectas o consecuentes, ni por pérdidas derivadas de compras, pagos o envíos que acuerden entre sí quienes usan la aplicación. Nuestra responsabilidad total por cualquier reclamación sobre ComproParaTi se limita a 50 dólares estadounidenses."
+    },
+    "ending": {
+      "heading": "Terminación",
+      "p1": "Puedes dejar de usar ComproParaTi en cualquier momento y pedirnos que borremos tu cuenta escribiendo a <mail>{email}</mail>. Podemos quitarte el acceso si incumples estos términos o pones en riesgo a quienes usan la aplicación."
+    },
+    "changes": {
+      "heading": "Cambios en estos términos",
+      "p1": "Cuando estos términos cambian, publicamos la nueva versión en esta página y actualizamos la fecha de vigencia al principio. Si sigues usando ComproParaTi después, aceptas los nuevos términos."
+    },
+    "governingLaw": {
+      "heading": "Ley aplicable",
+      "p1": "Estos términos se rigen por las leyes del Estado de Florida, Estados Unidos, sin tener en cuenta sus normas sobre conflicto de leyes. Esto no te quita los derechos que te den las leyes del lugar donde vives."
+    },
+    "contact": {
+      "heading": "Contacto",
+      "p1": "Para cualquier pregunta sobre estos términos, escribe a <mail>{email}</mail>."
+    }
   },
   "phoneField": {
     "label": "Número de WhatsApp",
@@ -115,7 +299,6 @@
     "purchasedByYou": "Comprado por ti",
     "notes": "Notas del artículo",
     "openInStore": "Abrir en la tienda",
-    "opensInNewTab": "Se abre en una pestaña nueva",
     "reserve": "Yo lo compro",
     "edit": "Editar",
     "delete": "Eliminar",

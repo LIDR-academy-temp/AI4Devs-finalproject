@@ -1,6 +1,6 @@
 # UX design
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.20 · **Date:** December 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.21 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -100,8 +100,8 @@ Header:  [García Group ▾]      ↻     (avatar)
 
 | # | Screen | Shown to | Main content | FR |
 |---|---|---|---|---|
-| 1 | Welcome | All | Product name ([PRD §16](01-PRD.md#16-product-decisions)), language selector, "Continue with Google" button | 01, 37 |
-| 2 | One last step | All | Language, prefilled with the Welcome choice; checkbox "I am 18 or older and accept the terms"; WhatsApp number | 02, 03, 33 |
+| 1 | Welcome | All | Logo, product name ([PRD §16](01-PRD.md#16-product-decisions)), tagline, language selector, "Continue with Google" button; below the card, one sentence on what the app does, and links to the About page, the Privacy Policy, and the Terms of Service | 01, 37, 40, 41 |
+| 2 | One last step | All | Logo; language, prefilled with the Welcome choice; checkbox "I am 18 or older and accept the terms", with a line under it linking to the Terms of Service and the Privacy Policy, which open in a new tab so the form keeps what the user entered; WhatsApp number | 02, 03, 33, 40 |
 | 3 | Invitation | Invitee | Who is inviting, to which group, and as member or buyer, with one line on what that role does; "Accept" and "Decline" buttons; message if the link was used, expired, or cancelled, or if the user already belongs to the group | 05, 06, 17 |
 | 4 | Lists | Members | Lists, items with their status, quick add, "Notify buyer", rename, archive, and delete list | 05, 11, 12, 13, 35 |
 | 5 | Add or edit item | Members | Short form (see [section 2.4](#24-key-screens)) | 13, 14, 16 |
@@ -112,6 +112,9 @@ Header:  [García Group ▾]      ↻     (avatar)
 | 10 | My purchases | Buyers, and members with reserved or purchased items | Reserved and purchased items; select purchased items to ship them together | 25, 29, 31 |
 | 11 | Mark as shipped | The item's buyer | Sheet with delivery address, ship date, shipping agency, and service (see [section 2.4](#24-key-screens)); also used to edit a shipment | 28, 29 |
 | 12 | Profile | All | Language, WhatsApp, emails, groups (leave), create a group, sign out, delete account, report a problem | 04, 05, 19, 20, 36 |
+| 13 | Privacy Policy | Anyone, signed in or not | At `/privacy`: the policy's sections, its effective date, and the contact address; the language selector for a person who isn't signed in; a link back to the app's start | 37, 40 |
+| 14 | Terms of Service | Anyone, signed in or not | At `/terms`: the same layout as the Privacy Policy | 37, 40 |
+| 15 | About | Anyone, signed in or not | At `/about`, with the Privacy Policy's header: what the app is; how it works, in four steps (request, reserve, purchase, ship); that it is free, has no ads, sells nothing, and handles no money; what it receives from the Google account and what for; who can use it, with a "Get started" button to the app's start; links to the Privacy Policy and the Terms of Service, and the contact address. It is the home page given to Google | 01, 37, 41 |
 
 An item has six fields and a person has three.
 
@@ -373,7 +376,7 @@ The same page serves everyone. The example shows the buyer who reserved the item
 
 - Layout from 360 px wide.
 - Minimum contrast 4.5:1, touch targets 48 px or larger, labels always visible, keyboard navigation, and screen reader support (WCAG 2.1 AA).
-- Language follows the browser, with a selector on Welcome, on One last step, and in Profile. Changing it switches the screen's language right away.
+- Language follows the browser, with a selector on Welcome, on One last step, in Profile, and, for a person who isn't signed in, on the About page, the Privacy Policy, and the Terms of Service. Changing it switches the screen's language right away.
 - Phone field with country selector and automatic formatting.
 - Date field with a native date picker, in the user's language format.
 - Times of day, such as those in an item's timeline, are shown in the device's time zone. Calendar dates, such as a ship date, show the day they were saved with in every time zone.
@@ -399,6 +402,32 @@ The same page serves everyone. The example shows the buyer who reserved the item
 | One last step | Un último paso |
 | Language | Idioma |
 | I am 18 or older and accept the terms | Tengo 18 años o más y acepto los términos |
+| I buy for you. Shopping lists your family shares. | Listas de compras que comparte tu familia. |
+| Your family keeps shared shopping lists, and the buyers you invite reserve, buy, and ship each item. | Tu familia lleva listas de compras compartidas, y los compradores que invitas reservan, compran y envían cada artículo. |
+| Privacy Policy | Política de privacidad |
+| Terms of Service | Términos del servicio |
+| Read the Terms of Service and the Privacy Policy. | Lee los Términos del servicio y la Política de privacidad. |
+| Effective {date} | Vigente desde el {date} |
+| Back to ComproParaTi | Volver a ComproParaTi |
+| About ComproParaTi | Qué es ComproParaTi |
+| Many people buy products for relatives in countries where those products are hard to find. ComproParaTi keeps what the family needs in shared lists, with each person's sizes and preferences, so everyone can see where each item stands, from the request to the shipment. | Muchas personas compran productos para familiares que viven en países donde es difícil conseguirlos. ComproParaTi reúne lo que la familia necesita en listas compartidas, con las tallas y preferencias de cada persona, para que todos vean en qué punto está cada artículo, desde el pedido hasta el envío. |
+| How it works | Cómo funciona |
+| Request | Pedir |
+| A member of the family adds an item to a shared list, with notes for whoever buys it. | Un miembro de la familia agrega un artículo a una lista compartida, con notas para quien lo compre. |
+| Reserve | Reservar |
+| A buyer the family invited reserves it, so no one buys it twice. | Un comprador invitado por la familia lo reserva, para que nadie lo compre dos veces. |
+| Purchase | Comprar |
+| The buyer buys it in a store, outside the app, and marks it as purchased. | El comprador lo compra en una tienda, fuera de la aplicación, y lo marca como comprado. |
+| Ship | Enviar |
+| The buyer records when, how, and to which address it was sent, and the family sees it. | El comprador anota cuándo, cómo y a qué dirección lo envió, y la familia lo ve. |
+| Free, and not a store | Gratis, y no es una tienda |
+| ComproParaTi is a free, personal project with no ads. It sells nothing and handles no money: the family and its buyers agree on payments and shipping among themselves, and talk on WhatsApp. | ComproParaTi es un proyecto personal y gratuito, sin anuncios. No vende nada ni maneja dinero: la familia y sus compradores acuerdan entre ellos los pagos y el envío, y conversan por WhatsApp. |
+| Your Google account | Tu cuenta de Google |
+| You sign in with Google. ComproParaTi receives your basic profile from Google: your name, email address, profile picture, and Google account ID. It uses them only to create your account and sign you in, and to show your name to the people in your groups. The Privacy Policy explains what the app keeps and why. | Entras con Google. ComproParaTi recibe de Google tu perfil básico: tu nombre, tu correo, tu foto de perfil y el identificador de tu cuenta de Google. Los usa solo para crear tu cuenta e iniciar tu sesión, y para mostrar tu nombre a las personas de tus grupos. La Política de privacidad explica qué guarda la aplicación y por qué. |
+| Who can use it | Quién puede usarla |
+| To use it, you need to be 18 or older and have a Google account. | Para usarla, necesitas tener 18 años o más y una cuenta de Google. |
+| Get started | Comenzar |
+| Questions? Write to {email}. | ¿Tienes preguntas? Escribe a {email}. |
 | WhatsApp number | Número de WhatsApp |
 | Continue | Continuar |
 | Save | Guardar |

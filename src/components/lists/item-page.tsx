@@ -135,6 +135,7 @@ export function ItemPage({
   shipping: ShippingChoices | null;
 }) {
   const t = useTranslations("item");
+  const tCommon = useTranslations("common");
   const { main, menu, secondary } = itemActions(item, { userId, isMember });
   const list = lists.find(({ id }) => id === item.listId);
   const recipient = item.recipient;
@@ -254,7 +255,7 @@ export function ItemPage({
             <StoreIcon aria-hidden />
             <span className="flex-1 text-left">{t("openInStore")}</span>
             <ExternalLinkIcon aria-hidden />
-            <span className="sr-only">({t("opensInNewTab")})</span>
+            <span className="sr-only">({tCommon("opensInNewTab")})</span>
           </a>
         </Button>
       )}

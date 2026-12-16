@@ -104,7 +104,7 @@ spacing:
 
 # Design system: Warm Utilitarian Care
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.10 · **Date:** December 14, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](readme.md)). This document owns the visual design: tokens, components, and layout. Behavior, screens, and interface text are defined in [UX design](docs/02-UX-DESIGN.md) and the [PRD](docs/01-PRD.md); where they differ from this document or from the Stitch screens, they take precedence.
 
@@ -168,6 +168,7 @@ The layout is **mobile first**, built for 360px to 390px viewports. Desktop uses
 ### Touch and Interaction Targets
 - **48px Minimum Rule**: Every clickable element, including buttons, filter chips, list rows, bottom bar items, checkboxes, and quantity steppers, has a tap area of at least `48px × 48px`. Primary buttons are `52px` to `56px` tall.
 - **Separation**: Adjacent interactive controls are at least `8px` apart.
+- **Links in running text**: A link inside a sentence or paragraph keeps the text's line height and wraps with it, so it is exempt from the 48px rule, as WCAG 2.2 success criterion 2.5.8 exempts inline targets. Links that stand on their own, such as Welcome's links and the public pages' footer, follow the rule, and so do links next to a form's controls, such as the Terms of Service and Privacy Policy links on One last step.
 
 ### Responsive Layout Model
 - **Mobile (< 768px)**:
@@ -210,7 +211,7 @@ One radius scale is used on every screen size:
 
 ## Components
 
-Components are shadcn/ui components in `src/components/ui`, styled with these tokens. Icons come from `lucide-react`; the Material Symbols names in the Stitch code are only hints. `lucide-react` has no brand logos: WhatsApp buttons use a message icon with the text "Escribir por WhatsApp", and the Google button draws Google's logo in the code.
+Components are shadcn/ui components in `src/components/ui`, styled with these tokens. Icons come from `lucide-react`; the Material Symbols names in the Stitch code are only hints. `lucide-react` has no brand logos: WhatsApp buttons use a message icon with the text "Escribir por WhatsApp", and the Google button draws Google's logo in the code. The ComproParaTi logo is also drawn in the code ([Logo](#logo)).
 
 ### Focus
 Every interactive element shows a visible focus ring on keyboard focus: `focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`.
@@ -282,8 +283,29 @@ Built in `src/components/ui/dropdown-menu.tsx` on the Dropdown Menu primitive in
 - **Information Callout**: Text that explains and never changes, on `#EFF6FF` with `#1E3A8A` text after an info icon, `12px` radius, `16px` padding. One last step and Profile show one under the WhatsApp number in `body-md`, and Welcome one in `body-lg` when sign-in is unavailable.
 - **Saved Confirmation** (Profile): Once the WhatsApp number is saved, a check icon and the saved message appear beside the Save button in `#065F46`, in a region screen readers announce.
 
-### Product Tile
-Welcome and One last step open with a square `#0D5F4D` tile holding a white shopping-bag icon: `96px` with a `44px` icon on Welcome, `80px` with a `40px` icon on One last step, `16px` radius, and the Level 1 shadow.
+### Logo
+The ComproParaTi logo is a white "C" around a white dot, with a `#34D399` dot beside it, on a `#0D5F4D` tile whose corners round at 20% of its size. Welcome opens with it at `96px`, One last step at `80px`, and the About page, the Privacy Policy, and the Terms of Service at `40px` in their header, each with the Level 1 shadow. It is decorative there, since a heading next to it names the product.
+
+- **Master files**: [design/brand/logo-inverse.svg](design/brand/logo-inverse.svg) is the mark the app uses, and [design/brand/logo.svg](design/brand/logo.svg), a green mark on a `#F8FAFC` tile, is kept as a master only: on white, its tile disappears.
+- **Icons**: the browser icon, `src/app/icon.svg`, is a copy of `logo-inverse.svg`. The home-screen icon, `src/app/apple-icon.png` (`180px`), and the logo uploaded to Google's sign-in screen, [design/brand/google-oauth-logo.png](design/brand/google-oauth-logo.png) (`120px`), draw `logo-inverse.svg` edge to edge, square and opaque, since iOS and Google round the image themselves. They are rendered from the SVG; when the logo changes, render them again at the same sizes.
+
+### Legal Page
+The Privacy Policy and the Terms of Service share one layout on the canvas, at most `720px` wide:
+
+- **Header**: the public header, which the [About Page](#about-page) shares: the `40px` logo and the product name in `headline-md`, together a link to the app's start, and, for a person who isn't signed in, the compact language selector at the right.
+- **Title**: `headline-xl` (`headline-xl-mobile` on phones), then "Vigente desde el {fecha}" in `body-md` `#334155`.
+- **Document**: one card (see [Cards & List Rows](#cards--list-rows)) holding the sections: `headline-md` headings with `24px` above them, `body-lg` paragraphs and bulleted lists, and lines at most `70ch` long. Links use the `Button` `link` style, inline, under the exception for [links in running text](#touch-and-interaction-targets).
+
+### About Page
+The About page describes the app to people who aren't signed in, and is the home page given to Google. It uses the Legal Page's canvas, width, and header:
+
+- **Title**: `headline-xl` (`headline-xl-mobile` on phones), then the lead paragraph in `body-lg` `#334155`.
+- **How it works**: a `headline-md` heading, then the four steps as an ordered list. Each step has a `40px` `primary` circle with its number in white `label-lg`, the step's name in `headline-md`, and one sentence in `body-lg`.
+- **Free, and not a store** and **Your Google account**: one card each (see [Cards & List Rows](#cards--list-rows)), with a `headline-md` heading and a `body-lg` paragraph.
+- **Who can use it**: a `headline-md` heading, one sentence, and the primary "Get started" button, full width on phones and fitted to its text from `768px`.
+- **Footer**: the links to the Privacy Policy and the Terms of Service in the `Button` `link` style, and the contact line in `body-md` with the address as a link.
+
+Lines are at most `70ch` long. The page shows no users, figures, prices, partners, or pictures of the product ([Content Constraints](#content-constraints)).
 
 ### Screen States
 The shared states from [UX §2.7](docs/02-UX-DESIGN.md#27-empty-states-loading-and-errors), in `src/components/screen-states.tsx`, and the loading skeleton.
@@ -303,8 +325,8 @@ The folders in [design/stitch/](design/stitch/) are screens exported from Google
 
 | # | Screen ([UX §2.3](docs/02-UX-DESIGN.md#23-screens)) | Folder | Differences to ignore |
 |---|---|---|---|
-| 1 | Welcome | `01-welcome` | The script's text still includes a terms sentence and a help line; neither is shown. |
-| 2 | One last step | `02-one-last-step` | "Verificada" badge, back arrow, the promise of WhatsApp notices, and the "Al continuar, crearemos tu primer grupo…" notice. The unchecked checkbox must look empty. |
+| 1 | Welcome | `01-welcome` | The script's text still includes a terms sentence and a help line; neither is shown. Welcome has the logo in place of the shopping-bag tile ([Logo](#logo)), and, below the card, its own sentence on what the app does and the links to the About page, the Privacy Policy, and the Terms of Service ([UX §2.3](docs/02-UX-DESIGN.md#23-screens)). |
+| 2 | One last step | `02-one-last-step` | "Verificada" badge, back arrow, the promise of WhatsApp notices, and the "Al continuar, crearemos tu primer grupo…" notice. The unchecked checkbox must look empty. One last step has the logo in place of the shopping-bag tile ([Logo](#logo)), and the line of legal links under the checkbox ([UX §2.3](docs/02-UX-DESIGN.md#23-screens)). |
 | 3 | Invitation | `03-invitation` | None. The tabs show the states: active, signed out, already a member, and no longer valid. |
 | 4 | Lists | `04-lists` | The header button reads "Avisar al comprador". |
 | 5 | Add or edit item | `05-item-form` | Price, stock, and "Datos autocompletados" in the link preview (BR-21 shows image, title, and store only); the banner at the top; the notification box; the WhatsApp link. Labels and the Save button follow UX §2.4. |

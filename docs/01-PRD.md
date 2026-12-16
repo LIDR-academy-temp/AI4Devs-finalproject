@@ -1,6 +1,6 @@
 # Product Requirements Document: Assisted Shopping Platform (MVP)
 
-**Version:** 1.16 · **Date:** December 15, 2026  
+**Version:** 1.17 · **Date:** December 16, 2026  
 **Project Manager and Product owner:** Odalys Jordan Enriquez  
 **Product Name:** ComproParaTi ("I buy for you", [section 16](#16-product-decisions))
 
@@ -181,8 +181,8 @@ Flows A, B, C, E, and F ([UX design §1](02-UX-DESIGN.md#1-user-flows)) work fro
 ## 10. Open questions
 
 1. **Domain:** decided. `comproparati.com` is registered, and the app is served at `app.comproparati.com` ([Setup checklist §8](09-SETUP-CHECKLIST.md#8-changing-the-domain)).
-2. **Terms of Service and Privacy Policy:** who writes them.
-3. **Support email address** for "Report a problem" (FR-20).
+2. **Terms of Service and Privacy Policy:** decided. The project owner publishes both at `/privacy` and `/terms` (FR-40).
+3. **Support email address:** decided. `support@comproparati.com`, for "Report a problem" (FR-20) and as the contact on the Privacy Policy and the Terms of Service (FR-40) ([Setup checklist §5](09-SETUP-CHECKLIST.md#5-production-variables)).
 4. **Backup storage:** where the daily encrypted database backups are kept ([Infrastructure §5](06-INFRASTRUCTURE.md#5-backups)).
 5. **Error tracking:** whether to add an error tracking service, such as Sentry's free plan, since the hosting plan keeps logs only briefly ([Infrastructure §6](06-INFRASTRUCTURE.md#6-monitoring)).
 
@@ -221,7 +221,7 @@ Business rules are enforced on the server. The interface reflects them, but neve
 - **BR-04 WhatsApp number.** Every account has a WhatsApp number, entered during onboarding. It can be changed but not removed. It is visible only to the members and buyers of the groups the user belongs to.
 - **BR-05 Account deletion.** When a user deletes their account:
   - Their reservations are released, and items they purchased but did not ship return to `Pending`, with the buyer note cleared.
-  - Their personal data (name, email, WhatsApp number, sign-in identities) is erased, and they are shown as "Former user" wherever their name appears (items, timelines, shipments).
+  - Their personal data (name, email, profile picture, WhatsApp number, sign-in identities) is erased, and they are shown as "Former user" wherever their name appears (items, timelines, shipments).
   - In each group they own that has other members, they must first transfer ownership (BR-07). Groups where they are the only member are deleted.
 
 ### 12.2 Groups, membership, and invitations
@@ -346,6 +346,8 @@ Each requirement describes what users can do. The rules that apply are reference
 - **FR-02 Onboarding.** On first sign-in the user confirms or changes their language, prefilled with the one chosen on Welcome, checks the age and terms box (FR-03), and enters their WhatsApp number (BR-04).
 - **FR-03 Age declaration.** Onboarding includes the "I am 18 or older and accept the terms" checkbox, and the user cannot continue without it (BR-01).
 - **FR-04 Profile.** The user can change their language and WhatsApp number (BR-04), turn email notifications on or off, sign out, and delete their account (BR-05).
+- **FR-40 Privacy Policy and Terms of Service.** Anyone, signed in or not, can read the Privacy Policy and the Terms of Service in their language (FR-37), without being sent to another screen. Welcome says what the app does and links to both, and One last step links to both under the age and terms box (FR-03). The Privacy Policy describes only what the app does; the tickets that start email (FR-36), data from the link (FR-14), thumbnail storage, account deletion in Profile (FR-04), and the daily database backup ([Infrastructure §5](06-INFRASTRUCTURE.md#5-backups)) update it and its date.
+- **FR-41 About page.** Anyone, signed in or not, can read what ComproParaTi is, how it works, and what it does with the Google account, in their language (FR-37), without being sent to another screen. It links to the Privacy Policy and the Terms of Service, and Welcome links to it. It is the home page given to Google for brand verification, and like the Privacy Policy it describes only what the app does.
 
 ### 13.2 Groups and invitations
 
@@ -532,6 +534,11 @@ Each criterion has at least one automated test ([Security and testing §2](07-SE
 | AC-07 | M2 | A member filling in the item form whose session has expired | Taps Save and signs in again | They return to the form with what they typed still filled in (FR-01) |
 | AC-08 | M2 | A user with one reserved item and one purchased, unshipped item | Deletes their account | Both items return to `Pending`, and timelines show "Former user" (FR-04) |
 | AC-09 | M2 | An owner whose group has other members | Tries to delete their account | They are asked to transfer ownership first (FR-04, FR-07) |
+| AC-103 | M1 | A person who isn't signed in, in a browser that prefers English | Opens the Privacy Policy | It is shown in English, with its effective date and the contact address, without signing in (FR-40, FR-37) |
+| AC-104 | M1 | A person who isn't signed in, in a browser that prefers English | Opens the Terms of Service | They are shown in English, with their effective date and the contact address, without signing in (FR-40, FR-37) |
+| AC-105 | M1 | A person who isn't signed in, on Welcome | Follows the Privacy Policy link, then the Terms of Service link | Welcome says what the app does, and each link opens its page (FR-40) |
+| AC-106 | M1 | A new user who filled in "One last step" | Follows the Terms of Service link | The terms open in a new tab, and "One last step" still shows what they entered (FR-40, FR-03) |
+| AC-107 | M1 | A person who isn't signed in, in a browser that prefers English | Opens the About page, then follows "Get started" | It is shown in English, says what the app does, how it works, and how it uses the Google account, links to the Privacy Policy and the Terms of Service, and shows the contact address; "Get started" opens Welcome (FR-41, FR-37) |
 
 ### 17.2 Groups, invitations, and access
 
@@ -737,3 +744,5 @@ Each functional requirement, with the user stories, business rules, API endpoint
 | FR-37 Spanish and English | US-02, US-25 | None | None (translation files) | users | 1 |
 | FR-38 Formatting | US-25 | None | None (translation files) | users | 1 |
 | FR-39 Field validation | US-10 | BR-32 | All endpoints that change data | All | 1 |
+| FR-40 Privacy Policy and Terms of Service | None | BR-01 | None (public pages) | None | 1 |
+| FR-41 About page | None | BR-01 | None (public page) | None | 1 |

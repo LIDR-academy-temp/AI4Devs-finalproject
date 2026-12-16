@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.34 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.35 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -106,6 +106,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-38 | [#99](https://github.com/ojordan0/AI4Devs-finalproject/issues/99) | Required field marks and the WhatsApp help callout | E-08 | None | Design | All | D3 | S | T-20, T-04, T-10 | `fix/t-38-required-marks-help-callout` |
 | T-39 | [#109](https://github.com/ojordan0/AI4Devs-finalproject/issues/109) | Role description on the Invitation screen | E-02 | None | Frontend | 2 | D3 | S | T-08, T-23 | `feat/t-39-invitation-role-description` |
 | T-40 | [#112](https://github.com/ojordan0/AI4Devs-finalproject/issues/112) | A former buyer's item page | E-02 | None | Full stack | 5 | D3 | S | T-16 | `fix/t-40-former-buyer-item-page` |
+| T-41 | [#121](https://github.com/ojordan0/AI4Devs-finalproject/issues/121) | Privacy Policy, Terms of Service, and app logo | E-01 | None | Full stack | 1 | D3 | M | T-06, T-21, T-22 | `feat/t-41-privacy-terms` |
 | T-42 | [#123](https://github.com/ojordan0/AI4Devs-finalproject/issues/123) | Dropdown option lists | E-08 | None | Design | All | D3 | S | T-20, T-04, T-10, T-15, T-16, T-31 | `fix/t-42-select-option-list` |
 
 ## 4. Tickets
@@ -686,6 +687,18 @@ The pull request uses `Refs #44`, not `Closes #44`, so the issue stays open unti
 **Problem:** BR-11 keeps a buyer's access to the items they purchased until they mark them as shipped, and My purchases lists those items after the buyer leaves ([UX §2.7](02-UX-DESIGN.md#27-empty-states-loading-and-errors), "No groups"). But `GET /items/{itemId}` and the item page accept only an active membership, so each of those cards opens "This page isn't available." The buyer can still ship the items from My purchases (T-16), but can't read their notes and recipient details or use **I shipped it**. Found in T-16, which leaves it out to keep its size.
 
 **Done when:** a buyer whose membership ended opens, from My purchases, the page of an item they purchased in that group and haven't shipped, and sees it as an active buyer does, with **I shipped it** opening the Mark as shipped sheet and Back leading to My purchases; any other item of that group, and the same item once shipped, answers "This page isn't available." and `404 NOT_AVAILABLE` (BR-13); integration and browser tests cover each case; and all tests pass.
+
+### T-41 Privacy Policy, Terms of Service, and app logo
+
+**Epic:** E-01 · **Stories:** None · **Type:** Full stack · **Increment:** 1 · **Delivery:** D3 · **Size:** M · **Depends on:** T-06, T-21, T-22
+
+**Goal:** Google's sign-in screen shows ComproParaTi with its logo, and anyone can read how the app treats their data and the terms they accept, without signing in.
+
+**Problem:** Google shows an app's name and logo on its sign-in screen only after brand verification, which asks for a public home page that describes the app and links to a privacy policy on the same domain, and for the logo uploaded in Google Auth Platform. Google doesn't accept a home page that is only a sign-in page, which is what Welcome is to a person who isn't signed in. The [setup checklist](09-SETUP-CHECKLIST.md#11-google-cloud-project-and-consent-screen) advises against uploading a logo, to avoid that verification. The PRD makes a published Privacy Policy a pilot entry criterion and the Terms of Service a launch criterion ([PRD §8.2](01-PRD.md#82-milestone-2-complete-mvp)), and leaves open who writes them ([PRD §10](01-PRD.md#10-open-questions), question 2), while One last step already asks the user to accept terms that don't exist yet (FR-03).
+
+**Acceptance criteria:** AC-103 to AC-107.
+
+**Done when:** `/privacy` and `/terms` are public pages, readable without signing in, in Spanish and English under the page language rules (FR-37), with their text from the translation files and the contact address from `SUPPORT_EMAIL`; the Privacy Policy makes the disclosures the California Consumer Privacy Act and CalOPPA ask of a privacy policy, and those Google's API Services User Data Policy asks for; `/about` is a public page, in both languages, that says what the app is, how it works, and how it uses the Google account, and links to both pages; Welcome describes the app and links to the About page and both legal pages, and One last step links to the legal pages under the terms checkbox; Welcome and One last step show the ComproParaTi logo in place of the shopping-bag tile, the browser and home-screen icons use it, and DESIGN.md records it; the setup checklist covers verifying the domain in Search Console and the brand in Google Auth Platform, with the About page as the home page and the 120 × 120 logo kept in the repository; tests named with the new acceptance criteria pass; the three pages, Welcome, and One last step are checked at 360 px and 1280 px in both languages; and all tests pass.
 
 ### T-42 Dropdown option lists
 
