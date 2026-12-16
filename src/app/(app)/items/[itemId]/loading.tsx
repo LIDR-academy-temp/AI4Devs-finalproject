@@ -2,22 +2,26 @@ import { useTranslations } from "next-intl";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
-// The item page loading: its header, status, details, button, and timeline
-// shapes, announced to screen readers (docs/02-UX-DESIGN.md, section 2.7).
+// The item page loading: the shapes of its header, summary card, a section,
+// the actions card, and the timeline, announced to screen readers
+// (docs/02-UX-DESIGN.md, section 2.7; DESIGN.md, Loading Skeleton).
 export default function Loading() {
   const t = useTranslations("states");
   return (
-    <div role="status" aria-live="polite" className="flex flex-col gap-5">
+    <div
+      role="status"
+      aria-live="polite"
+      className="gap-space-md flex flex-col"
+    >
       <span className="sr-only">{t("loading")}</span>
-      <div className="flex items-center gap-2">
-        <Skeleton className="size-12 rounded-lg" />
-        <Skeleton className="h-9 flex-1" />
+      <div className="flex justify-between gap-2">
+        <Skeleton className="h-12 w-28" />
+        <Skeleton className="h-12 w-40" />
       </div>
-      <Skeleton className="h-8 w-40 rounded-full" />
-      <Skeleton className="h-6 w-56" />
-      <Skeleton className="h-28 w-full rounded-lg" />
-      <Skeleton className="h-13 w-full rounded-lg" />
-      <Skeleton className="h-32 w-full rounded-lg" />
+      <Skeleton className="h-40 w-full rounded-xl" />
+      <Skeleton className="h-32 w-full rounded-xl" />
+      <Skeleton className="h-22 w-full rounded-xl" />
+      <Skeleton className="h-44 w-full rounded-xl" />
     </div>
   );
 }
