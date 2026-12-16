@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.33 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.34 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -17,7 +17,7 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 - **Branching:** one branch and one pull request per ticket, merged into `main`. The branch is named `<type>/t-<NN>-<slug>`, after the ticket ID, where `<type>` is `feat`, `fix`, `chore`, `docs`, or `refactor`; for example `feat/t-07-groups-api`. Each ticket's branch name is in the [ticket overview](#3-ticket-overview).
 - **Work outside a ticket** happens only when agreed with the project owner, on a branch named `<type>/<slug>`, through a pull request, and without an OpenSpec change.
 - **Design tickets** (type Design) restyle screens that are already built to [DESIGN.md](../DESIGN.md) and the Stitch screens in `design/stitch/`, and change no behavior. The Group and Invitation screens are the exception: the tickets that build them (T-08 and T-15) build them to DESIGN.md and their Stitch screens, and their design tickets (T-28 and T-23) check the finished screens against both, changing no behavior either. Design tickets have no OpenSpec change. Before work starts, the screens in scope are summarized and reviewed, as a change's proposal is. A design ticket depends on the tickets that build its screens. If the work needs a behavior change, that change is a separate ticket with an OpenSpec change. The pull request says how each "Done when" condition was checked.
-- **Course deliveries:** at each deadline, the state of `main` is pushed to the delivery branch: `feature/entrega-1-OJE` for D1, `feature/entrega-2-OJE` for D2, and `final-project-OJE` for D3.
+- **Course deliveries:** at each deadline, the state of `main` is pushed to the delivery branch: `feature/entrega-1-OJE` for D1, `feature/entrega-2-OJE` for D2, and `final-project-OJE` for D3. The D3 cutoff is when T-18's pull request is opened: a D3 ticket not merged by then is moved to milestone 2 or closed, and its row in the [ticket overview](#3-ticket-overview) is updated.
 
 **Definition of done** for every ticket:
 
@@ -40,7 +40,7 @@ User stories and tickets are tracked as issues in the project's repository, [ojo
 | Epic | Not tracked in GitHub. Epics are defined in [PRD §14.1](01-PRD.md#141-epics). |
 | Delivery | A GitHub milestone for each course delivery (D1, D2, and D3) and for milestone 2 (M2), due on the dates in [PRD §8](01-PRD.md#8-release-plan-and-launch-criteria). Each ticket is assigned to its delivery. |
 | Board | A GitHub Project, [ComproParaTi](https://github.com/users/ojordan0/projects/1), linked to the repository and holding the tickets, in the board layout with its default columns: Todo, In Progress, and Done. A ticket moves to In Progress when its branch is created, and to Done when its issue is closed. |
-| Pull request | One per ticket ([section 1](#1-how-tickets-work)). Its description includes `Closes #<issue>`, so merging it closes the ticket. |
+| Pull request | One per ticket ([section 1](#1-how-tickets-work)). Its description includes `Closes #<issue>`, so merging it closes the ticket. T-18's uses `Refs #44` instead, and its issue is closed after the delivery ([T-18](#t-18-deployment-evidence-and-final-documentation)). |
 
 Issue descriptions contain the goal, the related stories, and the acceptance criteria IDs, and link back to this document. The scope and the rules stay here and in the PRD. The labels, milestones, issues, sub-issue links, and project are created from these documents by [`scripts/setup-github-issues.py`](../scripts/setup-github-issues.py), which can be run again without creating duplicates.
 
@@ -376,7 +376,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 ### T-18 Deployment evidence and final documentation
 
-**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** M · **Depends on:** every other ticket still in D3 at the cutoff
+**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** M · **Depends on:** every other ticket still in D3 at the [cutoff](#1-how-tickets-work)
 
 **Goal:** a reviewer can understand, run, and verify the project from the repository alone, and the final delivery is formally submitted.
 
@@ -384,10 +384,11 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 1. **README matches what was built**
    - Every template section is complete, including three merged pull requests in §7.
-   - §1.2 names the five complete features in [PRD §8.1](01-PRD.md#81-milestone-1-core-cycle-end-to-end).
+   - §1.2 names the features [PRD §8.1](01-PRD.md#81-milestone-1-core-cycle-end-to-end) lists as complete at the final delivery.
    - Milestone 2 features, services, and endpoints are marked as planned in the README, [Architecture](03-ARCHITECTURE.md), [API](05-API.md), and [Infrastructure](06-INFRASTRUCTURE.md), including their diagrams.
    - Ticket and endpoint counts, URLs, stack, and installation commands match `main`.
 2. **Test credentials and verification steps**
+   - The README's "How to test this delivery" section is updated for the final delivery, with the credentials and steps below.
    - Local: the seed users, and steps with expected results for the whole core cycle (add, invite, reserve, purchase, ship), plus the test commands.
    - Deployed app: how to sign in with the reviewer's own Google account, and what one account can verify.
    - The local steps are followed once from a fresh clone.
@@ -396,7 +397,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
    - Screenshots of the main screens in README §1.3.
    - Optional, first to cut if time runs short: a 2 to 3 minute video of the core cycle on the deployed app, unlisted on YouTube and linked in the README, with no real personal data.
 4. **Features and tests**
-   - The five features named in README §1.2 are checked on the deployed app.
+   - The features named in README §1.2 are checked on the deployed app.
    - The unit, integration, and browser tests pass in CI on the delivered commit, and the README links the [acceptance test report](10-ACCEPTANCE-TEST-REPORT.md).
 5. **`prompts.md`**
    - A summary at the top with the 3 to 5 most representative prompts or workflows of the project, by phase, linking to the existing entries.
@@ -407,14 +408,16 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 7. **Components recorded in DESIGN.md** (only if T-33 is merged by the cutoff; not a course requirement)
    - Once every screen in [design/screens.md](../design/screens.md) is Restyled, run /impeccable document (never with --seed). When it asks how to handle the existing DESIGN.md, choose merge. Keep the front matter tokens, Content Constraints and Using the Stitch Screens as they are; accept only additions that describe components the restyled screens built; list every rejected addition and every contradiction between DESIGN.md and the code in the pull request instead of fixing it; and update DESIGN.md's version and date in its header.
 
+The pull request uses `Refs #44`, not `Closes #44`, so the issue stays open until the delivery.
+
 **Delivery, after the merge (project owner):**
 
 1. Push `main` to `final-project-OJE`. No pull request is opened.
 2. Check the README, its links, and the video, if there is one, from a signed-out browser.
 3. Submit the [Typeform](https://lidr.typeform.com/proyectoai4devs) with the branch URL and the email used for the course calendar.
-4. Record the submission date in issue #44.
+4. Record the submission date in issue #44, then close it.
 
-**Done when:** scope items 1 to 6 are checked in the pull request, `final-project-OJE` matches `main`, and the Typeform is submitted.
+**Done when:** scope items 1 to 6 are checked in the pull request, `final-project-OJE` matches `main`, the Typeform is submitted, and issue #44 records the submission date and is closed.
 
 ### T-19 Tests that survive a restyle
 
