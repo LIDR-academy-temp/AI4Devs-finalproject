@@ -1,16 +1,15 @@
 "use client";
 
-import { ShoppingBagIcon, TruckIcon } from "lucide-react";
+import { ShoppingBagIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-import { ItemCard } from "@/components/lists/item-card";
 import { EmptyState } from "@/components/screen-states";
-import { Button } from "@/components/ui/button";
 import type { BuyerItemView } from "@/server/services/buyer-items";
 import type { ShippingChoices } from "@/server/services/shipments";
 import { arrangePurchases } from "@/shared/items";
 
+import { PurchasedSection, ReservedSection } from "./purchases-section";
 import { ShipSheet } from "./ship-sheet";
 
 // My purchases (FR-21; docs/02-UX-DESIGN.md, section 2.4; design decisions 2
@@ -21,82 +20,6 @@ import { ShipSheet } from "./ship-sheet";
 // design decision 8 of the T-16 change). After a shipment the screen
 // refreshes, the new status is announced, and the heading takes the focus,
 // since the section may be gone.
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2
-        id={id}
-        className="text-headline-md font-semibold [overflow-wrap:anywhere]"
-      >
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-function PurchasedGroup({
-  group,
-  items,
-  userId,
-  canShip,
-  selected,
-  onToggle,
-  onShip,
-}: {
-  group: { id: string; name: string };
-  items: readonly BuyerItemView[];
-  userId: string;
-  canShip: boolean;
-  selected: ReadonlySet<string>;
-  onToggle: (itemId: string, checked: boolean) => void;
-  onShip: (items: BuyerItemView[]) => void;
-}) {
-  const t = useTranslations("purchases");
-  const tShipping = useTranslations("shipping");
-  // Items that left with a refresh are no longer selected.
-  const selectedItems = items.filter(({ id }) => selected.has(id));
-
-  return (
-    <Section
-      title={t("purchasedInGroup", {
-        group: group.name,
-        count: String(items.length),
-      })}
-    >
-      <ul className="flex flex-col gap-3">
-        {items.map((item) => (
-          <ItemCard
-            key={item.id}
-            item={item}
-            userId={userId}
-            open={false}
-            select={
-              canShip
-                ? {
-                    checked: selected.has(item.id),
-                    onCheckedChange: (checked) => onToggle(item.id, checked),
-                    label: tShipping("select", { name: item.name }),
-                  }
-                : undefined
-            }
-          />
-        ))}
-      </ul>
-      {canShip && (
-        <Button
-          disabled={selectedItems.length === 0}
-          onClick={() => onShip(selectedItems)}
-        >
-          <TruckIcon aria-hidden />
-          {tShipping("shipSelected", { count: selectedItems.length })}
-        </Button>
-      )}
-    </Section>
-  );
-}
 
 /** The shipment being recorded: its group, items, and what the sheet offers. */
 type Shipment = {
@@ -169,22 +92,14 @@ export function PurchasesView({
       ) : (
         <>
           {reserved.length > 0 && (
-            <Section title={t("reserved", { count: String(reserved.length) })}>
-              <ul className="flex flex-col gap-3">
-                {reserved.map((item) => (
-                  <ItemCard
-                    key={item.id}
-                    item={item}
-                    userId={userId}
-                    open={false}
-                    groupName={nameGroups ? item.group.name : undefined}
-                  />
-                ))}
-              </ul>
-            </Section>
+            <ReservedSection
+              items={reserved}
+              userId={userId}
+              nameGroups={nameGroups}
+            />
           )}
           {purchasedByGroup.map(({ group, items: groupItems }) => (
-            <PurchasedGroup
+            <PurchasedSection
               key={group.id}
               group={group}
               items={groupItems}
