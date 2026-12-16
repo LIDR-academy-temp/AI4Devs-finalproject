@@ -1,6 +1,6 @@
 # Infrastructure and deployment
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.10 · **Date:** December 12, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -44,7 +44,7 @@ Vercel Cron calls the daily email route at 13:00 UTC, which is 9:00 am US Easter
 
 ## 5. Backups
 
-A scheduled GitHub Actions workflow runs `pg_dump` daily, encrypts the file, and stores it outside Neon (location: [PRD §10](01-PRD.md#10-open-questions), question 4). A restore into a separate database is tested before launch and then monthly.
+A scheduled GitHub Actions workflow runs `pg_dump` daily, encrypts the file, and stores it outside Neon (location: [PRD §10](01-PRD.md#10-open-questions), question 4). A restore into a separate database is tested before launch and then monthly. Backup copies are kept at most 30 days, as the Privacy Policy states (FR-40).
 
 ## 6. Monitoring
 
@@ -53,3 +53,5 @@ Errors are logged to the Vercel runtime logs, which the Hobby plan keeps only br
 ## 7. Configuration
 
 Secrets are stored as environment variables in Vercel and GitHub, never in the repository: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BLOB_READ_WRITE_TOKEN`, `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`, `APP_URL` (also Better Auth's base address), and `SUPPORT_EMAIL`. One setting is not a secret: `DEV_SIGN_IN`, which turns on the development-only sign-in ([section 2](#2-environments)). It is `true` in `.env.example` and for the browser tests, and is never set in production. The repository includes an `.env.example` with every variable and a [setup checklist](09-SETUP-CHECKLIST.md) for the steps that cannot be automated: the Google OAuth consent screen and clients, the Neon database, the Vercel project and its variables, and the Resend sending domain.
+
+`SUPPORT_EMAIL` is published as the contact address on the Privacy Policy and the Terms of Service (FR-40), so it must be a mailbox that receives mail; the pages show an error instead of a missing address when it isn't set.

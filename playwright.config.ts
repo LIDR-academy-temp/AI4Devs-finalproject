@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 import { TIME_ZONE_COOKIE } from "./src/shared/time-zone";
+import { TEST_SUPPORT_EMAIL } from "./tests/support/support-email";
 import { testDatabaseUrl } from "./tests/support/test-database";
 
 if (existsSync(".env")) {
@@ -58,6 +59,8 @@ export default defineConfig({
       BETTER_AUTH_SECRET:
         process.env.BETTER_AUTH_SECRET ??
         "browser-tests-only-secret-with-32-or-more-characters",
+      // The legal pages publish this address (FR-40); the tests check it.
+      SUPPORT_EMAIL: TEST_SUPPORT_EMAIL,
     },
   },
 });

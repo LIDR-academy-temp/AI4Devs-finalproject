@@ -192,6 +192,72 @@ test("T-04 a failed save keeps what the user entered", async ({ page }) => {
   await expect(page).toHaveURL("/onboarding");
 });
 
+/** The link under the terms box, named with its "opens in a new tab" text. */
+function newTabLink(page: Page, name: string) {
+  return page.getByRole("link", {
+    name: `${name} (${messages.en.common.opensInNewTab})`,
+  });
+}
+
+test("AC-106 opening the Terms of Service from One last step keeps the answers", async ({
+  page,
+}) => {
+  await signInAs(page);
+  await page.goto("/onboarding");
+  const fields = form(page, "en");
+  await waitUntilHydrated(fields.country);
+  await fields.language.selectOption("en");
+  await fields.country.selectOption("US");
+  await fields.number.fill("202 555 0123");
+  await fields.terms.check();
+
+  const [terms] = await Promise.all([
+    page.context().waitForEvent("page"),
+    newTabLink(page, messages.en.legal.termsOfService).click(),
+  ]);
+
+  await expect(terms).toHaveURL(/\/terms$/);
+  await expect(terms.getByRole("heading", { level: 1 })).toHaveText(
+    messages.en.legal.termsOfService,
+  );
+  await expect(page).toHaveURL("/onboarding");
+  await expect(fields.language).toHaveValue("en");
+  await expect(fields.number).toHaveValue("(202) 555-0123");
+  await expect(fields.terms).toBeChecked();
+});
+
+test("T-41 One last step links to the Privacy Policy", async ({ page }) => {
+  await signInAs(page);
+  await page.goto("/onboarding");
+  await waitUntilHydrated(form(page, "en").country);
+
+  const [privacy] = await Promise.all([
+    page.context().waitForEvent("page"),
+    newTabLink(page, messages.en.legal.privacyPolicy).click(),
+  ]);
+
+  await expect(privacy).toHaveURL(/\/privacy$/);
+  await expect(privacy.getByRole("heading", { level: 1 })).toHaveText(
+    messages.en.legal.privacyPolicy,
+  );
+});
+
+test("T-41 One last step shows the logo", async ({ page }) => {
+  await signInAs(page);
+  await page.goto("/onboarding");
+
+  const logo = page.locator('[data-slot="logo"]');
+  await expect(logo).toHaveCount(1);
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveAttribute("aria-hidden", "true");
+  const logoBox = await logo.boundingBox();
+  const headingBox = await page
+    .getByRole("heading", { level: 1 })
+    .boundingBox();
+  expect(logoBox!.y + logoBox!.height).toBeLessThanOrEqual(headingBox!.y);
+  await expect(page.locator("svg.lucide-shopping-bag")).toHaveCount(0);
+});
+
 for (const language of ["en", "es"] as const) {
   test(`T-38 the age and terms box is marked required (${language})`, async ({
     page,

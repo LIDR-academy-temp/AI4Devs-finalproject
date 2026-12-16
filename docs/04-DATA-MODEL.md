@@ -1,6 +1,6 @@
 # Data model
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.10 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -255,7 +255,7 @@ The domain services enforce everything else:
 | id | uuid | PK | |
 | name | varchar(100) | Null after deletion | Name from Google |
 | email | varchar(320) | Unique when not null; null after deletion | Verified email from the provider |
-| email_verified, image | boolean, text | email_verified not null; image nullable | Required by Better Auth; image is the avatar in the header |
+| email_verified, image | boolean, text | email_verified not null; image nullable, null after deletion | Required by Better Auth; image is the Google profile picture (BR-05) |
 | language | language | Null until onboarding | Interface and email language (FR-02) |
 | whatsapp_number | varchar(16) | Null until onboarding; E.164 format | BR-04 |
 | terms_accepted_at | timestamptz | Null until onboarding | When the age and terms box was checked (BR-01) |

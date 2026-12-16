@@ -1,6 +1,6 @@
 # Architecture
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.13 · **Date:** December 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.14 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -219,7 +219,7 @@ Planned layout of the repository:
 .
 ├── src/
 │   ├── app/                      Next.js App Router
-│   │   ├── (public)/             Welcome, invitation, onboarding
+│   │   ├── (public)/             Welcome, invitation, onboarding, Privacy Policy, Terms of Service
 │   │   ├── (app)/                Lists, people, group, to-buy, purchases, items, profile
 │   │   └── api/
 │   │       ├── v1/               REST route handlers, one folder per resource

@@ -4,16 +4,25 @@ import type { CountryCode } from "libphonenumber-js";
 import {
   ArrowRightIcon,
   ChevronDownIcon,
+  ExternalLinkIcon,
   InfoIcon,
   LoaderCircleIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import {
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 import { rememberLanguage, sendJson } from "@/components/api";
 import { FieldError } from "@/components/field-error";
 import { FormAlert } from "@/components/form-alert";
+import { inlineLinkClassName } from "@/components/legal/legal-page";
 import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -213,6 +222,18 @@ export function OnboardingForm({
               {errors.acceptsTerms}
             </FieldError>
           )}
+          {/* The terms the box accepts (FR-40). They open in a new tab, so the
+              form keeps what the user entered (T-41 design decision 5). */}
+          <p className="text-body-md text-muted-foreground">
+            {t.rich("legalLinks", {
+              terms: (chunks) => (
+                <NewTabLink href="/terms">{chunks}</NewTabLink>
+              ),
+              privacy: (chunks) => (
+                <NewTabLink href="/privacy">{chunks}</NewTabLink>
+              ),
+            })}
+          </p>
         </div>
       </div>
 
@@ -224,5 +245,25 @@ export function OnboardingForm({
         {!pending && <ArrowRightIcon aria-hidden />}
       </Button>
     </form>
+  );
+}
+
+/** A link in running text that opens in a new tab, and says so. */
+function NewTabLink({ href, children }: { href: string; children: ReactNode }) {
+  const tCommon = useTranslations("common");
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={inlineLinkClassName}
+    >
+      {children}
+      <ExternalLinkIcon
+        className="ml-1 inline size-4 align-[-2px]"
+        aria-hidden
+      />
+      <span className="sr-only"> ({tCommon("opensInNewTab")})</span>
+    </a>
   );
 }

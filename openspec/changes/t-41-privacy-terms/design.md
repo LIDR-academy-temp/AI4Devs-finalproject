@@ -34,27 +34,26 @@ The page language comes from `pageLanguage()` in `src/i18n/request.ts`, in this 
 
 ### 2. The legal text lives only in the translation files
 
-New namespaces `privacy` and `terms` in `src/i18n/en.json` and `src/i18n/es.json`. Each has:
+New namespaces `privacy` and `terms` in `src/i18n/en.json` and `src/i18n/es.json`:
 
-- `title`;
-- `sections`: an object whose keys are stable section IDs, in reading order;
-- in each section, `heading` and `blocks`. `blocks` is an object of messages whose key prefix sets their form: `p…` is a paragraph, and consecutive `li…` messages make one bulleted list.
+- each namespace's keys are stable section IDs, in reading order;
+- each section has `heading` first, then its messages, whose key prefix sets their form: `p…` is a paragraph, and consecutive `li…` messages make one bulleted list.
 
-The component reads the structure with `t.raw` (keys only) and renders each message with `t.rich`. Messages use a fixed set of tags:
+`src/app/(public)/legal-document.tsx` reads the structure from the English file (both files have the same keys, which the tests check) and renders each message with `t.rich`. A key built at run time can't be checked against the messages' argument types, so that file uses one loosely typed translator for these keys, and the unit tests check the messages instead. Messages use a fixed set of tags:
 
 - `<strong>`;
-- `<email>`, a `mailto:` link to the contact address;
+- `<mail>`, a `mailto:` link around `{email}`, the contact address (a tag can't share its name with a variable);
 - `<privacy>` and `<terms>`, links between the two pages;
 - `<google>`, a link to Google's API Services User Data Policy;
 - `<googlePermissions>`, a link to the Google account permissions page.
 
-The `legal` namespace holds the strings both pages share: "Effective {date}" and "Back to ComproParaTi". "Opens in a new tab" already exists as `item.opensInNewTab`, with its UX §2.10 row; it moves to `common.opensInNewTab`, and the item page reads it from there, so both screens share one string. UX §2.10 lists the short interface strings (page titles, the Welcome sentence, link labels), not the legal text. This follows the rule that interface text comes from the translation files, with one source per fact.
+The `legal` namespace holds the strings the pages and their links share: "Privacy Policy" and "Terms of Service" (page titles and link labels), "Effective {date}", and "Back to ComproParaTi". "Opens in a new tab" already exists as `item.opensInNewTab`, with its UX §2.10 row; it moves to `common.opensInNewTab`, and the item page reads it from there, so both screens share one string. UX §2.10 lists the short interface strings (page titles, the Welcome sentence, link labels), not the legal text. This follows the rule that interface text comes from the translation files, with one source per fact.
 
 The existing `tests/unit/translations.test.ts` already checks that both languages have the same keys and variables. The new `tests/unit/legal-pages.test.ts` adds three checks:
 
 - the sections appear in the same order;
 - every checklist item in decisions 6 and 7 maps to a section;
-- each `<email>` tag has its variable.
+- each `<mail>` tag holds the `{email}` variable, and no other message uses it.
 
 *Alternative considered:* Markdown files per language. Rejected: CLAUDE.md keeps interface text in the translation files, and Markdown would need a renderer the architecture doesn't list.
 

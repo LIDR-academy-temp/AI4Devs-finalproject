@@ -1,6 +1,6 @@
 # Screens and Stitch folders
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.15 · **Date:** December 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.16 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). Maps each screen in [UX §2.3](../docs/02-UX-DESIGN.md#23-screens), and each state the code builds, to its route, its components, its Stitch folder in [design/stitch/](stitch/), and its tickets in [Work tickets](../docs/08-WORK-TICKETS.md#3-ticket-overview). How to use the Stitch folders, and the differences to ignore in each, are in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
@@ -26,8 +26,8 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 
 | Screen | Route | Component | Stitch folder | Tickets | Fit | Status |
 |---|---|---|---|---|---|---|
-| 1 Welcome | `/` | `src/app/(public)/page.tsx`, `src/app/(public)/welcome-actions.tsx`, `src/app/(public)/welcome-language.tsx` | `01-welcome` | T-04 → T-21 | Reskin | Restyled |
-| 2 One last step | `/onboarding` | `src/app/(public)/onboarding/page.tsx`, `src/app/(public)/onboarding/onboarding-form.tsx` | `02-one-last-step` | T-04 → T-22 | Reskin | Restyled |
+| 1 Welcome | `/` | `src/app/(public)/page.tsx`, `src/app/(public)/welcome-actions.tsx`, `src/app/(public)/welcome-language.tsx` | `01-welcome` | T-04, T-41 → T-21 | Reskin | Restyled |
+| 2 One last step | `/onboarding` | `src/app/(public)/onboarding/page.tsx`, `src/app/(public)/onboarding/onboarding-form.tsx` | `02-one-last-step` | T-04, T-41 → T-22 | Reskin | Restyled |
 | 3 Invitation | `/invitations/[code]` | `src/app/(public)/invitations/[code]/page.tsx`, `src/app/(public)/invitations/[code]/invitation-screen.tsx`, `src/app/(public)/invitations/[code]/invitation-actions.tsx`, `src/app/(public)/welcome-actions.tsx`, `src/app/(public)/welcome-language.tsx` | `03-invitation` | T-08, T-39 → T-23 | Reskin | Restyled |
 | 4 Lists | `/lists` | `src/app/(app)/lists/page.tsx`, `src/components/lists/list-column.tsx`, `list-menu.tsx`, `quick-add.tsx`, `item-filters.tsx`, `item-card.tsx`, `status-chip.tsx` | `04-lists` | T-10 → T-24 | Reskin | Restyled |
 | 5 Add item | `/items/new` | `src/app/(app)/items/new/page.tsx`, `src/components/lists/item-form-screen.tsx`, `item-form.tsx`, `character-count.tsx` | `05-item-form` | T-10 → T-25 | Reskin | Placeholder |
@@ -42,6 +42,8 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | 11 Mark as shipped | — (a sheet on `/purchases` and `/items/[itemId]`) | `src/components/buyer/ship-sheet.tsx` | `11-mark-as-shipped` | T-16 → T-31 | Reskin | Placeholder |
 | 6 Item page: "No lo pude comprar" sheet | `/items/[itemId]` | `src/components/lists/note-dialog.tsx` | None | T-14 → T-33 | No Stitch design | Placeholder |
 | 12 Profile | `/profile` | `src/app/(app)/profile/page.tsx`, `src/app/(app)/profile/profile-form.tsx` | `12-profile` | T-04 → T-32 | Reskin | Restyled |
+| 13 Privacy Policy | `/privacy` | `src/app/(public)/privacy/page.tsx`, `src/components/legal/legal-page.tsx` | None | T-41 → T-41 | No Stitch design | Restyled |
+| 14 Terms of Service | `/terms` | `src/app/(public)/terms/page.tsx`, `src/components/legal/legal-page.tsx` | None | T-41 → T-41 | No Stitch design | Restyled |
 
 ## States
 

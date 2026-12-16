@@ -45,6 +45,44 @@ test.describe("Welcome in a browser that prefers English", () => {
     await expect(page.getByText(messages.es.welcome.tagline)).toBeVisible();
   });
 
+  test("AC-105 Welcome links to the Privacy Policy and the Terms of Service", async ({
+    page,
+  }) => {
+    const t = messages.en;
+    await page.goto("/");
+    await expect(
+      page.getByText(t.welcome.about, { exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: t.legal.privacyPolicy }).click();
+    await expect(page).toHaveURL("/privacy");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      t.legal.privacyPolicy,
+    );
+
+    await page.goBack();
+    await page.getByRole("link", { name: t.legal.termsOfService }).click();
+    await expect(page).toHaveURL("/terms");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      t.legal.termsOfService,
+    );
+  });
+
+  test("T-41 Welcome shows the logo", async ({ page }) => {
+    await page.goto("/");
+
+    const logo = page.locator('[data-slot="logo"]');
+    await expect(logo).toHaveCount(1);
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAttribute("aria-hidden", "true");
+    const logoBox = await logo.boundingBox();
+    const headingBox = await page
+      .getByRole("heading", { level: 1 })
+      .boundingBox();
+    expect(logoBox!.y + logoBox!.height).toBeLessThanOrEqual(headingBox!.y);
+    await expect(page.locator("svg.lucide-shopping-bag")).toHaveCount(0);
+  });
+
   test("T-04 Welcome has no accessibility violations in English", async ({
     page,
   }) => {

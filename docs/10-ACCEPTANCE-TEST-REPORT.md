@@ -1,12 +1,12 @@
 # Acceptance test report
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.0 · **Date:** December 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.1 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). It lists every acceptance criterion tagged M1 in [PRD §17](01-PRD.md#17-acceptance-criteria), with each test whose name starts with its ID ([Security and testing §2.6](07-SECURITY-AND-TESTING.md#26-coverage-targets)): its level, its file, and its name. Whether the tests pass is shown by each pull request's CI run.
 
 This document is generated from the PRD and the test files by `npm run report:acceptance`. A unit test fails when it is out of date, so it is never edited by hand. A test name with `${…}` is one test repeated for each value, such as each language, and is listed once, as written.
 
-**Summary:** 58 criteria tagged M1, 58 of them with at least one test. Tests named after them: 2 unit, 54 integration, and 51 browser tests.
+**Summary:** 62 criteria tagged M1, 62 of them with at least one test. Tests named after them: 2 unit, 54 integration, and 57 browser tests.
 
 ## 17.1 Account
 
@@ -22,6 +22,10 @@ This document is generated from the PRD and the test files by `npm run report:ac
 | AC-04 | Browser | [profile.spec.ts](../tests/e2e/profile.spec.ts) | AC-04 Profile doesn't let the user remove their WhatsApp number |
 | AC-05 | Integration | [sessions.test.ts](../tests/integration/sessions.test.ts) | AC-05 a user who used the app 20 days ago is still signed in |
 | AC-06 | Integration | [sessions.test.ts](../tests/integration/sessions.test.ts) | AC-06 a user who last used the app 31 days ago signs in again |
+| AC-103 | Browser | [legal-pages.spec.ts](../tests/e2e/legal-pages.spec.ts) | AC-103 a person who isn't signed in reads the Privacy Policy |
+| AC-104 | Browser | [legal-pages.spec.ts](../tests/e2e/legal-pages.spec.ts) | AC-104 a person who isn't signed in reads the Terms of Service |
+| AC-105 | Browser | [welcome.spec.ts](../tests/e2e/welcome.spec.ts) | AC-105 Welcome links to the Privacy Policy and the Terms of Service |
+| AC-106 | Browser | [onboarding.spec.ts](../tests/e2e/onboarding.spec.ts) | AC-106 opening the Terms of Service from One last step keeps the answers |
 
 ## 17.2 Groups, invitations, and access
 
@@ -142,6 +146,8 @@ This document is generated from the PRD and the test files by `npm run report:ac
 | AC-99 | Browser | [app-shell.spec.ts](../tests/e2e/app-shell.spec.ts) | AC-99 the shell in English |
 | AC-99 | Browser | [item-form.spec.ts](../tests/e2e/item-form.spec.ts) | AC-99 the item form in English |
 | AC-99 | Browser | [item-page.spec.ts](../tests/e2e/item-page.spec.ts) | AC-99 the item page in English |
+| AC-99 | Browser | [legal-pages.spec.ts](../tests/e2e/legal-pages.spec.ts) | AC-99 the Privacy Policy in English |
+| AC-99 | Browser | [legal-pages.spec.ts](../tests/e2e/legal-pages.spec.ts) | AC-99 the Terms of Service in English |
 | AC-99 | Browser | [lists.spec.ts](../tests/e2e/lists.spec.ts) | AC-99 Lists in English |
 | AC-99 | Browser | [onboarding.spec.ts](../tests/e2e/onboarding.spec.ts) | AC-99 One last step in English |
 | AC-99 | Browser | [profile.spec.ts](../tests/e2e/profile.spec.ts) | AC-99 Profile in English |

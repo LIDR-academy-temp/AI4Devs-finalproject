@@ -1,6 +1,6 @@
 # Setup checklist
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.0 · **Date:** December 13, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.1 · **Date:** December 15, 2026
 
 Part of the project documentation ([readme](../readme.md)). The steps that can't be automated ([Infrastructure §7](06-INFRASTRUCTURE.md#7-configuration)), in the order to do them. Each step ends with how to tell it worked. What each variable means is in [Infrastructure §7](06-INFRASTRUCTURE.md#7-configuration); this checklist says where its value comes from.
 
@@ -15,7 +15,7 @@ Optional for development: the development-only sign-in needs no Google credentia
 ### 1.1 Google Cloud project and consent screen
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project named `ComproParaTi`, or select it if it exists.
-2. Open **Google Auth Platform**. If it asks to get started, enter the app name `ComproParaTi`, a user support email, the audience **External**, and a contact email. Don't upload a logo: without one, publishing needs no verification by Google ([section 3.2](#32-publish-the-consent-screen)).
+2. Open **Google Auth Platform**. If it asks to get started, enter the app name `ComproParaTi`, a user support email, the audience **External**, and a contact email. Leave the logo and the app domain fields empty for now: they are filled in once the app is deployed, for brand verification ([section 3.4](#34-brand-the-consent-screen)).
 3. In **Data access**, leave the scopes empty. Better Auth asks for `openid`, `email`, and `profile`, which need no review.
 4. In **Audience**, leave the publishing status as **Testing**, and under **Test users** add each Google account that will sign in locally.
 
@@ -62,9 +62,38 @@ Needs the public URL, `https://app.comproparati.com`, on the registered domain (
 
 ### 3.2 Publish the consent screen
 
-In **Audience**, choose **Publish app** and confirm. The status becomes **In production**, and any Google account can sign in. With only the basic scopes and no logo, Google asks for no verification before publishing; if the console asks for one, stop, since a logo or another scope was added. Test users no longer matter.
+In **Audience**, choose **Publish app** and confirm. The status becomes **In production**, and any Google account can sign in. With only the basic scopes, Google asks for no verification to publish; if the console asks for a review of scopes, stop, since another scope was added. Test users no longer matter. Until the brand is verified ([section 3.4](#34-brand-the-consent-screen)), Google's sign-in screen doesn't show the app's name or logo.
 
-**Worked if:** **Audience** shows **In production**, with no verification required.
+**Worked if:** **Audience** shows **In production**.
+
+### 3.3 Verify the domain
+
+Google verifies the brand only for domains its owner has verified. Do this with the Google account that owns the Cloud project.
+
+1. In [Google Search Console](https://search.google.com/search-console), add a **Domain** property for `comproparati.com`.
+2. Copy the TXT record it shows, and add it at the domain's DNS provider, on the root of `comproparati.com`.
+3. Back in Search Console, choose **Verify**. DNS changes can take up to a day to be seen.
+
+**Worked if:** Search Console lists `comproparati.com` as a verified property, and you are its owner.
+
+### 3.4 Brand the consent screen
+
+Needs the app deployed ([section 6](#6-deploy-and-check)), with the Privacy Policy and the Terms of Service public at the public URL, and the domain verified ([section 3.3](#33-verify-the-domain)). Google checks that the home page says what the app does and links to the Privacy Policy, which Welcome does (FR-40).
+
+1. In **Google Auth Platform → Branding**, fill in:
+   - **App name:** `ComproParaTi`.
+   - **User support email:** the support address, `support@comproparati.com`, if it is a Google group or an address of the account; otherwise the account's own address.
+   - **App logo:** upload [design/brand/google-oauth-logo.png](../design/brand/google-oauth-logo.png), the 120 × 120 logo ([DESIGN.md, Logo](../DESIGN.md#logo)).
+   - **Application home page:** `https://app.comproparati.com`.
+   - **Application privacy policy link:** `https://app.comproparati.com/privacy`.
+   - **Application terms of service link:** `https://app.comproparati.com/terms`.
+   - **Authorized domains:** `comproparati.com`.
+   - **Developer contact information:** the email address Google should write to about the project.
+2. Save. Branding changes stay as a draft until they are verified.
+3. In **Verification Center**, choose **Verify branding**, and answer any email Google sends. The automatic check often takes minutes, and a manual review up to a few business days.
+4. When it passes, choose **Publish branding** if the console offers it.
+
+**Worked if:** **Verification Center** shows the brand as verified, and signing in on the public URL shows Google's sign-in screen with the name ComproParaTi and the logo. If Google asks for changes to the home page or the policy, record them in a ticket ([work tickets](08-WORK-TICKETS.md)) before changing the app.
 
 ## 4. Vercel project
 
@@ -91,7 +120,7 @@ In **Settings → Environment Variables**, add each variable for the **Productio
 | `RESEND_API_KEY` | An API key with sending access, from [section 7](#7-resend-sending-domain) | When email is sent |
 | `EMAIL_FROM` | A sender on the verified domain, such as `ComproParaTi <noreply@comproparati.com>` | When email is sent |
 | `CRON_SECRET` | A new random value; Vercel Cron sends it to the daily email route | When the daily email ships |
-| `SUPPORT_EMAIL` | The support address ([PRD §10](01-PRD.md#10-open-questions), question 3) | When "Report a problem" ships |
+| `SUPPORT_EMAIL` | `support@comproparati.com` ([PRD §10](01-PRD.md#10-open-questions), question 3). It must receive mail, or forward to a mailbox someone reads, for example through the DNS provider's email forwarding: the Privacy Policy and the Terms of Service publish it | Now: without it, those pages show the error screen |
 
 Never set `DEV_SIGN_IN` in Vercel: the app refuses to start with it on outside localhost.
 
@@ -106,6 +135,9 @@ Never set `DEV_SIGN_IN` in Vercel: the app refuses to start with it on outside l
    - Welcome loads, offers Google sign-in, and doesn't offer the development sign-in.
    - Signing in with a Google account that has never used the app lands on One last step; after completing it and signing out, signing in again goes straight into the app.
    - In the browser's developer tools, the session cookie is `HttpOnly`, `Secure`, and `SameSite=Lax`.
+   - `/privacy` and `/terms` open without signing in and show `support@comproparati.com`, and an email to it arrives.
+
+Then brand the consent screen ([section 3.4](#34-brand-the-consent-screen)).
 
 If the build fails, Vercel keeps serving the previous deployment. If a deployment that succeeded misbehaves, use **Instant Rollback** on the previous one in **Deployments**.
 

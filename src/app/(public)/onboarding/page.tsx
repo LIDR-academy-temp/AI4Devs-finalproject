@@ -1,9 +1,9 @@
-import { ShoppingBagIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { Logo } from "@/components/brand/logo";
 import { getSessionUser } from "@/server/auth";
 import type { Language } from "@/shared/languages";
 import { isInvitationCode } from "@/shared/invitations";
@@ -47,9 +47,7 @@ export default async function OnboardingPage({
   return (
     <main className="px-margin py-space-xl md:px-margin-desktop gap-space-lg mx-auto flex min-h-dvh w-full max-w-[640px] flex-col justify-center">
       <header className="gap-space-md flex flex-col items-center text-center">
-        <div className="bg-primary text-primary-foreground shadow-card flex size-20 items-center justify-center rounded-xl">
-          <ShoppingBagIcon className="size-10" strokeWidth={1.75} aria-hidden />
-        </div>
+        <Logo size={80} />
         <div className="flex flex-col gap-2">
           <h1 className="text-headline-xl-mobile md:text-headline-xl tracking-tight text-balance">
             {t("title")}
