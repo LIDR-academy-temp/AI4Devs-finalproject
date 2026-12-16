@@ -120,6 +120,41 @@ export async function holdScreen(page: Page, url: string) {
   return release;
 }
 
+/**
+ * Resolves when the router's prefetch of the screen at `path` has arrived.
+ * The loading state comes from that prefetch: a link tapped before it arrives
+ * shows nothing until the screen itself loads, so a screen held by
+ * `holdScreen` would never show its loading state. Call it before the link
+ * appears, and await it before tapping the link.
+ *
+ * It waits for the route prefetch, the request with `next-router-prefetch`
+ * and no `next-router-segment-prefetch` header. The route tree request that
+ * comes first (`next-router-segment-prefetch: /_tree`) doesn't carry the
+ * loading state, so it doesn't count. It only works for a screen not
+ * prefetched yet: one already in the router's cache sends no request.
+ */
+export function prefetched(page: Page, path: string) {
+  return page
+    .waitForResponse(
+      (response) => {
+        const headers = response.request().headers();
+        return (
+          new URL(response.url()).pathname === path &&
+          headers["next-router-prefetch"] === "1" &&
+          !headers["next-router-segment-prefetch"]
+        );
+      },
+      { timeout: 10_000 },
+    )
+    .catch((error: unknown) => {
+      throw new Error(
+        `No route prefetch of ${path} arrived. Was the screen already ` +
+          "prefetched, or did Next.js change its prefetch headers?",
+        { cause: error },
+      );
+    });
+}
+
 /** The seed users (docs/04-DATA-MODEL.md, section 3) that browser tests sign in as, only to look. */
 export type SeedUser = "ana" | "juan" | "luis" | "pedro";
 

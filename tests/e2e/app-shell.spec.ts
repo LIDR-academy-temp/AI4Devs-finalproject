@@ -13,6 +13,7 @@ import {
   type Language,
   messages,
   myGroup,
+  prefetched,
   sameOrigin,
   setItemStatus,
   signInAs,
@@ -734,9 +735,13 @@ test.describe("languages and accessibility", () => {
         page.getByRole("heading", { name: t.group.deliveryAddresses }),
       ).toBeVisible();
 
+      // The person page's loading state comes from the link's prefetch, so
+      // the link is tapped once the prefetch has arrived.
+      const personPrefetched = prefetched(page, `/people/${person.id}`);
       await screen.tab("people").click();
       const anthony = page.getByRole("link", { name: /Anthony/ });
       await expect(anthony).toBeVisible();
+      await personPrefetched;
       release = await holdScreen(page, `**/people/${person.id}**`);
       await anthony.click();
       await expect(loading).toBeAttached();
