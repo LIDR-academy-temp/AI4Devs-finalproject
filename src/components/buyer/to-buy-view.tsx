@@ -98,21 +98,31 @@ export function ToBuyView({ items }: { items: readonly BuyerItemView[] }) {
     heading.current?.focus();
   }
 
+  // The header, the alert and the message share one block, so the status
+  // region, always present, adds no space while it is empty.
   return (
-    <>
-      <h1
-        ref={heading}
-        tabIndex={-1}
-        className="text-headline-xl-mobile md:text-headline-xl font-bold outline-none"
-      >
-        {t("title")}
-      </h1>
-      {alert && <FormAlert>{alert}</FormAlert>}
-      {/* Present from the start, so the message is announced when it appears. */}
-      <div role="status" aria-live="polite">
-        {reserved && (
-          <ReservedMessage key={reserved.count} name={reserved.name} />
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col">
+        <div className="border-secondary-foreground/30 bg-secondary rounded-xl border-[1.5px] px-4 py-4">
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className="text-headline-xl-mobile md:text-headline-xl font-bold [overflow-wrap:anywhere] outline-none"
+          >
+            {t("title")}
+          </h1>
+        </div>
+        {alert && (
+          <div className="mt-4">
+            <FormAlert>{alert}</FormAlert>
+          </div>
         )}
+        {/* Present from the start, so the message is announced when it appears. */}
+        <div role="status" aria-live="polite">
+          {reserved && (
+            <ReservedMessage key={reserved.count} name={reserved.name} />
+          )}
+        </div>
       </div>
 
       {items.length === 0 ? (
@@ -145,6 +155,6 @@ export function ToBuyView({ items }: { items: readonly BuyerItemView[] }) {
           ))}
         </>
       )}
-    </>
+    </div>
   );
 }

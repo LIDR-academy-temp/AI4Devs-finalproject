@@ -1,6 +1,6 @@
 "use client";
 
-import { UsersIcon } from "lucide-react";
+import { LayoutGridIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Chip, ChipRow } from "@/components/lists/item-filters";
@@ -36,7 +36,6 @@ export function ToBuyFilterRows({
             pressed={groupId === "all"}
             onClick={() => onChoose(NO_TO_BUY_FILTERS)}
           >
-            <UsersIcon aria-hidden />
             {t("all")}
           </Chip>
           {groups.map((group) => (
@@ -55,6 +54,7 @@ export function ToBuyFilterRows({
           pressed={listId === "all"}
           onClick={() => onChoose({ groupId, listId: "all" })}
         >
+          <LayoutGridIcon aria-hidden />
           {t("all")}
         </Chip>
         {lists.map((list) => (

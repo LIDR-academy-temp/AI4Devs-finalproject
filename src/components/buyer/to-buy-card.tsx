@@ -37,11 +37,11 @@ export function ToBuyCard({
         <Link
           id={nameId}
           href={`/items/${item.id}`}
-          className="text-headline-md focus-visible:ring-ring min-w-0 flex-[1_1_7rem] rounded-sm [overflow-wrap:anywhere] underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="text-headline-md focus-visible:ring-ring min-w-0 flex-[1_1_7rem] rounded-sm font-semibold [overflow-wrap:anywhere] underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           {item.name}
         </Link>
-        <span className="text-body-md bg-secondary text-secondary-foreground rounded-sm px-2 py-0.5 font-medium">
+        <span className="text-body-md bg-secondary text-secondary-foreground shrink-0 rounded-sm px-2 py-0.5 font-semibold">
           {t("quantity", { count: String(item.quantity) })}
         </span>
       </div>
@@ -52,6 +52,7 @@ export function ToBuyCard({
         })}
       </p>
       <Button
+        className="mt-1 w-full"
         onClick={(event) => onReserve(event.currentTarget)}
         disabled={disabled}
         aria-busy={busy}

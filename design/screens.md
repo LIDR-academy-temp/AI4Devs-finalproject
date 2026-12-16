@@ -37,7 +37,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | 7 People (person page) | `/people/[recipientId]`, `/people/new` | `src/app/(app)/people/[recipientId]/page.tsx`, `src/app/(app)/people/new/page.tsx`, `src/components/people/person-form.tsx` | `07-person-detail` | T-13 → T-27 | Reskin | Placeholder |
 | 8 Group | `/group` | `src/app/(app)/group/page.tsx`, `src/components/group/group-header.tsx`, `invite-sheet.tsx`, `pending-invitations.tsx`, `people-section.tsx`, `delivery-addresses.tsx` | `08-group` | T-08, T-15 → T-28 | Reskin | Placeholder |
 | 8 Group: address form | `/group` | `src/components/group/address-sheet.tsx` | `08-group` | T-15 → T-28 | Reskin | Placeholder |
-| 9 To buy | `/to-buy` | `src/app/(app)/to-buy/page.tsx`, `src/components/buyer/to-buy-view.tsx`, `to-buy-filters.tsx`, `to-buy-section.tsx`, `to-buy-card.tsx`, `reserved-message.tsx` | `09-to-buy` | T-12 → T-29 | Restructure | In progress |
+| 9 To buy | `/to-buy` | `src/app/(app)/to-buy/page.tsx`, `src/components/buyer/to-buy-view.tsx`, `to-buy-filters.tsx`, `to-buy-section.tsx`, `to-buy-card.tsx`, `reserved-message.tsx` | `09-to-buy` | T-12 → T-29 | Restructure | Restyled |
 | 10 My purchases | `/purchases` | `src/app/(app)/purchases/page.tsx`, `src/components/buyer/purchases-view.tsx`, `ship-sheet.tsx`, `src/components/lists/item-card.tsx` | `10-my-purchases` | T-12, T-16 → T-30 | Restructure | Placeholder |
 | 11 Mark as shipped | — (a sheet on `/purchases` and `/items/[itemId]`) | `src/components/buyer/ship-sheet.tsx` | `11-mark-as-shipped` | T-16 → T-31 | Reskin | Placeholder |
 | 6 Item page: "No lo pude comprar" sheet | `/items/[itemId]` | `src/components/lists/note-dialog.tsx` | None | T-14 → T-33 | No Stitch design | Placeholder |
@@ -52,7 +52,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | Loading, item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/loading.tsx` | None | T-10, T-14 → T-26 | No Stitch design | Restyled |
 | Loading, Group | `/group` | `src/app/(app)/group/loading.tsx` | None | T-08, T-15 → T-28 | No Stitch design | Placeholder |
 | Loading, People | `/people`, `/people/[recipientId]` | `src/app/(app)/people/loading.tsx`, `src/app/(app)/people/[recipientId]/loading.tsx` | None | T-13 → T-27 | No Stitch design | Placeholder |
-| Loading, To buy | `/to-buy` | `src/app/(app)/to-buy/loading.tsx` | None | T-12 → T-29 | No Stitch design | In progress |
+| Loading, To buy | `/to-buy` | `src/app/(app)/to-buy/loading.tsx` | None | T-12 → T-29 | No Stitch design | Restyled |
 | Loading, My purchases | `/purchases` | `src/app/(app)/purchases/loading.tsx` | None | T-12 → T-30 | No Stitch design | Placeholder |
 | Error, in the shell | Any route in `src/app/(app)` | `src/app/(app)/error.tsx`, `src/components/screen-error.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
 | Error, outside the shell | Any route | `src/app/error.tsx` | None | T-04 → T-33 | No Stitch design | Placeholder |
@@ -63,7 +63,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | Empty: no buyers | `/group` | `src/components/group/people-section.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-08 → T-28 | No Stitch design | Placeholder |
 | Empty: no delivery address | `/group` | `src/components/group/delivery-addresses.tsx`, `EmptyState` in `src/components/screen-states.tsx` | `08-group` (its HTML's `addressesEmptyState`; not in the screenshot) | T-15 → T-28 | Reskin | Placeholder |
 | Empty: no people | `/people` | `src/components/people/people-list.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-13 → T-27 | No Stitch design | Placeholder |
-| Empty: nothing to buy | `/to-buy` | `src/components/buyer/to-buy-view.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-12 → T-29 | No Stitch design | In progress |
+| Empty: nothing to buy | `/to-buy` | `src/components/buyer/to-buy-view.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-12 → T-29 | No Stitch design | Restyled |
 | Empty: nothing reserved | `/purchases` | `src/components/buyer/purchases-view.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-12 → T-30 | No Stitch design | Placeholder |
 | New list sheet | `/lists` | `src/components/lists/new-list-dialog.tsx` | None | T-10 → T-24 | No Stitch design | Restyled |
 | Delete item confirmation | `/items/[itemId]` | `src/components/lists/item-actions.tsx`, `delete-item-dialog.tsx` | None | T-10 → T-26 | No Stitch design | Restyled |
