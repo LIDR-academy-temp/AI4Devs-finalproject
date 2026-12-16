@@ -120,6 +120,24 @@ export async function holdScreen(page: Page, url: string) {
   return release;
 }
 
+/**
+ * Resolves when the router's prefetch of the screen at `path` has arrived.
+ * The loading state comes from that prefetch: a link tapped before it arrives
+ * shows nothing until the screen itself loads, so a screen held by
+ * `holdScreen` would never show its loading state. Call it before the link
+ * appears, and await it before tapping the link.
+ */
+export function prefetched(page: Page, path: string) {
+  return page.waitForResponse((response) => {
+    const headers = response.request().headers();
+    return (
+      new URL(response.url()).pathname === path &&
+      headers["next-router-prefetch"] === "1" &&
+      !headers["next-router-segment-prefetch"]
+    );
+  });
+}
+
 /** The seed users (docs/04-DATA-MODEL.md, section 3) that browser tests sign in as, only to look. */
 export type SeedUser = "ana" | "juan" | "luis" | "pedro";
 
