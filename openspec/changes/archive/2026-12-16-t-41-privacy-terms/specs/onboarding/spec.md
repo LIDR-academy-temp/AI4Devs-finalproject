@@ -4,7 +4,7 @@
 
 ### Requirement: Users go to the screen that matches their state
 
-A signed-out person SHALL see Welcome for any page that needs sign-in. A signed-in user who hasn't completed onboarding SHALL be sent to One last step. A user who has completed it SHALL be sent from Welcome and One last step to their main screen (docs/02-UX-DESIGN.md §1, flows A and C, and §2.2), which is Lists for a member. The About page, the Privacy Policy, and the Terms of Service (`/about`, `/privacy`, and `/terms`) are the exception: they SHALL open for everyone, without either redirect (FR-40, FR-41).
+A signed-out person SHALL see Welcome for any page that needs sign-in. A signed-in user who hasn't completed onboarding SHALL be sent to One last step. A user who has completed it SHALL be sent from Welcome and One last step to their main screen (docs/02-UX-DESIGN.md §1, flows A and C, and §2.2), which is Lists for a member. The public pages `/about`, `/privacy`, and `/terms` are the exception: they SHALL open for everyone, without either redirect (FR-40, FR-41).
 
 #### Scenario: T-04 a signed-out person is sent to Welcome
 
