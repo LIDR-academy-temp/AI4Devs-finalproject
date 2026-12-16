@@ -44,7 +44,7 @@ Vercel Cron calls the daily email route at 13:00 UTC, which is 9:00 am US Easter
 
 ## 5. Backups
 
-A scheduled GitHub Actions workflow runs `pg_dump` daily, encrypts the file, and stores it outside Neon (location: [PRD §10](01-PRD.md#10-open-questions), question 4). A restore into a separate database is tested before launch and then monthly. Backup copies are kept at most 30 days, as the Privacy Policy states (FR-40).
+A scheduled GitHub Actions workflow runs `pg_dump` daily, encrypts the file, and stores it outside Neon (location: [PRD §10](01-PRD.md#10-open-questions), question 4). A restore into a separate database is tested before launch and then monthly. Backup copies are kept at most 30 days, as the Privacy Policy states (FR-40). The ticket that builds this workflow adds the backup storage provider to the Privacy Policy's service providers, and updates its date.
 
 ## 6. Monitoring
 

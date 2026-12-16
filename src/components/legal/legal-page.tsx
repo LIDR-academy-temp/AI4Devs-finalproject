@@ -20,12 +20,9 @@ export type LegalSection = {
   blocks: LegalBlock[];
 };
 
-/**
- * A link inside running text. Its vertical padding gives it a 48px tap area
- * without changing the line height (DESIGN.md, Touch and Interaction Targets).
- */
+/** A link inside running text, in the `Button` `link` style (DESIGN.md, Legal Page). */
 export const inlineLinkClassName =
-  "text-primary hover:text-primary-hover focus-visible:ring-ring rounded-sm py-3 font-semibold underline underline-offset-4 outline-none focus-visible:ring-2";
+  "text-primary hover:text-primary-hover focus-visible:ring-ring rounded-sm font-semibold underline underline-offset-4 outline-none focus-visible:ring-2";
 
 /** Consecutive list items become one list; each paragraph stands alone. */
 function groupBlocks(blocks: LegalBlock[]) {

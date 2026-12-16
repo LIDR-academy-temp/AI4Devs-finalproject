@@ -148,7 +148,7 @@
     "cookies": {
       "heading": "Cookies and tracking",
       "p1": "ComproParaTi uses only the cookies it needs to work: one that keeps you signed in, short-lived ones used while you sign in with Google, and ones that remember your language, your time zone, and the group you last opened.",
-      "p2": "We use no analytics, advertising, or tracking cookies, and we let no other company collect information about your activity on ComproParaTi over time or across other websites. The app works the same way whether or not your browser sends a Do Not Track signal, since it does no tracking. We honor Global Privacy Control signals as a request to opt out of the sale or sharing of personal information, which we never do."
+      "p2": "We use no analytics, advertising, or tracking cookies, and we let no other company collect information about your activity on ComproParaTi over time or across other websites. The app works the same way whether or not your browser sends a Do Not Track signal, since it does no tracking. Because the app doesn't sell or share personal information, there is nothing for a Global Privacy Control signal to opt you out of, and the app works the same whether or not your browser sends one."
     },
     "retention": {
       "heading": "How long we keep it",
@@ -225,7 +225,7 @@
     },
     "freeService": {
       "heading": "A free service",
-      "p1": "ComproParaTi is free. We may change it, add or remove features, or stop offering it at any time. We will try to announce on this site before it stops, but we cannot promise that the app will always be available or free of errors."
+      "p1": "ComproParaTi is free. We may change it, add or remove features, or stop offering it at any time. We cannot promise that the app will always be available or free of errors."
     },
     "liability": {
       "heading": "Disclaimers and liability",

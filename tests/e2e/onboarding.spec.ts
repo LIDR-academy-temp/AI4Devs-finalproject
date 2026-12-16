@@ -7,6 +7,7 @@ import {
   collectHydrationErrors,
   expectNoAccessibilityViolations,
   expectRequiredField,
+  expectTapArea,
   type Language,
   messages,
   newEmail,
@@ -240,6 +241,17 @@ test("T-41 One last step links to the Privacy Policy", async ({ page }) => {
   await expect(privacy.getByRole("heading", { level: 1 })).toHaveText(
     messages.en.legal.privacyPolicy,
   );
+});
+
+test("T-41 One last step's legal links have a 48 px tap area", async ({
+  page,
+}) => {
+  await signInAs(page);
+  await page.goto("/onboarding");
+  await waitUntilHydrated(form(page, "en").country);
+
+  await expectTapArea(newTabLink(page, messages.en.legal.termsOfService));
+  await expectTapArea(newTabLink(page, messages.en.legal.privacyPolicy));
 });
 
 test("T-41 One last step shows the logo", async ({ page }) => {

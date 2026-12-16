@@ -75,6 +75,13 @@ async function expectDocument(
     await expect(
       page.getByRole("heading", { level: 2, name: section.heading }),
     ).toBeVisible();
+    // Each section's first block with no tags or variables is shown as is,
+    // so the body text, not only the headings, is in the page's language.
+    const plain = Object.entries(section).find(
+      ([key, text]) => key !== "heading" && !/[<{]/.test(text),
+    );
+    if (plain)
+      await expect(page.getByText(plain[1], { exact: true })).toBeVisible();
   }
   const contact = page.getByRole("link", { name: TEST_SUPPORT_EMAIL }).first();
   await expect(contact).toHaveAttribute("href", `mailto:${TEST_SUPPORT_EMAIL}`);

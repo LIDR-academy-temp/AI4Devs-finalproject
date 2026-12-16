@@ -79,7 +79,7 @@ Following a link in the same tab would lose the answers on One last step, which 
 - an `ExternalLink` icon, which DESIGN.md's icon-plus-text rule allows;
 - screen-reader text from `common.opensInNewTab`, in parentheses, as on the item page (`src/components/lists/item-page.tsx`).
 
-The links use the existing `Button` `link` variant, which meets the 48 px touch target. Welcome's links open in the same tab, since Welcome holds nothing to lose. The browser's Back returns to it.
+The links sit in a sentence, so each is an inline box at least 48 px tall in the `Button` `link` style, which keeps its whole tap area its own. Both links are short, so the sentence wraps at most once. Welcome's links open in the same tab, since Welcome holds nothing to lose. The browser's Back returns to it.
 
 *Alternative considered:* making "the terms" inside the checkbox label a link. Rejected: an interactive element inside a `<label>` is ambiguous to tap and to screen readers, and the checkbox text is in FR-03.
 
@@ -103,7 +103,7 @@ Each item is one section, or a named part of one. The content states only what t
 4. **Who sees it.**
    - Inside a group: BR-04, BR-12, and BR-11's exception for a former buyer.
    - WhatsApp: receives a number and a message only when the user taps a WhatsApp button.
-5. **Service providers (categories of recipients).** Google (sign-in), Vercel (hosting and logs), and Neon (database, in the US). Email delivery and thumbnail storage are added to this list by the tickets that start them (proposal, decision 7). Each processes data only to provide its service. Selling, sharing, and targeted ads: none in the last 12 months, including for minors under 16.
+5. **Service providers (categories of recipients).** Google (sign-in), Vercel (hosting and logs), and Neon (database, in the US). Email delivery, thumbnail storage, and backup storage are added to this list by the tickets that start them (proposal, decision 7). Each processes data only to provide its service. Selling, sharing, and targeted ads: none in the last 12 months, including for minors under 16.
 6. **Google user data.**
    - The scopes `openid`, `email`, and `profile`, and what each gives.
    - Its use for the account and for what group members see.
@@ -114,7 +114,7 @@ Each item is one section, or a named part of one. The content states only what t
 7. **Cookies and tracking signals.**
    - The app sets only necessary cookies: the session, Better Auth's short-lived sign-in cookies, the language, the time zone, and the current group.
    - No analytics, no ads, and no third parties collecting data over time across sites.
-   - Do Not Track and Global Privacy Control: the app neither sells nor shares data, so there is nothing to opt out of. The policy states how it treats the signals.
+   - Do Not Track and Global Privacy Control: the app neither sells nor shares data, so there is nothing to opt out of, and the signals change nothing. The policy says so, without claiming the app reads them.
 8. **Retention.**
    - Account data is kept until the account is deleted. Then the personal data (name, email, profile picture, WhatsApp number, sign-in identities) is erased, and the user shows as "Former user" (BR-05, with the profile picture per proposal decision 9).
    - Content a user added to a group stays with the group. Groups where the user is the only member are deleted (BR-05).
@@ -151,7 +151,7 @@ Each item is one section, or a named part of one. The content states only what t
    - Don't overload the service.
 6. Your content: the user keeps it and grants the right to store and show it to their groups. Removing content follows the app's rules.
 7. Privacy: a link to the Privacy Policy.
-8. A free service: provided as is, with no guarantee it will always be available. It may change or stop.
+8. A free service: provided as is, with no guarantee it will always be available. It may change or stop, with no promise of notice.
 9. Disclaimers and limitation of liability, to the extent the law allows.
 10. Ending: the user may stop at any time and ask for deletion. The project may end access for anyone who breaks these terms (proposal, decision 8).
 11. Changes to the terms: posted on the page with a new effective date; using the app after that means accepting them.

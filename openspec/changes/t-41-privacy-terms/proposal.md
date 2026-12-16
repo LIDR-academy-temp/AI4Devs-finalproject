@@ -54,7 +54,7 @@ These decisions came from the conversation that started the ticket.
 
 The proposal review left four more questions. The owner accepted each of the review's recommendations:
 
-7. **The Privacy Policy describes milestone 1 only.** Email (FR-36), link lookup (FR-14), and thumbnail storage aren't built, so the policy doesn't mention sending email, fetching store pages, Resend, or Vercel Blob. FR-40 says that the tickets that start those features update the policy and its date. *Reason:* building them changes no document, so without that sentence nothing would trigger the update.
+7. **The Privacy Policy describes milestone 1 only.** Email (FR-36), link lookup (FR-14), thumbnail storage, account deletion in Profile (FR-04), and the daily database backup aren't built, so the policy doesn't mention sending email, fetching store pages, Resend, Vercel Blob, or backup storage. FR-40 says that the tickets that start those features update the policy and its date. *Reason:* building them changes no document, so without that sentence nothing would trigger the update.
 8. **Account deletion by email until it ships in Profile.** The policy says deletion requests are taken by email and completed with the in-app deletion when it ships, within the 45 days the CCPA allows. The Terms say the project "may end access" for breaking them, without implying a suspension feature. *Reason:* no document defines a manual BR-05 procedure or a suspension; milestone 2, with account deletion, is due December 31, 2026 (PRD §8.2).
 9. **BR-05 also erases the profile picture.** BR-05's list of erased data gains the profile picture, and the Data model marks `users.image` "null after deletion". *Reason:* the policy lists the picture as collected and says deletion erases personal data; this makes that true when deletion ships.
 10. **The desktop sidebar's shopping bag stays.** `src/components/app-shell/tab-nav.tsx` keeps it; changing it is a follow-up. *Reason:* the ticket names Welcome and One last step, and DESIGN.md's Navigation doesn't define the mark.
@@ -93,7 +93,7 @@ After the first review, the owner added one more decision:
 | A cookie banner | The app sets only necessary cookies (session, language, time zone) and runs no analytics or ads |
 | Other places for the logo (the desktop sidebar's mark, emails, social images) | A follow-up (decision 10); not in DESIGN.md |
 | Showing the About page instead of Welcome to people who aren't signed in | Not planned; Welcome stays the app's start and links to it (decision 11) |
-| Sending email, link lookup, and thumbnail storage in the policy | The tickets that build FR-36, FR-14, and thumbnail storage (decision 7) |
+| Sending email, link lookup, thumbnail storage, in-app deletion, and backup storage in the policy | The tickets that build FR-36, FR-14, thumbnail storage, FR-04, and the daily backup (decision 7) |
 
 ## Impact
 

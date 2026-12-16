@@ -84,6 +84,13 @@ One last step SHALL open with the ComproParaTi logo in place of the shopping-bag
 - **THEN** the Privacy Policy opens in a new tab
 - Verified by a browser test.
 
+#### Scenario: T-41 One last step's legal links have a 48 px tap area
+
+- **GIVEN** a new user on One last step
+- **WHEN** they tap just above or below the middle of either link
+- **THEN** the tap lands on that link, since each has a tap area at least 48 px tall (DESIGN.md, Touch and Interaction Targets)
+- Verified by a browser test.
+
 #### Scenario: T-41 One last step shows the logo
 
 - **WHEN** a new user reaches One last step

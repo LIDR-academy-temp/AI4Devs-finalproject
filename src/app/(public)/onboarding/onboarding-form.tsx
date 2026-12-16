@@ -256,13 +256,13 @@ function NewTabLink({ href, children }: { href: string; children: ReactNode }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={inlineLinkClassName}
+      // A box at least 48px tall, so each link is its own tap target
+      // (DESIGN.md, Touch and Interaction Targets); the two links are short,
+      // so the sentence still reads as one line or two.
+      className={cn(inlineLinkClassName, "inline-flex min-h-12 items-center")}
     >
       {children}
-      <ExternalLinkIcon
-        className="ml-1 inline size-4 align-[-2px]"
-        aria-hidden
-      />
+      <ExternalLinkIcon className="ml-1 size-4 shrink-0" aria-hidden />
       <span className="sr-only"> ({tCommon("opensInNewTab")})</span>
     </a>
   );

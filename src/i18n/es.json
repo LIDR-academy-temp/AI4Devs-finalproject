@@ -148,7 +148,7 @@
     "cookies": {
       "heading": "Cookies y seguimiento",
       "p1": "ComproParaTi usa solo las cookies que necesita para funcionar: una que mantiene tu sesión abierta, otras de corta duración que se usan mientras entras con Google, y otras que recuerdan tu idioma, tu zona horaria y el último grupo que abriste.",
-      "p2": "No usamos cookies de análisis, de publicidad ni de seguimiento, y no dejamos que otras empresas recojan información sobre lo que haces en ComproParaTi a lo largo del tiempo o en otros sitios web. La aplicación funciona igual tanto si tu navegador envía la señal Do Not Track como si no, porque no hace seguimiento. Respetamos la señal Global Privacy Control como una petición de no vender ni compartir tu información personal, cosa que nunca hacemos."
+      "p2": "No usamos cookies de análisis, de publicidad ni de seguimiento, y no dejamos que otras empresas recojan información sobre lo que haces en ComproParaTi a lo largo del tiempo o en otros sitios web. La aplicación funciona igual tanto si tu navegador envía la señal Do Not Track como si no, porque no hace seguimiento. Como la aplicación no vende ni comparte información personal, una señal Global Privacy Control no tiene nada que impedir, y la aplicación funciona igual tanto si tu navegador la envía como si no."
     },
     "retention": {
       "heading": "Cuánto tiempo la guardamos",
@@ -225,7 +225,7 @@
     },
     "freeService": {
       "heading": "Un servicio gratuito",
-      "p1": "ComproParaTi es gratuita. Podemos cambiarla, agregar o quitar funciones, o dejar de ofrecerla en cualquier momento. Intentaremos avisarlo en este sitio antes de que deje de funcionar, pero no podemos prometer que la aplicación esté siempre disponible ni libre de errores."
+      "p1": "ComproParaTi es gratuita. Podemos cambiarla, agregar o quitar funciones, o dejar de ofrecerla en cualquier momento. No podemos prometer que la aplicación esté siempre disponible ni libre de errores."
     },
     "liability": {
       "heading": "Garantías y responsabilidad",
