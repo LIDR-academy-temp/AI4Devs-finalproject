@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.31 · **Date:** December 14, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.32 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -83,7 +83,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-15 | [#41](https://github.com/ojordan0/AI4Devs-finalproject/issues/41) | Delivery addresses | E-06 | US-18 | Full stack | 5 | D3 | M | T-08 | `feat/t-15-delivery-addresses` |
 | T-16 | [#42](https://github.com/ojordan0/AI4Devs-finalproject/issues/42) | Marking items as shipped | E-06 | US-19, US-21 | Full stack | 5 | D3 | L | T-12, T-15 | `feat/t-16-shipments` |
 | T-17 | [#43](https://github.com/ojordan0/AI4Devs-finalproject/issues/43) | End-to-end test of the core cycle and test suite completion | E-08 | None | QA | All | D3 | M | T-16 | `chore/t-17-e2e-core-cycle` |
-| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | S | T-06, T-17, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38, T-39, T-40 | `docs/t-18-final-documentation` |
+| T-18 | [#44](https://github.com/ojordan0/AI4Devs-finalproject/issues/44) | Deployment evidence and final documentation | E-08 | None | Documentation | All | D3 | S | T-06, T-17, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38, T-39, T-40, T-42 | `docs/t-18-final-documentation` |
 | T-19 | [#62](https://github.com/ojordan0/AI4Devs-finalproject/issues/62) | Tests that survive a restyle | E-08 | None | Design | All | D2 | S | None | `chore/t-19-restyle-safe-tests` |
 | T-20 | [#63](https://github.com/ojordan0/AI4Devs-finalproject/issues/63) | Design tokens and base components | E-08 | None | Design | All | D2 | M | T-19, T-05 | `feat/t-20-design-foundation` |
 | T-21 | [#64](https://github.com/ojordan0/AI4Devs-finalproject/issues/64) | Welcome design | E-08 | None | Design | 1 | D2 | S | T-20, T-04 | `feat/t-21-design-welcome` |
@@ -106,6 +106,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-38 | [#99](https://github.com/ojordan0/AI4Devs-finalproject/issues/99) | Required field marks and the WhatsApp help callout | E-08 | None | Design | All | D3 | S | T-20, T-04, T-10 | `fix/t-38-required-marks-help-callout` |
 | T-39 | [#109](https://github.com/ojordan0/AI4Devs-finalproject/issues/109) | Role description on the Invitation screen | E-02 | None | Frontend | 2 | D3 | S | T-08, T-23 | `feat/t-39-invitation-role-description` |
 | T-40 | [#112](https://github.com/ojordan0/AI4Devs-finalproject/issues/112) | A former buyer's item page | E-02 | None | Full stack | 5 | D3 | S | T-16 | `fix/t-40-former-buyer-item-page` |
+| T-42 | [#123](https://github.com/ojordan0/AI4Devs-finalproject/issues/123) | Dropdown option lists | E-08 | None | Design | All | D3 | S | T-20, T-04, T-10, T-15, T-16, T-31 | `fix/t-42-select-option-list` |
 
 ## 4. Tickets
 
@@ -375,7 +376,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 ### T-18 Deployment evidence and final documentation
 
-**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-06, T-17, the design tickets T-21 to T-35, T-36, T-37, T-38, T-39, and T-40
+**Epic:** E-08 · **Stories:** None · **Type:** Documentation · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-06, T-17, the design tickets T-21 to T-35, T-36, T-37, T-38, T-39, T-40, and T-42
 
 **Goal:** everything the final course delivery requires, besides the code.
 
@@ -653,3 +654,13 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 **Problem:** BR-11 keeps a buyer's access to the items they purchased until they mark them as shipped, and My purchases lists those items after the buyer leaves ([UX §2.7](02-UX-DESIGN.md#27-empty-states-loading-and-errors), "No groups"). But `GET /items/{itemId}` and the item page accept only an active membership, so each of those cards opens "This page isn't available." The buyer can still ship the items from My purchases (T-16), but can't read their notes and recipient details or use **I shipped it**. Found in T-16, which leaves it out to keep its size.
 
 **Done when:** a buyer whose membership ended opens, from My purchases, the page of an item they purchased in that group and haven't shipped, and sees it as an active buyer does, with **I shipped it** opening the Mark as shipped sheet and Back leading to My purchases; any other item of that group, and the same item once shipped, answers "This page isn't available." and `404 NOT_AVAILABLE` (BR-13); integration and browser tests cover each case; and all tests pass.
+
+### T-42 Dropdown option lists
+
+**Epic:** E-08 · **Stories:** None · **Type:** Design · **Increment:** all of milestone 1 · **Delivery:** D3 · **Size:** S · **Depends on:** T-20, T-04, T-10, T-15, T-16, T-31
+
+**Goal:** on a computer, the list a dropdown opens follows [DESIGN.md](../DESIGN.md), as the rest of the screen does.
+
+**Problem:** the app's five dropdowns are native selects ([DESIGN.md, Input Fields & Selectors](../DESIGN.md#input-fields--selectors)): Ship to in the Mark as shipped sheet, the language on One last step, the phone field's country, the address form's country, and the person on the item form. On a computer, the list a native select opens is drawn by the browser or the operating system, which ignore the app's styles: its text is smaller than DESIGN.md's 16 px floor, its rows are shorter than 48 px, and it doesn't look like the app's dropdown menu. Browsers that support the customizable select (`appearance: base-select`) let the page style that list and keep the native select. Found in T-31.
+
+**Done when:** with a mouse or trackpad, in a browser that supports the customizable select, each of the five dropdowns opens a list styled as DESIGN.md's [Dropdown Menu](../DESIGN.md#dropdown-menu): the popover, items at least 48 px tall in `body-lg`, and the chosen item in `#0D5F4D` with a check mark; the closed dropdowns look as they do now; on a touch screen the phone's own picker still opens, and other browsers keep their own list; the dropdowns' roles, names, keyboard behavior, and tests don't change; no package is added; DESIGN.md's Selects rule says how the list is styled and where; the five dropdowns are checked at 1280 px and 360 px in Spanish and English; and all tests pass.
