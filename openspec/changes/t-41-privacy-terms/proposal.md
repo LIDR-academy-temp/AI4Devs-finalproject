@@ -63,6 +63,10 @@ After the first review, the owner added one more decision:
 
 11. **A public About page at `/about` is the home page given to Google, in this ticket.** Welcome stays as designed and links to it. *Reason:* Google doesn't accept a home page that is only a sign-in page. A separate page describes the app without changing Welcome, whose design is approved, and the brand verification it unblocks is this ticket's goal.
 
+The adversarial review of the pull request found that links inside sentences on the legal and About pages have tap areas under 48 px. Two links on adjacent lines can't each have 48 px unless the lines are 48 px tall. The owner decided:
+
+12. **Links in running text are exempt from the 48 px rule.** DESIGN.md, Touch and Interaction Targets, adds the exception, following WCAG 2.2 success criterion 2.5.8. Links that stand on their own, and One last step's links next to the form, keep 48 px tap areas. *Reason:* making each link a 48 px box would push the punctuation after a long link onto the next line.
+
 ### Assumptions
 
 1. **The California laws are met as a standard, not as a legal finding.**

@@ -168,6 +168,7 @@ The layout is **mobile first**, built for 360px to 390px viewports. Desktop uses
 ### Touch and Interaction Targets
 - **48px Minimum Rule**: Every clickable element, including buttons, filter chips, list rows, bottom bar items, checkboxes, and quantity steppers, has a tap area of at least `48px × 48px`. Primary buttons are `52px` to `56px` tall.
 - **Separation**: Adjacent interactive controls are at least `8px` apart.
+- **Links in running text**: A link inside a sentence or paragraph keeps the text's line height and wraps with it, so it is exempt from the 48px rule, as WCAG 2.2 success criterion 2.5.8 exempts inline targets. Links that stand on their own, such as Welcome's links and the public pages' footer, follow the rule, and so do links next to a form's controls, such as the Terms of Service and Privacy Policy links on One last step.
 
 ### Responsive Layout Model
 - **Mobile (< 768px)**:
@@ -293,7 +294,7 @@ The Privacy Policy and the Terms of Service share one layout on the canvas, at m
 
 - **Header**: the public header, which the [About Page](#about-page) shares: the `40px` logo and the product name in `headline-md`, together a link to the app's start, and, for a person who isn't signed in, the compact language selector at the right.
 - **Title**: `headline-xl` (`headline-xl-mobile` on phones), then "Vigente desde el {fecha}" in `body-md` `#334155`.
-- **Document**: one card (see [Cards & List Rows](#cards--list-rows)) holding the sections: `headline-md` headings with `24px` above them, `body-lg` paragraphs and bulleted lists, and lines at most `70ch` long. Links use the `Button` `link` style, inline.
+- **Document**: one card (see [Cards & List Rows](#cards--list-rows)) holding the sections: `headline-md` headings with `24px` above them, `body-lg` paragraphs and bulleted lists, and lines at most `70ch` long. Links use the `Button` `link` style, inline, under the exception for [links in running text](#touch-and-interaction-targets).
 
 ### About Page
 The About page describes the app to people who aren't signed in, and is the home page given to Google. It uses the Legal Page's canvas, width, and header:
