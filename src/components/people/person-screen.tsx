@@ -9,7 +9,8 @@ import { PersonForm } from "./person-form";
 
 // The person page and the new person form around the form: Back to People and
 // the title, which is the person's name or "New person"
-// (docs/02-UX-DESIGN.md, section 2.4).
+// (docs/02-UX-DESIGN.md, section 2.4). Back shows its text, as on the item
+// form, so it sits on its own row above the title.
 
 export function PersonScreen(
   props: { groupId: string; person?: undefined } | { person: RecipientView },
@@ -19,13 +20,14 @@ export function PersonScreen(
   const { person } = props;
   return (
     <>
-      <header className="flex items-center gap-2">
-        <Button asChild variant="secondary" className="px-3">
-          <Link href="/people" aria-label={tItem("back")}>
+      <header className="gap-space-md flex flex-col items-start">
+        <Button asChild variant="secondary" className="px-4">
+          <Link href="/people">
             <ArrowLeftIcon aria-hidden />
+            {tItem("back")}
           </Link>
         </Button>
-        <h1 className="text-headline-xl-mobile md:text-headline-xl min-w-0 font-bold [overflow-wrap:anywhere]">
+        <h1 className="text-headline-xl-mobile md:text-headline-xl max-w-full min-w-0 font-bold text-balance [overflow-wrap:anywhere]">
           {person ? person.name : t("newTitle")}
         </h1>
       </header>
