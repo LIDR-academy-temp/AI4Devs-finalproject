@@ -50,7 +50,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 
 | Screen | Route | Component | Stitch folder | Tickets | Fit | Status |
 |---|---|---|---|---|---|---|
-| Loading, in the shell | Any route in `src/app/(app)` | `src/app/(app)/loading.tsx` | None | T-05 → T-33 | No Stitch design | Restyled |
+| Loading, in the shell | `/profile`, and any route in `src/app/(app)` without its own | `src/app/(app)/loading.tsx` | None | T-05 → T-33 | No Stitch design | Restyled |
 | Loading, Lists | `/lists` | `src/app/(app)/lists/loading.tsx` | None | T-10 → T-24 | No Stitch design | Restyled |
 | Loading, item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/loading.tsx` | None | T-10, T-14 → T-26 | No Stitch design | Restyled |
 | Loading, item form | `/items/[itemId]/edit`, `/items/new` | `src/app/(app)/items/[itemId]/edit/loading.tsx`, `src/app/(app)/items/new/loading.tsx` | None | T-25, T-33 → T-25 | No Stitch design | Restyled |

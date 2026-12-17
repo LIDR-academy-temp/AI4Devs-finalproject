@@ -13,7 +13,9 @@ import { ProfileForm } from "./profile-form";
 // deleting the account, and reporting a problem come in milestone 2.
 //
 // Laid out after design/stitch/12-profile: the title, then a card with the
-// user's initials, name, and email, then the settings' cards.
+// user's initials, name, and email, then the settings' cards. The shell's
+// loading state, src/app/(app)/loading.tsx, copies these cards' heights:
+// update it when they change.
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("profile");
