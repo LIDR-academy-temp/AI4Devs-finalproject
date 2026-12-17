@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.35 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.36 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -17,7 +17,7 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 - **Branching:** one branch and one pull request per ticket, merged into `main`. The branch is named `<type>/t-<NN>-<slug>`, after the ticket ID, where `<type>` is `feat`, `fix`, `chore`, `docs`, or `refactor`; for example `feat/t-07-groups-api`. Each ticket's branch name is in the [ticket overview](#3-ticket-overview).
 - **Work outside a ticket** happens only when agreed with the project owner, on a branch named `<type>/<slug>`, through a pull request, and without an OpenSpec change.
 - **Design tickets** (type Design) restyle screens that are already built to [DESIGN.md](../DESIGN.md) and the Stitch screens in `design/stitch/`, and change no behavior. The Group and Invitation screens are the exception: the tickets that build them (T-08 and T-15) build them to DESIGN.md and their Stitch screens, and their design tickets (T-28 and T-23) check the finished screens against both, changing no behavior either. Design tickets have no OpenSpec change. Before work starts, the screens in scope are summarized and reviewed, as a change's proposal is. A design ticket depends on the tickets that build its screens. If the work needs a behavior change, that change is a separate ticket with an OpenSpec change. The pull request says how each "Done when" condition was checked.
-- **Course deliveries:** at each deadline, the state of `main` is pushed to the delivery branch: `feature/entrega-1-OJE` for D1, `feature/entrega-2-OJE` for D2, and `final-project-OJE` for D3. The D3 cutoff is when T-18's pull request is opened: a D3 ticket not merged by then is moved to milestone 2 or closed, and its row in the [ticket overview](#3-ticket-overview) is updated.
+- **Course deliveries:** at each deadline, the state of `main` is pushed to the delivery branch: `feature/entrega-1-OJE` for D1, `feature/entrega-2-OJE` for D2, and `final-project-OJE` for D3; for D3, the project owner also delivers through the course's fork, as [T-18](#t-18-deployment-evidence-and-final-documentation) describes. The D3 cutoff is when T-18's pull request is opened: a D3 ticket not merged by then is moved to milestone 2 or closed, and its row in the [ticket overview](#3-ticket-overview) is updated.
 
 **Definition of done** for every ticket:
 
@@ -413,12 +413,13 @@ The pull request uses `Refs #44`, not `Closes #44`, so the issue stays open unti
 
 **Delivery, after the merge (project owner):**
 
-1. Push `main` to `final-project-OJE`. No pull request is opened.
-2. Check the README, its links, and the video, if there is one, from a signed-out browser.
-3. Submit the [Typeform](https://lidr.typeform.com/proyectoai4devs) with the branch URL and the email used for the course calendar.
-4. Record the submission date in issue #44, then close it.
+1. Push `main` to `final-project-OJE` in this repository, then push the same commit to `final-project-OJE` in the fork `ojordan0/AI4Devs-finalproject-temp`.
+2. Open a pull request from the fork's `final-project-OJE` to `main` in `LIDR-academy-temp/AI4Devs-finalproject`, as in delivery 2 ([#24](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/24)), because the course's original repository isn't available. The course doesn't require it.
+3. Check the README, its links, and the video, if there is one, from a signed-out browser.
+4. Submit the [Typeform](https://lidr.typeform.com/proyectoai4devs) with the URL of this repository's `final-project-OJE` branch and the email used for the course calendar.
+5. Record the submission date and the pull request link in issue #44, then close it.
 
-**Done when:** scope items 1 to 6 are checked in the pull request, `final-project-OJE` matches `main`, the Typeform is submitted, and issue #44 records the submission date and is closed.
+**Done when:** scope items 1 to 6 are checked in the pull request, `final-project-OJE` matches `main` in both repositories, the pull request from the fork is open, the Typeform is submitted, and issue #44 records the submission date and is closed.
 
 ### T-19 Tests that survive a restyle
 
