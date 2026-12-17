@@ -35,10 +35,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/components/ui/utils";
 import { fieldLimits } from "@/shared/limits";
 import { formatInternational } from "@/shared/phone";
 
 import { AddressSheet } from "./address-sheet";
+import { SectionHeading } from "./section-heading";
 
 // The group's delivery addresses on Group (FR-27, BR-27; docs/02-UX-DESIGN.md,
 // sections 2.4 and 2.7): a card per address, the default first with its tag,
@@ -170,12 +172,11 @@ export function DeliveryAddresses({
   );
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="border-border bg-card shadow-card flex flex-col gap-4 rounded-xl border-[1.5px] p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-headline-md flex items-center gap-2 font-bold">
-          <MapPinIcon className="text-primary size-6" aria-hidden />
+        <SectionHeading icon={MapPinIcon}>
           {t("deliveryAddresses")}
-        </h2>
+        </SectionHeading>
         {addresses.length > 0 && addButton}
       </div>
       {atLimit && (
@@ -185,7 +186,12 @@ export function DeliveryAddresses({
       )}
 
       {addresses.length === 0 ? (
-        <EmptyState icon={MapPinIcon} action={addButton}>
+        <EmptyState
+          icon={MapPinIcon}
+          action={addButton}
+          // Inside the card: the Stitch empty state, not a nested card.
+          className="bg-muted border-2 border-dashed shadow-none"
+        >
           {t("noAddresses")}
         </EmptyState>
       ) : (
@@ -269,15 +275,19 @@ function AddressCard({
   return (
     <li
       aria-labelledby={headingId}
-      className={
+      className={cn(
+        "flex flex-col gap-3 rounded-lg border-[1.5px] p-4",
         address.isDefault
-          ? "border-primary/30 bg-accent/40 flex flex-col gap-3 rounded-xl border-[1.5px] p-4"
-          : "border-border bg-card flex flex-col gap-3 rounded-xl border-[1.5px] p-4"
-      }
+          ? "border-primary/30 bg-accent/40"
+          : "border-border bg-card",
+      )}
     >
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 id={headingId} className="text-body-xl font-bold break-words">
+          <h3
+            id={headingId}
+            className="text-headline-md min-w-0 font-bold break-words"
+          >
             {address.label}
           </h3>
           {address.isDefault && (
@@ -287,30 +297,52 @@ function AddressCard({
             </span>
           )}
         </div>
-        <p className="text-body-md text-primary flex items-center gap-1.5 break-words">
+        <p
+          className={cn(
+            "text-body-md flex items-center gap-1.5 font-semibold break-words",
+            address.isDefault ? "text-primary" : "text-secondary-foreground",
+          )}
+        >
           <UserIcon className="size-4 shrink-0" aria-hidden />
           {t("receiver", { name: address.receiverName })}
         </p>
       </div>
 
-      <dl className="bg-muted text-body-md flex flex-col gap-2 rounded-lg p-3">
+      <dl
+        className={cn(
+          "text-body-md flex flex-col gap-2 rounded-md p-3",
+          // On the tinted default card the details sit on white.
+          address.isDefault ? "bg-card border-border border" : "bg-muted",
+        )}
+      >
         <div className="flex items-start gap-2">
           <dt>
-            <PhoneIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <PhoneIcon
+              className="text-whatsapp mt-1 size-4 shrink-0"
+              aria-hidden
+            />
             <span className="sr-only">{t("phone")}</span>
           </dt>
-          <dd className="break-all">{formatInternational(address.phone)}</dd>
+          <dd className="font-semibold break-all">
+            {formatInternational(address.phone)}
+          </dd>
         </div>
         <div className="flex items-start gap-2">
           <dt>
-            <MapPinIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <MapPinIcon
+              className={cn(
+                "mt-1 size-4 shrink-0",
+                address.isDefault ? "text-primary" : "text-muted-foreground",
+              )}
+              aria-hidden
+            />
             <span className="sr-only">{t("address")}</span>
           </dt>
           <dd className="break-words whitespace-pre-line">{address.address}</dd>
         </div>
-        <div className="flex items-start gap-2">
+        <div className="text-muted-foreground flex items-start gap-2">
           <dt>
-            <GlobeIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <GlobeIcon className="mt-1 size-4 shrink-0" aria-hidden />
             <span className="sr-only">{t("country")}</span>
           </dt>
           {/* The browser names the country once hydrated (T-36). */}

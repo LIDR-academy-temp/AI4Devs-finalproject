@@ -1,7 +1,10 @@
 "use client";
 
 import {
+  ArrowRightIcon,
   CheckIcon,
+  ChevronRightIcon,
+  ClockIcon,
   CopyIcon,
   LinkIcon,
   MessageCircleIcon,
@@ -34,6 +37,8 @@ import { fieldLimits } from "@/shared/limits";
 // the link with Share on WhatsApp, Copy link, and when it expires. Creating a
 // link shows no toast; the sheet itself shows it. Closing the sheet after
 // creating one refreshes Group, so the invitation is among the pending ones.
+// In the invite card the buttons are the Stitch screen's rows (look "row");
+// elsewhere, such as the no-buyers empty state, they are ordinary buttons.
 
 type MembershipType = "member" | "buyer";
 
@@ -46,28 +51,56 @@ export function InviteButton({
   groupId,
   groupName,
   inviterName,
+  look = "button",
   className,
 }: {
   type: MembershipType;
   groupId: string;
   groupName: string;
   inviterName: string;
+  look?: "button" | "row";
   className?: string;
 }) {
   const t = useTranslations("group");
   const [open, setOpen] = useState(false);
   const label = type === "member" ? t("inviteMember") : t("inviteBuyer");
   const Icon = type === "member" ? UserPlusIcon : ShoppingBagIcon;
+  const Trailing = type === "member" ? ChevronRightIcon : ArrowRightIcon;
   return (
     <>
-      <Button
-        variant={type === "buyer" ? "primary" : "secondary"}
-        className={cn("w-full", className)}
-        onClick={() => setOpen(true)}
-      >
-        <Icon aria-hidden />
-        {label}
-      </Button>
+      {look === "row" ? (
+        <Button
+          variant={type === "buyer" ? "primary" : "secondary"}
+          className={cn(
+            "min-h-14 w-full justify-start gap-3 px-4 py-2 text-left whitespace-normal",
+            className,
+          )}
+          onClick={() => setOpen(true)}
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-full",
+              type === "buyer"
+                ? "bg-primary-foreground/15"
+                : "bg-muted text-primary",
+            )}
+          >
+            <Icon />
+          </span>
+          <span className="min-w-0 flex-1">{label}</span>
+          <Trailing aria-hidden />
+        </Button>
+      ) : (
+        <Button
+          variant={type === "buyer" ? "primary" : "secondary"}
+          className={cn("w-full", className)}
+          onClick={() => setOpen(true)}
+        >
+          <Icon aria-hidden />
+          {label}
+        </Button>
+      )}
       <InviteSheet
         open={open}
         onOpenChange={setOpen}
@@ -160,10 +193,21 @@ function InviteSheet({
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent variant="sheet" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <div className="flex items-center gap-3">
+            {/* Decorative, as on the Stitch screen 08-group. */}
+            <span
+              aria-hidden
+              className="bg-accent text-primary flex size-10 shrink-0 items-center justify-center rounded-full"
+            >
+              <LinkIcon className="size-5" />
+            </span>
+            <DialogTitle>{title}</DialogTitle>
+          </div>
         </DialogHeader>
         {created ? (
-          <div className="flex flex-col gap-4">
+          // No DialogFooter in this step, so it keeps the footer's bottom
+          // padding itself (the sheet sets none).
+          <div className="flex flex-col gap-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:pb-6">
             <div className="flex flex-col gap-2">
               <Label htmlFor={`${id}-link`}>{t("invitationLink")}</Label>
               <Input
@@ -173,12 +217,6 @@ function InviteSheet({
                 onFocus={(event) => event.currentTarget.select()}
               />
             </div>
-            <p className="text-body-md bg-status-reserved-bg text-status-reserved-text rounded-lg px-3 py-2">
-              {t("expires", {
-                // The link was just created, so the browser's time is current.
-                count: daysUntil(new Date(created.expiresAt), new Date()),
-              })}
-            </p>
             <Button asChild variant="whatsapp" className="w-full">
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(
@@ -209,6 +247,13 @@ function InviteSheet({
             <span aria-live="polite" className="sr-only">
               {copied ? t("linkCopied") : ""}
             </span>
+            <p className="text-body-md bg-status-reserved-bg text-status-reserved-text flex items-start gap-2 rounded-lg px-4 py-3">
+              <ClockIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
+              {t("expires", {
+                // The link was just created, so the browser's time is current.
+                count: daysUntil(new Date(created.expiresAt), new Date()),
+              })}
+            </p>
           </div>
         ) : (
           <form onSubmit={create} noValidate className="flex flex-col gap-5">
