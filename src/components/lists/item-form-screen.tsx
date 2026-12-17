@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { ItemForm } from "./item-form";
 
 // The add and edit screens around the item form: Back and the title
-// (docs/02-UX-DESIGN.md, section 2.4).
+// (docs/02-UX-DESIGN.md, section 2.4). Back shows its text, as on the item
+// page, so it sits on its own row: with the title it doesn't fit at 360px.
 
 export function ItemFormScreen({
   mode,
@@ -21,13 +22,14 @@ export function ItemFormScreen({
   const tItem = useTranslations("item");
   return (
     <>
-      <header className="flex items-center gap-2">
-        <Button asChild variant="secondary" className="px-3">
-          <Link href={backHref} aria-label={tItem("back")}>
+      <header className="gap-space-md flex flex-col items-start">
+        <Button asChild variant="secondary" className="px-4">
+          <Link href={backHref}>
             <ArrowLeftIcon aria-hidden />
+            {tItem("back")}
           </Link>
         </Button>
-        <h1 className="text-headline-xl-mobile md:text-headline-xl font-bold">
+        <h1 className="text-headline-xl-mobile md:text-headline-xl font-bold text-balance">
           {mode === "add" ? t("addTitle") : t("editTitle")}
         </h1>
       </header>
