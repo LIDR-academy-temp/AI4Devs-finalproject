@@ -4,7 +4,7 @@ import { NotAvailable } from "@/components/screen-states";
 // their main screen and anyone else to Welcome.
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[640px] flex-col justify-center px-4 py-8 md:px-8">
+    <main className="px-margin md:px-margin-desktop mx-auto flex min-h-dvh w-full max-w-[640px] flex-col justify-center py-8">
       <NotAvailable href="/" />
     </main>
   );

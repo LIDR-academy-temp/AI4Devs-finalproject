@@ -1,6 +1,6 @@
 # Screens and Stitch folders
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.21 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.22 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). Maps each screen in [UX §2.3](../docs/02-UX-DESIGN.md#23-screens), and each state the code builds, to its route, its components, its Stitch folder in [design/stitch/](stitch/), and its tickets in [Work tickets](../docs/08-WORK-TICKETS.md#3-ticket-overview). How to use the Stitch folders, and the differences to ignore in each, are in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
@@ -40,7 +40,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | 9 To buy | `/to-buy` | `src/app/(app)/to-buy/page.tsx`, `src/components/buyer/to-buy-view.tsx`, `to-buy-filters.tsx`, `to-buy-section.tsx`, `to-buy-card.tsx`, `reserved-message.tsx` | `09-to-buy` | T-12 → T-29 | Restructure | Restyled |
 | 10 My purchases | `/purchases` | `src/app/(app)/purchases/page.tsx`, `src/components/buyer/purchases-view.tsx`, `purchases-section.tsx`, `purchase-card.tsx`, `ship-sheet.tsx` | `10-my-purchases` | T-12, T-16 → T-30 | Restructure | Restyled |
 | 11 Mark as shipped | — (a sheet on `/purchases` and `/items/[itemId]`) | `src/components/buyer/ship-sheet.tsx` | `11-mark-as-shipped` | T-16 → T-31 | Reskin | Restyled |
-| 6 Item page: "No lo pude comprar" sheet | `/items/[itemId]` | `src/components/lists/note-dialog.tsx` | None | T-14 → T-33 | No Stitch design | Placeholder |
+| 6 Item page: "No lo pude comprar" sheet | `/items/[itemId]` | `src/components/lists/note-dialog.tsx` | None | T-14 → T-33 | No Stitch design | Restyled |
 | 12 Profile | `/profile` | `src/app/(app)/profile/page.tsx`, `src/app/(app)/profile/profile-form.tsx` | `12-profile` | T-04 → T-32 | Reskin | Restyled |
 | 13 Privacy Policy | `/privacy` | `src/app/(public)/privacy/page.tsx`, `src/components/legal/legal-page.tsx` | None | T-41 → T-41 | No Stitch design | Restyled |
 | 14 Terms of Service | `/terms` | `src/app/(public)/terms/page.tsx`, `src/components/legal/legal-page.tsx` | None | T-41 → T-41 | No Stitch design | Restyled |
@@ -50,19 +50,19 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 
 | Screen | Route | Component | Stitch folder | Tickets | Fit | Status |
 |---|---|---|---|---|---|---|
-| Loading, in the shell | Any route in `src/app/(app)` | `src/app/(app)/loading.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
+| Loading, in the shell | Any route in `src/app/(app)` | `src/app/(app)/loading.tsx` | None | T-05 → T-33 | No Stitch design | Restyled |
 | Loading, Lists | `/lists` | `src/app/(app)/lists/loading.tsx` | None | T-10 → T-24 | No Stitch design | Restyled |
 | Loading, item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/loading.tsx` | None | T-10, T-14 → T-26 | No Stitch design | Restyled |
-| Loading, item form | `/items/[itemId]/edit` | `src/app/(app)/items/[itemId]/edit/loading.tsx` | None | T-25 → T-25 | No Stitch design | Restyled |
+| Loading, item form | `/items/[itemId]/edit`, `/items/new` | `src/app/(app)/items/[itemId]/edit/loading.tsx`, `src/app/(app)/items/new/loading.tsx` | None | T-25, T-33 → T-25 | No Stitch design | Restyled |
 | Loading, Group | `/group` | `src/app/(app)/group/loading.tsx` | None | T-08, T-15 → T-28 | No Stitch design | Restyled |
 | Loading, People | `/people`, `/people/[recipientId]`, `/people/new` | `src/app/(app)/people/loading.tsx`, `src/app/(app)/people/[recipientId]/loading.tsx`, `src/app/(app)/people/new/loading.tsx` | None | T-13 → T-27 | No Stitch design | Restyled |
 | Loading, To buy | `/to-buy` | `src/app/(app)/to-buy/loading.tsx` | None | T-12 → T-29 | No Stitch design | Restyled |
 | Loading, My purchases | `/purchases` | `src/app/(app)/purchases/loading.tsx` | None | T-12 → T-30 | No Stitch design | Restyled |
-| Error, in the shell | Any route in `src/app/(app)` | `src/app/(app)/error.tsx`, `src/components/screen-error.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
-| Error, outside the shell | Any route | `src/app/error.tsx` | None | T-04 → T-33 | No Stitch design | Placeholder |
-| Not available, in the shell (BR-13) | Any route in `src/app/(app)` | `src/app/(app)/not-found.tsx`, `NotAvailable` in `src/components/screen-states.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
-| Not available, unknown address | Any unknown route | `src/app/not-found.tsx`, `NotAvailable` in `src/components/screen-states.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
-| Not in any group yet | Every route in `src/app/(app)` | `NoGroupNotice` in `src/components/screen-states.tsx`, rendered by `src/components/app-shell/app-shell.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
+| Error, in the shell | Any route in `src/app/(app)` | `src/app/(app)/error.tsx`, `src/components/screen-error.tsx` | None | T-05 → T-33 | No Stitch design | Restyled |
+| Error, outside the shell | Any route | `src/app/error.tsx` | None | T-04 → T-33 | No Stitch design | Restyled |
+| Not available, in the shell (BR-13) | Any route in `src/app/(app)` | `src/app/(app)/not-found.tsx`, `NotAvailable` in `src/components/screen-states.tsx` | None | T-05 → T-33 | No Stitch design | Restyled |
+| Not available, unknown address | Any unknown route | `src/app/not-found.tsx`, `NotAvailable` in `src/components/screen-states.tsx` | None | T-05 → T-33 | No Stitch design | Restyled |
+| Not in any group yet | Every route in `src/app/(app)` | `NoGroupNotice` in `src/components/screen-states.tsx`, rendered by `src/components/app-shell/app-shell.tsx` | None | T-05 → T-33 | No Stitch design | Restyled |
 | Empty: no lists, no items, choose an item | `/lists` | `src/app/(app)/lists/page.tsx`, `src/components/lists/list-column.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-10 → T-24 | No Stitch design | Restyled |
 | Empty: no buyers | `/group` | `src/components/group/people-section.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-08 → T-28 | No Stitch design | Restyled |
 | Empty: no delivery address | `/group` | `src/components/group/delivery-addresses.tsx`, `EmptyState` in `src/components/screen-states.tsx` | `08-group` (its HTML's `addressesEmptyState`; not in the screenshot) | T-15 → T-28 | Reskin | Restyled |
