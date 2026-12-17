@@ -43,8 +43,7 @@ export function ConfirmationMessageForm({
       </label>
       <div className="flex flex-col gap-2">
         <p className="text-sm text-ink-soft">
-          Placeholders disponibles (se usarán cuando el recordatorio automático de 24h esté
-          activo, en la Entrega Final):
+          Placeholders disponibles (el job de recordatorios los usa 24h antes de cada cita):
         </p>
         <div className="flex flex-wrap gap-1.5">
           {PLACEHOLDERS.map((p) => (
