@@ -318,7 +318,7 @@ function AddressCard({
         <div className="flex items-start gap-2">
           <dt>
             <PhoneIcon
-              className="text-whatsapp mt-1 size-4 shrink-0"
+              className="text-primary mt-1 size-4 shrink-0"
               aria-hidden
             />
             <span className="sr-only">{t("phone")}</span>

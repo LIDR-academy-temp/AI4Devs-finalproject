@@ -324,7 +324,7 @@ export function AddressSheet({
                 className={cn(
                   fieldClassName,
                   // Room for the chevron, also when focused or invalid.
-                  "cursor-pointer appearance-none pr-12! focus:pr-[calc(3rem-0.5px)]!",
+                  "cursor-pointer appearance-none pr-12! focus:pr-[calc(3rem-0.5px)]! aria-invalid:pr-[calc(3rem-0.5px)]!",
                 )}
                 value={values.country}
                 required

@@ -44,10 +44,13 @@ export default function Loading() {
         <Skeleton className="h-14 w-full rounded-lg" />
       </CardFrame>
       <CardFrame gap="gap-6">
-        {[0, 1].map((list) => (
+        {/* Members: the owner and another member; then buyers. */}
+        {[2, 1].map((rows, list) => (
           <div key={list} className="flex flex-col gap-3">
             <HeadingBar width="w-32" />
-            <Skeleton className="h-[78px] w-full rounded-lg" />
+            {Array.from({ length: rows }, (_, row) => (
+              <Skeleton key={row} className="h-[78px] w-full rounded-lg" />
+            ))}
           </div>
         ))}
       </CardFrame>
