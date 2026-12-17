@@ -988,3 +988,37 @@ for (const language of ["es", "en"] as const) {
     await expectNoAccessibilityViolations(page);
   });
 }
+
+// With a mouse, a browser with the customizable select draws the list a
+// select opens in the page (DESIGN.md, Input Fields & Selectors, Selects).
+// Escape closes only that list, as it closes the browser's own list, and a
+// second Escape closes the sheet.
+test.describe("with a mouse", () => {
+  test.use({
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+  });
+
+  test("T-42 Escape on an open list closes only the list", async ({ page }) => {
+    await signUpOnboarded(page, { language: "en" });
+    const screen = addresses(page);
+    await page.goto("/group");
+    test.skip(
+      !(await page.evaluate(() => CSS.supports("appearance", "base-select"))),
+      "This browser shows its own list.",
+    );
+    const isOpen = () => screen.country.evaluate((s) => s.matches(":open"));
+
+    await screen.add.click();
+    await screen.country.click();
+    await expect.poll(isOpen).toBe(true);
+    await page.keyboard.press("Escape");
+
+    await expect.poll(isOpen).toBe(false);
+    await expect(screen.sheet).toBeVisible();
+    await expect(screen.country).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(screen.sheet).toHaveCount(0);
+  });
+});
