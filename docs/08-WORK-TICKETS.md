@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.35 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.36 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -413,12 +413,13 @@ The pull request uses `Refs #44`, not `Closes #44`, so the issue stays open unti
 
 **Delivery, after the merge (project owner):**
 
-1. Push `main` to `final-project-OJE`. No pull request is opened.
-2. Check the README, its links, and the video, if there is one, from a signed-out browser.
-3. Submit the [Typeform](https://lidr.typeform.com/proyectoai4devs) with the branch URL and the email used for the course calendar.
-4. Record the submission date in issue #44, then close it.
+1. Push `main` to `final-project-OJE` in this repository, then push the same commit to `final-project-OJE` in the fork `ojordan0/AI4Devs-finalproject-temp`.
+2. Open a pull request from the fork's `final-project-OJE` to `main` in `LIDR-academy-temp/AI4Devs-finalproject`, as in delivery 2 ([#24](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/24)), because the course's original repository isn't available. The course doesn't require it.
+3. Check the README, its links, and the video, if there is one, from a signed-out browser.
+4. Submit the [Typeform](https://lidr.typeform.com/proyectoai4devs) with the URL of this repository's `final-project-OJE` branch and the email used for the course calendar.
+5. Record the submission date and the pull request link in issue #44, then close it.
 
-**Done when:** scope items 1 to 6 are checked in the pull request, `final-project-OJE` matches `main`, the Typeform is submitted, and issue #44 records the submission date and is closed.
+**Done when:** scope items 1 to 6 are checked in the pull request, `final-project-OJE` matches `main` in both repositories, the pull request from the fork is open, the Typeform is submitted, and issue #44 records the submission date and is closed.
 
 ### T-19 Tests that survive a restyle
 
