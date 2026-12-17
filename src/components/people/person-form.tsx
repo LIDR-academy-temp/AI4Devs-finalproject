@@ -1,6 +1,12 @@
 "use client";
 
-import { PlusIcon, SaveIcon, Trash2Icon } from "lucide-react";
+import {
+  CirclePlusIcon,
+  NotebookPenIcon,
+  RulerIcon,
+  SaveIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useRef, useState } from "react";
@@ -31,8 +37,13 @@ import {
 // delete button, Add detail up to 20 rows (BR-32), and the notes. A new person
 // starts with the suggested rows "Clothing" and "Shoe". Fields are checked on
 // save and, from then on, as the user types (FR-39). Saving returns to People.
+// Laid out after DESIGN.md and the Stitch screen 07-person-detail: the name,
+// the details, and the notes each in a section card, then Save.
 
 const LIMITS = fieldLimits.recipientDetails;
+
+const SECTION =
+  "border-border bg-card shadow-card flex flex-col gap-2 rounded-xl border-[1.5px] p-4";
 
 type Errors = {
   name?: FieldErrorCode;
@@ -58,6 +69,7 @@ export function PersonForm({
   person?: RecipientView;
 }) {
   const t = useTranslations("people");
+  const tItem = useTranslations("item");
   const tCommon = useTranslations("common");
   const tFields = useTranslations("fieldMessages");
   const refusalMessage = useRefusalMessage();
@@ -253,10 +265,10 @@ export function PersonForm({
   };
 
   return (
-    <form onSubmit={save} noValidate className="flex flex-col gap-5">
+    <form onSubmit={save} noValidate className="gap-space-md flex flex-col">
       {alert && <FormAlert>{alert}</FormAlert>}
 
-      <div className="flex flex-col gap-2">
+      <div className={SECTION}>
         <Label htmlFor={fieldIds.name} required>
           {t("name")}
         </Label>
@@ -293,106 +305,120 @@ export function PersonForm({
         />
       </div>
 
-      <fieldset className="border-border bg-card flex flex-col gap-4 rounded-xl border-[1.5px] p-4">
-        <legend className="text-label-lg px-1 font-semibold">
-          {t("details")}
-        </legend>
-        {rows.length > 0 && (
-          <ul className="flex flex-col gap-3">
-            {rows.map((row) => {
-              const rowErrors = errors.rows[row.key] ?? {};
-              const deleteLabel = row.name.trim()
-                ? t("deleteDetail", { detail: row.name.trim() })
-                : t("deleteThisDetail");
-              return (
-                <li
-                  key={row.key}
-                  className="bg-muted flex items-start gap-2 rounded-lg p-3"
-                >
-                  <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
-                    {(["name", "value"] as const).map((part) => {
-                      const inputId = `${id}-${row.key}-${part}`;
-                      const error = rowErrors[part];
-                      const max = LIMITS[part].max;
-                      const length = row[part].length;
-                      const describedBy = [
-                        error && `${inputId}-error`,
-                        showsCount(length, max) && `${inputId}-count`,
-                      ]
-                        .filter(Boolean)
-                        .join(" ");
-                      return (
-                        <div
-                          key={part}
-                          className="flex min-w-0 flex-col gap-1.5"
-                        >
-                          <Label htmlFor={inputId}>
-                            {part === "name"
-                              ? t("detailName")
-                              : t("detailValue")}
-                          </Label>
-                          <Input
-                            ref={(element) => {
-                              rowRefs.current[`${row.key}-${part}`] = element;
-                            }}
-                            id={inputId}
-                            value={row[part]}
-                            onChange={(event) =>
-                              changeRow(row.key, part, event.target.value)
-                            }
-                            autoComplete="off"
-                            maxLength={max}
-                            aria-invalid={error ? true : undefined}
-                            aria-describedby={describedBy || undefined}
-                          />
-                          {error && (
-                            <FieldError id={`${inputId}-error`}>
-                              {partMessage(part, error)}
-                            </FieldError>
-                          )}
-                          <CharacterCount
-                            id={`${inputId}-count`}
-                            length={length}
-                            max={max}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="mt-8 px-3"
-                    onClick={() => deleteRow(row.key)}
-                    aria-label={deleteLabel}
+      <div className={SECTION}>
+        <fieldset className="flex min-w-0 flex-col gap-4">
+          <legend className="text-headline-md mb-4 flex items-center gap-2 font-bold">
+            <RulerIcon className="text-primary size-6 shrink-0" aria-hidden />
+            {t("details")}
+          </legend>
+          {rows.length > 0 && (
+            <ul className="flex flex-col gap-3">
+              {rows.map((row) => {
+                const rowErrors = errors.rows[row.key] ?? {};
+                const deleteLabel = row.name.trim()
+                  ? t("deleteDetail", { detail: row.name.trim() })
+                  : t("deleteThisDetail");
+                return (
+                  <li
+                    key={row.key}
+                    className="bg-muted flex flex-col gap-3 rounded-md p-3"
                   >
-                    <Trash2Icon aria-hidden />
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <Button
-          type="button"
-          variant="secondary"
-          ref={addDetailRef}
-          onClick={addRow}
-          disabled={atLimit}
-          aria-describedby={atLimit ? fieldIds.limit : undefined}
-        >
-          <PlusIcon aria-hidden />
-          {t("addDetail")}
-        </Button>
-        {atLimit && (
-          <p id={fieldIds.limit} className="text-body-md text-muted-foreground">
-            {t("detailLimit", { max: String(LIMITS.maxCount) })}
-          </p>
-        )}
-      </fieldset>
+                    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3">
+                      {(["name", "value"] as const).map((part) => {
+                        const inputId = `${id}-${row.key}-${part}`;
+                        const error = rowErrors[part];
+                        const max = LIMITS[part].max;
+                        const length = row[part].length;
+                        const describedBy = [
+                          error && `${inputId}-error`,
+                          showsCount(length, max) && `${inputId}-count`,
+                        ]
+                          .filter(Boolean)
+                          .join(" ");
+                        return (
+                          <div
+                            key={part}
+                            className="flex min-w-0 flex-col gap-1.5"
+                          >
+                            <Label htmlFor={inputId}>
+                              {part === "name"
+                                ? t("detailName")
+                                : t("detailValue")}
+                            </Label>
+                            <Input
+                              ref={(element) => {
+                                rowRefs.current[`${row.key}-${part}`] = element;
+                              }}
+                              id={inputId}
+                              value={row[part]}
+                              onChange={(event) =>
+                                changeRow(row.key, part, event.target.value)
+                              }
+                              autoComplete="off"
+                              maxLength={max}
+                              aria-invalid={error ? true : undefined}
+                              aria-describedby={describedBy || undefined}
+                            />
+                            {error && (
+                              <FieldError id={`${inputId}-error`}>
+                                {partMessage(part, error)}
+                              </FieldError>
+                            )}
+                            <CharacterCount
+                              id={`${inputId}-count`}
+                              length={length}
+                              max={max}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      className="self-end px-4"
+                      onClick={() => deleteRow(row.key)}
+                      aria-label={deleteLabel}
+                    >
+                      <Trash2Icon aria-hidden />
+                      {tItem("delete")}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            className="min-h-13 w-full"
+            ref={addDetailRef}
+            onClick={addRow}
+            disabled={atLimit}
+            aria-describedby={atLimit ? fieldIds.limit : undefined}
+          >
+            <CirclePlusIcon aria-hidden />
+            {t("addDetail")}
+          </Button>
+          {atLimit && (
+            <p
+              id={fieldIds.limit}
+              className="text-body-md text-muted-foreground"
+            >
+              {t("detailLimit", { max: String(LIMITS.maxCount) })}
+            </p>
+          )}
+        </fieldset>
+      </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={fieldIds.notes}>{t("notes")}</Label>
+      <div className={SECTION}>
+        <div className="flex items-center gap-2">
+          <NotebookPenIcon
+            className="text-primary size-5 shrink-0"
+            aria-hidden
+          />
+          <Label htmlFor={fieldIds.notes}>{t("notes")}</Label>
+        </div>
         <Textarea
           ref={notesRef}
           id={fieldIds.notes}
@@ -422,7 +448,12 @@ export function PersonForm({
         />
       </div>
 
-      <Button type="submit" disabled={pending} aria-busy={pending}>
+      <Button
+        type="submit"
+        className="min-h-14 w-full"
+        disabled={pending}
+        aria-busy={pending}
+      >
         <SaveIcon aria-hidden />
         {pending ? tCommon("saving") : tCommon("save")}
       </Button>

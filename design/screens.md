@@ -1,6 +1,6 @@
 # Screens and Stitch folders
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.20 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.21 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](../readme.md)). Maps each screen in [UX §2.3](../docs/02-UX-DESIGN.md#23-screens), and each state the code builds, to its route, its components, its Stitch folder in [design/stitch/](stitch/), and its tickets in [Work tickets](../docs/08-WORK-TICKETS.md#3-ticket-overview). How to use the Stitch folders, and the differences to ignore in each, are in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
@@ -33,8 +33,8 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | 5 Add item | `/items/new` | `src/app/(app)/items/new/page.tsx`, `src/components/lists/item-form-screen.tsx`, `item-form.tsx`, `character-count.tsx` | `05-item-form` | T-10 → T-25 | Reskin | Restyled |
 | 5 Edit item | `/items/[itemId]/edit` | `src/app/(app)/items/[itemId]/edit/page.tsx`, `src/components/lists/item-form-screen.tsx`, `item-form.tsx`, `character-count.tsx` | `05-item-form` | T-10 → T-25 | Reskin | Restyled |
 | 6 Item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/page.tsx`, `src/components/lists/item-page.tsx`, `item-actions.tsx`, `item-header.tsx`, `item-summary.tsx`, `item-action-buttons.tsx`, `item-timeline.tsx`, `shipping-block.tsx` | `06-item-page` | T-10, T-12, T-14, T-16, T-40 → T-26 | Restructure | Restyled |
-| 7 People (list) | `/people` | `src/app/(app)/people/page.tsx`, `src/components/people/people-list.tsx` | `07-person-list` | T-13 → T-27 | Reskin | Placeholder |
-| 7 People (person page) | `/people/[recipientId]`, `/people/new` | `src/app/(app)/people/[recipientId]/page.tsx`, `src/app/(app)/people/new/page.tsx`, `src/components/people/person-form.tsx` | `07-person-detail` | T-13 → T-27 | Reskin | Placeholder |
+| 7 People (list) | `/people` | `src/app/(app)/people/page.tsx`, `src/components/people/people-list.tsx` | `07-person-list` | T-13 → T-27 | Reskin | Restyled |
+| 7 People (person page) | `/people/[recipientId]`, `/people/new` | `src/app/(app)/people/[recipientId]/page.tsx`, `src/app/(app)/people/new/page.tsx`, `src/components/people/person-screen.tsx`, `person-form.tsx` | `07-person-detail` | T-13 → T-27 | Reskin | Restyled |
 | 8 Group | `/group` | `src/app/(app)/group/page.tsx`, `src/components/group/group-header.tsx`, `invite-sheet.tsx`, `pending-invitations.tsx`, `people-section.tsx`, `delivery-addresses.tsx`, `section-heading.tsx` | `08-group` | T-08, T-15 → T-28 | Reskin | Restyled |
 | 8 Group: address form | `/group` | `src/components/group/address-sheet.tsx` | `08-group` | T-15 → T-28 | Reskin | Restyled |
 | 9 To buy | `/to-buy` | `src/app/(app)/to-buy/page.tsx`, `src/components/buyer/to-buy-view.tsx`, `to-buy-filters.tsx`, `to-buy-section.tsx`, `to-buy-card.tsx`, `reserved-message.tsx` | `09-to-buy` | T-12 → T-29 | Restructure | Restyled |
@@ -55,7 +55,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | Loading, item page | `/items/[itemId]` | `src/app/(app)/items/[itemId]/loading.tsx` | None | T-10, T-14 → T-26 | No Stitch design | Restyled |
 | Loading, item form | `/items/[itemId]/edit` | `src/app/(app)/items/[itemId]/edit/loading.tsx` | None | T-25 → T-25 | No Stitch design | Restyled |
 | Loading, Group | `/group` | `src/app/(app)/group/loading.tsx` | None | T-08, T-15 → T-28 | No Stitch design | Restyled |
-| Loading, People | `/people`, `/people/[recipientId]` | `src/app/(app)/people/loading.tsx`, `src/app/(app)/people/[recipientId]/loading.tsx` | None | T-13 → T-27 | No Stitch design | Placeholder |
+| Loading, People | `/people`, `/people/[recipientId]`, `/people/new` | `src/app/(app)/people/loading.tsx`, `src/app/(app)/people/[recipientId]/loading.tsx`, `src/app/(app)/people/new/loading.tsx` | None | T-13 → T-27 | No Stitch design | Restyled |
 | Loading, To buy | `/to-buy` | `src/app/(app)/to-buy/loading.tsx` | None | T-12 → T-29 | No Stitch design | Restyled |
 | Loading, My purchases | `/purchases` | `src/app/(app)/purchases/loading.tsx` | None | T-12 → T-30 | No Stitch design | Restyled |
 | Error, in the shell | Any route in `src/app/(app)` | `src/app/(app)/error.tsx`, `src/components/screen-error.tsx` | None | T-05 → T-33 | No Stitch design | Placeholder |
@@ -66,7 +66,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | Empty: no lists, no items, choose an item | `/lists` | `src/app/(app)/lists/page.tsx`, `src/components/lists/list-column.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-10 → T-24 | No Stitch design | Restyled |
 | Empty: no buyers | `/group` | `src/components/group/people-section.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-08 → T-28 | No Stitch design | Restyled |
 | Empty: no delivery address | `/group` | `src/components/group/delivery-addresses.tsx`, `EmptyState` in `src/components/screen-states.tsx` | `08-group` (its HTML's `addressesEmptyState`; not in the screenshot) | T-15 → T-28 | Reskin | Restyled |
-| Empty: no people | `/people` | `src/components/people/people-list.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-13 → T-27 | No Stitch design | Placeholder |
+| Empty: no people | `/people` | `src/components/people/people-list.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-13 → T-27 | No Stitch design | Restyled |
 | Empty: nothing to buy | `/to-buy` | `src/components/buyer/to-buy-view.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-12 → T-29 | No Stitch design | Restyled |
 | Empty: nothing reserved | `/purchases` | `src/components/buyer/purchases-view.tsx`, `EmptyState` in `src/components/screen-states.tsx` | None | T-12 → T-30 | No Stitch design | Restyled |
 | New list sheet | `/lists` | `src/components/lists/new-list-dialog.tsx` | None | T-10 → T-24 | No Stitch design | Restyled |
