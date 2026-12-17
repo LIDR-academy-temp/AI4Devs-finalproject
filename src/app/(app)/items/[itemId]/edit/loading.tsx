@@ -2,8 +2,9 @@ import { useTranslations } from "next-intl";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
-// The item form loading, at the edit address: the shapes of Back, the title,
-// the six field cards, and Save, announced to screen readers
+// The item form loading, at the edit address and, through
+// items/new/loading.tsx, the add address: the shapes of Back, the title, the
+// six field cards, and Save, announced to screen readers
 // (docs/02-UX-DESIGN.md, section 2.7; DESIGN.md, Loading Skeleton). Without
 // it, the item page's loading would stand in for the form.
 export default function Loading() {

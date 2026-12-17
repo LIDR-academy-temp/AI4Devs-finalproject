@@ -11,7 +11,7 @@ export default function PageError({ reset }: { reset: () => void }) {
   const tErrors = useTranslations("errors");
   const tCommon = useTranslations("common");
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[640px] flex-col items-center justify-center gap-6 px-4 py-8 text-center">
+    <main className="px-margin md:px-margin-desktop mx-auto flex min-h-dvh w-full max-w-[640px] flex-col items-center justify-center gap-6 py-8 text-center">
       <TriangleAlertIcon className="text-destructive size-12" aria-hidden />
       <h1 className="text-headline-lg font-bold">
         {tErrors("INTERNAL_ERROR")}
