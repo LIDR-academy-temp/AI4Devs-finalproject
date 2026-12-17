@@ -27,7 +27,7 @@ AgendaYa es un sistema de reserva de citas para negocios que atienden por turnos
 
 ### **0.4. URL del proyecto:**
 
-> Pendiente de despliegue. Se documentará en la Entrega Final (despliegue opcional según las bases del proyecto).
+**https://agendaya-delta.vercel.app** — desplegado en Vercel (Next.js) + Neon (Postgres gestionado), desde la rama `final-project-rm`. Base de datos sembrada con el negocio demo (ver credenciales en § 1.4). El job de recordatorios de WhatsApp corre vía Vercel Cron (una vez al día en el plan Hobby — ver § 2.4), pero necesita credenciales propias de Twilio Sandbox para enviar de verdad (no configuradas en este despliegue de evidencia, ver § 1.4 "Probar el recordatorio de WhatsApp").
 
 ### 0.5. URL o archivo comprimido del repositorio
 
@@ -139,7 +139,7 @@ flowchart LR
     subgraph Servidor["Servidor Next.js (Vercel)"]
         API["API Routes\n(/api/*)"]
         Auth["Auth del negocio\n(NextAuth)"]
-        Scheduler["Job programado\n(Vercel Cron)"]
+        Scheduler["Job programado\n(Vercel Cron, diario en Hobby)"]
     end
 
     DB[("PostgreSQL\n(Prisma ORM)")]
@@ -161,7 +161,7 @@ flowchart LR
 - **API (Next.js Route Handlers):** expone los endpoints de disponibilidad, servicios, citas y autenticación; valida entradas con Zod y habla con la base de datos a través de Prisma.
 - **Autenticación (Auth.js v5, antes NextAuth.js):** sesión del dueño del negocio vía Credentials provider (email + password con hash bcrypt, JWT de sesión); la reserva pública no requiere autenticación. Rutas del panel protegidas por `proxy.ts` (antes `middleware.ts`, renombrado por el propio Next.js 16).
 - **Base de datos (PostgreSQL + Prisma ORM):** persistencia de negocios, servicios, disponibilidad y citas.
-- **Job programado (Vercel Cron / node-cron en local):** se ejecuta cada hora, busca citas cuya hora de inicio cae dentro de la ventana de 24h y aún no tienen recordatorio enviado, y dispara el envío de WhatsApp.
+- **Job programado (Vercel Cron en producción, `npm run job:send-reminders` en local):** busca citas cuya hora de inicio cae dentro de la ventana de 24h y aún no tienen recordatorio enviado, y dispara el envío de WhatsApp. En producción corre una vez al día (límite del plan Hobby de Vercel, que no permite crons más frecuentes); con un plan de pago se puede subir a cada hora cambiando solo `vercel.json`, sin tocar código — la lógica de la ventana de 24h ya tolera cualquier frecuencia de corrida.
 - **Integración WhatsApp (Twilio WhatsApp Business API, modo sandbox/test):** servicio externo usado solo para enviar la plantilla de confirmación/recordatorio; se usan credenciales de prueba (Account SID/Auth Token de sandbox), nunca credenciales de producción, documentadas vacías en `.env.example`.
 
 ### **2.3. Descripción de alto nivel del proyecto y estructura de ficheros**
@@ -196,7 +196,7 @@ Estructura prevista (Next.js App Router), orientada por capas dentro de cada mó
   schema.prisma                      # modelo de datos
   seed.ts                            # datos de prueba
 proxy.ts                            # protege /agenda, /servicios, /disponibilidad, /configuracion
-vercel.json                         # cron de Vercel que llama a /api/jobs/send-reminders cada hora
+vercel.json                         # cron de Vercel que llama a /api/jobs/send-reminders (diario en Hobby)
 /jobs
   send-reminders.ts                  # entrypoint CLI del job (npm run job:send-reminders)
 /tests
@@ -209,20 +209,21 @@ La separación entre `/app` (rutas y presentación), `/lib/services` (reglas de 
 
 ### **2.4. Infraestructura y despliegue**
 
-Despliegue previsto (opcional, no obligatorio para la entrega):
+Desplegado para la Entrega Final (ver URL en § 0.4):
 
 ```mermaid
 flowchart LR
-    Dev["git push a main"] --> CI["Vercel: build + deploy"]
+    Dev["git push a final-project-rm"] --> CI["Vercel: build + deploy"]
     CI --> App["Next.js en Vercel (frontend + API)"]
-    App --> DB["PostgreSQL gestionado (Neon/Supabase)"]
-    App --> Cron["Vercel Cron Jobs\n(cada hora)"]
+    App --> DB["PostgreSQL gestionado (Neon)"]
+    App --> Cron["Vercel Cron Jobs\n(diario en Hobby)"]
     Cron --> WA["Twilio WhatsApp API"]
 ```
 
-- **Hosting app:** Vercel (despliegue automático desde `main`, variables de entorno gestionadas en el dashboard de Vercel).
-- **Base de datos:** PostgreSQL gestionado (Neon o Supabase, capa gratuita suficiente para el MVP).
-- **Tareas programadas:** Vercel Cron Jobs invocando el endpoint del job de recordatorios cada hora.
+- **Hosting app:** Vercel (proyecto `agendaya`, vinculado al repo vía GitHub; el primer deploy manual quedó como producción — `vercel deploy --prod` para redeploys explícitos).
+- **Base de datos:** Neon (Postgres gestionado), provisionado como integración de Vercel Marketplace; `DATABASE_URL` queda seteada automáticamente en los 3 entornos (Production/Preview/Development).
+- **Tareas programadas:** Vercel Cron Jobs invocando `/api/jobs/send-reminders` — diario en el plan Hobby (límite de la cuenta gratuita); con un plan de pago se sube a cada hora cambiando solo `schedule` en `vercel.json`.
+- **Variables de entorno en Vercel:** `DATABASE_URL` (de Neon), `AUTH_SECRET` y `CRON_SECRET` (generadas al desplegar); `WHATSAPP_API_SID`/`WHATSAPP_API_TOKEN`/`WHATSAPP_FROM_NUMBER` no configuradas en este despliegue de evidencia (opcionales, ver § 1.4).
 - **Entorno local:** `docker-compose` con un contenedor de PostgreSQL para desarrollo, descrito en el apartado de instalación.
 
 ### **2.5. Seguridad**

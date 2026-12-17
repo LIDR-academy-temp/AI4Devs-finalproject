@@ -52,7 +52,7 @@ Local Postgres: `docker-compose up -d` (see `docker-compose.yml`) before running
 - `DATABASE_URL` — Postgres connection string (local Docker Compose container in dev).
 - `WHATSAPP_API_SID` / `WHATSAPP_API_TOKEN` / `WHATSAPP_FROM_NUMBER` — Twilio WhatsApp **sandbox/test** credentials only (see "Security" below). Never use live/production WhatsApp credentials in this repo. Optional for local dev — without them, `sendWhatsAppMessage` throws a clear error and the reminder job logs a failed send instead of crashing; everything else in the app works fine.
 - `AUTH_SECRET` — nombre que lee Auth.js v5 (no `NEXTAUTH_SECRET`); genera uno con `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` en un checkout nuevo. `NEXTAUTH_URL` se mantiene por compatibilidad de tooling.
-- `CRON_SECRET` — protege `GET|POST /api/jobs/send-reminders` (la ruta que Vercel Cron invoca cada hora, ver `vercel.json`); genera uno igual que `AUTH_SECRET`.
+- `CRON_SECRET` — protege `GET|POST /api/jobs/send-reminders` (la ruta que Vercel Cron invoca una vez al día, ver `vercel.json` — el plan Hobby de Vercel no permite crons más frecuentes que diarios; con un plan de pago se puede subir a cada hora sin tocar código, solo el `schedule`); genera uno igual que `AUTH_SECRET`.
 - `TEST_DATABASE_URL` — usada solo por `npm run test:integration`; apunta a `agendaya_test`, nunca a la base de desarrollo.
 
 ## Architecture

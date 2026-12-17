@@ -316,3 +316,11 @@ Dos reviews automáticos más (post-commit y post-push) sobre el código de reco
 Se corrigió: `clientName` ahora solo acepta letras/espacios/apóstrofes/guiones (bloquea URLs y texto arbitrario); el job de recordatorios limita a 5 envíos/día por número destino; el log de fallos solo guarda el id de la cita y el mensaje de error, no el objeto completo; y el login suma un tope por email solo (sin IP) para no depender de un dato que el propio cliente puede fijar.
 
 *Criterio humano:* se decidió explícitamente **no** agregar verificación de teléfono por OTP (la mitigación "fuerte" que sugería el aviso) porque rompería el requisito de producto de reserva sin fricción ni cuenta — se documentó como limitación aceptada en vez de implementarla a ciegas. También se corrigió un efecto colateral real: el test E2E usaba un `clientName` con timestamp numérico, que la nueva validación habría rechazado.
+
+**Prompt 5 — Desplegar a una URL pública (evidencia de funcionamiento):**
+
+"ya tengo la cuenta de Vercel, sigamos con el despliegue"
+
+Se usó el CLI de `vercel` directamente desde la sesión: `vercel link` (creó el proyecto `agendaya`), `vercel integration add neon` (Postgres gestionado vía Marketplace), `vercel env add` para `AUTH_SECRET`/`CRON_SECRET`, y `vercel deploy`. El primer intento de deploy falló: el plan Hobby no permite crons más frecuentes que diarios, así que `vercel.json` se ajustó de `0 * * * *` a `0 10 * * *` (la lógica de la ventana de 24h ya tolera cualquier frecuencia). Tras desplegar, se sembró la base de producción (`prisma db seed` apuntando a la `DATABASE_URL` de Neon) y se verificó el flujo completo real en `https://agendaya-delta.vercel.app`: reserva pública → login del negocio → cita visible en `/agenda`.
+
+*Criterio humano:* se pidió aprobación explícita antes de aceptar los términos legales de Neon en la cuenta del usuario (el CLI lo permite con `--yes`, pero aceptar términos de un tercero en nombre de alguien no es una decisión que deba tomar la IA sola). También se usó `vercel env pull` solo temporalmente (se borró el archivo apenas se corrió el seed) en vez de dejar credenciales de producción tiradas en el checkout local.
