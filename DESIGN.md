@@ -104,7 +104,7 @@ spacing:
 
 # Design system: Warm Utilitarian Care
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.11 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.12 · **Date:** December 16, 2026
 
 Part of the project documentation ([readme](readme.md)). This document owns the visual design: tokens, components, and layout. Behavior, screens, and interface text are defined in [UX design](docs/02-UX-DESIGN.md) and the [PRD](docs/01-PRD.md); where they differ from this document or from the Stitch screens, they take precedence.
 
@@ -237,7 +237,7 @@ Every interactive element shows a visible focus ring on keyboard focus: `focus-v
 - **Labels**: Always visible above the field in `label-lg`, with optional help text below. Character counters appear only near a field's limit (BR-32, [UX §2.7](docs/02-UX-DESIGN.md#27-empty-states-loading-and-errors)).
 - **Borders**: Resting `1.5px` `#64748B`; focus `2px` `#0D5F4D`; error `2px` `#991B1B` with a warning icon and a plain-language message under the field.
 - **Dates**: native date picker, displayed in the user's language format.
-- **Selects**: Native selects with the input's style, so the phone's own picker opens. The language select on One last step draws its own chevron, `16px` from the right edge; the phone field's country select keeps the browser's arrow.
+- **Selects**: Native selects with the input's style, so the phone's own picker opens. Every select draws its own `20px` chevron in `#334155`, `16px` from the right edge, in place of the browser's arrow, so it looks the same on every browser. With a mouse or trackpad, in a browser with the customizable select (`appearance: base-select`), the list a select opens is styled as the [Dropdown Menu](#dropdown-menu): the popover, its items, and the chosen item with its check mark, keeping `16px` from the screen's edge. The styles are in `src/app/globals.css`. On a touch screen the phone's own picker opens, and other browsers show their own list.
 - **Leading Icon**: The quick-add field on Lists shows a decorative cart icon `16px` inside its left edge, and its text starts after the icon.
 - **Phone Field** (`src/components/phone-field.tsx`): A phone number as one group, used for the WhatsApp number and for the receiver's phone in the address form, each with its own legend: a `label-lg` legend marked `*`, then a country select and the number field, each with its own `body-md` label. From `640px` they sit side by side, the country taking two fifths of the width; below, they stack. The country list has every country with its calling code, named by the browser in the page's language, and the number is formatted as the user types. One error message appears under the group.
 

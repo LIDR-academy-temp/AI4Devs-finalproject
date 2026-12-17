@@ -3,7 +3,7 @@
 import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useEffect } from "react";
 
 import { Button } from "./button";
 import { cn } from "./utils";
@@ -54,6 +54,35 @@ const sheet = cn(
   "md:inset-x-auto md:bottom-auto md:top-1/2 md:left-1/2 md:w-[calc(100%-2rem)] md:max-w-md md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:border-b-[1.5px] md:pt-6 md:pb-0",
 );
 
+// Escape on a select whose list is open closes only the list, as it does with
+// the browser's own list. The customizable select (DESIGN.md, Input Fields &
+// Selectors, Selects) lets the key reach the page, where the dialog listens
+// for it on the document, so while a dialog is open a listener on the window,
+// which hears the key first, stops it there. The browser still closes the
+// list, since the key isn't cancelled.
+function isOpenSelect(target: EventTarget | null): boolean {
+  const select = target instanceof Element ? target.closest("select") : null;
+  if (!select) return false;
+  try {
+    return select.matches(":open");
+  } catch {
+    // A browser without :open shows its own list, which keeps the key.
+    return false;
+  }
+}
+
+function useEscapeClosesOnlySelectList() {
+  useEffect(() => {
+    const keep = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && isOpenSelect(event.target)) {
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("keydown", keep, { capture: true });
+    return () => window.removeEventListener("keydown", keep, { capture: true });
+  }, []);
+}
+
 export function DialogContent({
   className,
   children,
@@ -63,6 +92,7 @@ export function DialogContent({
   variant?: "dialog" | "sheet";
 }) {
   const t = useTranslations("common");
+  useEscapeClosesOnlySelectList();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
