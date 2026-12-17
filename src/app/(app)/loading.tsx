@@ -16,7 +16,7 @@ export default function Loading() {
       <span className="sr-only">{t("loading")}</span>
       <Skeleton className="h-[34px] w-28 rounded-sm md:h-10" />
       <Skeleton className="h-[106px] w-full rounded-xl" />
-      <Skeleton className="h-[502px] w-full rounded-xl sm:h-[364px] md:h-[388px] lg:h-[364px]" />
+      <Skeleton className="h-[504px] w-full rounded-xl sm:h-[364px] md:h-[388px] lg:h-[364px]" />
       <Skeleton className="h-[316px] w-full rounded-xl sm:h-[270px]" />
       <Skeleton className="h-[138px] w-full rounded-xl" />
     </div>
