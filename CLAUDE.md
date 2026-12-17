@@ -11,20 +11,23 @@ This is a course deliverable with a fixed process — see "Course delivery proce
 ## Commands
 
 ```bash
-npm run dev             # next dev — local dev server (http://localhost:3000)
-npm run build           # next build
-npm run start           # next start (production server)
-npm run lint            # eslint
-npm run typecheck       # tsc --noEmit
-npm run test            # vitest run (unit + integration)
-npm run test:watch      # vitest in watch mode
-npm run validate        # lint + typecheck + test — run before every commit
-npm run prisma:migrate  # prisma migrate dev
-npm run prisma:seed     # tsx prisma/seed.ts (also runs automatically after migrate dev)
-npm run prisma:studio   # prisma studio — inspect local DB
+npm run dev               # next dev — local dev server (http://localhost:3000)
+npm run build             # next build
+npm run start             # next start (production server)
+npm run lint               # eslint
+npm run typecheck          # tsc --noEmit
+npm run test               # vitest run — unit only, no DB (tests/unit)
+npm run test:integration   # vitest run --config vitest.integration.config.ts — needs Postgres up (tests/integration)
+npm run test:e2e           # playwright test — needs `npm run dev` running (tests/e2e)
+npm run test:watch         # vitest in watch mode (unit)
+npm run validate           # lint + typecheck + test (unit) — run before every commit
+npm run prisma:migrate     # prisma migrate dev
+npm run prisma:seed        # tsx prisma/seed.ts (also runs automatically after migrate dev)
+npm run prisma:studio      # prisma studio — inspect local DB
+npm run job:send-reminders # tsx jobs/send-reminders.ts — run the WhatsApp reminder job once, locally
 ```
 
-Local Postgres: `docker-compose up -d` (see `docker-compose.yml`) before running migrations.
+Local Postgres: `docker-compose up -d` (see `docker-compose.yml`) before running migrations. The same compose file auto-creates a second, separate `agendaya_test` database on first boot (`docker/init-test-db.sql`) for `npm run test:integration` — never the dev/seed database.
 
 **Always run `npm run validate` before considering a change done**, and before every commit. Don't skip `typecheck` — the project is strict TypeScript end to end (API routes, Prisma models, UI).
 
@@ -47,8 +50,10 @@ Local Postgres: `docker-compose up -d` (see `docker-compose.yml`) before running
 
 - Config via `.env` (gitignored), documented in `.env.example` with **empty/test values only** — never commit real secrets.
 - `DATABASE_URL` — Postgres connection string (local Docker Compose container in dev).
-- `WHATSAPP_API_SID` / `WHATSAPP_API_TOKEN` / `WHATSAPP_FROM_NUMBER` — Twilio WhatsApp **sandbox/test** credentials only (see "Security" below). Never use live/production WhatsApp credentials in this repo.
+- `WHATSAPP_API_SID` / `WHATSAPP_API_TOKEN` / `WHATSAPP_FROM_NUMBER` — Twilio WhatsApp **sandbox/test** credentials only (see "Security" below). Never use live/production WhatsApp credentials in this repo. Optional for local dev — without them, `sendWhatsAppMessage` throws a clear error and the reminder job logs a failed send instead of crashing; everything else in the app works fine.
 - `AUTH_SECRET` — nombre que lee Auth.js v5 (no `NEXTAUTH_SECRET`); genera uno con `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` en un checkout nuevo. `NEXTAUTH_URL` se mantiene por compatibilidad de tooling.
+- `CRON_SECRET` — protege `GET|POST /api/jobs/send-reminders` (la ruta que Vercel Cron invoca cada hora, ver `vercel.json`); genera uno igual que `AUTH_SECRET`.
+- `TEST_DATABASE_URL` — usada solo por `npm run test:integration`; apunta a `agendaya_test`, nunca a la base de desarrollo.
 
 ## Architecture
 
@@ -62,11 +67,14 @@ Monolito modular en **Next.js App Router + TypeScript**, full-stack (frontend + 
 - `lib/auth.ts` — configuración de Auth.js v5 (Credentials + JWT, `session.user.businessId`).
 - `lib/security/authz.ts` — `requireOwnBusiness(businessId)`, el único punto de verificación de multi-tenancy; cualquier endpoint nuevo del panel lo usa en vez de reimplementar el chequeo.
 - `lib/services/*` — lógica de negocio pura, sin HTTP ni efectos — **toda regla de negocio no trivial (cálculo de slots, validación de solapes) va aquí, testeada con Vitest**, nunca directamente en un Route Handler.
-- `lib/notifications/*` — integración con la API de WhatsApp (Twilio) — pendiente, Entrega Final.
+- `lib/notifications/whatsapp.ts` — `sendWhatsAppMessage`, integración real con la API REST de Twilio (sin SDK, solo `fetch` + Basic Auth).
+- `lib/services/reminders.ts` — lógica pura: `renderReminderMessage` (placeholders) y `isDueForReminder` (ventana de 24h) — testeada con Vitest, sin DB.
+- `lib/jobs/sendReminders.ts` — `runReminderJob()`, orquesta DB + plantilla + envío; la importan tanto `jobs/send-reminders.ts` (CLI) como `app/api/jobs/send-reminders/route.ts` (Vercel Cron, protegido por `CRON_SECRET`).
 - `prisma/schema.prisma` + `prisma/seed.ts` — modelo de datos y datos de prueba.
 - `proxy.ts` (raíz del repo) — convención Next.js 16 para lo que antes era `middleware.ts`; no recrear `middleware.ts`, Next 16 lo marca deprecado.
-- `jobs/*` — job de recordatorios 24h (pendiente, Entrega Final).
-- Tests en `tests/unit`, `tests/integration`, `tests/e2e` (ver sección "Validación" abajo).
+- `jobs/send-reminders.ts` — entrypoint CLI (`npm run job:send-reminders`); nunca pongas lógica aquí, solo llama a `lib/jobs/sendReminders.ts`.
+- `vercel.json` — cron de producción (`0 * * * *`) apuntando a `/api/jobs/send-reminders`.
+- Tests en `tests/unit` (sin DB), `tests/integration` (Postgres `agendaya_test`), `tests/e2e` (Playwright, app real) — ver sección "Validación" abajo.
 
 **Modelo de datos**: `Business` 1—N `Service`, `Business` 1—N `Availability`, `Business`/`Service` 1—N `Appointment`. Ver diagrama ER y restricciones completas en [readme.md § 3](readme.md#3-modelo-de-datos). Cualquier cambio de esquema debe reflejarse ahí también.
 
@@ -83,9 +91,9 @@ Monolito modular en **Next.js App Router + TypeScript**, full-stack (frontend + 
 
 ## Validación y tests
 
-- `lib/services/slots.ts` (cálculo de huecos disponibles) es la pieza más sensible del MVP: cualquier cambio ahí requiere un test unitario nuevo o actualizado en `tests/unit`.
-- El envío real de WhatsApp **se mockea siempre** en tests automatizados (unit/integration/E2E) — nunca debe llamarse a la API real de Twilio desde la suite de tests.
-- `npm run validate` (lint + typecheck + test) debe pasar en limpio antes de dar una tarea por terminada.
+- `lib/services/slots.ts` y `lib/services/reminders.ts` (lógica pura, sin HTTP ni DB) son las piezas más sensibles del MVP: cualquier cambio ahí requiere un test unitario nuevo o actualizado en `tests/unit`.
+- La suite automatizada (unit/integración/E2E) **nunca llama a la API real de Twilio**: el envío de WhatsApp vive solo en `lib/jobs/sendReminders.ts` (un job desacoplado de la reserva), y ningún test lo invoca — no hace falta mockearlo porque la reserva pública, que es lo que cubren integración y E2E, no lo toca.
+- `npm run validate` (lint + typecheck + test unitario) debe pasar en limpio antes de dar una tarea por terminada; antes de dar por **cerrada una entrega**, corre también `npm run test:integration` y `npm run test:e2e` (ambos piden Postgres/el dev server arriba, por eso no están en el hook de commit).
 - Antes de un cambio de UI, levanta `npm run dev` y prueba el flujo manualmente (reserva pública de principio a fin) — no basta con que compile.
 - Antes de un cambio en `next.config.ts`, rutas o layout, corre también `npm run build`: `npm run dev` no detecta errores de prerenderizado (ya ocurrió con `cacheComponents`/`"use cache"` y una página dinámica sin `Suspense` — ver abajo).
 - Esta app **no usa Cache Components** (`cacheComponents`/`partialPrefetching` en `next.config.ts`): ambas páginas (`/[businessSlug]`, `/agenda`) son dinámicas por diseño (datos en vivo), así que esa feature solo añadiría complejidad sin beneficio. `/agenda` lleva `export const dynamic = "force-dynamic"` explícito porque, sin funciones dinámicas (cookies/headers/searchParams), Next.js la prerenderizaría como estática y congelaría las citas en el build. Si se añade una página nueva que lea datos en vivo sin `searchParams`/`cookies`/`headers`, hay que marcarla igual.

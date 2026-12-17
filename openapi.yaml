@@ -1,14 +1,15 @@
 openapi: 3.0.3
 info:
   title: AgendaYa API
-  version: "0.3.0"
+  version: "0.4.0"
   description: >
-    Especificación formal (spec-driven) de los endpoints implementados en la Entrega 2,
-    incluyendo el panel de administración del negocio (auth + CRUD de servicios y
-    disponibilidad + configuración del mensaje de confirmación). Fuente de verdad para
-    el contrato de la API: cualquier cambio de forma/validación en app/api/** debe
-    reflejarse primero aquí. El resumen narrativo en readme.md § 4 debe mantenerse
-    coherente con este archivo, no al revés.
+    Especificación formal (spec-driven) de los endpoints implementados a lo largo del
+    proyecto: reserva pública, panel de administración del negocio (auth + CRUD de
+    servicios y disponibilidad + configuración del mensaje de confirmación) y el job
+    de recordatorios de WhatsApp. Fuente de verdad para el contrato de la API:
+    cualquier cambio de forma/validación en app/api/** debe reflejarse primero aquí.
+    El resumen narrativo en readme.md § 4 debe mantenerse coherente con este archivo,
+    no al revés.
 servers:
   - url: http://localhost:3000
     description: Desarrollo local
@@ -249,8 +250,39 @@ paths:
       responses:
         "200": { description: Según la subruta de Auth.js invocada. }
 
+  /api/jobs/send-reminders:
+    get:
+      summary: Dispara el job de recordatorios de WhatsApp (invocado por Vercel Cron cada hora)
+      description: >
+        Implementado en `app/api/jobs/send-reminders/route.ts` (acepta GET y POST
+        indistintamente — Vercel Cron invoca con GET). Busca citas no canceladas,
+        sin recordatorio enviado, a ≤24h de empezar, y envía un WhatsApp por cada
+        una vía `lib/jobs/sendReminders.ts`. Un fallo individual no bloquea el resto
+        del batch ni marca `reminderSentAt` (reintenta en la próxima corrida).
+      security:
+        - cronAuth: []
+      responses:
+        "200":
+          description: Resumen de la corrida.
+          content:
+            application/json:
+              example: { total: 3, sent: 2, failed: 1 }
+        "401": { description: Falta o no coincide el header Authorization. }
+    post:
+      summary: Igual que GET — para disparar el job a mano con curl en local.
+      security:
+        - cronAuth: []
+      responses:
+        "200": { description: Resumen de la corrida (mismo shape que GET). }
+        "401": { description: Falta o no coincide el header Authorization. }
+
 components:
   securitySchemes:
+    cronAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: "`Bearer <CRON_SECRET>` — ver variable de entorno CRON_SECRET."
     sessionAuth:
       type: apiKey
       in: cookie

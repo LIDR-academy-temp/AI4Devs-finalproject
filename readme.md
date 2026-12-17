@@ -54,7 +54,7 @@ AgendaYa resuelve esto dando al dueño del negocio una agenda online donde defin
 1. **Gestión de disponibilidad horaria** *(implementado — `/disponibilidad`)*: el dueño del negocio define los días y rangos horarios en que atiende (p. ej. lunes a viernes 9:00–18:00), para que el sistema calcule automáticamente los huecos reservables según la duración de cada servicio.
 2. **Catálogo de servicios del negocio** *(implementado — `/servicios`)*: el dueño crea y desactiva los servicios que ofrece (nombre, duración en minutos, precio), que el cliente elige al reservar.
 3. **Reserva pública de citas** *(implementado — `/[businessSlug]`)*: el cliente, sin necesidad de cuenta, consulta los horarios libres de un negocio para un servicio y una fecha, y reserva un turno indicando nombre y teléfono.
-4. **Recordatorio automático por WhatsApp 24h antes** *(pendiente — Entrega Final)*: un proceso programado detecta las citas cuya hora de inicio está a ~24 horas de distancia y envía un mensaje de WhatsApp (vía API de WhatsApp Business/Twilio) usando la plantilla configurable en `/configuracion`; se registra el envío para no duplicarlo.
+4. **Recordatorio automático por WhatsApp 24h antes** *(implementado — `jobs/send-reminders.ts` / `POST /api/jobs/send-reminders`)*: un job detecta las citas no canceladas, sin recordatorio enviado, cuya hora de inicio está a ≤24h de distancia, y envía un mensaje de WhatsApp (Twilio WhatsApp Sandbox) usando la plantilla configurable en `/configuracion`; registra `reminderSentAt` para no duplicarlo, y si el envío falla no bloquea el resto del batch (reintenta en la siguiente corrida). Verificado end-to-end salvo el envío real, que requiere credenciales de Twilio Sandbox propias (ver `.env.example`).
 5. **Panel de agenda del negocio** *(implementado — `/agenda`, requiere login)*: el dueño visualiza sus citas con estado (pendiente, confirmada, cancelada) para organizar su atención.
 
 **Funcionalidades should-have (opcionales, no forman parte del alcance operativo exigido):**
@@ -70,7 +70,7 @@ Identidad visual implementada en la Entrega 2: paleta violeta (`#5B3DF5`) + cora
 
 ### **1.4. Instrucciones de instalación:**
 
-> Desde la Entrega 2 el código ya existe y estas instrucciones son reales (verificadas end-to-end): disponibilidad + reserva pública contra base de datos real. Se mantendrán actualizadas en cada entrega.
+> Verificadas end-to-end (unit + integración + E2E, ver § 2.6): todas las funcionalidades must-have salvo el envío real de WhatsApp, que requiere credenciales propias de Twilio Sandbox (gratis, ver abajo) — sin ellas, todo lo demás funciona igual.
 
 ```bash
 # 1. Clonar el repositorio
@@ -82,7 +82,11 @@ npm install
 
 # 3. Configurar variables de entorno
 cp .env.example .env
-# completar DATABASE_URL, AUTH_SECRET, WHATSAPP_API_TOKEN (credenciales de prueba), etc.
+# AUTH_SECRET y CRON_SECRET: genera cada uno con
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+# WHATSAPP_API_SID/WHATSAPP_API_TOKEN: opcionales para probar el flujo de reserva;
+# solo hacen falta para que jobs/send-reminders.ts envíe un WhatsApp real (ver
+# "Probar el recordatorio de WhatsApp" más abajo).
 
 # 4. Levantar base de datos local (Postgres) con Docker
 docker-compose up -d
@@ -95,6 +99,23 @@ npx prisma db seed
 npm run dev
 # abrir http://localhost:3000
 ```
+
+**Pasos de verificación:**
+
+```bash
+npm run validate          # lint + typecheck + unit tests (sin DB)
+npm run test:integration  # contra agendaya_test (requiere docker-compose up -d)
+npm run test:e2e          # Playwright, flujo completo (requiere npm run dev corriendo)
+npm run build             # build de producción — varios bugs reales solo aparecieron aquí
+```
+
+O a mano en el navegador: abre `http://localhost:3000/barberia-demo`, reserva una cita; luego entra a `http://localhost:3000/login` con `demo@agendaya.test` / `Demo1234!` y verifica que esa cita aparece en `/agenda`.
+
+**Probar el recordatorio de WhatsApp** (opcional, necesita cuenta gratuita de Twilio):
+1. Crea una cuenta de prueba en [twilio.com](https://www.twilio.com) y activa el **WhatsApp Sandbox** (Messaging → Try it out → Send a WhatsApp message).
+2. Desde tu propio WhatsApp, manda `join <palabra-sandbox>` al número que te indique Twilio — solo así tu número recibe mensajes del sandbox.
+3. Copia el Account SID y el Auth Token de prueba al `.env`.
+4. Crea una cita con tu propio teléfono para dentro de las próximas 24h, y corre `npm run job:send-reminders` — deberías recibir el mensaje de confirmación por WhatsApp.
 
 **Datos de prueba (seed):** la seed crea un negocio demo ("Barbería AgendaYa Demo", email `demo@agendaya.test` / password `Demo1234!`), 2 servicios y disponibilidad para la semana en curso, para poder probar la reserva pública sin pasos manuales previos. Esas mismas credenciales sirven para entrar al panel del negocio en `/login`.
 
@@ -163,22 +184,25 @@ Estructura prevista (Next.js App Router), orientada por capas dentro de cada mó
     /businesses/[id]/services       # alta/consulta/edición de servicios (requiere sesión)
     /businesses/[id]/slots          # cálculo de huecos reservables (público)
     /appointments                    # creación/consulta de citas (público)
+    /jobs/send-reminders             # dispara el job de recordatorios (protegido por CRON_SECRET)
 /lib
   /services                          # lógica de negocio pura (cálculo de slots, reglas de reserva)
   /security                          # rate limiting, verificación de ownership (businessId de sesión)
-  /notifications                     # integración con la API de WhatsApp (Entrega Final)
+  /notifications/whatsapp.ts         # integración real con Twilio WhatsApp Sandbox
+  /jobs/sendReminders.ts             # orquesta el envío de recordatorios (importable desde CLI o API route)
   auth.ts                            # configuración de Auth.js (Credentials + JWT)
   db.ts                              # cliente Prisma
 /prisma
   schema.prisma                      # modelo de datos
   seed.ts                            # datos de prueba
 proxy.ts                            # protege /agenda, /servicios, /disponibilidad, /configuracion
+vercel.json                         # cron de Vercel que llama a /api/jobs/send-reminders cada hora
 /jobs
-  send-reminders.ts                  # job de recordatorios 24h (Entrega Final)
+  send-reminders.ts                  # entrypoint CLI del job (npm run job:send-reminders)
 /tests
-  /unit
-  /integration
-  /e2e
+  /unit                              # Vitest, sin DB — npm run test
+  /integration                       # Vitest contra agendaya_test — npm run test:integration
+  /e2e                               # Playwright contra la app real — npm run test:e2e
 ```
 
 La separación entre `/app` (rutas y presentación), `/lib/services` (reglas de negocio testeables sin HTTP ni DB real) y `/prisma` (modelo de datos) sigue el patrón habitual de Next.js full-stack, y permite testear la lógica de cálculo de disponibilidad de forma unitaria sin levantar servidor.
@@ -219,15 +243,12 @@ flowchart LR
 
 ### **2.6. Tests**
 
-**Implementado en la Entrega 2:**
+Suite completa (unitarios + integración + E2E) implementada para la Entrega Final:
 
-- **Unitarios (`tests/unit/slots.test.ts`, Vitest):** 7 tests sobre `lib/services/slots.ts` — cálculo de huecos disponibles a partir de la disponibilidad configurada y las citas ya existentes, incluyendo casos límite (servicio que no cabe antes del cierre, slot ya pasado respecto a `now`, solapamiento parcial, bloques de disponibilidad inexistentes). Corren con `npm run test`; forman parte de `npm run validate`, que además se ejecuta automáticamente en cada commit vía el hook `pre-commit` (husky).
-- **Manual end-to-end (navegador + `npm run build`):** antes de comitear se corrió `npm run dev` y se completó una reserva real desde `/barberia-demo` hasta verla en `/agenda`, y se corrió `npm run build` (producción) para detectar errores que `npm run dev`/los tests no cubren. Esto encontró y corrigió un bug real: con `cacheComponents`/`partialPrefetching` activados en `next.config.ts`, `next build` fallaba al prerenderizar `/agenda` (acceso a Prisma sin `Suspense`/`"use cache"`); se desactivaron esos flags experimentales (no aportan nada a un MVP sin necesidad de PPR) y se marcó `/agenda` con `export const dynamic = "force-dynamic"` para que nunca sirva una foto fija de las citas tomada en build time.
-
-**Pendiente para la Entrega Final:**
-
-- **Integración:** endpoints de disponibilidad y de creación de citas contra una base de datos de pruebas (p. ej. SQLite/Postgres efímero), verificando que una cita creada bloquea el hueco correspondiente.
-- **E2E:** flujo completo "negocio configura disponibilidad y servicio → cliente reserva en la página pública → la cita aparece en el panel del negocio", con el envío de WhatsApp simulado/mockeado para no depender de la red real.
+- **Unitarios (`tests/unit/`, Vitest — `npm run test`):** 14 tests. `slots.test.ts` (7) cubre `lib/services/slots.ts` (cálculo de huecos, casos límite de cierre/solape/pasado). `reminders.test.ts` (7) cubre `lib/services/reminders.ts` (sustitución de placeholders del mensaje de WhatsApp, y `isDueForReminder` — ventana de 24h, citas canceladas, recordatorio ya enviado, cita ya iniciada). No dependen de base de datos; corren en `npm run validate` y en el hook `pre-commit` (husky).
+- **Integración (`tests/integration/`, Vitest con config separada — `npm run test:integration`):** 4 tests que invocan los Route Handlers reales (`POST /api/appointments`, `GET /api/businesses/{id}/slots`) contra una base de datos de pruebas dedicada (`agendaya_test`, mismo Postgres de `docker-compose`, nunca la de desarrollo). Verifican: creación exitosa en un hueco realmente disponible, rechazo (409) de un horario fuera de la disponibilidad configurada, bloqueo de una segunda reserva en el mismo hueco (double booking), y que un hueco reservado deja de aparecer en `GET /slots`. Requieren Postgres arriba (`docker-compose up -d`); no corren en el hook de commit (necesitarían la DB siempre levantada), se corren a mano o en CI.
+- **E2E (`tests/e2e/booking.spec.ts`, Playwright — `npm run test:e2e`):** flujo principal completo contra la app real corriendo (`npm run dev`): el cliente reserva una cita desde `/barberia-demo` (elige día hábil, horario, nombre y teléfono) hasta ver la confirmación, y luego el dueño del negocio inicia sesión real en `/login` y verifica que esa misma cita aparece en `/agenda`. No necesita mockear WhatsApp: el envío de recordatorios es un job desacoplado (`jobs/send-reminders.ts`), no algo que dispare la reserva en sí.
+- **Manual (navegador + `npm run build`):** antes de cada commit se corrió `npm run dev` y se probó el flujo tocado a mano, y se corrió `npm run build` (producción) para detectar errores que `npm run dev`/los tests no cubren. Esto encontró y corrigió un bug real: con `cacheComponents`/`partialPrefetching` activados en `next.config.ts`, `next build` fallaba al prerenderizar `/agenda` (acceso a Prisma sin `Suspense`/`"use cache"`); se desactivaron esos flags experimentales (no aportan nada a un MVP sin necesidad de PPR) y se marcó `/agenda` con `export const dynamic = "force-dynamic"` para que nunca sirva una foto fija de las citas tomada en build time.
 
 ---
 

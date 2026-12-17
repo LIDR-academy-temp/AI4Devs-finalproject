@@ -11,10 +11,39 @@ Puedes añadir adicionalmente la conversación completa como link o archivo adju
 ### Uso de IA en el ciclo de vida del desarrollo
 
 - **Análisis:** definición del problema, del público objetivo y de las 5 funcionalidades must-have / 2 should-have a partir de la idea en lenguaje natural (sección 1 y Prompt 1-2 de esa sección).
-- **Diseño:** elección de stack, decisión de integración real de WhatsApp (vs. mock), diagrama de arquitectura, modelo de datos (ER) y especificación de la API (secciones 2, 3 y 4).
-- **Pruebas:** plan de pruebas unitarias/integración/E2E ya definido en la sección 2.6, incluyendo la decisión de mockear el envío real de WhatsApp en los tests automatizados; se usará IA para generar los tests concretos en la Entrega Final.
-- **Despliegue:** arquitectura de infraestructura y despliegue (Vercel + Postgres gestionado + Cron) documentada con IA en la sección 2.4, pendiente de ejecutar en una entrega posterior.
-- **Implementación y mantenimiento** (planificado, no ejecutado en esta entrega): se usará Claude Code para generar el scaffold inicial (Entrega 2) y para iterar sobre bugs/nuevas funcionalidades en entregas posteriores, manteniendo siempre revisión humana de lo generado.
+- **Diseño:** elección de stack, decisión de integración real de WhatsApp (vs. mock), diagrama de arquitectura, modelo de datos (ER) y especificación de la API (secciones 2, 3 y 4); más tarde, diseño de identidad visual propia (paleta, tipografía) evitando los defaults típicos de una UI generada por IA.
+- **Implementación:** Entrega 2 (disponibilidad + reserva pública end-to-end, panel completo del negocio con auth) y Entrega Final (integración real de WhatsApp vía Twilio, job de recordatorios) — siempre con verificación manual en navegador antes de dar algo por terminado, nunca solo "compila".
+- **Pruebas:** suite completa implementada en la Entrega Final — unitarios (lógica pura, sin DB), integración (Route Handlers reales contra una base de datos de pruebas separada) y E2E (Playwright, flujo principal completo). El envío de WhatsApp no se mockea porque el job de recordatorios está desacoplado de los flujos que prueban integración/E2E — no hace falta.
+- **Despliegue:** arquitectura de infraestructura documentada desde la sección 2.4 (Vercel + Postgres gestionado + Cron); `vercel.json` ya listo, despliegue efectivo pendiente de decisión (ver evidencia de funcionamiento en la Entrega Final).
+- **Seguridad:** revisión propia durante el desarrollo más dos reviews automáticos post-push (plugin de seguridad) que encontraron 4 vulnerabilidades reales (fuerza bruta/timing en login, revalidación de disponibilidad faltante + race condition en citas, open redirect, IP falseable en rate limit) — todas corregidas y verificadas antes de seguir.
+
+---
+
+## Resumen ejecutivo — prompts más representativos
+
+*(Pedido explícito de la guía de Entrega Final: "agrupa por fase y elige los 3 a 5 prompts o workflows más representativos en total". El registro completo, prompt por prompt y por entrega, sigue íntegro más abajo — esto es solo la selección destacada.)*
+
+**1. Arquitectura — el prompt fundacional:**
+
+"vamos a hacer un sistemas para negocios que trabajen por cita, donde el cliente pueda reservar en horarios disponbles que habilita el dueño del negocio, similar a lo que ya hace calendly, con mensajes de whats app para confirmar cita 24 horas antes"
+
+De esta única idea en lenguaje natural (Entrega 1) salieron, mediante preguntas de acotamiento encadenadas (nunca asumidas por la IA), el stack, el modelo de datos, la arquitectura y las 5 funcionalidades must-have que se construyeron en las entregas siguientes.
+
+**2. Código — priorizar una funcionalidad end-to-end real, no un scaffold completo a medias:**
+
+"listo, ahora vamos preparando la entrega dos"
+
+Antes de escribir código, se preguntó explícitamente qué funcionalidad llevar al 100% operativo (disponibilidad + reserva pública se eligió sobre construir las 5 a medias). *Criterio humano:* el flujo resultante se verificó en 3 niveles (Prisma directo, `curl`, navegador) antes de darlo por terminado, no solo con `npm run validate` en verde.
+
+**3. Tests — construir la suite completa solo cuando hay código real que probar:**
+
+"empezar la Entrega Final" (tras un mes de pausa, confirmado explícitamente antes de tocar nada)
+
+Se construyó la suite de tres capas (unit/integración/E2E) y la integración real de WhatsApp recién en la Entrega Final, no antes — probar contra código que todavía podía cambiar de forma (Entrega 2) habría sido prematuro. *Criterio humano:* se decidió separar `TEST_DATABASE_URL` de la base de desarrollo, y usar Playwright contra la app real en vez de mocks, para que la suite probara el sistema real, no una simulación de él.
+
+**4. Seguridad — tratar un hallazgo automático como una revisión real, no como ruido:**
+
+Dos reviews automáticos post-push señalaron 4 vulnerabilidades (fuerza bruta/timing en login, falta de revalidación de disponibilidad + race condition en citas, open redirect, IP falseable). *Criterio humano:* cada hallazgo se verificó leyendo el código antes de "arreglarlo" a ciegas, y cada corrección se probó por separado (script directo para el rate limit, `curl` contra fechas/horas inválidas, login real en navegador) antes de confiar en ella.
 
 ---
 
@@ -247,3 +276,35 @@ Tras el commit y push, dos reviews automáticos de seguridad (plugin `security-g
 Se corrigieron los 4: rate limit por IP+email + hash dummy en el login; revalidación contra `computeAvailableSlots` + aislamiento `Serializable` en la transacción de citas; saneo de `callbackUrl` a solo rutas relativas; y `clientIp` ahora toma el último hop de XFF en vez del primero (se aprovechó para también podar el `Map` de rate limiting, que crecía sin límite).
 
 *Criterio humano:* se trató el aviso automático como una revisión genuina a atender, no como una instrucción del usuario — se verificó cada hallazgo leyendo el código real antes de "arreglarlo" (en vez de aplicar el parche sugerido a ciegas), y se probó cada corrección por separado (rate limit con un script directo, revalidación de horario con `curl` contra fechas/horas inválidas, login real en el navegador) antes de darlas por buenas.
+
+**Prompt 9 — Ampliar el harness con más skills y hooks:**
+
+"listo, veo que podemos agregar mas skills y hooks para tener un harnes mas fuerte"
+
+Se agregaron 2 hooks más (`block-destructive-prisma.sh`, bloquea `prisma migrate reset`/`db push` destructivo; `check-multi-tenancy.sh`, advierte si un endpoint de negocio no usa `requireOwnBusiness`) y 2 skills más (`seed-demo`, `documentar-prompt`).
+
+*Criterio humano:* cada hook se probó directamente con un input simulado antes de confiar en él — incluyendo un caso negativo a propósito (un endpoint falso sin `requireOwnBusiness`) para confirmar que el aviso realmente dispara y no solo que no rompe nada.
+
+---
+
+## 9. Entrega Final — Recordatorio de WhatsApp real y suite de tests completa
+
+**Prompt 1 — Retomar el proyecto tras una pausa:**
+
+"Seguir con el proyecto" (un mes después de la Entrega 2, sin cambios nuevos en el repo mientras tanto)
+
+Se preguntó explícitamente (AskUserQuestion) qué seguir, en vez de asumir — respuesta: **"Empezar la Entrega Final"**. A partir de ahí se creó la rama `final-project-rm` y se identificó que solo faltaba una funcionalidad must-have por implementar (el recordatorio de WhatsApp) más la suite de tests completa.
+
+**Prompt 2 — Requisitos reales de la Entrega Final (contenido oficial del curso, pegado por el usuario):**
+
+El usuario pegó el texto oficial de la guía de Entrega Final (4 elementos: readme completo, prompts.md con 3-5 prompts representativos, código + suite de tests con unit/integración/E2E, evidencia de funcionamiento) y el diagrama de las dos opciones de entrega.
+
+*Criterio humano:* esto corrigió dos suposiciones — (a) la convención de rama que ya se había usado (`final-project-rm`) coincidía exactamente con lo pedido, no hacía falta cambiarla; (b) `prompts.md` debía condensarse a 3-5 prompts representativos **en total**, agrupados por fase, no seguir creciendo sección por sección como en la Entrega 1 — de ahí el "Resumen ejecutivo" al inicio de este archivo.
+
+**Prompt 3 — Priorizar: dejar WhatsApp para el final:**
+
+"dejemos lo de wasapp para la ultima arma todo lo demas" (en respuesta a si ya tenía credenciales de Twilio Sandbox)
+
+En vez de bloquear todo el trabajo esperando que el usuario creara una cuenta de Twilio, se construyó y probó primero todo lo que no depende de esa credencial: el cliente de envío (`lib/notifications/whatsapp.ts`), la lógica de la ventana de 24h y la plantilla (`lib/services/reminders.ts`, con tests unitarios), el job (`lib/jobs/sendReminders.ts` + CLI + endpoint protegido por `CRON_SECRET`), y la suite de integración/E2E completa (Postgres de pruebas separado, Playwright contra el flujo real).
+
+*Criterio humano:* se verificó el job end-to-end salvo el envío real — se creó una cita de prueba a 20h vista, se corrió el job, y se confirmó que detecta el candidato, intenta enviar, falla de forma controlada por falta de credenciales (sin romper el proceso) y **no** marca `reminderSentAt` (para poder reintentar). El envío real queda pendiente de que el usuario cree su propia cuenta de Twilio — no es algo que la IA pueda hacer en su nombre (requiere verificación telefónica/identidad propia del usuario).

@@ -7,8 +7,9 @@ description: Usar antes de comitear cualquier cambio de código en este repo (AI
 
 Checklist a seguir antes de comitear cualquier cambio de código en esta rama:
 
-1. **`npm run validate`** (lint + typecheck + tests) — debe pasar en limpio.
+1. **`npm run validate`** (lint + typecheck + tests unitarios) — debe pasar en limpio.
 2. **`npm run build`** — nunca basta con `npm run dev`. Varios bugs reales de este proyecto (flags experimentales de `cacheComponents`, páginas que deberían ser dinámicas y Next.js prerenderizaba como estáticas) solo aparecieron en el build de producción, nunca en modo dev.
+2.5. **Si el cambio toca una ruta de API o el flujo de reserva:** `npm run test:integration` (requiere `docker-compose up -d`) y, si es el flujo principal, `npm run test:e2e` (requiere `npm run dev` corriendo). No forman parte de `npm run validate` a propósito (necesitan Postgres/el server arriba), pero sí de dar una entrega por cerrada.
 3. **Si el cambio toca algo relevante para el curso** (stack, modelo de datos, API, historias de usuario, seguridad, arquitectura): actualiza la sección correspondiente de `readme.md` en el mismo paso, no "después". Revisa en particular que no queden referencias desactualizadas (nombres de variables de entorno, rutas, decisiones ya cambiadas).
 4. **Si el cambio salió de un prompt real del usuario** (no una decisión tuya sola): agrégalo a `prompts.md` siguiendo el formato existente — `**Prompt N — <título>:**`, la cita textual si aplica, qué se generó, y un párrafo de *Criterio humano* explicando qué se revisó o decidió manualmente.
 5. **Verifica manualmente en el navegador** el flujo que tocaste (no solo que compile): usa el built-in browser, prueba el camino feliz y al menos un caso límite.
