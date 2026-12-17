@@ -86,35 +86,42 @@ function PendingRow({
     invitation.inviteeName ?? tCommon(`membershipTypes.${invitation.type}`);
 
   return (
-    <li className="bg-muted flex flex-col gap-3 rounded-xl p-4">
+    <li className="bg-muted flex flex-col gap-3 rounded-lg p-4">
       {alert && <FormAlert>{alert}</FormAlert>}
-      <div className="flex items-start gap-3">
-        <span className="bg-card text-primary flex size-10 shrink-0 items-center justify-center rounded-full">
-          <SendIcon className="size-5" aria-hidden />
-        </span>
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-label-lg break-words">{name}</p>
-          <p className="text-body-md text-muted-foreground">
-            {t("invitedAs", { type: invitation.type })}
-          </p>
-          <p className="bg-status-reserved-bg text-status-reserved-text text-body-md inline-flex items-center gap-1 self-start rounded-full px-3 py-0.5">
-            <ClockIcon className="size-4" aria-hidden />
-            {t("expires", {
-              count: daysUntil(new Date(invitation.expiresAt), new Date(now)),
-            })}
-          </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="bg-card text-primary flex size-10 shrink-0 items-center justify-center rounded-full">
+            <SendIcon className="size-5" aria-hidden />
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p className="text-label-lg min-w-0 break-words">{name}</p>
+              <p className="bg-status-reserved-bg text-status-reserved-text text-body-md inline-flex items-center gap-1 rounded-full px-3 py-0.5">
+                <ClockIcon className="size-4" aria-hidden />
+                {t("expires", {
+                  count: daysUntil(
+                    new Date(invitation.expiresAt),
+                    new Date(now),
+                  ),
+                })}
+              </p>
+            </div>
+            <p className="text-body-md text-muted-foreground">
+              {t("invitedAs", { type: invitation.type })}
+            </p>
+          </div>
         </div>
+        <Button
+          variant="destructive"
+          className="self-end sm:self-center"
+          disabled={pending}
+          aria-busy={pending}
+          onClick={cancel}
+        >
+          <XCircleIcon aria-hidden />
+          {t("cancelInvitation")}
+        </Button>
       </div>
-      <Button
-        variant="destructive"
-        className="self-stretch sm:self-end"
-        disabled={pending}
-        aria-busy={pending}
-        onClick={cancel}
-      >
-        <XCircleIcon aria-hidden />
-        {t("cancelInvitation")}
-      </Button>
     </li>
   );
 }
