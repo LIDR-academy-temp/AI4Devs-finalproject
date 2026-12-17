@@ -1,6 +1,7 @@
 import { prisma } from "../db";
 import { sendWhatsAppMessage } from "../notifications/whatsapp";
 import { isDueForReminder, renderReminderMessage } from "../services/reminders";
+import { checkRateLimit } from "../security/rateLimit";
 
 export interface ReminderJobResult {
   total: number;
@@ -20,6 +21,17 @@ export async function runReminderJob(now: Date = new Date()): Promise<ReminderJo
   let failed = 0;
 
   for (const appt of due) {
+    // Tope por número destino: sin esto, alguien podría crear reservas falsas
+    // con el teléfono de un tercero (clientPhone nunca se verifica al
+    // reservar) para usar este job como relay de mensajes de WhatsApp hacia
+    // números que no pidieron nada.
+    const phoneLimit = checkRateLimit(`reminder-phone:${appt.clientPhone}`, 5, 24 * 60 * 60 * 1000);
+    if (!phoneLimit.allowed) {
+      failed++;
+      console.error(`Recordatorio omitido por límite diario del número destino (cita ${appt.id})`);
+      continue;
+    }
+
     const message = renderReminderMessage(appt.business.confirmationMessageTemplate, {
       clientName: appt.clientName,
       service: appt.service.name,
@@ -44,7 +56,11 @@ export async function runReminderJob(now: Date = new Date()): Promise<ReminderJo
       // sin que un fallo individual bloquee el resto del batch (Historia de
       // Usuario 3).
       failed++;
-      console.error(`No se pudo enviar el recordatorio de la cita ${appt.id}:`, err);
+      // Solo el id de la cita y el mensaje de error de Twilio (diagnóstico,
+      // p.ej. "número inválido") — nunca el objeto de error completo, que
+      // podría arrastrar datos de la petición o del cliente hacia los logs.
+      const reason = err instanceof Error ? err.message : "error desconocido";
+      console.error(`No se pudo enviar el recordatorio de la cita ${appt.id}: ${reason}`);
     }
   }
 

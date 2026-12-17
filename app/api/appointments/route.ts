@@ -9,7 +9,17 @@ const createAppointmentSchema = z.object({
   businessId: z.string().uuid(),
   serviceId: z.string().uuid(),
   startAt: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/)),
-  clientName: z.string().trim().min(1).max(120),
+  // Letras/espacios/guiones/apóstrofes únicamente: este texto se reenvía tal
+  // cual dentro del mensaje de WhatsApp que recibe `clientPhone` (que puede
+  // ser el número de otra persona, nunca verificado) — sin esto, el campo
+  // "nombre" podía usarse para colar una URL o texto de phishing en un
+  // mensaje que parece venir del negocio.
+  clientName: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .regex(/^[\p{L}\p{M}' .-]+$/u, "El nombre solo puede tener letras, espacios, apóstrofes y guiones"),
   clientPhone: z
     .string()
     .trim()

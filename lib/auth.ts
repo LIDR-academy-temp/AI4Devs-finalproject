@@ -29,12 +29,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         // Limita por IP+email para frenar fuerza bruta sin bloquear a todo el
         // mundo si alguien más comparte IP (NAT/oficina) e intenta loguearse.
-        const rateLimit = checkRateLimit(
+        const byIpAndEmail = checkRateLimit(
           `login:${clientIp(request)}:${email.toLowerCase()}`,
           5,
           5 * 60_000
         );
-        if (!rateLimit.allowed) return null;
+        if (!byIpAndEmail.allowed) return null;
+
+        // Tope adicional solo por email (sin IP): X-Forwarded-For lo puede
+        // fijar quien hace la petición si no hay un proxy de confianza real
+        // delante, así que un atacante que rote de IP igual queda limitado
+        // por intentar contra la misma cuenta.
+        const byEmailOnly = checkRateLimit(`login-email:${email.toLowerCase()}`, 10, 15 * 60_000);
+        if (!byEmailOnly.allowed) return null;
 
         const business = await prisma.business.findUnique({ where: { email } });
         const validPassword = await bcrypt.compare(password, business?.passwordHash ?? DUMMY_HASH);

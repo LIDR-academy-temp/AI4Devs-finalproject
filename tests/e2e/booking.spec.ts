@@ -16,7 +16,11 @@ function nextBusinessDayISO(): string {
 }
 
 test.describe("Flujo principal: reserva pública -> aparece en la agenda del negocio", () => {
-  const clientName = `E2E Playwright ${Date.now()}`;
+  // Sin dígitos: clientName ahora solo acepta letras/espacios/apóstrofes-guiones
+  // (mitigación de inyección de contenido en el mensaje de WhatsApp — ver
+  // app/api/appointments/route.ts). La unicidad para el cleanup no depende de
+  // esto: es el único appointment con este nombre creado por la suite E2E.
+  const clientName = "Cliente E2E Playwright";
   const clientPhone = "+51911000000";
 
   test.afterAll(async () => {
