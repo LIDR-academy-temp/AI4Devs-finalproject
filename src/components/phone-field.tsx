@@ -5,6 +5,7 @@ import {
   getCountries,
   getCountryCallingCode,
 } from "libphonenumber-js";
+import { ChevronDownIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
@@ -90,38 +91,50 @@ export function PhoneField({
           <label htmlFor={`${id}-country`} className="text-body-md">
             {t("country")}
           </label>
-          <select
-            id={`${id}-country`}
-            className={cn(fieldClassName, "appearance-auto")}
-            value={country ?? ""}
-            disabled={disabled}
-            onChange={(event) =>
-              update(
-                (event.target.value || undefined) as CountryCode | undefined,
-                formatAsTyped(
+          {/* The arrow is drawn, as on the other selects, so it looks the
+              same on every browser (DESIGN.md, Input Fields & Selectors). */}
+          <div className="relative">
+            <select
+              id={`${id}-country`}
+              className={cn(
+                fieldClassName,
+                "cursor-pointer appearance-none pr-12! focus:pr-[calc(3rem-0.5px)]!",
+              )}
+              value={country ?? ""}
+              disabled={disabled}
+              onChange={(event) =>
+                update(
                   (event.target.value || undefined) as CountryCode | undefined,
-                  national,
-                ),
-              )
-            }
-          >
-            <option value="">{t("chooseCountry")}</option>
-            {hydrated
-              ? countries.map(({ code, label }) => (
-                  <option key={code} value={code}>
-                    {label}
-                  </option>
-                ))
-              : country && (
-                  <option
-                    key={`initial-${country}`}
-                    value={country}
-                    suppressHydrationWarning
-                  >
-                    {countryLabel(names, country)}
-                  </option>
-                )}
-          </select>
+                  formatAsTyped(
+                    (event.target.value || undefined) as
+                      CountryCode | undefined,
+                    national,
+                  ),
+                )
+              }
+            >
+              <option value="">{t("chooseCountry")}</option>
+              {hydrated
+                ? countries.map(({ code, label }) => (
+                    <option key={code} value={code}>
+                      {label}
+                    </option>
+                  ))
+                : country && (
+                    <option
+                      key={`initial-${country}`}
+                      value={country}
+                      suppressHydrationWarning
+                    >
+                      {countryLabel(names, country)}
+                    </option>
+                  )}
+            </select>
+            <ChevronDownIcon
+              className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"
+              aria-hidden
+            />
+          </div>
         </div>
         <div className="flex flex-1 flex-col gap-1">
           <label htmlFor={`${id}-number`} className="text-body-md">

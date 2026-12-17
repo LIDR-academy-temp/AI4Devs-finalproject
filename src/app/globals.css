@@ -124,3 +124,90 @@
     );
   }
 }
+
+/* The list a select opens (DESIGN.md, Input Fields & Selectors, Selects):
+   with a mouse or trackpad, in a browser with the customizable select, it is
+   styled as the Dropdown Menu. Touch screens keep the phone's own picker, and
+   other browsers their own list. Only `appearance` sits outside the layers,
+   so it beats the appearance-none utility while the field's utilities still
+   win over everything below. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    select,
+    ::picker(select) {
+      appearance: base-select;
+    }
+  }
+}
+
+@layer base {
+  @supports (appearance: base-select) {
+    @media (hover: hover) and (pointer: fine) {
+      /* Closed, the select keeps its look: one line, and the arrow the
+         component draws in place of the browser's. */
+      select {
+        align-items: center;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      select::picker-icon {
+        display: none;
+      }
+
+      /* The popover, 6px from the select, as the Dropdown Menu's: it keeps
+         16px from the screen's edge and scrolls when it is taller than the
+         space available. */
+      ::picker(select) {
+        margin-block: 6px;
+        margin-inline-end: 1rem;
+        min-inline-size: max(14rem, anchor-size(self-inline));
+        max-inline-size: calc(100vw - 2rem);
+        padding: 6px;
+        border: 1.5px solid var(--color-border);
+        border-radius: var(--radius-xl);
+        background-color: var(--color-popover);
+        color: var(--color-popover-foreground);
+        box-shadow: var(--shadow-floating);
+      }
+
+      option {
+        gap: 0.5rem;
+        min-block-size: 3rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-md);
+        outline: none;
+        font-size: var(--text-body-lg);
+        line-height: var(--text-body-lg--line-height);
+        font-weight: 500;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        cursor: default;
+      }
+
+      option:hover,
+      option:focus-visible {
+        background-color: var(--color-muted);
+      }
+
+      option:checked {
+        color: var(--color-primary);
+      }
+
+      option:disabled {
+        opacity: 0.6;
+      }
+
+      /* lucide's check, in the option's color, on the chosen option's left. */
+      option::checkmark {
+        content: "";
+        flex-shrink: 0;
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+      }
+    }
+  }
+}
