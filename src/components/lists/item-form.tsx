@@ -1,6 +1,14 @@
 "use client";
 
-import { SaveIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  HashIcon,
+  LinkIcon,
+  ListIcon,
+  type LucideIcon,
+  SaveIcon,
+  UserIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -19,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { fieldClassName, Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/components/ui/utils";
 import type { FieldError as FieldErrorCode } from "@/shared/fields";
 import { fieldLimits } from "@/shared/limits";
 import type { ItemStatus } from "@/shared/requests";
@@ -73,6 +82,50 @@ const LIMIT: Partial<Record<CheckedField, number>> = {
   name: fieldLimits.name.max,
   notes: fieldLimits.note.max,
 };
+
+/** Each field sits in its own section card (DESIGN.md, Cards & List Rows). */
+const SECTION =
+  "border-border bg-card shadow-card flex flex-col gap-2 rounded-xl border-[1.5px] p-4";
+
+/**
+ * A field's label, after a decorative icon when it has one. The icon sits
+ * outside the label, so a required mark stays on the text's baseline.
+ */
+function FieldLabel({
+  icon: Icon,
+  ...props
+}: ComponentProps<typeof Label> & { icon?: LucideIcon }) {
+  if (!Icon) return <Label {...props} />;
+  return (
+    <div className="flex items-center gap-2">
+      <Icon className="text-primary size-5 shrink-0" aria-hidden />
+      <Label {...props} />
+    </div>
+  );
+}
+
+/**
+ * A native select, so the phone's own picker opens, with the arrow drawn in
+ * the same place on every browser (DESIGN.md, Input Fields & Selectors).
+ */
+function Select({ className, ...props }: ComponentProps<"select">) {
+  return (
+    <div className="relative">
+      <select
+        className={cn(
+          fieldClassName,
+          "cursor-pointer appearance-none pr-12! focus:pr-[calc(3rem-0.5px)]!",
+          className,
+        )}
+        {...props}
+      />
+      <ChevronDownIcon
+        className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"
+        aria-hidden
+      />
+    </div>
+  );
+}
 
 function valuesOf(item: EditedItem | undefined, listId: string): Values {
   return {
@@ -240,14 +293,17 @@ export function ItemForm({
 
   function field(
     name: CheckedField,
-    label: string,
+    {
+      label,
+      icon,
+      help,
+      required,
+    }: { label: string; icon?: LucideIcon; help?: string; required?: boolean },
     control: (props: {
       id: string;
       "aria-invalid"?: true;
       "aria-describedby"?: string;
     }) => ReactNode,
-    help?: string,
-    required?: boolean,
   ) {
     const fieldId = `${id}-${name}`;
     const error = errors[name];
@@ -261,15 +317,10 @@ export function ItemForm({
       .filter(Boolean)
       .join(" ");
     return (
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={fieldId} required={required}>
+      <div className={SECTION}>
+        <FieldLabel htmlFor={fieldId} required={required} icon={icon}>
           {label}
-        </Label>
-        {control({
-          id: fieldId,
-          "aria-invalid": error ? true : undefined,
-          "aria-describedby": describedBy || undefined,
-        })}
+        </FieldLabel>
         {help && (
           <p
             id={`${fieldId}-help`}
@@ -278,6 +329,11 @@ export function ItemForm({
             {help}
           </p>
         )}
+        {control({
+          id: fieldId,
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": describedBy || undefined,
+        })}
         {error && (
           <FieldError id={`${fieldId}-error`}>
             {message(name, error)}
@@ -300,44 +356,46 @@ export function ItemForm({
   });
 
   return (
-    <form onSubmit={save} noValidate className="flex flex-col gap-5">
+    <form onSubmit={save} noValidate className="gap-space-md flex flex-col">
       {alert && <FormAlert>{alert}</FormAlert>}
 
-      {field("link", t("link"), (props) => (
+      {field("link", { label: t("link") }, (props) => (
+        <div className="relative">
+          <LinkIcon
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
+            aria-hidden
+          />
+          <Input
+            {...props}
+            {...text("link")}
+            type="url"
+            inputMode="url"
+            autoComplete="url"
+            placeholder="https://"
+            maxLength={fieldLimits.link.max}
+            className="pl-12! focus:pl-[calc(3rem-0.5px)]! aria-invalid:pl-[calc(3rem-0.5px)]!"
+          />
+        </div>
+      ))}
+
+      {field("name", { label: t("name"), required: true }, (props) => (
         <Input
           {...props}
-          {...text("link")}
-          type="url"
-          inputMode="url"
-          autoComplete="url"
-          placeholder="https://"
-          maxLength={fieldLimits.link.max}
+          {...text("name")}
+          required
+          autoComplete="off"
+          maxLength={fieldLimits.name.max}
         />
       ))}
 
-      {field(
-        "name",
-        t("name"),
-        (props) => (
-          <Input
-            {...props}
-            {...text("name")}
-            required
-            autoComplete="off"
-            maxLength={fieldLimits.name.max}
-          />
-        ),
-        undefined,
-        true,
-      )}
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`${id}-recipient`}>{t("recipient")}</Label>
-        <select
+      <div className={SECTION}>
+        <FieldLabel htmlFor={`${id}-recipient`} icon={UserIcon}>
+          {t("recipient")}
+        </FieldLabel>
+        <Select
           id={`${id}-recipient`}
           value={values.recipientId}
           onChange={(event) => change("recipientId", event.target.value)}
-          className={fieldClassName}
         >
           <option value="">{t("noRecipient")}</option>
           {people.map(({ id: optionId, name }) => (
@@ -345,28 +403,29 @@ export function ItemForm({
               {name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`${id}-list`}>{t("list")}</Label>
-        <select
+      <div className={SECTION}>
+        <FieldLabel htmlFor={`${id}-list`} icon={ListIcon}>
+          {t("list")}
+        </FieldLabel>
+        <Select
           id={`${id}-list`}
           value={values.listId}
           onChange={(event) => change("listId", event.target.value)}
-          className={fieldClassName}
         >
           {lists.map(({ id: optionId, name }) => (
             <option key={optionId} value={optionId}>
               {name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       {field(
         "quantity",
-        t("quantity"),
+        { label: t("quantity"), icon: HashIcon, required: true },
         (props) => (
           <Input
             {...props}
@@ -379,27 +438,20 @@ export function ItemForm({
             className="max-w-32"
           />
         ),
-        undefined,
-        true,
       )}
 
-      {field(
-        "notes",
-        t("notes"),
-        (props) => (
-          <Textarea
-            {...props}
-            value={values.notes}
-            onChange={(event) => change("notes", event.target.value)}
-            onBlur={() => leave("notes")}
-            ref={(element) => {
-              refs.current.notes = element;
-            }}
-            maxLength={fieldLimits.note.max}
-          />
-        ),
-        t("notesHelp"),
-      )}
+      {field("notes", { label: t("notes"), help: t("notesHelp") }, (props) => (
+        <Textarea
+          {...props}
+          value={values.notes}
+          onChange={(event) => change("notes", event.target.value)}
+          onBlur={() => leave("notes")}
+          ref={(element) => {
+            refs.current.notes = element;
+          }}
+          maxLength={fieldLimits.note.max}
+        />
+      ))}
 
       <Button type="submit" disabled={pending} aria-busy={pending}>
         <SaveIcon aria-hidden />
