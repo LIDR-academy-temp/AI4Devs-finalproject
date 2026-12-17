@@ -19,9 +19,9 @@ export default function Loading() {
         {/* Link, name, who it is for, list, and quantity, then notes with its
             help text and taller field. */}
         {[0, 1, 2, 3, 4].map((card) => (
-          <Skeleton key={card} className="h-28 w-full rounded-xl" />
+          <Skeleton key={card} className="h-30 w-full rounded-xl" />
         ))}
-        <Skeleton className="h-56 w-full rounded-xl" />
+        <Skeleton className="h-58 w-full rounded-xl md:h-52" />
         <Skeleton className="h-13 w-full" />
       </div>
     </div>
