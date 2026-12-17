@@ -50,9 +50,9 @@ export default async function GroupPage() {
   return (
     <>
       <GroupHeader name={group.name} ownerName={owner?.name ?? ""} />
-      <section className="border-border bg-card shadow-card flex flex-col gap-3 rounded-xl border-[1.5px] p-5">
-        <InviteButton type="member" {...invite} />
-        <InviteButton type="buyer" {...invite} />
+      <section className="border-border bg-card shadow-card flex flex-col gap-3 rounded-xl border-[1.5px] p-4 sm:p-5">
+        <InviteButton type="member" look="row" {...invite} />
+        <InviteButton type="buyer" look="row" {...invite} />
         <PendingInvitations invitations={invitations} now={now.toISOString()} />
       </section>
       <PeopleSection

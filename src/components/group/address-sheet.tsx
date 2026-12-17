@@ -1,6 +1,7 @@
 "use client";
 
 import type { CountryCode } from "libphonenumber-js";
+import { ChevronDownIcon, MapPinIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useRef, useState } from "react";
@@ -278,9 +279,18 @@ export function AddressSheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent variant="sheet" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>
-            {address ? t("editAddress") : t("addAddress")}
-          </DialogTitle>
+          <div className="flex items-center gap-3">
+            {/* Decorative, as on the Stitch screen 08-group. */}
+            <span
+              aria-hidden
+              className="bg-accent text-primary flex size-10 shrink-0 items-center justify-center rounded-full"
+            >
+              <MapPinIcon className="size-5" />
+            </span>
+            <DialogTitle>
+              {address ? t("editAddress") : t("addAddress")}
+            </DialogTitle>
+          </div>
         </DialogHeader>
         <form onSubmit={save} noValidate className="flex flex-col gap-5">
           {alert && <FormAlert>{alert}</FormAlert>}
@@ -305,40 +315,50 @@ export function AddressSheet({
             <Label htmlFor={`${id}-country`} required>
               {t("country")}
             </Label>
-            <select
-              ref={(element) => {
-                refs.current.country = element;
-              }}
-              id={`${id}-country`}
-              className={cn(fieldClassName, "appearance-auto")}
-              value={values.country}
-              required
-              aria-invalid={errors.country ? true : undefined}
-              aria-describedby={describedBy("country")}
-              onChange={(event) => change("country", event.target.value)}
-            >
-              <option value="">{tPhone("chooseCountry")}</option>
-              {hydrated
-                ? countries.map(({ code, label }) => (
-                    <option key={code} value={code}>
-                      {label}
-                    </option>
-                  ))
-                : country && (
-                    <option
-                      key={`initial-${country}`}
-                      value={country}
-                      suppressHydrationWarning
-                    >
-                      {countryName(names, country)}
-                    </option>
-                  )}
-            </select>
+            <div className="relative">
+              <select
+                ref={(element) => {
+                  refs.current.country = element;
+                }}
+                id={`${id}-country`}
+                className={cn(
+                  fieldClassName,
+                  // Room for the chevron, also when focused or invalid.
+                  "cursor-pointer appearance-none pr-12! focus:pr-[calc(3rem-0.5px)]! aria-invalid:pr-[calc(3rem-0.5px)]!",
+                )}
+                value={values.country}
+                required
+                aria-invalid={errors.country ? true : undefined}
+                aria-describedby={describedBy("country")}
+                onChange={(event) => change("country", event.target.value)}
+              >
+                <option value="">{tPhone("chooseCountry")}</option>
+                {hydrated
+                  ? countries.map(({ code, label }) => (
+                      <option key={code} value={code}>
+                        {label}
+                      </option>
+                    ))
+                  : country && (
+                      <option
+                        key={`initial-${country}`}
+                        value={country}
+                        suppressHydrationWarning
+                      >
+                        {countryName(names, country)}
+                      </option>
+                    )}
+              </select>
+              <ChevronDownIcon
+                className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"
+                aria-hidden
+              />
+            </div>
             {errorFor("country")}
           </div>
           <DialogFooter>
             <Button type="submit" disabled={pending} aria-busy={pending}>
-              {tCommon("save")}
+              {pending ? tCommon("saving") : tCommon("save")}
             </Button>
           </DialogFooter>
         </form>
