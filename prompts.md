@@ -10,7 +10,21 @@
 
 **How to read this file.** The first part describes how AI was used: tools, models, rules and skills, context, workflows, and the manual adjustments the AI's output needed. The second part follows the template's sections, with up to 3 representative prompts each. Prompts are shown as quotes, labeled with their session ("Part 3", listed in [Sessions](#sessions)), turn, ticket for build sessions, and model, and copied as written, including typos. Prompts from the early sessions in Spanish are translated into English and marked as such.
 
+## Summary
+
+The project was planned and built with Claude across 59 recorded sessions: four planning conversations in a Claude Project, then 55 build sessions in Claude Code, one per ticket or per piece of work outside a ticket. These five prompts and workflows show how AI was used in each phase.
+
+| Phase | Prompt or workflow | Why it is representative |
+| --- | --- | --- |
+| Planning | **Specification by questions.** "Take this information and generate a software specification…" ([§1, prompt 1](#1-product-overview)) | The idea became a specification through drafts, listed assumptions, and the product owner's answers, and then the PRD and its rules, IDs, and acceptance criteria ([Workflows](#workflows), 1 to 3). |
+| Design | **Stitch screens to a design system.** "I added the files to the folder design/stitch. Review them only and let me know what to do next." ([§1.3, prompt 1](#13-design-and-user-experience)) | Google Stitch drew the screens; Claude checked them against the PRD and the UX design and consolidated [`DESIGN.md`](DESIGN.md). Design tickets later restyled each screen to them with Impeccable. |
+| Build | **A ticket as an OpenSpec change.** "/opsx:propose Work on T-03" ([§2.5, prompt 2](#25-security)) | Every ticket ran the same loop: proposal, independent review, the owner's decisions, implementation, verification, pull request, and adversarial review ([The agentic workflow](#the-agentic-workflow)). |
+| Guardrails | **Rules enforced by hooks.** "Create a Claude Code hook that enforces the branch rules in CLAUDE.md, so they don't depend on Claude remembering them." ([§7, prompt 2](#7-pull-requests)) | Hooks block commits to protected branches and pull requests while checks fail, so the rules hold without relying on the model. |
+| Review | **A reviewer with a fresh context.** "Now I have a subagent reviewer, and also a skill reviewer. They seem redundant to me…" ([§7, prompt 3](#7-pull-requests)) | Reviews run in subagents that see only the code and the documents, not the conversation that wrote them: the `proposal-reviewer` before implementation, and the `adversarial-reviewer` on each pull request. |
+
 ## Index
+
+- [Summary](#summary)
 
 **How AI was used**
 
@@ -120,7 +134,11 @@ Build sessions start with delivery 2. Each one lists the work tickets it covers,
 | Product's name screening | Claude in Chrome | Searched US trademarks at tmsearch.uspto.gov for the name finalists. |
 | Work tracking | Claude, with the GitHub CLI | Wrote [`scripts/setup-github-issues.py`](scripts/setup-github-issues.py), which creates the GitHub issues for every user story and ticket from the documents. |
 | Interface design | Google Stitch, reviewed with Claude Code | Stitch generated the screen mockups and a first design system. Claude compared them with the PRD and the UX design, wrote feedback for Stitch screen by screen, and consolidated the design system into [`DESIGN.md`](DESIGN.md), with the mockups kept as a visual reference in `design/stitch/` (part 6). |
-| Build | Claude Code with OpenSpec | Spec-driven development, one OpenSpec change per work ticket ([Architecture §3](docs/03-ARCHITECTURE.md#3-technical-decisions)). Starts with delivery 2. |
+| Build | Claude Code, in the VS Code extension and the terminal, with OpenSpec | Spec-driven development, one OpenSpec change per work ticket ([Architecture §3](docs/03-ARCHITECTURE.md#3-technical-decisions)), from delivery 2 on. Claude Code reads [`CLAUDE.md`](CLAUDE.md), writes the change, implements it, runs the checks, and opens the pull request, following [The agentic workflow](#the-agentic-workflow). |
+| Plan and pull request review | Claude Code subagents | The `proposal-reviewer` reviews each change before implementation, and the `adversarial-reviewer` reviews each pull request, each in a fresh context ([Rules and skills](#rules-and-skills)). |
+| Interface build and restyle | Google Stitch, the Impeccable skill, and the Playwright browser tool | Stitch's exported screens in `design/stitch/` are the approved look; the screen map in [`design/screens.md`](design/screens.md) ties each screen to its Stitch folder. Impeccable restyles one screen at a time to [`DESIGN.md`](DESIGN.md), and the Playwright browser tool opens the running app to compare it with the Stitch screenshot at 360, 768, 1024, and 1280 pixels. The Stitch MCP server is connected to Claude Code for reading the Stitch project. |
+| Work tracking and pull requests | GitHub CLI (`gh`) and the GitHub MCP tools | Moving issues on the project board, opening pull requests, posting the reviews as comments, and reading pull requests for the reviewer subagent. |
+| Secret scan | gitleaks, run once from Docker | Scanned the files and the history before the final delivery (T-18). |
 
 ## Models
 
@@ -130,6 +148,9 @@ Build sessions start with delivery 2. Each one lists the work tickets it covers,
 | ChatGPT GPT-5.6 Sol | Parts 1 and 2. Generate alternative specification. | Contrast results with a completely different model. Get a different perspective on the solution. |
 | Claude Fable 5.1 | Part 2, first half. Specification refinements. | Comparing two specifications and simplifying the MVP. |
 | Claude Opus 5.5 | End of part 2, parts 3 and 4. Specification to PRD. | Complex reasoning across many linked documents: keeping rules, IDs, and decisions consistent, and catching gaps, such as an authentication library entering maintenance mode. |
+| Claude Opus 5.5 | Parts 5 to 59, the build in Claude Code, and the `proposal-reviewer` subagent (`model: opus`). | Long tickets that touch the documents, the specs, and the code at once, and a plan review that must find what the documents leave open. |
+| Claude Fable 5.2 | Part 16, turn 1. | Tried for the first turn of a build session; the session continued with Claude Opus 5.5. |
+| Claude Sonnet | The `adversarial-reviewer` subagent (`model: sonnet`). | A different model from the one that wrote the code, reading only the pull request and the documents. |
 
 ## Rules and skills
 
@@ -145,6 +166,9 @@ Build sessions start with delivery 2. Each one lists the work tickets it covers,
 | Definition of done | [Work tickets §1](docs/08-WORK-TICKETS.md#1-how-tickets-work) | What every ticket needs before it is merged. |
 | Branches, commits, and pull requests | [`CLAUDE.md`](CLAUDE.md), enforced by [`.claude/hooks/protect-branches.py`](.claude/hooks/protect-branches.py) | One branch and pull request per ticket, a commit per request, the pull request and review steps, and course deliveries. The hook blocks commits on protected branches, pushes to `main`, force pushes, and GitHub writes that bypass a pull request (part 7). |
 | Quality checks | [`.claude/hooks/check-before-pr.py`](.claude/hooks/check-before-pr.py) and [`.claude/hooks/lint-edited-file.py`](.claude/hooks/lint-edited-file.py), configured in [`.claude/settings.json`](.claude/settings.json) | Claude Code can't open a pull request while linting, type checks, or tests fail, and sees ESLint errors after each edit (T-01). |
+| Ticket workflow | [`CLAUDE.md`](CLAUDE.md#branches-commits-and-prs), "Starting a ticket" and "Finishing a ticket" | The steps of [The agentic workflow](#the-agentic-workflow): the review of each proposal, which findings the agent resolves and which wait for the project owner, `/opsx:verify` before the pull request, and the archive and session record before the merge (part 40). |
+| Design tickets | [`CLAUDE.md`](CLAUDE.md#rules), "Design tickets", and [`design/screens.md`](design/screens.md) | Restyle with Impeccable to DESIGN.md and the Stitch screen, changing markup and styling only; split a screen first when it loads data and renders in one file; and check each screen at 360 and 1280 pixels, in Spanish and English, before finishing (parts 20 and 40). |
+| OpenSpec rules | [`openspec/config.yaml`](openspec/config.yaml) | Context and rules for each OpenSpec artifact: name the change after the branch, cite PRD IDs instead of copying rules, name each scenario after its acceptance criterion, and stop and ask when the documents leave a question open. |
 
 **Skills and subagents** used in Claude:
 
@@ -158,6 +182,11 @@ Build sessions start with delivery 2. Each one lists the work tickets it covers,
 | impeccable | Project skill in `.claude/skills/impeccable`, from Impeccable | 7 | Interface design: critique, audit, polish, and new screens from the project's product and design context. Its `init` command wrote [`PRODUCT.md`](PRODUCT.md). |
 | commit | Project skill in `.claude/skills/commit` | 7 | Creates one descriptive commit per finished request, as `CLAUDE.md` asks. |
 | adversarial-reviewer | Project subagent in `.claude/agents` | 7 | Reviews a finished pull request in a fresh context, with read-only tools, against its ticket and OpenSpec change, and tries to break it. Pull request #46 was its first use. |
+| OpenSpec skills and `/opsx` commands | Project skills in `.claude/skills/openspec-*` and commands in `.claude/commands/opsx`, from OpenSpec | 5 onward | `/opsx:propose` writes a ticket's change (proposal, delta specs, design, and tasks); `/opsx:update` revises it; `/opsx:apply` implements the tasks; `/opsx:verify` checks the code against the change before the pull request; `/opsx:archive` merges the delta specs into `openspec/specs/`; `/opsx:explore` thinks a question through before a change. |
+| proposal-reviewer | Project subagent in `.claude/agents` | 40 onward | Reviews a ticket's OpenSpec change, or a design ticket's screens summary, against the code on `main` and the documents that own each fact, before implementation. Each finding is marked for the agent, which applies it, or for the project owner, who decides. Its review is posted on the ticket's issue. |
+| Impeccable subagents | Project subagents in `.claude/agents`, installed with Impeccable | 7 | `impeccable-documenter`, `impeccable-finish-reviewer`, `impeccable-asset-producer`, and `impeccable-manual-edit-applier` came with the skill. Impeccable's commands hand work to them, such as recording a finished build in DESIGN.md or reviewing it; the design tickets ran the skill itself. |
+| Plugins | Enabled in [`.claude/settings.json`](.claude/settings.json), from Anthropic's plugin directory | 5 onward | `playwright` gives Claude Code a browser to drive the running app and take screenshots; `claude-md-management` keeps `CLAUDE.md` current; `skill-creator` writes and tests skills. |
+| Memory | Claude Code's memory for the project, outside the repository | Build | Keeps a few facts between sessions that aren't in the repository, such as a change to the branch protection rules on GitHub. Rules and decisions stay in the repository, where every session reads them. |
 
 ## How the context was structured
 
@@ -165,6 +194,11 @@ Build sessions start with delivery 2. Each one lists the work tickets it covers,
 - **Rules in every session.** The documentation rules and checks in [Rules and skills](#rules-and-skills) were restated at the start of each session through the summary.
 - **Decisions stay with the product owner.** Claude proposes options with a recommendation; the product owner accepts, adjusts, or rejects each one. Decisions are recorded in the [PRD](docs/01-PRD.md#16-product-decisions) and the [architecture document](docs/03-ARCHITECTURE.md#3-technical-decisions).
 - **For the build.** Claude Code gets its context from `CLAUDE.md` and, for each ticket, from an OpenSpec change generated from the ticket and the documents it references, reviewed before implementation.
+- **One table says what to read.** `CLAUDE.md` starts with a table of which document to read for each kind of task, so each session loads only the documents the task needs, and the documents stay the source of truth.
+- **The change carries the plan.** `openspec/config.yaml` adds the project's context and rules to every artifact the OpenSpec skills write, and the change itself holds the decisions made while reviewing it, so a later session or a reviewer reads them from the change instead of the conversation.
+- **Reviewers get a brief, not the conversation.** The `proposal-reviewer` and `adversarial-reviewer` subagents start with a fresh context: the brief names the change or the pull request, the documents, and what was already checked, and they read the rest themselves. Their reports go on the issue or the pull request.
+- **Screens are mapped.** [`design/screens.md`](design/screens.md) ties each screen and state to its route, components, Stitch folder, tickets, and status, so a design ticket finds its references without searching.
+- **Sessions are recorded at the end.** Each session is exported to `docs/ai-conversations/` and listed in [Sessions](#sessions), as `CLAUDE.md` requires, so the record doesn't depend on the conversation surviving.
 
 ## Workflows
 
@@ -172,7 +206,57 @@ Build sessions start with delivery 2. Each one lists the work tickets it covers,
 2. **Second opinion.** A specification from another model is used only to find missing features, and Claude assesses each one before anything is added.
 3. **Review and decide.** For each decision, Claude researches the current facts, proposes options with a recommendation, and updates every affected document in one pass once the product owner decides, followed by the automated checks.
 4. **Documents to tracked work.** Epics, user stories, and work tickets are defined in the documents, and a script creates the GitHub issues from them, keeping each ticket linked to its stories ([§6, prompt 3](#6-work-tickets)).
-5. **Spec-driven build (from delivery 2).** Work ticket → OpenSpec change → review → implementation with Claude Code → pull request that closes the ticket's issue.
+5. **Spec-driven build (from delivery 2).** Work ticket → OpenSpec change → review → implementation with Claude Code → pull request that closes the ticket's issue. [The agentic workflow](#the-agentic-workflow) shows each step and the tool that runs it.
+6. **Design tickets.** A screens summary instead of an OpenSpec change → review → Impeccable restyles one screen at a time to DESIGN.md and its Stitch screen → the browser checks at four widths and in two languages → pull request with the differences from the Stitch screen.
+
+### The agentic workflow
+
+How a ticket goes from its issue to the merge. The rules for each step are in [`CLAUDE.md`](CLAUDE.md#branches-commits-and-prs); this section shows who acts at each step. Solid boxes are Claude Code in the main session; rounded boxes are subagents; hexagons are the project owner's decisions.
+
+```mermaid
+flowchart TB
+    T["Ticket and its issue<br/>docs/08-WORK-TICKETS.md, GitHub Issues"] --> B["Branch and board<br/>git, gh: In Progress"]
+    B --> K{{"Design ticket?"}}
+    K -->|no| P["/opsx:propose<br/>OpenSpec change"]
+    K -->|yes| S["Screens summary<br/>design/screens.md, Stitch folder"]
+    P --> R("proposal-reviewer<br/>subagent, read-only")
+    S --> R
+    R -->|"agent findings"| U["/opsx:update, or the summary"]
+    U --> D{{"Owner's decisions"}}
+    R -->|"owner findings"| D
+    D --> C["/commit the proposal"]
+    C --> K2{{"Design ticket?"}}
+    K2 -->|no| A["/opsx:apply<br/>code, tests, documents"]
+    K2 -->|yes| I["Impeccable restyle<br/>Stitch screenshot, DESIGN.md"]
+    I --> W["Playwright browser tool<br/>360 to 1280 px, Spanish and English"]
+    A --> H["Hooks on every edit and command<br/>lint, protected branches"]
+    W --> H
+    H --> V["/opsx:verify<br/>lint, types, tests"]
+    V --> PR["Pull request<br/>gh; the check hook blocks it while checks fail"]
+    PR --> AR("adversarial-reviewer<br/>subagent, read-only")
+    AR --> F["Fixes, CI, one re-review"]
+    F --> RM{{"Owner: ready to merge"}}
+    RM --> AX["/opsx:archive<br/>specs updated"]
+    AX --> REC["Session export<br/>docs/ai-conversations, prompts.md"]
+    REC --> M{{"Owner merges"}}
+```
+
+Design tickets skip `/opsx:apply`, `/opsx:verify`, and `/opsx:archive`, since they have no OpenSpec change.
+
+| Tool | Role | Where it acts |
+| --- | --- | --- |
+| Claude Code | The agent that does the work in the main session: reads the documents, writes the change and the code, runs the commands, and reports | Every step |
+| [`CLAUDE.md`](CLAUDE.md) | The project's rules: what to read, the ticket workflow, branches and commits, and the AI usage record | Loaded in every session |
+| Hooks in [`.claude/hooks`](.claude/hooks) | Enforce the rules that must not depend on the model: no commits to protected branches, no pull request while checks fail, ESLint errors after each edit | Every edit, command, and GitHub tool call |
+| OpenSpec and the `/opsx` skills | The plan as files: proposal, delta specs, design, and tasks, checked against the code and archived into `openspec/specs/` | Proposal, update, apply, verify, archive |
+| `proposal-reviewer` | An independent review of the plan before any code, marking each finding for the agent or the owner | After the proposal or summary |
+| `/commit` | One descriptive commit per finished request | After each request |
+| Google Stitch and its MCP server | The approved screen designs, exported to `design/stitch/` as HTML and PNG; the MCP server reads the Stitch project from Claude Code | Design tickets and screens built to Stitch |
+| Impeccable and its subagents | Restyles a screen to DESIGN.md and the Stitch screen, and records built components in DESIGN.md | Design tickets |
+| Playwright browser tool | Drives the running app to compare screens, check states, and take screenshots | Design tickets, and checks before a pull request |
+| `adversarial-reviewer` | Tries to break the finished pull request against its ticket and change, in a fresh context, with another model | After the pull request opens |
+| GitHub CLI and MCP tools | The project board, pull requests, and review comments | Start, pull request, review |
+| The project owner | Decides what the documents leave open, accepts or rejects recommendations, says when a ticket is ready, and merges | Decisions and merge |
 
 ## Manual adjustments
 
@@ -193,6 +277,11 @@ Examples of the AI's output that the product owner corrected or redirected:
 - **Workflow tooling.** Kept the Impeccable engine binary and the Python cache out of git instead of using Git LFS. Extended the branch-protection hook to the GitHub MCP tools. Removed Bash from the reviewer subagent so it can only read. Replaced the adversarial-review skill with the subagent instead of keeping two reviewers. Required the type prefix from `CLAUDE.md` in ticket branch names.
 - **Seed data and migrations.** Chose to add a former buyer and a cancelled invitation so the seed covers what the data model claims. Questioned the downside of a seed that never overwrites, which led to limiting its conflict handling to the primary key. Asked what a schema drift check would involve and added it to the ticket, and testing that plan showed that the first version of the check would have passed on a renamed column.
 - **Invitations.** Instead of either option offered for Decline, added a declined invitation status, so declining uses up the link, and gave a new user who declines their own group. Kept Create a group in milestone 2 after weighing the cost of moving it forward.
+- **Delivery scope.** Fitted D2 and D3 to the hours available (part 12), moved member invitations into milestone 1 (part 25), and moved the D3 deadline when the course changed it (part 45).
+- **Design work.** Separated design from behavior: design tickets that change only markup and styling, a screen map before any restyle, and a split of each screen that loads data and renders in one file (parts 20, 22, and 40).
+- **Review before code.** Added the `proposal-reviewer`, so each plan is checked against the code and the documents before implementation, and the agent stops only for decisions that are the owner's (part 40).
+- **Test failures.** Traced a WebKit failure to a race in the sign-up step instead of accepting a re-run as the fix (part 38).
+- **The final delivery.** Rewrote T-18's scope (part 53), then decided during its review: no video, since screenshots and test instructions are enough; sessions without a record stay unrecorded; the test instructions written for a person or an AI agent; and this section brought up to date with the harness.
 
 ---
 
