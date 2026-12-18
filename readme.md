@@ -2,14 +2,14 @@
 
 A web application where families keep shared lists of the products they need, and the relatives they invite reserve, buy, and ship those items.
 
-## How to test this delivery
+## How to test this project
 
 This section is written so that a reviewer, a person or an AI agent driving a browser, can test the project with nothing but this repository. You can test it in two ways:
 
 - **[On the deployed app](#on-the-deployed-app)**, at <https://app.comproparati.com>, with your own Google account. Nothing to install.
 - **[Locally](#locally)**, with seed data and a development sign-in that needs no Google account. This is the only way to try the invitation as two different people without two Google accounts, and to run the tests.
 
-Milestone 1 is what this delivery contains: one family's cycle from **request → reserve → purchase → ship**, in Spanish and English. A few features are planned for milestone 2 and [can't be tested yet](#not-testable-yet).
+Milestone 1 is what is built: one family's cycle from **request → reserve → purchase → ship**, in Spanish and English. A few features are planned for milestone 2 and [can't be tested yet](#not-testable-yet).
 
 **Use a phone.** The interface is designed mobile first ([UX §2.1](docs/02-UX-DESIGN.md#21-design-principles)), so it works best on a phone. It also works on tablets and computers: from 768 px wide the tabs move to a sidebar, and from 1024 px Lists shows the list and the selected item side by side. For the experience most users will have, test on a phone, or in a desktop browser's device mode at about 360 to 400 px wide. An AI agent driving a browser can set a viewport of 360 × 800.
 

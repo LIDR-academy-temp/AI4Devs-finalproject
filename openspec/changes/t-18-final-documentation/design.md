@@ -29,7 +29,7 @@
 - **README facts that drifted.**
   - The ticket count: 42 tickets on `main`, 19 of them design, but §6 says 41.
   - §1.3 promises screenshots later, and §7 is a placeholder.
-  - "How to test this delivery" describes delivery 2.
+  - The README's test section describes delivery 2.
 - **Session records.** The Build table ends at part 58 (T-33). T-42's session (PR #131) has no record and, by the project owner's decision, gets none (proposal, Decisions 2). This session becomes part 59.
 - **No secret scanner is installed**, and none is listed in Architecture §1.6. Docker is installed for the local Postgres.
 - See proposal.md for why, and `specs/final-delivery/spec.md` for each condition and how it is verified.
@@ -109,7 +109,7 @@ Each finding is triaged by hand. The pull request records only the file, line, c
   - The pull request records the override.
 - **Project owner** (the agent can't sign in to Google): the public URL with a new Google account, and the features on the deployed app. There is no video (proposal, Decisions 3). Each check is recorded in the pull request. The delivery steps after the merge are recorded in issue #44.
 
-### 6. "How to test this delivery": written for a person or an AI agent
+### 6. "How to test this project": written for a person or an AI agent
 
 The section comes first in the README, before the documentation table, in this order:
 

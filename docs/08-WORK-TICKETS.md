@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.38 · **Date:** December 17, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.39 · **Date:** December 17, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -389,7 +389,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
    - Milestone 2 features, services, and endpoints are marked as planned in the README, [Architecture](03-ARCHITECTURE.md), [API](05-API.md), and [Infrastructure](06-INFRASTRUCTURE.md), including their diagrams.
    - Ticket and endpoint counts, URLs, stack, and installation commands match `main`.
 2. **Test credentials and verification steps**
-   - The README's "How to test this delivery" section is updated for the final delivery, with the credentials and steps below. It holds everything a reviewer needs, whether the reviewer is a person or an AI agent, with suggested flows to follow.
+   - The README's "How to test this project" section is updated for the final delivery, with the credentials and steps below. It holds everything a reviewer needs, whether the reviewer is a person or an AI agent, with suggested flows to follow.
    - Local: the seed users, and steps with expected results for the whole core cycle (add, invite, reserve, purchase, ship), plus the test commands.
    - Deployed app: how to sign in with the reviewer's own Google account, and what one account can verify.
    - The local steps are followed once from a fresh clone.

@@ -48,7 +48,7 @@ Every feature, service, component, endpoint, and scheduled job that belongs to a
 
 ### Requirement: Test credentials and verification steps
 
-The README's "How to test this delivery" section SHALL describe the final delivery. It SHALL give everything a reviewer needs to test the project, whether the reviewer is a person or an AI agent: prerequisites, accounts, and numbered suggested flows whose steps name the screen, the action, and the expected result. For the deployed app, it SHALL say how to sign in with the reviewer's own Google account and what one account can verify. For local runs, it SHALL list the seed users, give the suggested flows for the whole core cycle (add, invite, reserve, purchase, ship), say how to start over with a fresh database, and list the test commands. It SHALL say which features are planned for milestone 2 and can't be tested yet. The section SHALL NOT describe an earlier delivery. The seed data SHALL hold enough to illustrate each flow and each screenshot (docs/08-WORK-TICKETS.md, T-18 scope item 2).
+The README's "How to test this project" section SHALL describe the final delivery. It SHALL give everything a reviewer needs to test the project, whether the reviewer is a person or an AI agent: prerequisites, accounts, and numbered suggested flows whose steps name the screen, the action, and the expected result. For the deployed app, it SHALL say how to sign in with the reviewer's own Google account and what one account can verify. For local runs, it SHALL list the seed users, give the suggested flows for the whole core cycle (add, invite, reserve, purchase, ship), say how to start over with a fresh database, and list the test commands. It SHALL say which features are planned for milestone 2 and can't be tested yet. The section SHALL NOT describe an earlier delivery. The seed data SHALL hold enough to illustrate each flow and each screenshot (docs/08-WORK-TICKETS.md, T-18 scope item 2).
 
 #### Scenario: T-18 the deployed app can be tested with a reviewer's own account
 
@@ -69,7 +69,7 @@ The README's "How to test this delivery" section SHALL describe the final delive
 #### Scenario: T-18 the suggested flows need no outside knowledge
 
 - **GIVEN** a reviewer who has only the repository, a person or an AI agent
-- **WHEN** the reviewer reads "How to test this delivery"
+- **WHEN** the reviewer reads "How to test this project"
 - **THEN** each flow names who to sign in as, and each step names the screen, the action, and the expected result, with the labels in English and a pointer to the language switch
 - **AND** the section says what is planned for milestone 2, so the reviewer doesn't look for it
 - Verified by a documented manual check recorded in the pull request. The check follows the local flows from the fresh clone using only the section's text.

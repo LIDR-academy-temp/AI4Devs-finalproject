@@ -25,7 +25,7 @@ Every other D3 ticket is merged: all five features PRD §8.1 names are built and
     - §4: 45 endpoints, of which 33 are built in milestone 1.
   - WhatsApp itself is not marked: milestone 1 already uses it to share invitations and shipments.
   - `docs/openapi.yaml` is generated from the code, so it is not edited.
-- **"How to test this delivery" rewritten for the final delivery (scope item 2).**
+- **"How to test this project" rewritten for the final delivery (scope item 2).**
   - Deployed app: sign in with the reviewer's own Google account. One account can verify alone:
     - sign-up and One last step;
     - lists and items;
@@ -92,9 +92,11 @@ The proposal review left one question for the project owner. The project owner a
 
 4. **Seed data that illustrates the workflow.** *Decided by the project owner:* the seed data used for the screenshots and the local setup must have enough information to illustrate the end-to-end workflow and the features. Added to scope item 2. *Reason:* the screenshots and the suggested flows depend on it.
 
-5. **Test instructions for any reviewer.** *Decided by the project owner:* "How to test this delivery" holds everything a reviewer, a person or an AI agent, needs to test the project, with suggested flows to follow. Added to scope item 2. *Reason:* suggested flows avoid confusion about what to try and what to expect.
+5. **Test instructions for any reviewer.** *Decided by the project owner:* "How to test this project" holds everything a reviewer, a person or an AI agent, needs to test the project, with suggested flows to follow. Added to scope item 2. *Reason:* suggested flows avoid confusion about what to try and what to expect.
 
 6. **The agentic workflow in `prompts.md`.** *Decided by the project owner:* the AI usage record describes how the harness works now, and the role of each tool in the project's agentic workflow, including the proposal reviewer, Stitch, and Impeccable. Added to scope item 5. *Reason:* the record still describes the harness as it was during planning.
+
+7. **The test section's name.** *Decided by the project owner:* the README section is named "How to test this project" instead of "How to test this delivery". *Reason:* this is the final delivery, so "this delivery" stops being accurate once it is submitted, while "this project" stays true.
 
 ## Capabilities
 
