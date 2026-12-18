@@ -22,7 +22,7 @@ Milestone 1 is what is built: one family's cycle from **request → reserve → 
 
 With one account you can then follow the [suggested flows](#suggested-flows) as the member of your own group:
 
-- **Flow 1:** add items, and add a person with details in **People**.
+- **Flow 1:** add a person with details in **People**, add an item for them, filter the list by that person, and see their details on the item page.
 - **Flow 2, up to the link:** add a delivery address in **Group**, then create and copy an invitation link.
 - **Flows 3 and 4 as a member:** a member can reserve, purchase, and ship too (BR-12). Open one of your items and tap **I'll buy it**; the **My purchases** tab appears, and from there you buy and ship it.
 
@@ -57,14 +57,17 @@ npm run dev     # http://localhost:3000
 
 ### Suggested flows
 
-Follow them in order; flows 2 to 4 continue from flow 1. Each step reads **screen → action → expected result**. Every flow acts on an item you add, so you can follow the flows again later: either [start over](#starting-over) first, or use a new buyer email in flow 2, such as `elena2@example.com`, because Elena already belongs to the group after the first time.
+Follow them in order; flows 2 to 4 continue from flow 1. Each step reads **screen → action → expected result**. Every flow acts on an item you add, so you can follow the flows again later: either [start over](#starting-over) first, or use a new person's name in flow 1 and a new buyer email in flow 2, such as `elena2@example.com`, because Lucía and Elena already exist after the first time.
 
-**Flow 1: a member adds an item** (as `ana@example.com`)
+**Flow 1: a member adds a person and items** (as `ana@example.com`)
 
-1. **Lists** → the list "Anthony's birthday" is open (tap **List** at the top to switch lists) → its items appear with their statuses: pending, reserved, purchased, and a **Shipped** section at the end. The **Person** and **Status** filters narrow the list.
+1. **Lists** → the list "Anthony's birthday" is open (tap **List** at the top to switch lists) → its items appear with their statuses: pending, reserved, purchased, and a **Shipped** section at the end.
 2. **Lists** → type "Rain boots" in **Type what you want…** and press Enter → "Rain boots" appears at the top as **Pending**.
-3. **Lists** → tap the round **+ Add** button at the bottom right (not the **Add** beside the text field) → the **Add item** form opens. Fill in **Name**, choose **Anthony** in **Who is it for?**, set **Quantity** and **Notes**, and tap **Save** → Lists opens again with the new item.
-4. **Lists** → open "Rain boots" → the item page shows **Pending** and a **Timeline** with "Added". Under **More actions** (**⋯**) you can edit or delete it.
+3. **People** → tap **Add** → type "Lucía" in **Name**, fill in the suggested details, **Clothing** "S" and **Shoe** "6", and tap **Save** → People lists Lucía with her details. A person keeps the sizes and preferences of someone the family buys for, so nobody has to ask again.
+4. **Lists** → tap the round **+ Add** button at the bottom right (not the **Add** beside the text field) → the **Add item** form opens. Type "Swim goggles" in **Name**, choose **Lucía** in **Who is it for?**, and tap **Save** → Lists opens again, and "Swim goggles" shows **For: Lucía**.
+5. **Lists** → under **Person**, tap **Lucía** → only her items show. Tap **All** to see every item again. The **Status** filters work the same way.
+6. **Lists** → open "Swim goggles" → the item page shows **Lucía's details**: Clothing S, Shoe 6. Every item for Lucía shows them, and this is where a buyer reads her sizes while shopping (FR-22).
+7. **Lists** → open "Rain boots" → the item page shows **Pending** and a **Timeline** with "Added". Under **More actions** (**⋯**) you can edit or delete it.
 
 **Flow 2: a member invites a buyer, who accepts** (Ana, then a new buyer in a private window)
 
@@ -77,7 +80,7 @@ Follow them in order; flows 2 to 4 continue from flow 1. Each step reads **scree
 
 **Flow 3: the buyer reserves and buys** (Elena, with Ana watching)
 
-1. As Elena, **To buy** → on "Rain boots", tap **I'll buy it** → a message confirms the reservation, with **See in My purchases**.
+1. As Elena, **To buy** → the items are grouped by the person they're for: "Swim goggles" under **Lucía**, "Rain boots" under **No person**. Open "Swim goggles" to see Lucía's sizes, as a buyer would before buying, and go back. Then, on "Rain boots", tap **I'll buy it** → a message confirms the reservation, with **See in My purchases**.
 2. As Ana, **Lists** → tap **Refresh** → "Rain boots" shows **Reserved by elena**.
 3. As Elena, **My purchases** → open "Rain boots" → tap **I bought it** → the **I bought it** sheet opens; optionally write in **Want to leave a note?**, and tap **Done** → the item shows **Purchased by you**.
 4. As Ana, **Lists** → tap **Refresh** → "Rain boots" shows **Purchased by elena**.
