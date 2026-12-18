@@ -43,7 +43,7 @@ npm run dev     # http://localhost:3000
 
 [Installation instructions](#14-installation-instructions) explain each step.
 
-**Signing in.** On Welcome, use **Development sign-in**: type an email and tap **Sign in**. A seed user's email signs in as that user; any other email signs up as a new user, who then completes One last step. There are no passwords. To act as two people at once, use a normal window and a private window (or two browser contexts); otherwise, sign out from **Profile** and sign in with another email.
+**Signing in.** On Welcome, use **Development sign-in**: type an email and tap **Sign in**. A seed user's email signs in as that user; any other email signs up as a new user, who then completes One last step. There are no passwords. To act as two people at once, use a normal window and a private window (or two browser contexts). Otherwise, sign out and sign in with another email: tap your initial at the top right to open **Profile**, scroll to the bottom, and tap **Sign out**.
 
 **Seed users** (García Group; full detail in [Data model §3](docs/04-DATA-MODEL.md#3-seed-data)):
 
@@ -208,13 +208,15 @@ Many people, often immigrants, buy products for relatives in countries where tho
 
 The product is built around one cycle: **request → reserve → purchase → ship**. There is one interface for everyone, with no modes: each person sees only the screens and buttons their role allows. Screens are mobile first, with large text and buttons and short flows. The UX design includes the user flows, wireframes of the key screens, the item statuses and actions, and every message in Spanish and English.
 
-The screens below come from the local app with the [seed data](docs/04-DATA-MODEL.md#3-seed-data), on a 360 px phone screen in English. The first five are what a family member (Ana) sees, and what a new buyer sees when opening an invitation; the last three are the buyer's side (Juan). The [suggested flows](#suggested-flows) walk through each one.
+The screens below are on a 360 px phone screen in English. Welcome is the first screen of the [deployed app](https://app.comproparati.com), where people sign in with Google; locally, it shows the development sign-in instead. The others come from the local app with the [seed data](docs/04-DATA-MODEL.md#3-seed-data): what a family member (Ana) sees, what a new buyer sees when opening an invitation, and then the buyer's side (Juan). The [suggested flows](#suggested-flows) walk through each one.
 
-| Lists | Item page | Person | Group |
-| --- | --- | --- | --- |
-| <img src="docs/screenshots/lists.png" width="180" alt="Lists: the list Anthony's birthday with a pending, a reserved, and a purchased item, the status filters, and the Shipped section"> | <img src="docs/screenshots/item-page.png" width="180" alt="Item page: Running shoes, reserved by Juan, with its notes, Anthony's details, and a timeline of who added and reserved it"> | <img src="docs/screenshots/person.png" width="180" alt="Person: Anthony with his shoe and shirt sizes as details"> | <img src="docs/screenshots/group.png" width="180" alt="Group: invite a member or a buyer, a pending invitation for Carlos, and the group's members and buyers"> |
-| **Invitation** | **To buy** | **My purchases** | **Mark as shipped** |
-| <img src="docs/screenshots/invitation.png" width="180" alt="Invitation: Ana invites you to García Group as a buyer, with the sign-in form to accept it"> | <img src="docs/screenshots/to-buy.png" width="180" alt="To buy: the group's pending items grouped by person, each with an I'll buy it button"> | <img src="docs/screenshots/my-purchases.png" width="180" alt="My purchases: a reserved item and a purchased item that can be selected to ship"> | <img src="docs/screenshots/mark-as-shipped.png" width="180" alt="Mark as shipped: the delivery address with a Copy button, the ship date, the shipping agency, and the service"> |
+| Welcome | Lists | Item page |
+| --- | --- | --- |
+| <img src="docs/screenshots/welcome.png" width="180" alt="Welcome: the ComproParaTi logo and tagline, the language switch, and Continue with Google"> | <img src="docs/screenshots/lists.png" width="180" alt="Lists: the list Anthony's birthday with a pending, a reserved, and a purchased item, the status filters, and the Shipped section"> | <img src="docs/screenshots/item-page.png" width="180" alt="Item page: Running shoes, reserved by Juan, with its notes, Anthony's details, and a timeline of who added and reserved it"> |
+| **Person** | **Group** | **Invitation** |
+| <img src="docs/screenshots/person.png" width="180" alt="Person: Anthony with his shoe and shirt sizes as details"> | <img src="docs/screenshots/group.png" width="180" alt="Group: invite a member or a buyer, a pending invitation for Carlos, and the group's members and buyers"> | <img src="docs/screenshots/invitation.png" width="180" alt="Invitation: Ana invites you to García Group as a buyer, with the sign-in form to accept it"> |
+| **To buy** | **My purchases** | **Mark as shipped** |
+| <img src="docs/screenshots/to-buy.png" width="180" alt="To buy: the group's pending items grouped by person, each with an I'll buy it button"> | <img src="docs/screenshots/my-purchases.png" width="180" alt="My purchases: a reserved item and a purchased item that can be selected to ship"> | <img src="docs/screenshots/mark-as-shipped.png" width="180" alt="Mark as shipped: the delivery address with a Copy button, the ship date, the shipping agency, and the service"> |
 
 **Full documentation:** [UX design](docs/02-UX-DESIGN.md)
 

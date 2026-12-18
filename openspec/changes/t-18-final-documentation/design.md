@@ -52,11 +52,11 @@
 
 The screenshots are taken with the Playwright browser tool:
 
-- **Source:** `npm run dev` with seed data.
+- **Source:** `npm run dev` with seed data, except Welcome, which is taken signed out from the deployed app, since its Continue with Google button is what people see first; locally, Welcome shows the development sign-in instead. Welcome holds no personal data.
 - **Viewport:** 360 px wide, the size DESIGN.md designs for first.
 - **Language:** English, the README's language.
 - **Saved as:** PNG files in a new `docs/screenshots/` folder, named after the screen (for example `lists.png`). Architecture §2's `docs/` line names the folder.
-- **Screens:** one or more for each feature PRD §8.1 lists: Lists, the item page, People (the person page), Group, the Invitation screen, To buy, My purchases, and the Mark as shipped sheet.
+- **Screens:** Welcome, then one or more for each feature PRD §8.1 lists: Lists, the item page, People (the person page), Group, the Invitation screen, To buy, My purchases, and the Mark as shipped sheet.
   - Members' screens use `ana@example.com`, whose language is English.
   - Buyers' screens use `juan@example.com`, whose seed language is Spanish, so his language is switched to English in Profile on the local database first.
   - The Invitation screen is the seeded pending invitation, opened signed out and not accepted.

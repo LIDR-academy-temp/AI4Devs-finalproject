@@ -53,7 +53,7 @@ Every other D3 ticket is merged: all five features PRD §8.1 names are built and
   - a pending invitation.
   If the check finds a gap, rows are only added, never changed or removed, so the tests built on the seed still hold. The addition goes through `/opsx:update` as a `seed-data` delta, with Data model §3 updated.
 - **Evidence (scope item 3).**
-  - Screenshots of the main screens are taken from the local app with seed data, so they show no real personal data, and embedded in README §1.3. They cover each feature PRD §8.1 lists, including People and the Invitation screen.
+  - Screenshots of Welcome, from the deployed app while signed out, and of the main screens, from the local app with seed data, so they show no real personal data, and embedded in README §1.3. They cover each feature PRD §8.1 lists, including People and the Invitation screen.
   - The project owner checks the public URL with a new Google account.
   - No video (decision 3).
 - **Features and tests (scope item 4).**
@@ -97,6 +97,8 @@ The proposal review left one question for the project owner. The project owner a
 6. **The agentic workflow in `prompts.md`.** *Decided by the project owner:* the AI usage record describes how the harness works now, and the role of each tool in the project's agentic workflow, including the proposal reviewer, Stitch, and Impeccable. Added to scope item 5. *Reason:* the record still describes the harness as it was during planning.
 
 7. **The test section's name.** *Decided by the project owner:* the README section is named "How to test this project" instead of "How to test this delivery". *Reason:* this is the final delivery, so "this delivery" stops being accurate once it is submitted, while "this project" stays true.
+
+8. **Welcome among the screenshots.** *Decided by the project owner:* the screenshots include Welcome, the first screen every user sees, taken from the deployed app with its Continue with Google button. *Reason:* it is where every reviewer and user starts.
 
 ## Capabilities
 

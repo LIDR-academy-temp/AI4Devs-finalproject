@@ -22,7 +22,7 @@
 
 ## 4. Evidence (scope item 3)
 
-- [x] 4.1 Take the screenshots with the Playwright browser tool on the local app with seed data, at 360 px in English: Lists, the item page, People (the person page), Group, the Invitation screen (the seeded pending invitation, signed out, not accepted), To buy, My purchases, and the Mark as shipped sheet. First switch `juan@example.com` to English in Profile on the local database. Save them as PNG files in `docs/screenshots/` (new) (design decision 1). Check each image for anything that isn't seed data.
+- [x] 4.1 Take the screenshots with the Playwright browser tool on the local app with seed data, at 360 px in English: Welcome (signed out, from the deployed app), Lists, the item page, People (the person page), Group, the Invitation screen (the seeded pending invitation, signed out, not accepted), To buy, My purchases, and the Mark as shipped sheet. First switch `juan@example.com` to English in Profile on the local database. Save them as PNG files in `docs/screenshots/` (new) (design decision 1). Check each image for anything that isn't seed data.
 - [x] 4.2 Embed the screenshots in README §1.3 in a compact table with alt text, and remove the "will be added after the build" sentence. Link no video (proposal, Decisions 3). Verify against scenario "T-18 screenshots of the main screens are in the README".
 
 ## 5. `prompts.md` (scope item 5)

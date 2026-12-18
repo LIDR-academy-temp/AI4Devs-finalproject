@@ -101,7 +101,7 @@ The repository SHALL show that the deployed app works: the public URL checked wi
 #### Scenario: T-18 screenshots of the main screens are in the README
 
 - **WHEN** README §1.3 is read on GitHub
-- **THEN** it shows screenshots of the main screens of each feature PRD §8.1 lists: Lists, the item page, People (the person page), Group, the Invitation screen, To buy, My purchases, and the Mark as shipped sheet
+- **THEN** it shows the Welcome screen and screenshots of the main screens of each feature PRD §8.1 lists: Lists, the item page, People (the person page), Group, the Invitation screen, To buy, My purchases, and the Mark as shipped sheet
 - **AND** each image is taken with seed data only, and loads from the repository
 - Verified by a documented manual check recorded in the pull request.
 
