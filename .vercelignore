@@ -1,0 +1,25 @@
+# Files `vercel deploy` must never upload from a local checkout. The CLI
+# uploads the whole folder, including untracked files, and doesn't read
+# .gitignore (docs/09-SETUP-CHECKLIST.md, section 6). Keep the local files
+# listed in .gitignore here too.
+
+# Local configuration and secrets
+.env
+.env.*
+*-env
+.*-env
+.envrc
+.claude-auth/
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+*.pem
+*.key
+
+# Local test output and generated files
+coverage/
+playwright-report/
+test-results/
+issue-map.json
+*.tsbuildinfo
