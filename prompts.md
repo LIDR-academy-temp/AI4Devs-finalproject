@@ -211,12 +211,12 @@ Build sessions start with delivery 2. Each one lists the work tickets it covers,
 
 ### The agentic workflow
 
-How a ticket goes from its issue to the merge. The rules for each step are in [`CLAUDE.md`](CLAUDE.md#branches-commits-and-prs); this section shows who acts at each step. Solid boxes are Claude Code in the main session; rounded boxes are subagents; hexagons are the project owner's decisions.
+How a ticket goes from its issue to the merge. The rules for each step are in [`CLAUDE.md`](CLAUDE.md#branches-commits-and-prs); this section shows who acts at each step. Solid boxes are Claude Code in the main session; rounded boxes are subagents; hexagons are the project owner's decisions; diamonds are where a design ticket takes its own path.
 
 ```mermaid
 flowchart TB
     T["Ticket and its issue<br/>docs/08-WORK-TICKETS.md, GitHub Issues"] --> B["Branch and board<br/>git, gh: In Progress"]
-    B --> K{{"Design ticket?"}}
+    B --> K{"Design ticket?"}
     K -->|no| P["/opsx:propose<br/>OpenSpec change"]
     K -->|yes| S["Screens summary<br/>design/screens.md, Stitch folder"]
     P --> R("proposal-reviewer<br/>subagent, read-only")
@@ -225,7 +225,7 @@ flowchart TB
     U --> D{{"Owner's decisions"}}
     R -->|"owner findings"| D
     D --> C["/commit the proposal"]
-    C --> K2{{"Design ticket?"}}
+    C --> K2{"Design ticket?"}
     K2 -->|no| A["/opsx:apply<br/>code, tests, documents"]
     K2 -->|yes| I["Impeccable restyle<br/>Stitch screenshot, DESIGN.md"]
     I --> W["Playwright browser tool<br/>360 to 1280 px, Spanish and English"]
