@@ -1,6 +1,6 @@
 # API specification
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.17 · **Date:** December 17, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.18 · **Date:** December 17, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -36,7 +36,7 @@ Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`
 
 ## 2. Endpoints
 
-Methods marked (planned) belong to milestone 2 ([PRD §8.2](01-PRD.md#82-milestone-2-complete-mvp)) and aren't built yet; every other method is built. The milestone of each requirement is in [PRD §19](01-PRD.md#19-traceability).
+Methods marked (planned) belong to milestone 2 ([PRD §8.2](01-PRD.md#82-milestone-2-complete-mvp)) and aren't built yet; every other method is built. Several methods in one row are separated by semicolons, and the mark covers only the method right before it: in `GET; POST (planned)`, `GET` is built and `POST` is planned. The milestone of each requirement is in [PRD §19](01-PRD.md#19-traceability).
 
 | Method | Path | Purpose | Rules |
 | --- | --- | --- | --- |
@@ -44,33 +44,33 @@ Methods marked (planned) belong to milestone 2 ([PRD §8.2](01-PRD.md#82-milesto
 | POST | `/me/onboarding` | Language, WhatsApp number, and age and terms acceptance, and an optional `invitationCode`; completing it creates the user's group and first list, unless `invitationCode` names a pending invitation that hasn't expired. Returns the current user, as `GET /me` does; if onboarding is already complete, it changes nothing. | FR-02, BR-01, BR-04, BR-06 |
 | PATCH | `/me` | Change language, WhatsApp number, or email setting | FR-04 |
 | DELETE (planned) | `/me` | Delete the account | BR-05 |
-| GET, POST (planned) | `/groups` | List the user's groups; create a group | BR-07 |
-| GET, PATCH (planned) | `/groups/{groupId}` | Group with members, each with their `email`, and buyers, each with their `whatsapp` number; rename | FR-07, BR-12 |
+| GET; POST (planned) | `/groups` | List the user's groups; create a group | BR-07 |
+| GET; PATCH (planned) | `/groups/{groupId}` | Group with members, each with their `email`, and buyers, each with their `whatsapp` number; rename | FR-07, BR-12 |
 | POST (planned) | `/groups/{groupId}/owner` | Transfer ownership | BR-07 |
 | DELETE (planned) | `/groups/{groupId}/memberships/{userId}` | Remove someone, or leave with `me` | BR-07, BR-10, BR-11 |
-| GET, POST | `/groups/{groupId}/invitations` | Pending invitations, each with its type, `inviteeName`, and expiry; create one, with an optional `inviteeName`, and get its link | BR-08, BR-32 |
+| GET; POST | `/groups/{groupId}/invitations` | Pending invitations, each with its type, `inviteeName`, and expiry; create one, with an optional `inviteeName`, and get its link | BR-08, BR-32 |
 | DELETE | `/invitations/{invitationId}` | Cancel an invitation | BR-08 |
 | GET | `/invitations/by-code/{code}` | Invitation preview: inviter, group, and type, and, for a signed-in user, whether they already have the access it gives. No sign-in required. | BR-08, BR-09 |
 | POST | `/invitations/by-code/{code}/accept` | Accept an invitation; refused with `ALREADY_IN_GROUP` if the user already has the access it gives | BR-08, BR-09 |
 | POST | `/invitations/by-code/{code}/decline` | Decline an invitation; a user who has never had a membership then gets their own group and first list. Refused with `ALREADY_IN_GROUP` like accept. | BR-06, BR-08, BR-09 |
-| GET, POST | `/groups/{groupId}/recipients` | List the group's recipients by name, each with their notes and details; create one. Members only. | FR-09, BR-12 |
-| GET, PATCH, DELETE (planned) | `/recipients/{recipientId}` | Read, edit, or delete a recipient. Members only. An edit's `details` replaces the whole list, in the order sent. | BR-12, BR-15, BR-32 |
-| GET, POST | `/groups/{groupId}/lists` | List and create lists; `?archived=true` lists archived ones | FR-12 |
+| GET; POST | `/groups/{groupId}/recipients` | List the group's recipients by name, each with their notes and details; create one. Members only. | FR-09, BR-12 |
+| GET; PATCH; DELETE (planned) | `/recipients/{recipientId}` | Read, edit, or delete a recipient. Members only. An edit's `details` replaces the whole list, in the order sent. | BR-12, BR-15, BR-32 |
+| GET; POST | `/groups/{groupId}/lists` | List and create lists; `?archived=true` lists archived ones | FR-12 |
 | PATCH (planned) | `/lists/{listId}` | Rename, archive, or restore | BR-17 |
 | DELETE (planned) | `/lists/{listId}` | Delete a list and its items | BR-18 |
 | GET | `/lists/{listId}/items` | Items in a list, filterable by recipient and status | FR-11 |
 | POST | `/lists/{listId}/items` | Create an item | FR-13, BR-32 |
 | POST (planned) | `/link-previews` | Title, image, and store name for a link, for the item form | FR-14, [Security and testing §1](07-SECURITY-AND-TESTING.md#1-security) |
-| GET, PATCH, DELETE | `/items/{itemId}` | Item with timeline, shipment, and WhatsApp contacts, and its recipient with their notes and details (`ItemWithDetails`); edit; delete. Other item responses give the recipient's ID and name only. `GET` answers members and buyers of the group, and a former buyer for an item they purchased there, until they ship it. An edit that sends only `version` returns an unavailable item to pending; for any other status it is refused with `VALIDATION_FAILED`. | BR-11, BR-12, BR-19, BR-20, BR-30 |
+| GET; PATCH; DELETE | `/items/{itemId}` | Item with timeline, shipment, and WhatsApp contacts, and its recipient with their notes and details (`ItemWithDetails`); edit; delete. Other item responses give the recipient's ID and name only. `GET` answers members and buyers of the group, and a former buyer for an item they purchased there, until they ship it. An edit that sends only `version` returns an unavailable item to pending; for any other status it is refused with `VALIDATION_FAILED`. | BR-11, BR-12, BR-19, BR-20, BR-30 |
 | POST (planned) | `/items/{itemId}/seen` | Clears the "Updated" marker for the item's buyer | BR-19 |
-| POST, DELETE | `/items/{itemId}/reservation` | Reserve; release | BR-23 |
+| POST; DELETE | `/items/{itemId}/reservation` | Reserve; release | BR-23 |
 | POST | `/items/{itemId}/purchase` | Mark as purchased, with an optional buyer note | BR-22, BR-25 |
 | POST | `/items/{itemId}/unavailable` | Couldn't buy it, with a required note | BR-22, BR-25 |
 | POST (planned) | `/items/{itemId}/undo` | Undo the last step | BR-24 |
 | GET | `/me/to-buy` | Pending items in all the user's groups, as a member or a buyer, each with its list and group; filterable by group and list | FR-21 |
 | GET | `/me/purchases` | The user's reserved and purchased items, each with its list and group, including purchased items in a group they left | FR-21, BR-11 |
-| GET, POST | `/groups/{groupId}/delivery-addresses` | List the group's addresses, the default first, for members and buyers, and for a former buyer while they have purchased items there to ship; add one. Members only for adding; the group's first address becomes its default. | FR-27, BR-11, BR-12, BR-27 |
-| PATCH, DELETE | `/delivery-addresses/{addressId}` | Edit; make default with `isDefault: true`, which takes the default from the previous one; or delete. Members only. | FR-27, BR-12, BR-27 |
+| GET; POST | `/groups/{groupId}/delivery-addresses` | List the group's addresses, the default first, for members and buyers, and for a former buyer while they have purchased items there to ship; add one. Members only for adding; the group's first address becomes its default. | FR-27, BR-11, BR-12, BR-27 |
+| PATCH; DELETE | `/delivery-addresses/{addressId}` | Edit; make default with `isDefault: true`, which takes the default from the previous one; or delete. Members only. | FR-27, BR-12, BR-27 |
 | POST | `/groups/{groupId}/shipments` | Mark one or more items as shipped | BR-28 |
 | PATCH (planned) | `/shipments/{shipmentId}` | Edit a shipment | BR-29 |
 

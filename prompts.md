@@ -236,12 +236,17 @@ flowchart TB
     I --> W["Playwright browser tool<br/>360 to 1280 px, Spanish and English"]
     A --> H["Hooks on every edit and command<br/>lint, protected branches"]
     W --> H
-    H --> V["/opsx:verify<br/>lint, types, tests"]
-    V --> PR["Pull request<br/>gh; the check hook blocks it while checks fail"]
+    H --> K3{"Design ticket?"}
+    K3 -->|no| V["/opsx:verify<br/>change against the code"]
+    K3 -->|yes| CH["Checks<br/>lint, types, tests"]
+    V --> CH
+    CH --> PR["Pull request<br/>gh; the check hook blocks it while checks fail"]
     PR --> AR("adversarial-reviewer<br/>subagent, read-only")
     AR --> F["Fixes, CI, one re-review"]
     F --> RM{{"Owner: ready to merge"}}
-    RM --> AX["/opsx:archive<br/>specs updated"]
+    RM --> K4{"Design ticket?"}
+    K4 -->|no| AX["/opsx:archive<br/>specs updated"]
+    K4 -->|yes| REC
     AX --> REC["Session export<br/>docs/ai-conversations, prompts.md"]
     REC --> M{{"Owner merges"}}
 ```
@@ -256,10 +261,11 @@ Design tickets skip `/opsx:apply`, `/opsx:verify`, and `/opsx:archive`, since th
 | OpenSpec and the `/opsx` skills | The plan as files: proposal, delta specs, design, and tasks, checked against the code and archived into `openspec/specs/` | Proposal, update, apply, verify, archive |
 | `proposal-reviewer` | An independent review of the plan before any code, marking each finding for the agent or the owner | After the proposal or summary |
 | `/commit` | One descriptive commit per finished request | After each request |
+| Claude Code memory | A few facts that carry over between sessions and aren't in the repository, such as a change to the branch protection rules on GitHub; rules and decisions stay in the repository | Loaded at the start of each session |
 | Google Stitch and its MCP server | The approved screen designs, exported to `design/stitch/` as HTML and PNG; the MCP server reads the Stitch project from Claude Code | Design tickets and screens built to Stitch |
 | Impeccable and its subagents | Restyles a screen to DESIGN.md and the Stitch screen, and records built components in DESIGN.md | Design tickets |
 | Playwright browser tool | Drives the running app to compare screens, check states, and take screenshots | Design tickets, and checks before a pull request |
-| `adversarial-reviewer` | Tries to break the finished pull request against its ticket and change, in a fresh context, with another model | After the pull request opens |
+| `adversarial-reviewer` | Tries to break the finished pull request against its ticket and change, in a fresh context, on Sonnet, while the main session and `proposal-reviewer` run on Opus | After the pull request opens |
 | GitHub CLI and MCP tools | The project board, pull requests, and review comments | Start, pull request, review |
 | The project owner | Decides what the documents leave open, accepts or rejects recommendations, says when a ticket is ready, and merges | Decisions and merge |
 
