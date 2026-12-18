@@ -1,6 +1,6 @@
 # Work tickets
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.37 · **Date:** December 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.39 · **Date:** December 17, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -389,21 +389,22 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
    - Milestone 2 features, services, and endpoints are marked as planned in the README, [Architecture](03-ARCHITECTURE.md), [API](05-API.md), and [Infrastructure](06-INFRASTRUCTURE.md), including their diagrams.
    - Ticket and endpoint counts, URLs, stack, and installation commands match `main`.
 2. **Test credentials and verification steps**
-   - The README's "How to test this delivery" section is updated for the final delivery, with the credentials and steps below.
+   - The README's "How to test this project" section is updated for the final delivery, with the credentials and steps below. It holds everything a reviewer needs, whether the reviewer is a person or an AI agent, with suggested flows to follow.
    - Local: the seed users, and steps with expected results for the whole core cycle (add, invite, reserve, purchase, ship), plus the test commands.
    - Deployed app: how to sign in with the reviewer's own Google account, and what one account can verify.
    - The local steps are followed once from a fresh clone.
+   - The seed data used for the local setup and the screenshots has enough to illustrate the end-to-end workflow and the features.
 3. **Evidence that it works**
    - Public URL checked with a new Google account.
    - Screenshots of the main screens in README §1.3.
-   - Optional, first to cut if time runs short: a 2 to 3 minute video of the core cycle on the deployed app, unlisted on YouTube and linked in the README, with no real personal data.
+   - No video: the screenshots and the test instructions show that it works.
 4. **Features and tests**
    - The features named in README §1.2 are checked on the deployed app.
    - The unit, integration, and browser tests pass in CI on the delivered commit, and the README links the [acceptance test report](10-ACCEPTANCE-TEST-REPORT.md).
 5. **`prompts.md`**
    - A summary at the top with the 3 to 5 most representative prompts or workflows of the project, by phase, linking to the existing entries.
    - Tools, models, context, workflow, and manual adjustments cover the build as well as the planning.
-   - Every session is recorded.
+   - How the harness works now, and the role each tool plays in the agentic workflow: Claude Code, OpenSpec, the subagents, the hooks, Google Stitch, Impeccable, and the others the build uses.
 6. **Secrets**
    - The files and the git history, including `docs/ai-conversations/`, are scanned for secrets and real credentials. `.env.example` lists every variable with no real values.
 7. **Components recorded in DESIGN.md** (only if T-33 is merged by the cutoff; not a course requirement)
@@ -415,7 +416,7 @@ The pull request uses `Refs #44`, not `Closes #44`, so the issue stays open unti
 
 1. Push `main` to `final-project-OJE` in this repository, then push the same commit to `final-project-OJE` in the fork `ojordan0/AI4Devs-finalproject-temp`.
 2. Open a pull request from the fork's `final-project-OJE` to `main` in `LIDR-academy-temp/AI4Devs-finalproject`, as in delivery 2 ([#24](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/24)), because the course's original repository isn't available. The course doesn't require it.
-3. Check the README, its links, and the video, if there is one, from a signed-out browser.
+3. Check the README and its links from a signed-out browser.
 4. Submit the [Typeform](https://lidr.typeform.com/proyectoai4devs) with the URL of this repository's `final-project-OJE` branch and the email used for the course calendar.
 5. Record the submission date and the pull request link in issue #44, then close it.
 
