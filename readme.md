@@ -59,7 +59,8 @@ npm run dev     # http://localhost:3000
 
 Follow them in order; flows 2 to 4 continue from flow 1. Each step reads **screen → action → expected result**. Every flow acts on an item you add, so you can follow the flows again later: either [start over](#starting-over) first, or use a new person's name in flow 1 and a new buyer email in flow 2, such as `elena2@example.com`, because Lucía and Elena already exist after the first time.
 
-**Flow 1: a member adds a person and items** (as `ana@example.com`)
+<details>
+<summary><b>Flow 1: a member adds a person and items</b> (as <code>ana@example.com</code>)</summary>
 
 1. **Lists** → the list "Anthony's birthday" is open (tap **List** at the top to switch lists) → its items appear with their statuses: pending, reserved, purchased, and a **Shipped** section at the end.
 2. **Lists** → type "Rain boots" in **Type what you want…** and press Enter → "Rain boots" appears at the top as **Pending**.
@@ -69,7 +70,10 @@ Follow them in order; flows 2 to 4 continue from flow 1. Each step reads **scree
 6. **Lists** → open "Swim goggles" → the item page shows **Lucía's details**: Clothing S, Shoe 6. Every item for Lucía shows them, and this is where a buyer reads her sizes while shopping (FR-22).
 7. **Lists** → open "Rain boots" → the item page shows **Pending** and a **Timeline** with "Added". Under **More actions** (**⋯**) you can edit or delete it.
 
-**Flow 2: a member invites a buyer, who accepts** (Ana, then a new buyer in a private window)
+</details>
+
+<details>
+<summary><b>Flow 2: a member invites a buyer, who accepts</b> (Ana, then a new buyer in a private window)</summary>
 
 1. As Ana, **Group** → tap **Invite a buyer** → type "Elena" in **Who are you inviting? (optional)** → tap **Create link** → the link appears under **Invitation link**. Tap **Copy link**, or select the link's text. (**Share on WhatsApp** opens WhatsApp with the link in a message.)
 2. In a private window, open the link → the **Invitation** screen shows "Ana invites you" to García Group as a **Buyer**.
@@ -78,20 +82,29 @@ Follow them in order; flows 2 to 4 continue from flow 1. Each step reads **scree
 5. **Invitation** → tap **Accept** → Elena lands on **To buy**, which lists García Group's pending items, "Rain boots" among them.
 6. As Ana, **Group** → tap **Refresh** → Elena is under **Buyers**, shown as "elena" (a user created with the development sign-in is named after the email), with her WhatsApp number; her invitation has left **Pending invitations**.
 
-**Flow 3: the buyer reserves and buys** (Elena, with Ana watching)
+</details>
+
+<details>
+<summary><b>Flow 3: the buyer reserves and buys</b> (Elena, with Ana watching)</summary>
 
 1. As Elena, **To buy** → the items are grouped by the person they're for: "Swim goggles" under **Lucía**, "Rain boots" under **No person**. Open "Swim goggles" to see Lucía's sizes, as a buyer would before buying, and go back. Then, on "Rain boots", tap **I'll buy it** → a message confirms the reservation, with **See in My purchases**.
 2. As Ana, **Lists** → tap **Refresh** → "Rain boots" shows **Reserved by elena**.
 3. As Elena, **My purchases** → open "Rain boots" → tap **I bought it** → the **I bought it** sheet opens; optionally write in **Want to leave a note?**, and tap **Done** → the item shows **Purchased by you**.
 4. As Ana, **Lists** → tap **Refresh** → "Rain boots" shows **Purchased by elena**.
 
-**Flow 4: the buyer ships, and the member sees it** (Elena, then Ana)
+</details>
+
+<details>
+<summary><b>Flow 4: the buyer ships, and the member sees it</b> (Elena, then Ana)</summary>
 
 1. As Elena, **My purchases** → check **Select Rain boots** → tap **Ship 1 selected** → the **Mark as shipped** sheet opens, with **Ship to** set to the default address, "Grandma's house", and a **Copy** button for it.
 2. **Mark as shipped** → set the **Ship date** to today, type a **Shipping agency**, choose **Maritime** or **Air**, and tap **Done** → a **Shipped** message appears and "Rain boots" leaves the purchased items. (For a buyer who has shipped before, such as Juan, the agency and service from the last shipment are filled in.)
 3. As Ana, **Lists** → tap **Refresh** → "Rain boots" moves to the **Shipped** section. Open it → the item page shows **Shipped**, with the date, agency, service, and address, and the timeline lists each step with who made it.
 
-**Flow 5: what the seed data shows** (any seed user)
+</details>
+
+<details>
+<summary><b>Flow 5: what the seed data shows</b> (any seed user)</summary>
 
 - As Ana, **People** → "Anthony" → his details: Shoe 4, Shirt M.
 - As Ana, **Lists** → "Medicine" → "Ibuprofen" is **Unavailable**, with the buyer's note on why it couldn't be bought.
@@ -99,6 +112,8 @@ Follow them in order; flows 2 to 4 continue from flow 1. Each step reads **scree
 - As Juan, **To buy** and **My purchases** → a reserved item ("Running shoes") and a purchased one ("Backpack") ready to ship. On the item page, **Release** and **Couldn't buy it** are the other actions.
 - As Pedro, **My purchases** → only the item he bought before his access ended.
 - A seeded invitation for Carlos, as a buyer, opens at <http://localhost:3000/invitations/seed-pending-000000000000000000000000000000>. It can be accepted only once.
+
+</details>
 
 ### Starting over
 
@@ -213,6 +228,9 @@ The product is built around one cycle: **request → reserve → purchase → sh
 
 The screens below are on a 360 px phone screen in English. Welcome is the first screen of the [deployed app](https://app.comproparati.com), where people sign in with Google; locally, it shows the development sign-in instead. The others come from the local app with the [seed data](docs/04-DATA-MODEL.md#3-seed-data): what a family member (Ana) sees, what a new buyer sees when opening an invitation, and then the buyer's side (Juan). The [suggested flows](#suggested-flows) walk through each one.
 
+<details>
+<summary><b>Screenshots</b> (9 screens)</summary>
+
 | Welcome | Lists | Item page |
 | --- | --- | --- |
 | <img src="docs/screenshots/welcome.png" width="180" alt="Welcome: the ComproParaTi logo and tagline, the language switch, and Continue with Google"> | <img src="docs/screenshots/lists.png" width="180" alt="Lists: the list Anthony's birthday with a pending, a reserved, and a purchased item, the status filters, and the Shipped section"> | <img src="docs/screenshots/item-page.png" width="180" alt="Item page: Running shoes, reserved by Juan, with its notes, Anthony's details, and a timeline of who added and reserved it"> |
@@ -220,6 +238,8 @@ The screens below are on a 360 px phone screen in English. Welcome is the first 
 | <img src="docs/screenshots/person.png" width="180" alt="Person: Anthony with his shoe and shirt sizes as details"> | <img src="docs/screenshots/group.png" width="180" alt="Group: invite a member or a buyer, a pending invitation for Carlos, and the group's members and buyers"> | <img src="docs/screenshots/invitation.png" width="180" alt="Invitation: Ana invites you to García Group as a buyer, with the sign-in form to accept it"> |
 | **To buy** | **My purchases** | **Mark as shipped** |
 | <img src="docs/screenshots/to-buy.png" width="180" alt="To buy: the group's pending items grouped by person, each with an I'll buy it button"> | <img src="docs/screenshots/my-purchases.png" width="180" alt="My purchases: a reserved item and a purchased item that can be selected to ship"> | <img src="docs/screenshots/mark-as-shipped.png" width="180" alt="Mark as shipped: the delivery address with a Copy button, the ship date, the shipping agency, and the service"> |
+
+</details>
 
 **Full documentation:** [UX design](docs/02-UX-DESIGN.md)
 

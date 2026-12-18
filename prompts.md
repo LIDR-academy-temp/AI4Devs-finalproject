@@ -67,6 +67,9 @@ The documentation was planned in four conversations.
 
 Build sessions start with delivery 2. Each one lists the work tickets it covers, or "—" for work outside a ticket.
 
+<details>
+<summary><b>Build sessions</b>: one row per session, from part 5 on</summary>
+
 | Part | Ticket | Name | Tool | Model | Full conversation |
 | --- | --- | --- | --- | --- | --- |
 | Part 5 | — | OpenSpec setup: configuration, the verify workflow, and the pull request into `main` | Claude Code | Claude Opus 5.5 | [part-5-openspec-setup.md](docs/ai-conversations/part-5-openspec-setup.md) |
@@ -123,6 +126,8 @@ Build sessions start with delivery 2. Each one lists the work tickets it covers,
 | Part 56 | T-28 | Group design: the T-28 screens summary and its proposal review, whose eight agent fixes left no decisions; the Group screen checked against DESIGN.md and the Stitch screen and its gaps fixed, with People and Delivery addresses in section cards, the invite buttons as Stitch rows, the Owner tag beside the name, the dashed empty states, the Country chevron, and the busy Save; pull request #128, with its adversarial review and four minor fixes; and the merge of `main`'s vite fix for the CI audit check | Claude Code | Claude Opus 5.5 | [part-56-group-design.md](docs/ai-conversations/part-56-group-design.md) |
 | Part 57 | T-27 | People design: the T-27 screens summary and its proposal review, whose six agent fixes left no decisions; People and the person page restyled to DESIGN.md and the Stitch screens, with Back's text on its own row, the name, details and notes in section cards, Detail and Value side by side with a labeled destructive Delete under them, and the loading skeletons in the new shapes; the merge of `main` after T-28 and the `design/screens.md` conflict; and pull request #129, whose adversarial review found no blockers and five minor findings, answered without a code change | Claude Code | Claude Opus 5.5 | [part-57-people-design.md](docs/ai-conversations/part-57-people-design.md) |
 | Part 58 | T-33 | Design for screens and states without a Stitch screen: the T-33 screens summary and its proposal review, whose six agent fixes left no decisions; the shell's loading state in Profile's shapes at Profile's measured heights, the item form's skeleton for `/items/new`, and the 32px margin on the error page outside the shell; the "No lo pude comprar" sheet, the error states, Not available, and the No group notice checked in the browser with no change; and pull request #130, whose adversarial review found no blockers, with two comments and a `design/screens.md` cell fixed; and the merge of `main` after T-42, whose phone field made Profile's contact card 2px taller, so the skeleton follows it | Claude Code | Claude Opus 5.5 | [part-58-unstitched-states-design.md](docs/ai-conversations/part-58-unstitched-states-design.md) |
+
+</details>
 
 ## Tools and phases
 
