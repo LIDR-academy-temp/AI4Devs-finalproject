@@ -11,6 +11,8 @@ This section is written so that a reviewer, a person or an AI agent driving a br
 
 Milestone 1 is what this delivery contains: one family's cycle from **request → reserve → purchase → ship**, in Spanish and English. A few features are planned for milestone 2 and [can't be tested yet](#not-testable-yet).
 
+**Use a phone.** The interface is designed mobile first ([UX §2.1](docs/02-UX-DESIGN.md#21-design-principles)), so it works best on a phone. It also works on tablets and computers: from 768 px wide the tabs move to a sidebar, and from 1024 px Lists shows the list and the selected item side by side. For the experience most users will have, test on a phone, or in a desktop browser's device mode at about 360 to 400 px wide. An AI agent driving a browser can set a viewport of 360 × 800.
+
 **Labels.** The steps quote the English labels. A user whose language is Spanish sees Spanish labels, for example "Acceso de desarrollo", "Aceptar", and "Yo lo compro". You can switch the language in **Profile**; a signed-out visitor can switch it on Welcome and on the Invitation screen.
 
 ### On the deployed app
@@ -24,7 +26,7 @@ With one account you can then follow the [suggested flows](#suggested-flows) as 
 - **Flow 2, up to the link:** add a delivery address in **Group**, then create and copy an invitation link.
 - **Flows 3 and 4 as a member:** a member can reserve, purchase, and ship too (BR-12). Open one of your items and tap **I'll buy it**; the **My purchases** tab appears, and from there you buy and ship it.
 
-Accepting an invitation needs a second Google account: opening your own link tells you that you already belong to the group (BR-09). To see the buyer's side, open the link in a private window and sign in with another Google account, or follow the flows [locally](#locally), where any email works.
+Accepting an invitation needs a second Google account: opening the invitation link with your current Google account tells you that you already belong to the group (BR-09). To see the buyer's side, open the link in a private window and sign in with another Google account, or follow the flows [locally](#locally), where any email works.
 
 Your data on the deployed app is real data under the [Privacy Policy](https://app.comproparati.com/privacy). Don't enter anyone's personal data without their consent.
 
