@@ -55,42 +55,42 @@ npm run dev     # http://localhost:3000
 
 ### Suggested flows
 
-Follow them in order; flows 2 to 4 continue from flow 1. Each step reads **screen → action → expected result**. Every flow acts on an item you add, so you can follow the flows again later.
+Follow them in order; flows 2 to 4 continue from flow 1. Each step reads **screen → action → expected result**. Every flow acts on an item you add, so you can follow the flows again later: either [start over](#starting-over) first, or use a new buyer email in flow 2, such as `elena2@example.com`, because Elena already belongs to the group after the first time.
 
 **Flow 1: a member adds an item** (as `ana@example.com`)
 
-1. **Lists** → open the list selector and choose "Anthony's birthday" → its items appear, with their statuses: pending, reserved, purchased, and a **Shipped** section.
+1. **Lists** → the list "Anthony's birthday" is open (tap **List** at the top to switch lists) → its items appear with their statuses: pending, reserved, purchased, and a **Shipped** section at the end. The **Person** and **Status** filters narrow the list.
 2. **Lists** → type "Rain boots" in **Type what you want…** and press Enter → "Rain boots" appears at the top as **Pending**.
-3. **Lists** → tap **Add item** → fill in a name, a quantity, the recipient **Anthony**, and notes, and save → the item appears in the list.
+3. **Lists** → tap the round **+ Add** button at the bottom right (not the **Add** beside the text field) → the **Add item** form opens. Fill in **Name**, choose **Anthony** in **Who is it for?**, set **Quantity** and **Notes**, and tap **Save** → Lists opens again with the new item.
 4. **Lists** → open "Rain boots" → the item page shows **Pending** and a **Timeline** with "Added". Under **More actions** (**⋯**) you can edit or delete it.
 
 **Flow 2: a member invites a buyer, who accepts** (Ana, then a new buyer in a private window)
 
-1. As Ana, **Group** → tap **Invite a buyer** → type "Elena" in **Who are you inviting? (optional)** → tap **Create link** → the link appears under **Invitation link**. Tap **Copy link**, or select the link's text.
+1. As Ana, **Group** → tap **Invite a buyer** → type "Elena" in **Who are you inviting? (optional)** → tap **Create link** → the link appears under **Invitation link**. Tap **Copy link**, or select the link's text. (**Share on WhatsApp** opens WhatsApp with the link in a message.)
 2. In a private window, open the link → the **Invitation** screen shows "Ana invites you" to García Group as a **Buyer**.
-3. Tap **Development sign-in**, type `elena@example.com`, and tap **Sign in** → **One last step**.
-4. **One last step** → enter a WhatsApp number, such as `+1 202 555 0199`, check the terms box, and tap **Continue** → the Invitation screen opens again.
+3. **Invitation** → under **Development sign-in**, type `elena@example.com` in **Email** and tap **Sign in** → **One last step**.
+4. **One last step** → under **WhatsApp number**, choose **United States (+1)** in **Country** and type `202 555 0199` in **Number**; check **I am 18 or older and accept the terms**, and tap **Continue** → the Invitation screen opens again, now with **Accept** and **Decline**.
 5. **Invitation** → tap **Accept** → Elena lands on **To buy**, which lists García Group's pending items, "Rain boots" among them.
-6. As Ana, **Group** → tap **Refresh** → Elena is under **Buyers**, and her invitation has left **Pending invitations**.
+6. As Ana, **Group** → tap **Refresh** → Elena is under **Buyers**, shown as "elena" (a user created with the development sign-in is named after the email), with her WhatsApp number; her invitation has left **Pending invitations**.
 
 **Flow 3: the buyer reserves and buys** (Elena, with Ana watching)
 
 1. As Elena, **To buy** → on "Rain boots", tap **I'll buy it** → a message confirms the reservation, with **See in My purchases**.
-2. As Ana, **Lists** → tap **Refresh** → "Rain boots" shows **Reserved by Elena**.
-3. As Elena, **My purchases** → open "Rain boots" → tap **I bought it** → optionally write a note → confirm → the item shows **Purchased by you**.
-4. As Ana, **Lists** → tap **Refresh** → "Rain boots" shows **Purchased by Elena**.
+2. As Ana, **Lists** → tap **Refresh** → "Rain boots" shows **Reserved by elena**.
+3. As Elena, **My purchases** → open "Rain boots" → tap **I bought it** → the **I bought it** sheet opens; optionally write in **Want to leave a note?**, and tap **Done** → the item shows **Purchased by you**.
+4. As Ana, **Lists** → tap **Refresh** → "Rain boots" shows **Purchased by elena**.
 
 **Flow 4: the buyer ships, and the member sees it** (Elena, then Ana)
 
 1. As Elena, **My purchases** → check **Select Rain boots** → tap **Ship 1 selected** → the **Mark as shipped** sheet opens, with **Ship to** set to the default address, "Grandma's house", and a **Copy** button for it.
-2. **Mark as shipped** → set the **Ship date** to today, type a **Shipping agency**, choose **Maritime** or **Air**, and tap **I shipped it** → "Rain boots" leaves the purchased items.
+2. **Mark as shipped** → set the **Ship date** to today, type a **Shipping agency**, choose **Maritime** or **Air**, and tap **Done** → a **Shipped** message appears and "Rain boots" leaves the purchased items. (For a buyer who has shipped before, such as Juan, the agency and service from the last shipment are filled in.)
 3. As Ana, **Lists** → tap **Refresh** → "Rain boots" moves to the **Shipped** section. Open it → the item page shows **Shipped**, with the date, agency, service, and address, and the timeline lists each step with who made it.
 
 **Flow 5: what the seed data shows** (any seed user)
 
 - As Ana, **People** → "Anthony" → his details: Shoe 4, Shirt M.
 - As Ana, **Lists** → "Medicine" → "Ibuprofen" is **Unavailable**, with the buyer's note on why it couldn't be bought.
-- As Ana, **Lists** → "Anthony's birthday" → **Shipped** → "T-shirt" → its shipment, shared with "Socks", to Grandma's house.
+- As Ana, **Lists** → "Anthony's birthday" → open the **Shipped** section → "T-shirt" → its shipment to Grandma's house, with **Same shipment: 1 more item** ("Socks").
 - As Juan, **To buy** and **My purchases** → a reserved item ("Running shoes") and a purchased one ("Backpack") ready to ship. On the item page, **Release** and **Couldn't buy it** are the other actions.
 - As Pedro, **My purchases** → only the item he bought before his access ended.
 - A seeded invitation for Carlos, as a buyer, opens at <http://localhost:3000/invitations/seed-pending-000000000000000000000000000000>. It can be accepted only once.
@@ -204,7 +204,15 @@ Many people, often immigrants, buy products for relatives in countries where tho
 
 ### 1.3. Design and user experience
 
-The product is built around one cycle: **request → reserve → purchase → ship**. There is one interface for everyone, with no modes: each person sees only the screens and buttons their role allows. Screens are mobile first, with large text and buttons and short flows. The UX design includes the user flows, wireframes of the key screens, the item statuses and actions, and every message in Spanish and English. Screenshots and a walkthrough video will be added after the build.
+The product is built around one cycle: **request → reserve → purchase → ship**. There is one interface for everyone, with no modes: each person sees only the screens and buttons their role allows. Screens are mobile first, with large text and buttons and short flows. The UX design includes the user flows, wireframes of the key screens, the item statuses and actions, and every message in Spanish and English.
+
+The screens below come from the local app with the [seed data](docs/04-DATA-MODEL.md#3-seed-data), on a 360 px phone screen in English. The first five are what a family member (Ana) sees, and what a new buyer sees when opening an invitation; the last three are the buyer's side (Juan). The [suggested flows](#suggested-flows) walk through each one.
+
+| Lists | Item page | Person | Group |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/lists.png" width="180" alt="Lists: the list Anthony's birthday with a pending, a reserved, and a purchased item, the status filters, and the Shipped section"> | <img src="docs/screenshots/item-page.png" width="180" alt="Item page: Running shoes, reserved by Juan, with its notes, Anthony's details, and a timeline of who added and reserved it"> | <img src="docs/screenshots/person.png" width="180" alt="Person: Anthony with his shoe and shirt sizes as details"> | <img src="docs/screenshots/group.png" width="180" alt="Group: invite a member or a buyer, a pending invitation for Carlos, and the group's members and buyers"> |
+| **Invitation** | **To buy** | **My purchases** | **Mark as shipped** |
+| <img src="docs/screenshots/invitation.png" width="180" alt="Invitation: Ana invites you to García Group as a buyer, with the sign-in form to accept it"> | <img src="docs/screenshots/to-buy.png" width="180" alt="To buy: the group's pending items grouped by person, each with an I'll buy it button"> | <img src="docs/screenshots/my-purchases.png" width="180" alt="My purchases: a reserved item and a purchased item that can be selected to ship"> | <img src="docs/screenshots/mark-as-shipped.png" width="180" alt="Mark as shipped: the delivery address with a Copy button, the ship date, the shipping agency, and the service"> |
 
 **Full documentation:** [UX design](docs/02-UX-DESIGN.md)
 
@@ -244,7 +252,7 @@ Web interface (Next.js, React, TypeScript), REST API (Next.js route handlers), a
 
 ### 2.3. High-level project description and file structure
 
-The code is grouped by layer first and by capability second: pages and API routes under `src/app`, server-only code (services, database, authentication, adapters) under `src/server`, shared validation schemas under `src/shared`, translations under `src/i18n`, and tests under `tests/`.
+The code is grouped by layer first and by capability second: pages and API routes under `src/app`, server-only code (services, database, and authentication; adapters for outside services are planned for milestone 2) under `src/server`, shared validation schemas under `src/shared`, translations under `src/i18n`, and tests under `tests/`.
 
 **Full documentation:** [Architecture §2 Project structure](docs/03-ARCHITECTURE.md#2-project-structure)
 
