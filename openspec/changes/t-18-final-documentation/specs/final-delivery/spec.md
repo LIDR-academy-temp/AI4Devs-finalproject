@@ -78,7 +78,7 @@ The README's "How to test this project" section SHALL describe the final deliver
 
 - **GIVEN** a local database where the flows were already followed once
 - **WHEN** the reviewer follows them again, or follows the section's steps to start over with a fresh database
-- **THEN** each flow still works, because it acts on items the reviewer adds, and starting over restores the seed data
+- **THEN** each flow still works, because it acts on items the reviewer adds, once the reviewer uses a new person's name and a new buyer email as the section says, and starting over restores the seed data
 - Verified by a documented manual check recorded in the pull request.
 
 #### Scenario: T-18 the seed data illustrates the workflow
@@ -102,7 +102,7 @@ The repository SHALL show that the deployed app works: the public URL checked wi
 
 - **WHEN** README §1.3 is read on GitHub
 - **THEN** it shows the Welcome screen and screenshots of the main screens of each feature PRD §8.1 lists: Lists, the item page, People (the person page), Group, the Invitation screen, To buy, My purchases, and the Mark as shipped sheet
-- **AND** each image is taken with seed data only, and loads from the repository
+- **AND** each image shows seed data only, or no data at all in the case of Welcome, taken signed out from the deployed app, and loads from the repository
 - Verified by a documented manual check recorded in the pull request.
 
 ### Requirement: Features and tests are checked on the delivered commit
