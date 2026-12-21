@@ -10,12 +10,12 @@ Puedes añadir adicionalmente la conversación completa como link o archivo adju
 
 ### Uso de IA en el ciclo de vida del desarrollo
 
-- **Análisis:** definición del problema, del público objetivo y de las 5 funcionalidades must-have / 2 should-have a partir de la idea en lenguaje natural (sección 1 y Prompt 1-2 de esa sección).
+- **Análisis:** definición del problema, del público objetivo y de las funcionalidades must-have/should-have a partir de la idea en lenguaje natural (sección 1 y Prompt 1-2 de esa sección); el alcance se ajustó una vez durante la Entrega Final (ver sección 9).
 - **Diseño:** elección de stack, decisión de integración real de WhatsApp (vs. mock), diagrama de arquitectura, modelo de datos (ER) y especificación de la API (secciones 2, 3 y 4); más tarde, diseño de identidad visual propia (paleta, tipografía) evitando los defaults típicos de una UI generada por IA.
-- **Implementación:** Entrega 2 (disponibilidad + reserva pública end-to-end, panel completo del negocio con auth) y Entrega Final (integración real de WhatsApp vía Twilio, job de recordatorios) — siempre con verificación manual en navegador antes de dar algo por terminado, nunca solo "compila".
-- **Pruebas:** suite completa implementada en la Entrega Final — unitarios (lógica pura, sin DB), integración (Route Handlers reales contra una base de datos de pruebas separada) y E2E (Playwright, flujo principal completo). El envío de WhatsApp no se mockea porque el job de recordatorios está desacoplado de los flujos que prueban integración/E2E — no hace falta.
-- **Despliegue:** arquitectura de infraestructura documentada desde la sección 2.4 (Vercel + Postgres gestionado + Cron); `vercel.json` ya listo, despliegue efectivo pendiente de decisión (ver evidencia de funcionamiento en la Entrega Final).
-- **Seguridad:** revisión propia durante el desarrollo más dos reviews automáticos post-push (plugin de seguridad) que encontraron 4 vulnerabilidades reales (fuerza bruta/timing en login, revalidación de disponibilidad faltante + race condition en citas, open redirect, IP falseable en rate limit) — todas corregidas y verificadas antes de seguir.
+- **Implementación:** Entrega 2 (disponibilidad + reserva pública end-to-end, panel completo del negocio con auth) y Entrega Final (suite de tests completa, despliegue real) — siempre con verificación manual en navegador antes de dar algo por terminado, nunca solo "compila". Se construyó e integró de verdad el recordatorio de WhatsApp (Twilio Sandbox) y luego se sacó del alcance final de forma deliberada (ver sección 9) — no es trabajo descartado por error, es una decisión de alcance documentada.
+- **Pruebas:** suite completa implementada en la Entrega Final — unitarios (lógica pura, sin DB), integración (Route Handlers reales contra una base de datos de pruebas separada) y E2E (Playwright, flujo principal completo).
+- **Despliegue:** arquitectura de infraestructura documentada desde la sección 2.4 (Vercel + Postgres gestionado); desplegado de verdad en Vercel + Neon, con el flujo completo verificado en la URL pública (ver § 0.4 de `readme.md`).
+- **Seguridad:** revisión propia durante el desarrollo más varios reviews automáticos post-push (plugin de seguridad) que encontraron vulnerabilidades reales (fuerza bruta/timing en login, revalidación de disponibilidad faltante + race condition en citas, open redirect, IP falseable en rate limit, vector de abuso de mensajería) — todas corregidas y verificadas antes de seguir.
 
 ---
 
@@ -39,11 +39,17 @@ Antes de escribir código, se preguntó explícitamente qué funcionalidad lleva
 
 "empezar la Entrega Final" (tras un mes de pausa, confirmado explícitamente antes de tocar nada)
 
-Se construyó la suite de tres capas (unit/integración/E2E) y la integración real de WhatsApp recién en la Entrega Final, no antes — probar contra código que todavía podía cambiar de forma (Entrega 2) habría sido prematuro. *Criterio humano:* se decidió separar `TEST_DATABASE_URL` de la base de desarrollo, y usar Playwright contra la app real en vez de mocks, para que la suite probara el sistema real, no una simulación de él.
+Se construyó la suite de tres capas (unit/integración/E2E) recién en la Entrega Final, no antes — probar contra código que todavía podía cambiar de forma (Entrega 2) habría sido prematuro. *Criterio humano:* se decidió separar `TEST_DATABASE_URL` de la base de desarrollo, y usar Playwright contra la app real en vez de mocks, para que la suite probara el sistema real, no una simulación de él.
 
 **4. Seguridad — tratar un hallazgo automático como una revisión real, no como ruido:**
 
-Dos reviews automáticos post-push señalaron 4 vulnerabilidades (fuerza bruta/timing en login, falta de revalidación de disponibilidad + race condition en citas, open redirect, IP falseable). *Criterio humano:* cada hallazgo se verificó leyendo el código antes de "arreglarlo" a ciegas, y cada corrección se probó por separado (script directo para el rate limit, `curl` contra fechas/horas inválidas, login real en navegador) antes de confiar en ella.
+Varios reviews automáticos post-push (del login, de la lógica de reservas, y del job de recordatorios mientras existió) señalaron vulnerabilidades reales: fuerza bruta/timing en login, falta de revalidación de disponibilidad + race condition en citas, open redirect, IP falseable, y un vector de abuso de mensajería. *Criterio humano:* cada hallazgo se verificó leyendo el código antes de "arreglarlo" a ciegas, y cada corrección se probó por separado (script directo para el rate limit, `curl` contra fechas/horas inválidas, login real en navegador) antes de confiar en ella.
+
+**5. Alcance — recortar una funcionalidad ya construida en vez de arrastrar una dependencia externa a la evidencia de funcionamiento:**
+
+"si eliminamos la notificacion por whats app el projecto estaria listo para entregarse?"
+
+El recordatorio de WhatsApp se había construido, integrado de verdad (Twilio Sandbox) y probado — pero su envío real dependía de que el usuario creara una cuenta externa, algo que se venía posponiendo. En vez de dejarlo a medio verificar en la entrega, se sacó del alcance operativo (de must-have a should-have) y se documentó la decisión explícitamente, dejando 4 funcionalidades must-have completamente verificadas en vez de 5 con una dudosa. *Criterio humano:* no se descartó el trabajo ya hecho por descartarlo — se evaluó primero si el mínimo del curso (3 a 5 funcionalidades) seguía cumpliéndose sin esa pieza antes de decidir quitarla.
 
 ---
 
@@ -324,3 +330,11 @@ Se corrigió: `clientName` ahora solo acepta letras/espacios/apóstrofes/guiones
 Se usó el CLI de `vercel` directamente desde la sesión: `vercel link` (creó el proyecto `agendaya`), `vercel integration add neon` (Postgres gestionado vía Marketplace), `vercel env add` para `AUTH_SECRET`/`CRON_SECRET`, y `vercel deploy`. El primer intento de deploy falló: el plan Hobby no permite crons más frecuentes que diarios, así que `vercel.json` se ajustó de `0 * * * *` a `0 10 * * *` (la lógica de la ventana de 24h ya tolera cualquier frecuencia). Tras desplegar, se sembró la base de producción (`prisma db seed` apuntando a la `DATABASE_URL` de Neon) y se verificó el flujo completo real en `https://agendaya-delta.vercel.app`: reserva pública → login del negocio → cita visible en `/agenda`.
 
 *Criterio humano:* se pidió aprobación explícita antes de aceptar los términos legales de Neon en la cuenta del usuario (el CLI lo permite con `--yes`, pero aceptar términos de un tercero en nombre de alguien no es una decisión que deba tomar la IA sola). También se usó `vercel env pull` solo temporalmente (se borró el archivo apenas se corrió el seed) en vez de dejar credenciales de producción tiradas en el checkout local.
+
+**Prompt 6 — Sacar el recordatorio de WhatsApp del alcance:**
+
+"ok, si eliminamos la notificacion por whats app el projecto estaria listo para entregarse?" → tras confirmar que sí (4 funcionalidades must-have siguen cumpliendo el mínimo del curso), la decisión fue explícita: "Quitarlo del código y del alcance" (no solo dejarlo documentado como "no verificado").
+
+Se borró todo el código de la integración (`lib/notifications/whatsapp.ts`, `lib/jobs/sendReminders.ts`, `jobs/send-reminders.ts`, el endpoint `/api/jobs/send-reminders`, la página `/configuracion` y su ruta `PATCH`, el cron de `vercel.json`), se migró el esquema (`confirmationMessageTemplate` y `reminderSentAt` fuera de Prisma, migración escrita a mano porque `prisma migrate dev` no corre en modo no interactivo con pérdida de datos), y se reescribió toda la documentación (`readme.md`, `CLAUDE.md`, `openapi.yaml`) para reflejar 4 funcionalidades must-have en vez de 5, con el recordatorio movido a should-have.
+
+*Criterio humano:* al revalidar después del borrado aparecieron dos bugs reales, no relacionados con el borrado en sí pero descubiertos por él — (1) el test E2E usaba `"Cliente E2E Playwright"` como nombre, que contiene un dígito (el `2` de "E2E") y la nueva validación de `clientName` lo rechazaba; (2) `BookingForm.tsx` hacía `new Error(data.error)` cuando `data.error` era el objeto de Zod (no un string), mostrando literalmente `"[object Object]"` al usuario en cualquier error de validación 400 — un bug de UX real que llevaba ahí desde antes del borrado y que el test ayudó a encontrar. Se corrigieron ambos en vez de solo parchear el test para que pasara.

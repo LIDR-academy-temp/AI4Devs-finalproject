@@ -7,12 +7,11 @@ export default function Home() {
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-16 px-6 py-20 lg:flex-row lg:items-center lg:gap-12 lg:py-0">
       <div className="flex max-w-xl flex-col gap-7">
         <h1 className="font-display text-4xl leading-[1.05] font-semibold text-ink sm:text-5xl">
-          Reserva tu cita en lo que tardas en escribir un WhatsApp.
+          Reserva tu cita en segundos, sin llamadas ni cuenta.
         </h1>
         <p className="max-w-md text-lg text-ink-soft">
           AgendaYa le da a tu negocio una agenda pública: tus clientes eligen servicio,
-          día y hora libres, y tú recibes la cita confirmada al instante — sin llamadas,
-          sin ida y vuelta de mensajes.
+          día y hora libres, y tú recibes la cita confirmada al instante.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href="/barberia-demo" className="btn-primary">
@@ -45,7 +44,7 @@ export default function Home() {
             ))}
           </div>
           <p className="rounded-xl bg-violet/10 px-3 py-2 text-sm font-medium text-violet-dark">
-            10:00 reservado — te llega el recordatorio 24h antes por WhatsApp.
+            10:00 reservado — confirmación al instante, sin esperar respuesta.
           </p>
         </div>
       </div>

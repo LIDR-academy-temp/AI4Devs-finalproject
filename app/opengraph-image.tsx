@@ -47,7 +47,7 @@ export default async function Image() {
           AgendaYa
         </div>
         <div style={{ display: "flex", fontSize: 36, color: "rgba(255,255,255,0.85)", maxWidth: 820 }}>
-          Reserva tu cita en lo que tardas en escribir un WhatsApp.
+          Reserva tu cita en segundos, sin llamadas ni cuenta.
         </div>
       </div>
     ),

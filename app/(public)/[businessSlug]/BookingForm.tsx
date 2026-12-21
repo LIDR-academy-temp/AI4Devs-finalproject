@@ -18,6 +18,25 @@ function todayISODate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+// La API devuelve un string en los errores "de negocio" (404/409), pero un
+// objeto { fieldErrors, formErrors } de Zod en los 400 de validación — sin
+// esto, `new Error(objeto)` lo convertía en el texto literal "[object Object]".
+function extractErrorMessage(data: unknown, fallback: string): string {
+  if (typeof data === "object" && data !== null && "error" in data) {
+    const error = (data as { error: unknown }).error;
+    if (typeof error === "string") return error;
+    if (typeof error === "object" && error !== null) {
+      const { fieldErrors, formErrors } = error as {
+        fieldErrors?: Record<string, string[]>;
+        formErrors?: string[];
+      };
+      const first = formErrors?.[0] ?? Object.values(fieldErrors ?? {})[0]?.[0];
+      if (first) return first;
+    }
+  }
+  return fallback;
+}
+
 const STEPS = ["Servicio", "Fecha", "Hora", "Tus datos"];
 
 function StepRail({ current }: { current: number }) {
@@ -83,7 +102,7 @@ export function BookingForm({ businessId, services }: Props) {
         `/api/businesses/${businessId}/slots?serviceId=${nextServiceId}&date=${nextDate}`
       );
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "No se pudo cargar la disponibilidad");
+      if (!res.ok) throw new Error(extractErrorMessage(data, "No se pudo cargar la disponibilidad"));
       setSlots(data.slots ?? []);
       setStatus("idle");
     } catch (err) {
@@ -111,7 +130,7 @@ export function BookingForm({ businessId, services }: Props) {
         await loadSlots(serviceId, date);
         return;
       }
-      if (!res.ok) throw new Error(data.error ?? "No se pudo crear la reserva");
+      if (!res.ok) throw new Error(extractErrorMessage(data, "No se pudo crear la reserva"));
       setStatus("confirmed");
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Error inesperado");
@@ -128,8 +147,7 @@ export function BookingForm({ businessId, services }: Props) {
         <p className="font-display text-xl font-semibold text-ink">¡Listo, {clientName}!</p>
         <p className="text-ink-soft">
           Tu cita quedó reservada para el <strong className="text-ink">{date}</strong> a las{" "}
-          <strong className="text-ink">{selectedSlot}</strong>. Te llega un recordatorio por
-          WhatsApp 24 horas antes.
+          <strong className="text-ink">{selectedSlot}</strong>.
         </p>
       </div>
     );
@@ -203,7 +221,7 @@ export function BookingForm({ businessId, services }: Props) {
             />
           </label>
           <label className="field-label">
-            Teléfono (WhatsApp)
+            Teléfono
             <input
               required
               className="field-input"

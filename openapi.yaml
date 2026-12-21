@@ -1,12 +1,11 @@
 openapi: 3.0.3
 info:
   title: AgendaYa API
-  version: "0.4.0"
+  version: "0.5.0"
   description: >
     Especificación formal (spec-driven) de los endpoints implementados a lo largo del
-    proyecto: reserva pública, panel de administración del negocio (auth + CRUD de
-    servicios y disponibilidad + configuración del mensaje de confirmación) y el job
-    de recordatorios de WhatsApp. Fuente de verdad para el contrato de la API:
+    proyecto: reserva pública y panel de administración del negocio (auth + CRUD de
+    servicios y disponibilidad). Fuente de verdad para el contrato de la API:
     cualquier cambio de forma/validación en app/api/** debe reflejarse primero aquí.
     El resumen narrativo en readme.md § 4 debe mantenerse coherente con este archivo,
     no al revés.
@@ -69,7 +68,12 @@ paths:
                   type: string
                   description: ISO 8601, con o sin offset de zona horaria.
                   example: "2026-11-20T09:30:00"
-                clientName: { type: string, minLength: 1, maxLength: 120, example: "Ana Pérez" }
+                clientName:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                  pattern: "^[\\p{L}\\p{M}' .-]+$"
+                  example: "Ana Pérez"
                 clientPhone:
                   type: string
                   description: Formato internacional (E.164-like), ej. +51987654321.
@@ -219,30 +223,6 @@ paths:
         "200": { description: Servicio desactivado. }
         "404": { description: El servicio no existe o no pertenece a este negocio. }
 
-  /api/businesses/{businessId}:
-    patch:
-      summary: Actualizar la configuración del negocio (mensaje de confirmación de WhatsApp)
-      security:
-        - sessionAuth: []
-      parameters:
-        - { name: businessId, in: path, required: true, schema: { type: string, format: uuid } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [confirmationMessageTemplate]
-              properties:
-                confirmationMessageTemplate:
-                  type: string
-                  minLength: 1
-                  maxLength: 500
-                  description: "Placeholders: {{clientName}}, {{service}}, {{date}}, {{time}}, {{business}}."
-      responses:
-        "200": { description: Negocio actualizado. }
-        "400": { description: Body inválido. }
-
   /api/auth/{...nextauth}:
     get:
       summary: Rutas de Auth.js (login/logout/sesión/csrf) para el panel del negocio
@@ -250,39 +230,8 @@ paths:
       responses:
         "200": { description: Según la subruta de Auth.js invocada. }
 
-  /api/jobs/send-reminders:
-    get:
-      summary: Dispara el job de recordatorios de WhatsApp (invocado por Vercel Cron cada hora)
-      description: >
-        Implementado en `app/api/jobs/send-reminders/route.ts` (acepta GET y POST
-        indistintamente — Vercel Cron invoca con GET). Busca citas no canceladas,
-        sin recordatorio enviado, a ≤24h de empezar, y envía un WhatsApp por cada
-        una vía `lib/jobs/sendReminders.ts`. Un fallo individual no bloquea el resto
-        del batch ni marca `reminderSentAt` (reintenta en la próxima corrida).
-      security:
-        - cronAuth: []
-      responses:
-        "200":
-          description: Resumen de la corrida.
-          content:
-            application/json:
-              example: { total: 3, sent: 2, failed: 1 }
-        "401": { description: Falta o no coincide el header Authorization. }
-    post:
-      summary: Igual que GET — para disparar el job a mano con curl en local.
-      security:
-        - cronAuth: []
-      responses:
-        "200": { description: Resumen de la corrida (mismo shape que GET). }
-        "401": { description: Falta o no coincide el header Authorization. }
-
 components:
   securitySchemes:
-    cronAuth:
-      type: apiKey
-      in: header
-      name: Authorization
-      description: "`Bearer <CRON_SECRET>` — ver variable de entorno CRON_SECRET."
     sessionAuth:
       type: apiKey
       in: cookie

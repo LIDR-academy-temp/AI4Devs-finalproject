@@ -8,19 +8,16 @@ datasource db {
 }
 
 model Business {
-  id                          String         @id @default(uuid())
-  slug                        String         @unique
-  name                        String
-  email                       String         @unique
-  passwordHash                String
-  timezone                    String         @default("America/Lima")
-  // Plantilla del recordatorio de WhatsApp (Entrega Final); placeholders
-  // {{clientName}}, {{service}}, {{date}}, {{time}}, {{business}}.
-  confirmationMessageTemplate String         @default("Hola {{clientName}}, te confirmamos tu cita de {{service}} el {{date}} a las {{time}} en {{business}}. ¡Te esperamos!")
-  createdAt                   DateTime       @default(now())
-  services                    Service[]
-  availability                Availability[]
-  appointments                Appointment[]
+  id           String         @id @default(uuid())
+  slug         String         @unique
+  name         String
+  email        String         @unique
+  passwordHash String
+  timezone     String         @default("America/Lima")
+  createdAt    DateTime       @default(now())
+  services     Service[]
+  availability Availability[]
+  appointments Appointment[]
 }
 
 model Service {
@@ -55,18 +52,17 @@ enum AppointmentStatus {
 }
 
 model Appointment {
-  id             String            @id @default(uuid())
-  businessId     String
-  business       Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  serviceId      String
-  service        Service           @relation(fields: [serviceId], references: [id], onDelete: Cascade)
-  clientName     String
-  clientPhone    String
-  startAt        DateTime
-  endAt          DateTime
-  status         AppointmentStatus @default(pending)
-  reminderSentAt DateTime?
-  createdAt      DateTime          @default(now())
+  id          String            @id @default(uuid())
+  businessId  String
+  business    Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  serviceId   String
+  service     Service           @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  clientName  String
+  clientPhone String
+  startAt     DateTime
+  endAt       DateTime
+  status      AppointmentStatus @default(pending)
+  createdAt   DateTime          @default(now())
 
   @@index([businessId, startAt])
 }

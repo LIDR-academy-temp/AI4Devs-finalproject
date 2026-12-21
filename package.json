@@ -16,8 +16,7 @@
     "validate": "npm run lint && npm run typecheck && npm run test",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "tsx prisma/seed.ts",
-    "prisma:studio": "prisma studio",
-    "job:send-reminders": "tsx jobs/send-reminders.ts"
+    "prisma:studio": "prisma studio"
   },
   "dependencies": {
     "@prisma/client": "^6.1.0",

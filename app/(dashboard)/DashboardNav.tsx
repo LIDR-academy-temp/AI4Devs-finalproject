@@ -7,7 +7,6 @@ const LINKS = [
   { href: "/agenda", label: "Agenda" },
   { href: "/servicios", label: "Servicios" },
   { href: "/disponibilidad", label: "Disponibilidad" },
-  { href: "/configuracion", label: "Configuración" },
 ];
 
 export function DashboardNav() {

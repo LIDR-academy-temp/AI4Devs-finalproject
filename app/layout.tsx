@@ -14,7 +14,7 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: "AgendaYa",
-  description: "Reserva de citas para negocios por turnos, con recordatorio por WhatsApp",
+  description: "Reserva de citas para negocios que atienden por turnos, en segundos y sin cuenta",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
