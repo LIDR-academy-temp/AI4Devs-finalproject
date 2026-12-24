@@ -1,0 +1,40 @@
+{
+  "id": "neg-exhausted",
+  "category": "negative",
+  "name": "Payment retries exhausted",
+  "milestone": 3,
+  "source": {
+    "type": "clock",
+    "recipe": "exhausted",
+    "advanceDays": 60,
+    "data": {
+      "amount": 4900,
+      "currency": "usd",
+      "payment_method": "pm_card_chargeCustomerFail"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 180000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "invoice.payment_failed"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": "The final event depends on the billing settings of the account, declared in the platform profile."
+}

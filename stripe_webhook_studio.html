@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stripe Webhook Studio — Interactive Local Testing Harness</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0a0c10',
+            surface: '#12151e',
+            surfaceHover: '#181c28',
+            borderSubtle: '#1f2433',
+            blurple: '#635bff',
+            blurpleHover: '#5249ff',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for dark developer theme */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0c10; }
+    ::-webkit-scrollbar-thumb { background: #262c3f; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #37405c; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .animate-pulse-dot { animation: pulseDot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-200 font-sans antialiased selection:bg-blurple selection:text-white min-h-screen flex flex-col">
+
+  <!-- TOP HEADER BAR -->
+  <header class="h-14 border-b border-borderSubtle bg-surface/90 backdrop-blur px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blurple to-indigo-400 flex items-center justify-center shadow-lg shadow-blurple/20">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm sm:text-base tracking-tight text-white">Stripe Webhook Studio</span>
+          <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-blurple/15 text-indigo-300 border border-blurple/30">v0.1 UI Prototype</span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Local Multi-Platform Webhook Receiver & Fault-Injection Harness</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Simulated Receiver Behavior Toggle (for testing pass/fail assertions!) -->
+      <div class="hidden md:flex items-center gap-2 bg-obsidian border border-borderSubtle rounded-lg px-2.5 py-1 text-xs">
+        <span class="text-slate-400">Simulated Receiver:</span>
+        <select id="receiverSimMode" class="bg-transparent text-emerald-400 font-mono font-medium focus:outline-none cursor-pointer">
+          <option value="healthy" class="bg-surface text-emerald-400">Healthy (Strict Verify)</option>
+          <option value="broken_500" class="bg-surface text-rose-400">500 Internal Error</option>
+          <option value="lax_security" class="bg-surface text-amber-400">Lax Sig Check (200 on Bad Sig)</option>
+        </select>
+      </div>
+
+      <button onclick="openNewPlatformModal()" class="px-3 py-1.5 rounded-lg bg-surfaceHover hover:bg-slate-800 border border-borderSubtle text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-blurple" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>New Platform</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-PANE WORKSPACE -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-x-hidden">
+
+    <!-- =================================================================== -->
+    <!-- PANE 1: LEFT SIDEBAR — PLATFORM & STRIPE CLI CONNECTION             -->
+    <!-- =================================================================== -->
+    <aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-borderSubtle bg-surface/50 p-4 flex flex-col gap-5">
+      
+      <!-- Platform Switcher -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Target Platform Profile</label>
+          <button onclick="openNewPlatformModal()" class="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium">+ Add</button>
+        </div>
+        <select id="platformSelect" onchange="switchPlatform(this.value)" class="w-full bg-obsidian border border-borderSubtle hover:border-slate-700 rounded-lg px-3 py-2 text-sm font-medium text-white focus:outline-none focus:border-blurple transition">
+        </select>
+      </div>
+
+      <!-- Endpoint & Keys Card -->
+      <div class="bg-obsidian border border-borderSubtle rounded-xl p-3.5 space-y-3.5">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Webhook Receiver Endpoint</label>
+          <div class="flex items-center gap-1.5">
+            <input id="receiverUrlInput" type="text" onchange="updateActivePlatformField('receiverUrl', this.value)" class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 font-mono text-xs text-slate-200 focus:outline-none focus:border-blurple" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Sandbox Secret Key</label>
+          <div class="relative flex items-center">
+            <input id="apiKeyInput" type="password" onchange="updateActivePlatformField('apiKey', this.value)" class="w-full bg-surface border border-borderSubtle rounded-lg pl-2.5 pr-14 py-1.5 font-mono text-xs text-slate-200 focus:outline-none focus:border-blurple" />
+            <button type="button" onclick="toggleApiKeyVisibility()" id="toggleKeyBtn" class="absolute right-2 text-[11px] text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-obsidian border border-borderSubtle">Show</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] text-slate-400">CLI Signing Secret</label>
+            <span class="text-[10px] text-emerald-400 font-mono">auto-detected</span>
+          </div>
+          <div class="flex items-center justify-between bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5">
+            <span id="signingSecretBadge" class="font-mono text-xs text-emerald-300 truncate">whsec_7f8a9b2c...</span>
+            <button onclick="copySigningSecret()" class="text-[11px] text-slate-400 hover:text-white ml-2 shrink-0 flex items-center gap-1" title="Copy signing secret">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subscribed Events Multi-Select -->
+      <div class="bg-obsidian border border-borderSubtle rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Subscribed Events</label>
+          <span id="subscribedCountBadge" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface text-indigo-300 border border-borderSubtle">0 active</span>
+        </div>
+        <input id="eventSearchInput" type="text" oninput="renderSubscribedEvents()" placeholder="Filter Stripe events..." class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blurple" />
+        <div id="subscribedEventsList" class="max-h-44 overflow-y-auto space-y-1 pr-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Stripe CLI Listener Status & Mini Terminal -->
+      <div class="bg-obsidian border border-borderSubtle rounded-xl p-3.5 space-y-2.5 mt-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="cliPulseDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+            <span id="cliStatusText" class="text-xs font-medium text-emerald-400">Listener Connected (PID 4821)</span>
+          </div>
+          <button onclick="toggleCliListener()" id="cliToggleBtn" class="text-[11px] px-2 py-0.5 rounded bg-surface hover:bg-slate-800 border border-borderSubtle text-slate-300">Restart</button>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 border-t border-borderSubtle pt-2">
+          <span class="font-mono">stripe listen --events</span>
+          <button onclick="toggleCliLogs()" id="cliCollapseBtn" class="text-indigo-400 hover:underline">Hide logs</button>
+        </div>
+
+        <div id="cliTerminalBox" class="bg-[#06070a] border border-borderSubtle rounded-lg p-2.5 font-mono text-[11px] text-slate-300 h-32 overflow-y-auto space-y-1 leading-relaxed">
+          <!-- Live CLI logs -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- PANE 2: CENTER WORKSPACE — CATEGORIES, SCENARIOS & TEST CLOCK       -->
+    <!-- =================================================================== -->
+    <main class="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-borderSubtle p-4 lg:p-5 flex flex-col gap-4">
+      
+      <!-- Category Tabs -->
+      <div class="flex flex-wrap gap-1.5 bg-surface p-1.5 rounded-xl border border-borderSubtle" id="categoryTabs">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Scenario List -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Select Test Scenario</h2>
+          <span id="categoryDescription" class="text-[11px] text-slate-500">Standard lifecycle & happy-path webhooks</span>
+        </div>
+        <div id="scenarioList" class="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto pr-1">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Test Data & Execution Config Panel -->
+      <div class="bg-surface border border-borderSubtle rounded-xl p-4 space-y-4 flex-1 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderSubtle pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="activeScenarioTitle" class="font-semibold text-sm text-white">Card Payment Succeeded</span>
+              <span id="activeDriverBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Stripe CLI</span>
+            </div>
+            <p id="activeScenarioMeta" class="text-xs text-slate-400 mt-0.5">Expects HTTP <span class="font-mono text-emerald-400">200 OK</span> • Event: <span class="font-mono text-slate-300">payment_intent.succeeded</span></p>
+          </div>
+
+          <!-- Test Clock Master Toggle -->
+          <label class="flex items-center gap-2.5 bg-obsidian border border-borderSubtle px-3 py-1.5 rounded-lg cursor-pointer select-none">
+            <input type="checkbox" id="useTestClockToggle" onchange="toggleTestClockPanel()" class="sr-only peer">
+            <div class="w-8 h-4 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all relative peer-checked:bg-blurple"></div>
+            <span class="text-xs font-medium text-slate-200">Use Stripe Test Clock</span>
+          </label>
+        </div>
+
+        <!-- Collapsible Test Clock Controller -->
+        <div id="testClockPanel" class="hidden bg-obsidian border border-blurple/40 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-blurple" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 6v6l4 2"/></svg>
+              <span class="text-xs font-semibold text-white">Test Clock Time-Travel Simulation</span>
+            </div>
+            <span id="clockSimulatedTargetDate" class="text-[11px] font-mono text-indigo-300 bg-blurple/15 px-2 py-0.5 rounded">Target: +30 days</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Frozen Start Date</label>
+              <input type="date" id="clockStartDate" onchange="updateClockTimeline()" class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-blurple" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Advance Clock (Days)</label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="clockDaysInput" value="30" min="1" max="365" oninput="updateClockTimeline()" class="w-20 bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-blurple" />
+                <button type="button" onclick="setClockDays(14)" class="px-2 py-1.5 rounded bg-surface hover:bg-slate-800 border border-borderSubtle text-[11px] font-mono text-slate-300">+14d Trial</button>
+                <button type="button" onclick="setClockDays(30)" class="px-2 py-1.5 rounded bg-surface hover:bg-slate-800 border border-borderSubtle text-[11px] font-mono text-slate-300">+30d</button>
+                <button type="button" onclick="setClockDays(35)" class="px-2 py-1.5 rounded bg-surface hover:bg-slate-800 border border-borderSubtle text-[11px] font-mono text-amber-300">+35d Retry</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Timeline Bar -->
+          <div class="pt-1">
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
+              <span id="timelineStartLabel">Day 0 (Frozen)</span>
+              <span>Smart Retries / Billing Cycle</span>
+              <span id="timelineEndLabel" class="text-emerald-400">Day +30</span>
+            </div>
+            <div class="w-full h-2 bg-surface rounded-full overflow-hidden flex">
+              <div id="timelineProgressBar" class="bg-gradient-to-r from-blurple to-emerald-400 h-full transition-all duration-300" style="width: 60%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editable JSON Payload Editor -->
+        <div class="flex-1 flex flex-col space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Event Data Overrides (JSON)</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="formatJsonEditor()" class="text-[11px] px-2 py-0.5 rounded bg-obsidian hover:bg-slate-800 border border-borderSubtle text-slate-300">Format JSON</button>
+              <button type="button" onclick="resetJsonEditor()" class="text-[11px] px-2 py-0.5 rounded bg-obsidian hover:bg-slate-800 border border-borderSubtle text-slate-300">Reset Default</button>
+            </div>
+          </div>
+
+          <!-- Quick Payment Method Token Preset Chips -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] text-slate-500">Presets:</span>
+            <button type="button" onclick="applyTokenPreset('pm_card_visa')" class="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian hover:border-blurple border border-borderSubtle text-slate-300">pm_card_visa</button>
+            <button type="button" onclick="applyTokenPreset('pm_card_googlePay')" class="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian hover:border-blurple border border-borderSubtle text-slate-300">pm_card_googlePay</button>
+            <button type="button" onclick="applyTokenPreset('pm_card_chargeDeclined')" class="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian hover:border-rose-500/50 border border-borderSubtle text-rose-300">pm_card_chargeDeclined</button>
+            <button type="button" onclick="applyTokenPreset('pm_card_authenticationRequired')" class="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian hover:border-amber-500/50 border border-borderSubtle text-amber-300">pm_card_authenticationRequired</button>
+          </div>
+
+          <textarea id="jsonPayloadEditor" spellcheck="false" class="w-full flex-1 min-h-[160px] bg-obsidian border border-borderSubtle focus:border-blurple rounded-xl p-3 font-mono text-xs text-emerald-300 focus:outline-none leading-relaxed resize-y"></textarea>
+        </div>
+
+        <!-- Primary Execution Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
+          <button id="runSingleBtn" onclick="runSelectedScenario()" class="sm:col-span-7 bg-blurple hover:bg-blurpleHover active:scale-[0.99] text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-lg shadow-blurple/25 flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+            <span>Run Scenario</span>
+          </button>
+          <button id="runBatchBtn" onclick="runCategoryBatch()" class="sm:col-span-5 bg-obsidian hover:bg-slate-800 border border-borderSubtle text-slate-200 font-medium text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span>Run All in Category</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- PANE 3: RIGHT PANEL — LIVE EVIDENCE STREAM & EXPORT                 -->
+    <!-- =================================================================== -->
+    <section class="lg:col-span-4 bg-surface/30 p-4 lg:p-5 flex flex-col gap-4">
+      
+      <!-- Export & Share Controls Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Test Execution Evidence</h2>
+          <p class="text-[11px] text-slate-500">Audit-ready assertions, headers & responses</p>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="copyMarkdownReport()" class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-slate-800 border border-borderSubtle text-xs font-medium text-slate-200 flex items-center gap-1.5 transition" title="Copy Markdown table & logs to clipboard">
+            <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            <span>Copy MD</span>
+          </button>
+          <button onclick="openReportPreviewModal()" class="px-2 py-1.5 rounded-lg bg-surface hover:bg-slate-800 border border-borderSubtle text-xs text-slate-300" title="Preview Markdown Report">
+            Preview
+          </button>
+          <button onclick="downloadEvidence('md')" class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-slate-800 border border-borderSubtle text-xs font-mono text-slate-200 transition">.MD</button>
+          <button onclick="downloadEvidence('json')" class="px-2.5 py-1.5 rounded-lg bg-blurple/20 hover:bg-blurple/30 border border-blurple/40 text-xs font-mono text-indigo-300 transition">.JSON</button>
+        </div>
+      </div>
+
+      <!-- Summary Stats Bar -->
+      <div class="grid grid-cols-4 gap-2 bg-obsidian border border-borderSubtle rounded-xl p-2.5 text-center">
+        <div>
+          <div id="statTotal" class="text-base font-bold text-white font-mono">0</div>
+          <div class="text-[10px] uppercase text-slate-500">Total</div>
+        </div>
+        <div>
+          <div id="statPassed" class="text-base font-bold text-emerald-400 font-mono">0</div>
+          <div class="text-[10px] uppercase text-slate-500">Passed</div>
+        </div>
+        <div>
+          <div id="statFailed" class="text-base font-bold text-rose-400 font-mono">0</div>
+          <div class="text-[10px] uppercase text-slate-500">Failed</div>
+        </div>
+        <div>
+          <div id="statLatency" class="text-base font-bold text-indigo-300 font-mono">0ms</div>
+          <div class="text-[10px] uppercase text-slate-500">Avg Time</div>
+        </div>
+      </div>
+
+      <!-- Filter Pills & Clear Log -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <button onclick="setEvidenceFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-blurple text-white">All</button>
+          <button onclick="setEvidenceFilter('passed')" id="filter-passed" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-surface text-slate-400 hover:text-white">Passed</button>
+          <button onclick="setEvidenceFilter('failed')" id="filter-failed" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-surface text-slate-400 hover:text-white">Failed</button>
+        </div>
+        <button onclick="clearEvidenceLog()" class="text-[11px] text-slate-400 hover:text-rose-400 transition">Clear Log</button>
+      </div>
+
+      <!-- Evidence Cards Feed -->
+      <div id="evidenceFeed" class="space-y-3 overflow-y-auto max-h-[calc(100vh-275px)] pr-1">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 1: ADD NEW PLATFORM PROFILE                                   -->
+  <!-- =================================================================== -->
+  <div id="newPlatformModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
+        <h3 class="font-bold text-base text-white">Add Target Platform Profile</h3>
+        <button onclick="closeNewPlatformModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="createNewPlatform(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Platform Name</label>
+          <input id="newPlatName" type="text" required placeholder="e.g., Mobile Subscriptions Service" class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blurple" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Local Receiver URL</label>
+          <input id="newPlatUrl" type="url" required placeholder="http://localhost:4000/api/webhooks/stripe" class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-blurple" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Stripe Sandbox Secret Key</label>
+          <input id="newPlatKey" type="text" required placeholder="sk_test_51P..." class="w-full bg-obsidian border border-borderSubtle rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-blurple" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewPlatformModal()" class="px-4 py-2 rounded-lg bg-obsidian text-xs font-medium text-slate-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blurple hover:bg-blurpleHover text-xs font-semibold text-white">Save & Connect CLI</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 2: MARKDOWN EVIDENCE REPORT PREVIEW                           -->
+  <!-- =================================================================== -->
+  <div id="reportPreviewModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
+        <h3 class="font-bold text-base text-white">Generated Markdown Audit Report</h3>
+        <button onclick="closeReportPreviewModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <pre id="markdownPreviewContent" class="bg-obsidian border border-borderSubtle rounded-xl p-4 font-mono text-xs text-slate-300 max-h-96 overflow-auto whitespace-pre-wrap"></pre>
+      <div class="flex justify-end gap-2">
+        <button onclick="copyMarkdownReport()" class="px-4 py-2 rounded-lg bg-blurple hover:bg-blurpleHover text-xs font-semibold text-white">Copy to Clipboard</button>
+        <button onclick="downloadEvidence('md')" class="px-4 py-2 rounded-lg bg-obsidian border border-borderSubtle text-xs font-medium text-slate-200">Download .MD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-surface border border-blurple/60 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Copied to clipboard</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA CATALOG: PLATFORMS, EVENTS & ALL 5 SCENARIO CATEGORIES
+    // =========================================================================
+    const ALL_STRIPE_EVENTS = [
+      'payment_intent.succeeded',
+      'payment_intent.payment_failed',
+      'invoice.paid',
+      'invoice.payment_failed',
+      'customer.subscription.created',
+      'customer.subscription.updated',
+      'customer.subscription.deleted',
+      'charge.dispute.created',
+      'charge.refunded',
+      'checkout.session.expired',
+      'account.updated'
+    ];
+
+    const platforms = [
+      {
+        id: 'plat-core',
+        name: 'Core Billing Service',
+        receiverUrl: 'http://localhost:8080/webhooks/stripe',
+        apiKey: 'sk_test_51Q9xCoreBilling882910aBcDeFgHiJkLmNoPqRsTuVwXyZ',
+        signingSecret: 'whsec_7f8a9b2c4d5e6f1a2b3c4d5e6f7a8b9c0d1e2f3a',
+        subscribedEvents: [
+          'payment_intent.succeeded',
+          'payment_intent.payment_failed',
+          'invoice.paid',
+          'invoice.payment_failed',
+          'customer.subscription.created',
+          'customer.subscription.updated',
+          'customer.subscription.deleted',
+          'charge.dispute.created',
+          'charge.refunded',
+          'checkout.session.expired'
+        ]
+      },
+      {
+        id: 'plat-connect',
+        name: 'Marketplace Connect API',
+        receiverUrl: 'http://localhost:3001/api/stripe/hook',
+        apiKey: 'sk_test_51Q9xMktConnect441209zYxWvUtSrQpOnMlKjIhGfEdCbA',
+        signingSecret: 'whsec_9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b',
+        subscribedEvents: [
+          'payment_intent.succeeded',
+          'charge.dispute.created',
+          'charge.refunded',
+          'account.updated'
+        ]
+      }
+    ];
+
+    const CATEGORIES = [
+      { id: 'positive', label: 'Positive', desc: 'Happy-path payments, wallets, trials & renewals' },
+      { id: 'negative', label: 'Negative', desc: 'Declines, 3DS failures, expired sessions & past_due' },
+      { id: 'edgecase', label: 'Edge Cases', desc: 'Disputes, partial refunds & cancellation modes' },
+      { id: 'reliability', label: 'Reliability', desc: 'Idempotency replays, retries & out-of-order delivery' },
+      { id: 'security', label: 'Security', desc: 'HMAC tampering, missing headers, replay attacks & unsubscribed' }
+    ];
+
+    const SCENARIOS = [
+      // POSITIVE (6)
+      {
+        id: 'pos-card',
+        category: 'positive',
+        name: 'Card Payment Succeeded',
+        description: 'Standard Visa payment completion with order metadata.',
+        driver: 'Stripe CLI',
+        eventType: 'payment_intent.succeeded',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          amount: 4900,
+          currency: 'usd',
+          payment_method: 'pm_card_visa',
+          metadata: { platform_order_id: 'ORD-2026-8841', tenant_id: 'org_992' }
+        }
+      },
+      {
+        id: 'pos-gpay',
+        category: 'positive',
+        name: 'Google / Android Pay Succeeded',
+        description: 'Mobile wallet tokenized card payment confirmation.',
+        driver: 'Stripe CLI',
+        eventType: 'payment_intent.succeeded',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          amount: 2999,
+          currency: 'usd',
+          payment_method: 'pm_card_googlePay',
+          payment_method_details: { card: { wallet: { type: 'google_pay' } } }
+        }
+      },
+      {
+        id: 'pos-ach',
+        category: 'positive',
+        name: 'ACH Direct Debit Settled',
+        description: 'US Bank Account async clearing settlement event.',
+        driver: 'Fault Proxy',
+        eventType: 'payment_intent.succeeded',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          amount: 25000,
+          currency: 'usd',
+          payment_method_types: ['us_bank_account'],
+          status: 'succeeded'
+        }
+      },
+      {
+        id: 'pos-trial',
+        category: 'positive',
+        name: 'Trial Conversion to Paid Plan',
+        description: 'Advances Test Clock +14d past trial_end to trigger first invoice.paid.',
+        driver: 'Test Clock',
+        eventType: 'invoice.paid',
+        expectedStatus: 200,
+        useClockDefault: true,
+        clockDays: 14,
+        defaultPayload: {
+          billing_reason: 'subscription_cycle',
+          amount_paid: 7900,
+          currency: 'usd',
+          payment_method: 'pm_card_visa'
+        }
+      },
+      {
+        id: 'pos-comped',
+        category: 'positive',
+        name: 'Comped ($0) Subscription Renewal',
+        description: '100% discount coupon renewal advancing via Test Clock.',
+        driver: 'Test Clock',
+        eventType: 'invoice.paid',
+        expectedStatus: 200,
+        useClockDefault: true,
+        clockDays: 30,
+        defaultPayload: {
+          amount_due: 0,
+          amount_paid: 0,
+          discount: { coupon: { percent_off: 100, name: 'VIP_COMPED' } }
+        }
+      },
+      {
+        id: 'pos-renewal',
+        category: 'positive',
+        name: 'Monthly Subscription Renewal',
+        description: 'Standard recurring cycle renewal via Test Clock (+30d).',
+        driver: 'Test Clock',
+        eventType: 'invoice.paid',
+        expectedStatus: 200,
+        useClockDefault: true,
+        clockDays: 30,
+        defaultPayload: {
+          billing_reason: 'subscription_cycle',
+          amount_paid: 4900,
+          status: 'paid'
+        }
+      },
+
+      // NEGATIVE (4)
+      {
+        id: 'neg-refused',
+        category: 'negative',
+        name: 'Refused Card (Insufficient Funds)',
+        description: 'Simulates issuer decline on payment attempt.',
+        driver: 'Stripe CLI',
+        eventType: 'payment_intent.payment_failed',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          payment_method: 'pm_card_chargeDeclined',
+          last_payment_error: { code: 'card_declined', decline_code: 'insufficient_funds' }
+        }
+      },
+      {
+        id: 'neg-3ds',
+        category: 'negative',
+        name: '3DS Challenge Failed / Abandoned',
+        description: 'Customer failed or closed 3D Secure authentication modal.',
+        driver: 'Fault Proxy',
+        eventType: 'payment_intent.payment_failed',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          payment_method: 'pm_card_authenticationRequired',
+          status: 'requires_payment_method',
+          last_payment_error: { code: 'payment_intent_authentication_failure' }
+        }
+      },
+      {
+        id: 'neg-expired',
+        category: 'negative',
+        name: 'Checkout Session Expired',
+        description: 'Hosted checkout session timed out after 30m inactivity.',
+        driver: 'Stripe CLI',
+        eventType: 'checkout.session.expired',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          status: 'expired',
+          payment_status: 'unpaid'
+        }
+      },
+      {
+        id: 'neg-pastdue',
+        category: 'negative',
+        name: 'Past Due & Exhausted Smart Retries',
+        description: 'Advances clock +35d on failing card until subscription cancels.',
+        driver: 'Test Clock',
+        eventType: 'customer.subscription.deleted',
+        expectedStatus: 200,
+        useClockDefault: true,
+        clockDays: 35,
+        defaultPayload: {
+          status: 'canceled',
+          cancellation_details: { reason: 'payment_failed' },
+          payment_method: 'pm_card_chargeDeclined'
+        }
+      },
+
+      // EDGE CASES (3)
+      {
+        id: 'edge-dispute',
+        category: 'edgecase',
+        name: 'Chargeback Dispute Created',
+        description: 'Cardholder initiated fraudulent chargeback dispute.',
+        driver: 'Stripe CLI',
+        eventType: 'charge.dispute.created',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          amount: 4900,
+          reason: 'fraudulent',
+          status: 'needs_response'
+        }
+      },
+      {
+        id: 'edge-refund',
+        category: 'edgecase',
+        name: 'Partial Refund Issued',
+        description: 'Tests partial refund accounting (amount_refunded < amount).',
+        driver: 'Stripe CLI',
+        eventType: 'charge.refunded',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          amount: 10000,
+          amount_refunded: 2500,
+          refunded: false
+        }
+      },
+      {
+        id: 'edge-cancel',
+        category: 'edgecase',
+        name: 'Immediate vs Period-End Cancellation',
+        description: 'Updates subscription with cancel_at_period_end: true.',
+        driver: 'Stripe CLI',
+        eventType: 'customer.subscription.updated',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          status: 'active',
+          cancel_at_period_end: true
+        }
+      },
+
+      // RELIABILITY (3)
+      {
+        id: 'rel-duplicate',
+        category: 'reliability',
+        name: 'Duplicate Event Replay (Idempotency)',
+        description: 'Delivers identical evt_ ID and signature twice within 30ms.',
+        driver: 'Fault Proxy',
+        eventType: 'invoice.paid',
+        expectedStatus: 200,
+        useClockDefault: false,
+        duplicateDelivery: true,
+        defaultPayload: {
+          id: 'in_idempotency_check_01',
+          amount_paid: 4900,
+          paid: true
+        }
+      },
+      {
+        id: 'rel-resent',
+        category: 'reliability',
+        name: 'Resent Failed Event (Manual Retry)',
+        description: 'Replays previously failed event via stripe events resend.',
+        driver: 'Stripe CLI',
+        eventType: 'payment_intent.succeeded',
+        expectedStatus: 200,
+        useClockDefault: false,
+        defaultPayload: {
+          amount: 4900,
+          attempt_number: 2
+        }
+      },
+      {
+        id: 'rel-outoforder',
+        category: 'reliability',
+        name: 'Out-of-Order Event Delivery',
+        description: 'Delivers subscription.deleted BEFORE subscription.created.',
+        driver: 'Fault Proxy',
+        eventType: 'customer.subscription.deleted',
+        expectedStatus: 200,
+        useClockDefault: false,
+        outOfOrder: true,
+        defaultPayload: {
+          id: 'sub_out_of_order_771',
+          status: 'canceled'
+        }
+      },
+
+      // SECURITY (4)
+      {
+        id: 'sec-invalidsig',
+        category: 'security',
+        name: 'Invalid / Tampered HMAC Signature',
+        description: 'Forged v1 signature hash. Receiver must reject with HTTP 400.',
+        driver: 'Fault Proxy',
+        eventType: 'payment_intent.succeeded',
+        expectedStatus: 400,
+        sigMode: 'invalid',
+        useClockDefault: false,
+        defaultPayload: {
+          amount: 999900,
+          currency: 'usd'
+        }
+      },
+      {
+        id: 'sec-missingsig',
+        category: 'security',
+        name: 'Missing Stripe-Signature Header',
+        description: 'Unauthenticated POST without signature header. Must reject 400.',
+        driver: 'Fault Proxy',
+        eventType: 'payment_intent.succeeded',
+        expectedStatus: 400,
+        sigMode: 'missing',
+        useClockDefault: false,
+        defaultPayload: {
+          amount: 999900,
+          currency: 'usd'
+        }
+      },
+      {
+        id: 'sec-expiredts',
+        category: 'security',
+        name: 'Expired Timestamp (> 5m Replay Attack)',
+        description: 'Valid HMAC signed with t = now - 600s outside tolerance window.',
+        driver: 'Fault Proxy',
+        eventType: 'payment_intent.succeeded',
+        expectedStatus: 400,
+        sigMode: 'expired_ts',
+        useClockDefault: false,
+        defaultPayload: {
+          amount: 4900,
+          currency: 'usd'
+        }
+      },
+      {
+        id: 'sec-unsubscribed',
+        category: 'security',
+        name: 'Unsubscribed Event Type Sent',
+        description: 'Validly signed account.updated event not in subscribed list.',
+        driver: 'Fault Proxy',
+        eventType: 'account.updated',
+        expectedStatus: 200,
+        sigMode: 'valid',
+        useClockDefault: false,
+        defaultPayload: {
+          id: 'acct_unsubscribed_noise_01',
+          charges_enabled: true
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let activePlatformId = platforms[0].id;
+    let activeCategoryId = 'positive';
+    let activeScenarioId = SCENARIOS[0].id;
+    let evidenceFilter = 'all';
+    let evidenceRecords = [];
+    let cliLogsVisible = true;
+
+    function getActivePlatform() {
+      return platforms.find(p => p.id === activePlatformId);
+    }
+
+    function getActiveScenario() {
+      return SCENARIOS.find(s => s.id === activeScenarioId);
+    }
+
+    // =========================================================================
+    // 3. INITIALIZATION & RENDERING FUNCTIONS
+    // =========================================================================
+    function init() {
+      // Set default date picker to today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('clockStartDate').value = today;
+
+      renderPlatformSelect();
+      syncPlatformInputs();
+      renderSubscribedEvents();
+      renderCategoryTabs();
+      renderScenarioList();
+      selectScenario(SCENARIOS[0].id);
+      appendCliLog('Ready! Listening for events on ' + getActivePlatform().receiverUrl);
+
+      // Seed 2 initial sample evidence records so the right pane looks rich immediately
+      seedInitialEvidence();
+    }
+
+    function renderPlatformSelect() {
+      const select = document.getElementById('platformSelect');
+      select.innerHTML = platforms.map(p =>
+        `<option value="${p.id}" ${p.id === activePlatformId ? 'selected' : ''}>${p.name}</option>`
+      ).join('');
+    }
+
+    function syncPlatformInputs() {
+      const p = getActivePlatform();
+      document.getElementById('receiverUrlInput').value = p.receiverUrl;
+      document.getElementById('apiKeyInput').value = p.apiKey;
+      document.getElementById('signingSecretBadge').textContent = p.signingSecret;
+    }
+
+    function switchPlatform(id) {
+      activePlatformId = id;
+      syncPlatformInputs();
+      renderSubscribedEvents();
+      const p = getActivePlatform();
+      appendCliLog(`[CLI] Switched context -> ${p.name} (${p.receiverUrl})`, 'text-indigo-400');
+      showToast(`Switched to ${p.name}`);
+    }
+
+    function updateActivePlatformField(field, value) {
+      const p = getActivePlatform();
+      p[field] = value;
+      appendCliLog(`[CLI] Updated ${field} for ${p.name}`);
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('apiKeyInput');
+      const btn = document.getElementById('toggleKeyBtn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function copySigningSecret() {
+      const secret = getActivePlatform().signingSecret;
+      copyTextToClipboard(secret);
+      showToast('Copied webhook signing secret (whsec_...)');
+    }
+
+    function renderSubscribedEvents() {
+      const p = getActivePlatform();
+      const query = document.getElementById('eventSearchInput').value.toLowerCase();
+      const filtered = ALL_STRIPE_EVENTS.filter(ev => ev.toLowerCase().includes(query));
+
+      document.getElementById('subscribedCountBadge').textContent = `${p.subscribedEvents.length} active`;
+
+      const container = document.getElementById('subscribedEventsList');
+      container.innerHTML = filtered.map(ev => {
+        const isSub = p.subscribedEvents.includes(ev);
+        return `
+          <label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-surface cursor-pointer text-xs transition">
+            <span class="font-mono text-[11px] ${isSub ? 'text-slate-200' : 'text-slate-500'} truncate pr-2">${ev}</span>
+            <input type="checkbox" ${isSub ? 'checked' : ''} onchange="toggleEventSubscription('${ev}')" class="accent-blurple rounded cursor-pointer" />
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleEventSubscription(eventName) {
+      const p = getActivePlatform();
+      if (p.subscribedEvents.includes(eventName)) {
+        p.subscribedEvents = p.subscribedEvents.filter(e => e !== eventName);
+      } else {
+        p.subscribedEvents.push(eventName);
+      }
+      renderSubscribedEvents();
+      appendCliLog(`[CLI] Updated --events filter (${p.subscribedEvents.length} subscribed)`);
+    }
+
+    function appendCliLog(text, colorClass = 'text-slate-300') {
+      const box = document.getElementById('cliTerminalBox');
+      const time = new Date().toTimeString().split(' ')[0];
+      const line = document.createElement('div');
+      line.className = colorClass;
+      line.innerHTML = `<span class="text-slate-500">${time}</span> ${text}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleCliListener() {
+      const dot = document.getElementById('cliPulseDot');
+      const status = document.getElementById('cliStatusText');
+      const pid = Math.floor(4000 + Math.random() * 5000);
+      status.textContent = 'Reconnecting...';
+      status.className = 'text-xs font-medium text-amber-400';
+      dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      setTimeout(() => {
+        status.textContent = `Listener Connected (PID ${pid})`;
+        status.className = 'text-xs font-medium text-emerald-400';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot';
+        appendCliLog(`[CLI] Restarted stripe listen (PID ${pid})`, 'text-emerald-400');
+      }, 450);
+    }
+
+    function toggleCliLogs() {
+      cliLogsVisible = !cliLogsVisible;
+      document.getElementById('cliTerminalBox').classList.toggle('hidden', !cliLogsVisible);
+      document.getElementById('cliCollapseBtn').textContent = cliLogsVisible ? 'Hide logs' : 'Show logs';
+    }
+
+    // =========================================================================
+    // 4. CATEGORY TABS, SCENARIO CARDS & TEST CLOCK UI
+    // =========================================================================
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const count = SCENARIOS.filter(s => s.category === cat.id).length;
+        const active = cat.id === activeCategoryId;
+        return `
+          <button onclick="selectCategory('${cat.id}')" class="flex-1 min-w-[95px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition ${
+            active ? 'bg-blurple text-white shadow' : 'text-slate-400 hover:text-white hover:bg-surfaceHover'
+          }">
+            <span>${cat.label}</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.2 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-obsidian text-slate-400'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      activeCategoryId = catId;
+      const catObj = CATEGORIES.find(c => c.id === catId);
+      document.getElementById('categoryDescription').textContent = catObj.desc;
+      renderCategoryTabs();
+      renderScenarioList();
+      const firstInCat = SCENARIOS.find(s => s.category === catId);
+      if (firstInCat) selectScenario(firstInCat.id);
+    }
+
+    function renderScenarioList() {
+      const list = document.getElementById('scenarioList');
+      const filtered = SCENARIOS.filter(s => s.category === activeCategoryId);
+
+      list.innerHTML = filtered.map(sc => {
+        const isSelected = sc.id === activeScenarioId;
+        const driverColors = {
+          'Stripe CLI': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+          'Test Clock': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          'Fault Proxy': 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+        };
+
+        return `
+          <div onclick="selectScenario('${sc.id}')" class="p-3 rounded-xl border cursor-pointer transition ${
+            isSelected
+              ? 'bg-surface border-blurple shadow-md shadow-blurple/10'
+              : 'bg-surface/40 border-borderSubtle hover:bg-surface hover:border-slate-700'
+          }">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-xs sm:text-sm text-white">${sc.name}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${driverColors[sc.driver]}">${sc.driver}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-obsidian text-slate-400 border border-borderSubtle">exp ${sc.expectedStatus}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between mt-1.5 gap-2">
+              <p class="text-xs text-slate-400 truncate">${sc.description}</p>
+              <span class="text-[11px] font-mono text-slate-500 shrink-0">${sc.eventType}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectScenario(scId) {
+      activeScenarioId = scId;
+      renderScenarioList();
+      const sc = getActiveScenario();
+
+      document.getElementById('activeScenarioTitle').textContent = sc.name;
+      document.getElementById('activeDriverBadge').textContent = sc.driver;
+      document.getElementById('activeScenarioMeta').innerHTML =
+        `Expects HTTP <span class="font-mono ${sc.expectedStatus === 200 ? 'text-emerald-400' : 'text-amber-400'}">${sc.expectedStatus}</span> • Event: <span class="font-mono text-slate-300">${sc.eventType}</span>`;
+
+      document.getElementById('jsonPayloadEditor').value = JSON.stringify(sc.defaultPayload, null, 2);
+
+      const clockToggle = document.getElementById('useTestClockToggle');
+      clockToggle.checked = !!sc.useClockDefault;
+      if (sc.clockDays) {
+        document.getElementById('clockDaysInput').value = sc.clockDays;
+      }
+      toggleTestClockPanel();
+    }
+
+    function toggleTestClockPanel() {
+      const enabled = document.getElementById('useTestClockToggle').checked;
+      document.getElementById('testClockPanel').classList.toggle('hidden', !enabled);
+      if (enabled) updateClockTimeline();
+    }
+
+    function setClockDays(days) {
+      document.getElementById('clockDaysInput').value = days;
+      updateClockTimeline();
+    }
+
+    function updateClockTimeline() {
+      const startStr = document.getElementById('clockStartDate').value;
+      const days = parseInt(document.getElementById('clockDaysInput').value || '30', 10);
+      const startDate = startStr ? new Date(startStr) : new Date();
+      const endDate = new Date(startDate.getTime() + days * 86400000);
+
+      document.getElementById('clockSimulatedTargetDate').textContent = `Target: +${days}d (${endDate.toISOString().split('T')[0]})`;
+      document.getElementById('timelineStartLabel').textContent = `${startDate.toISOString().split('T')[0]} (Day 0)`;
+      document.getElementById('timelineEndLabel').textContent = `${endDate.toISOString().split('T')[0]} (+${days}d)`;
+      const pct = Math.min(100, Math.max(12, Math.round((days / 45) * 100)));
+      document.getElementById('timelineProgressBar').style.width = `${pct}%`;
+    }
+
+    function formatJsonEditor() {
+      const editor = document.getElementById('jsonPayloadEditor');
+      try {
+        const parsed = JSON.parse(editor.value);
+        editor.value = JSON.stringify(parsed, null, 2);
+        showToast('JSON formatted');
+      } catch (e) {
+        showToast('Invalid JSON syntax: ' + e.message);
+      }
+    }
+
+    function resetJsonEditor() {
+      const sc = getActiveScenario();
+      document.getElementById('jsonPayloadEditor').value = JSON.stringify(sc.defaultPayload, null, 2);
+      showToast('Reset to default scenario data');
+    }
+
+    function applyTokenPreset(token) {
+      const editor = document.getElementById('jsonPayloadEditor');
+      try {
+        const obj = JSON.parse(editor.value);
+        obj.payment_method = token;
+        editor.value = JSON.stringify(obj, null, 2);
+        showToast(`Applied payment_method: ${token}`);
+      } catch (e) {
+        showToast('Fix JSON syntax before applying preset');
+      }
+    }
+
+    // =========================================================================
+    // 5. EXECUTION SIMULATION ENGINE & EVIDENCE RECORDING
+    // =========================================================================
+    function executeScenarioObject(sc, customPayloadObj) {
+      const platform = getActivePlatform();
+      const simMode = document.getElementById('receiverSimMode').value;
+      const useClock = document.getElementById('useTestClockToggle').checked;
+      const clockDays = parseInt(document.getElementById('clockDaysInput').value || '30', 10);
+
+      const attempts = sc.duplicateDelivery ? 2 : 1;
+      const eventsToFire = sc.outOfOrder
+        ? [
+            { type: 'customer.subscription.deleted', labelSuffix: ' (1/2 Out-of-Order: Deleted First)' },
+            { type: 'customer.subscription.created', labelSuffix: ' (2/2 Out-of-Order: Created Late)' }
+          ]
+        : Array.from({ length: attempts }, (_, i) => ({
+            type: sc.eventType,
+            labelSuffix: attempts > 1 ? ` (Replay #${i + 1}/2)` : ''
+          }));
+
+      eventsToFire.forEach((item, idx) => {
+        const evtId = `evt_3Q9x${Math.random().toString(36).substring(2, 12)}`;
+        const latencyMs = Math.floor(28 + Math.random() * 145) + (useClock ? 190 : 0);
+        const ts = sc.sigMode === 'expired_ts'
+          ? Math.floor(Date.now() / 1000) - 620
+          : Math.floor(Date.now() / 1000);
+
+        const fakeHmac = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+        const headers = {
+          'Content-Type': 'application/json',
+          'User-Agent': 'Stripe/1.0 (+https://stripe.com/docs/webhooks)'
+        };
+
+        if (sc.sigMode === 'invalid') {
+          headers['Stripe-Signature'] = `t=${ts},v1=deadbeef00000000forgedsignature9999`;
+        } else if (sc.sigMode !== 'missing') {
+          headers['Stripe-Signature'] = `t=${ts},v1=${fakeHmac}`;
+        }
+
+        // Determine realistic receiver HTTP response based on Simulated Receiver mode
+        let actualStatus = sc.expectedStatus;
+        let responseBody = '';
+
+        if (simMode === 'broken_500') {
+          actualStatus = 500;
+          responseBody = JSON.stringify({ error: 'Internal Server Error: Database connection pool timeout' }, null, 2);
+        } else if (simMode === 'lax_security' && sc.category === 'security' && sc.expectedStatus === 400) {
+          actualStatus = 200;
+          responseBody = JSON.stringify({ received: true, warning: 'Signature verification bypassed!' }, null, 2);
+        } else {
+          if (actualStatus === 400) {
+            const reason = sc.sigMode === 'missing'
+              ? 'Webhook Error: No stripe-signature header value was provided.'
+              : sc.sigMode === 'expired_ts'
+              ? 'Webhook Error: Timestamp outside the tolerance zone (> 300s).'
+              : 'Webhook Error: No signatures found matching the expected signature for payload.';
+            responseBody = JSON.stringify({ error: reason }, null, 2);
+          } else {
+            const isSubscribed = platform.subscribedEvents.includes(item.type);
+            responseBody = JSON.stringify({
+              received: true,
+              event_id: evtId,
+              handled: isSubscribed,
+              note: isSubscribed ? 'Processed cleanly' : 'Ignored unsubscribed event type (200 OK)'
+            }, null, 2);
+          }
+        }
+
+        const passed = actualStatus === sc.expectedStatus;
+        const clockTag = useClock ? `clock_${Math.random().toString(36).substring(2, 8)} (+${clockDays}d)` : null;
+
+        const record = {
+          id: `run_${Date.now()}_${idx}_${Math.random().toString(36).substring(2, 6)}`,
+          timestamp: new Date().toISOString(),
+          platformName: platform.name,
+          receiverUrl: platform.receiverUrl,
+          category: sc.category,
+          scenarioName: sc.name + item.labelSuffix,
+          driver: useClock ? 'Test Clock' : sc.driver,
+          clockTag,
+          eventId: evtId,
+          eventType: item.type,
+          expectedStatus: sc.expectedStatus,
+          actualStatus,
+          latencyMs,
+          passed,
+          headers,
+          payload: {
+            id: evtId,
+            object: 'event',
+            type: item.type,
+            created: ts,
+            data: { object: customPayloadObj }
+          },
+          responseBody
+        };
+
+        evidenceRecords.unshift(record);
+        appendCliLog(
+          `--> ${item.type} [${evtId}] <-- ${actualStatus} (${latencyMs}ms)`,
+          passed ? 'text-emerald-400' : 'text-rose-400'
+        );
+      });
+    }
+
+    function runSelectedScenario() {
+      const sc = getActiveScenario();
+      let parsedPayload;
+      try {
+        parsedPayload = JSON.parse(document.getElementById('jsonPayloadEditor').value);
+      } catch (e) {
+        showToast('Invalid JSON in payload editor');
+        return;
+      }
+
+      const btn = document.getElementById('runSingleBtn');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+
+      setTimeout(() => {
+        executeScenarioObject(sc, parsedPayload);
+        renderEvidenceFeed();
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }, 220);
+    }
+
+    function runCategoryBatch() {
+      const batch = SCENARIOS.filter(s => s.category === activeCategoryId);
+      appendCliLog(`[BATCH] Running ${batch.length} scenarios in "${activeCategoryId}"...`, 'text-indigo-400');
+
+      batch.forEach((sc, index) => {
+        setTimeout(() => {
+          executeScenarioObject(sc, sc.defaultPayload);
+          if (index === batch.length - 1) {
+            renderEvidenceFeed();
+            showToast(`Completed ${batch.length} scenarios in ${activeCategoryId}`);
+          }
+        }, index * 110);
+      });
+    }
+
+    function seedInitialEvidence() {
+      const s1 = SCENARIOS[0]; // Card Payment Succeeded
+      const s2 = SCENARIOS.find(s => s.id === 'sec-invalidsig'); // Invalid HMAC
+      executeScenarioObject(s1, s1.defaultPayload);
+      executeScenarioObject(s2, s2.defaultPayload);
+      renderEvidenceFeed();
+    }
+
+    // =========================================================================
+    // 6. EVIDENCE RENDERING, FILTERING & EXPORT (COPY MD / .MD / .JSON)
+    // =========================================================================
+    function setEvidenceFilter(filter) {
+      evidenceFilter = filter;
+      ['all', 'passed', 'failed'].forEach(f => {
+        const el = document.getElementById(`filter-${f}`);
+        el.className = f === filter
+          ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-blurple text-white'
+          : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-surface text-slate-400 hover:text-white';
+      });
+      renderEvidenceFeed();
+    }
+
+    function updateStatsBar() {
+      const total = evidenceRecords.length;
+      const passed = evidenceRecords.filter(r => r.passed).length;
+      const failed = total - passed;
+      const avgLatency = total > 0
+        ? Math.round(evidenceRecords.reduce((acc, r) => acc + r.latencyMs, 0) / total)
+        : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statPassed').textContent = passed;
+      document.getElementById('statFailed').textContent = failed;
+      document.getElementById('statLatency').textContent = `${avgLatency}ms`;
+    }
+
+    function renderEvidenceFeed() {
+      updateStatsBar();
+      const feed = document.getElementById('evidenceFeed');
+      const filtered = evidenceRecords.filter(r => {
+        if (evidenceFilter === 'passed') return r.passed;
+        if (evidenceFilter === 'failed') return !r.passed;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `
+          <div class="border border-dashed border-borderSubtle rounded-xl p-8 text-center text-xs text-slate-500">
+            No test execution records match this filter. Select a scenario and click <strong>Run Scenario</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(r => {
+        const statusBadge = r.passed
+          ? `<span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">PASS ${r.actualStatus}</span>`
+          : `<span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">FAIL ${r.actualStatus} (exp ${r.expectedStatus})</span>`;
+
+        return `
+          <div class="bg-obsidian border ${r.passed ? 'border-borderSubtle' : 'border-rose-500/40'} rounded-xl p-3.5 space-y-2.5 transition">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                ${statusBadge}
+                <span class="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-surface text-slate-400">${r.category}</span>
+                ${r.clockTag ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">${r.clockTag}</span>` : ''}
+              </div>
+              <span class="font-mono text-[11px] text-slate-500">${r.latencyMs}ms</span>
+            </div>
+
+            <div>
+              <div class="font-semibold text-xs text-white">${r.scenarioName}</div>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 mt-0.5 font-mono">
+                <span class="text-indigo-300">${r.platformName}</span>
+                <span>•</span>
+                <span>${r.eventId}</span>
+              </div>
+            </div>
+
+            <!-- Inspection Tabs -->
+            <div class="border-t border-borderSubtle pt-2">
+              <div class="flex items-center gap-3 text-[11px] mb-1.5">
+                <button onclick="switchCardTab('${r.id}', 'response')" id="tab-btn-${r.id}-response" class="font-medium text-indigo-400">Response Body</button>
+                <button onclick="switchCardTab('${r.id}', 'headers')" id="tab-btn-${r.id}-headers" class="font-medium text-slate-500 hover:text-slate-300">Request Headers</button>
+                <button onclick="switchCardTab('${r.id}', 'payload')" id="tab-btn-${r.id}-payload" class="font-medium text-slate-500 hover:text-slate-300">Payload Sent</button>
+              </div>
+              <pre id="tab-body-${r.id}-response" class="bg-[#06070a] border border-borderSubtle rounded-lg p-2 font-mono text-[11px] text-slate-300 overflow-x-auto max-h-28">${escapeHtml(r.responseBody)}</pre>
+              <pre id="tab-body-${r.id}-headers" class="hidden bg-[#06070a] border border-borderSubtle rounded-lg p-2 font-mono text-[11px] text-amber-200/90 overflow-x-auto max-h-28">${escapeHtml(JSON.stringify(r.headers, null, 2))}</pre>
+              <pre id="tab-body-${r.id}-payload" class="hidden bg-[#06070a] border border-borderSubtle rounded-lg p-2 font-mono text-[11px] text-emerald-300/90 overflow-x-auto max-h-28">${escapeHtml(JSON.stringify(r.payload, null, 2))}</pre>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchCardTab(recordId, tabName) {
+      ['response', 'headers', 'payload'].forEach(t => {
+        const bodyEl = document.getElementById(`tab-body-${recordId}-${t}`);
+        const btnEl = document.getElementById(`tab-btn-${recordId}-${t}`);
+        if (t === tabName) {
+          bodyEl.classList.remove('hidden');
+          btnEl.className = 'font-medium text-indigo-400';
+        } else {
+          bodyEl.classList.add('hidden');
+          btnEl.className = 'font-medium text-slate-500 hover:text-slate-300';
+        }
+      });
+    }
+
+    function generateMarkdownReport() {
+      const total = evidenceRecords.length;
+      const passed = evidenceRecords.filter(r => r.passed).length;
+      const lines = [
+        `# Stripe Webhook Integration — QA Evidence Report`,
+        `- **Generated:** ${new Date().toISOString()}`,
+        `- **Summary:** ${passed}/${total} Passed (${total - passed} Failed)`,
+        ``,
+        `| Status | Platform | Category | Scenario | Event Type | Expected | Actual | Latency |`,
+        `| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |`,
+        ...evidenceRecords.map(r =>
+          `| ${r.passed ? 'PASS' : 'FAIL'} | ${r.platformName} | ${r.category} | ${r.scenarioName} | \`${r.eventType}\` | ${r.expectedStatus} | ${r.actualStatus} | ${r.latencyMs}ms |`
+        ),
+        ``,
+        `## Detailed Request & Response Evidence`,
+        ...evidenceRecords.map(r => [
+          `### [${r.passed ? 'PASS' : 'FAIL'}] ${r.scenarioName} (\`${r.eventId}\`)`,
+          `- **Target URL:** \`${r.receiverUrl}\``,
+          `- **Driver:** ${r.driver}${r.clockTag ? ` (${r.clockTag})` : ''}`,
+          `- **Stripe-Signature:** \`${r.headers['Stripe-Signature'] || '(none)'}\``,
+          `- **Receiver Response (${r.actualStatus}):**`,
+          '```json',
+          r.responseBody,
+          '```',
+          ``
+        ].join('\n'))
+      ];
+      return lines.join('\n');
+    }
+
+    function copyMarkdownReport() {
+      const md = generateMarkdownReport();
+      copyTextToClipboard(md);
+      showToast('Copied Markdown audit report to clipboard!');
+    }
+
+    function downloadEvidence(format) {
+      const content = format === 'json'
+        ? JSON.stringify({ exportedAt: new Date().toISOString(), summary: { total: evidenceRecords.length }, results: evidenceRecords }, null, 2)
+        : generateMarkdownReport();
+
+      const mime = format === 'json' ? 'application/json' : 'text/markdown';
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `stripe-webhook-evidence-${new Date().toISOString().slice(0, 10)}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded .${format.toUpperCase()} evidence file`);
+    }
+
+    function clearEvidenceLog() {
+      evidenceRecords = [];
+      renderEvidenceFeed();
+      showToast('Evidence log cleared');
+    }
+
+    // =========================================================================
+    // 7. MODALS & UTILITIES
+    // =========================================================================
+    function openNewPlatformModal() {
+      document.getElementById('newPlatformModal').classList.remove('hidden');
+    }
+
+    function closeNewPlatformModal() {
+      document.getElementById('newPlatformModal').classList.add('hidden');
+    }
+
+    function createNewPlatform(e) {
+      e.preventDefault();
+      const name = document.getElementById('newPlatName').value.trim();
+      const receiverUrl = document.getElementById('newPlatUrl').value.trim();
+      const apiKey = document.getElementById('newPlatKey').value.trim();
+      const id = 'plat-' + Date.now();
+      const signingSecret = 'whsec_' + Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
+      platforms.push({
+        id,
+        name,
+        receiverUrl,
+        apiKey,
+        signingSecret,
+        subscribedEvents: ['payment_intent.succeeded', 'payment_intent.payment_failed', 'invoice.paid']
+      });
+
+      activePlatformId = id;
+      renderPlatformSelect();
+      syncPlatformInputs();
+      renderSubscribedEvents();
+      closeNewPlatformModal();
+      appendCliLog(`[CLI] Added & connected platform "${name}" -> ${receiverUrl}`, 'text-emerald-400');
+      showToast(`Connected ${name}`);
+    }
+
+    function openReportPreviewModal() {
+      document.getElementById('markdownPreviewContent').textContent = generateMarkdownReport();
+      document.getElementById('reportPreviewModal').classList.remove('hidden');
+    }
+
+    function closeReportPreviewModal() {
+      document.getElementById('reportPreviewModal').classList.add('hidden');
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "type": "payment_intent.succeeded",
+  "apiVersion": "2026-12-16.endive",
+  "origin": "handwritten from the API reference",
+  "overrides": {
+    "amount": [
+      "amount",
+      "amount_received"
+    ],
+    "currency": [
+      "currency"
+    ],
+    "metadata": [
+      "metadata"
+    ]
+  },
+  "object": {
+    "id": "pi_$id",
+    "object": "payment_intent",
+    "amount": 4900,
+    "amount_capturable": 0,
+    "amount_received": 4900,
+    "capture_method": "automatic",
+    "confirmation_method": "automatic",
+    "created": "$now",
+    "currency": "usd",
+    "customer": null,
+    "description": "Stripe Webhook Studio sample",
+    "last_payment_error": null,
+    "latest_charge": "ch_$id",
+    "livemode": false,
+    "metadata": {},
+    "payment_method": "pm_$id",
+    "payment_method_types": [
+      "card"
+    ],
+    "status": "succeeded"
+  }
+}

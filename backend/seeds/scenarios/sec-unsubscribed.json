@@ -1,0 +1,37 @@
+{
+  "id": "sec-unsubscribed",
+  "category": "security",
+  "name": "Event type the platform is not subscribed to",
+  "milestone": 1,
+  "source": {
+    "type": "fixture",
+    "events": [
+      "account.updated",
+      "customer.subscription.created",
+      "charge.succeeded",
+      "invoice.paid"
+    ],
+    "pick": "first_unsubscribed",
+    "data": {}
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 5000,
+  "expectations": [
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": "A 2xx proves the receiver accepted the event. Whether it ignored it cannot be verified from outside."
+}

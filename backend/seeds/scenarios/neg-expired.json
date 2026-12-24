@@ -1,0 +1,38 @@
+{
+  "id": "neg-expired",
+  "category": "negative",
+  "name": "Checkout session expired",
+  "milestone": 2,
+  "source": {
+    "type": "sandbox",
+    "recipe": "checkout_expired",
+    "data": {
+      "amount": 4900,
+      "currency": "usd"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 30000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "checkout.session.expired"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

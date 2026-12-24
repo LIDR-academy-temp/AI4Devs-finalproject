@@ -1,0 +1,51 @@
+{
+  "id": "pos-comped",
+  "category": "positive",
+  "name": "Comped ($0) renewal, 100% coupon",
+  "milestone": 3,
+  "source": {
+    "type": "clock",
+    "recipe": "comped",
+    "advanceDays": 31,
+    "data": {
+      "amount": 4900,
+      "currency": "usd"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 180000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "invoice.paid"
+    },
+    {
+      "type": "event_field",
+      "eventType": "invoice.paid",
+      "path": "billing_reason",
+      "equals": "subscription_cycle"
+    },
+    {
+      "type": "event_field",
+      "eventType": "invoice.paid",
+      "path": "amount_paid",
+      "equals": 0
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

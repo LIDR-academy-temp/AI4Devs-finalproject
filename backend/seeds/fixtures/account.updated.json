@@ -1,0 +1,19 @@
+{
+  "type": "account.updated",
+  "apiVersion": "2026-12-16.endive",
+  "origin": "handwritten from the API reference",
+  "overrides": {},
+  "object": {
+    "id": "acct_$id",
+    "object": "account",
+    "charges_enabled": true,
+    "country": "US",
+    "created": "$now",
+    "default_currency": "usd",
+    "details_submitted": true,
+    "email": null,
+    "metadata": {},
+    "payouts_enabled": true,
+    "type": "standard"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "pos-ach",
+  "category": "positive",
+  "name": "ACH debit settles",
+  "milestone": 2,
+  "source": {
+    "type": "sandbox",
+    "recipe": "ach",
+    "data": {
+      "amount": 4900,
+      "currency": "usd",
+      "payment_method": "pm_usBankAccount_success"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 90000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "payment_intent.processing"
+    },
+    {
+      "type": "event_received",
+      "eventType": "payment_intent.succeeded"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

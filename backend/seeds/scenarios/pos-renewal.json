@@ -1,0 +1,45 @@
+{
+  "id": "pos-renewal",
+  "category": "positive",
+  "name": "Monthly renewal",
+  "milestone": 3,
+  "source": {
+    "type": "clock",
+    "recipe": "renewal",
+    "advanceDays": 31,
+    "data": {
+      "amount": 4900,
+      "currency": "usd"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 180000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "invoice.paid"
+    },
+    {
+      "type": "event_field",
+      "eventType": "invoice.paid",
+      "path": "billing_reason",
+      "equals": "subscription_cycle"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

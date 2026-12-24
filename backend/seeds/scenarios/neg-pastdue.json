@@ -1,0 +1,46 @@
+{
+  "id": "neg-pastdue",
+  "category": "negative",
+  "name": "Renewal fails, subscription past_due",
+  "milestone": 3,
+  "source": {
+    "type": "clock",
+    "recipe": "past_due",
+    "advanceDays": 31,
+    "data": {
+      "amount": 4900,
+      "currency": "usd",
+      "payment_method": "pm_card_chargeCustomerFail"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 180000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "invoice.payment_failed"
+    },
+    {
+      "type": "event_field",
+      "eventType": "customer.subscription.updated",
+      "path": "status",
+      "equals": "past_due"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

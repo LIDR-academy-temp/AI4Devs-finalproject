@@ -1,0 +1,40 @@
+{
+  "id": "rel-duplicate",
+  "category": "reliability",
+  "name": "Same event delivered twice",
+  "milestone": 1,
+  "source": {
+    "type": "fixture",
+    "events": [
+      "invoice.paid"
+    ],
+    "data": {
+      "amount": 4900,
+      "currency": "usd"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 2,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 5000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "invoice.paid"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": "A 2xx proves the receiver accepted both copies, not that it processed the event only once."
+}

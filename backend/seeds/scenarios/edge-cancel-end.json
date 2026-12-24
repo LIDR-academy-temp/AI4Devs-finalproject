@@ -1,0 +1,41 @@
+{
+  "id": "edge-cancel-end",
+  "category": "edge",
+  "name": "Cancel at period end",
+  "milestone": 2,
+  "source": {
+    "type": "sandbox",
+    "recipe": "cancel",
+    "data": {
+      "amount": 4900,
+      "currency": "usd",
+      "at_period_end": true
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 30000,
+  "expectations": [
+    {
+      "type": "event_field",
+      "eventType": "customer.subscription.updated",
+      "path": "cancel_at_period_end",
+      "equals": true
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}
