@@ -1,0 +1,45 @@
+{
+  "id": "neg-3ds",
+  "category": "negative",
+  "name": "3DS required and not completed",
+  "milestone": 2,
+  "source": {
+    "type": "sandbox",
+    "recipe": "three_ds",
+    "data": {
+      "amount": 4900,
+      "currency": "usd",
+      "payment_method": "pm_card_authenticationRequired"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 30000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "payment_intent.payment_failed"
+    },
+    {
+      "type": "event_field",
+      "eventType": "payment_intent.payment_failed",
+      "path": "last_payment_error.code",
+      "equals": "authentication_required"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

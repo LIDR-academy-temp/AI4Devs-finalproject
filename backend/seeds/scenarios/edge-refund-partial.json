@@ -1,0 +1,46 @@
+{
+  "id": "edge-refund-partial",
+  "category": "edge",
+  "name": "Partial refund",
+  "milestone": 2,
+  "source": {
+    "type": "sandbox",
+    "recipe": "refund",
+    "data": {
+      "amount": 4900,
+      "currency": "usd",
+      "payment_method": "pm_card_visa",
+      "refund_amount": 1000
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 30000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "charge.refunded"
+    },
+    {
+      "type": "event_field",
+      "eventType": "charge.refunded",
+      "path": "refunded",
+      "equals": false
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

@@ -1,0 +1,42 @@
+{
+  "id": "rel-outoforder",
+  "category": "reliability",
+  "name": "Events out of order",
+  "milestone": 1,
+  "source": {
+    "type": "fixture",
+    "events": [
+      "customer.subscription.created",
+      "customer.subscription.deleted"
+    ],
+    "data": {}
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "reverse",
+    "delayMs": 0
+  },
+  "timeoutMs": 5000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "customer.subscription.created"
+    },
+    {
+      "type": "event_received",
+      "eventType": "customer.subscription.deleted"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": "A 2xx proves the receiver accepted both events, not that it ended in the right state."
+}

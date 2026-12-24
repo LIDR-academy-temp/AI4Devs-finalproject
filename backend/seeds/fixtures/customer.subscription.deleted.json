@@ -1,0 +1,54 @@
+{
+  "type": "customer.subscription.deleted",
+  "apiVersion": "2026-12-16.endive",
+  "origin": "handwritten from the API reference",
+  "overrides": {
+    "metadata": [
+      "metadata"
+    ]
+  },
+  "object": {
+    "id": "sub_$id",
+    "object": "subscription",
+    "customer": "cus_$id",
+    "status": "canceled",
+    "currency": "usd",
+    "cancel_at_period_end": false,
+    "collection_method": "charge_automatically",
+    "created": "$now",
+    "start_date": "$now",
+    "livemode": false,
+    "metadata": {},
+    "canceled_at": "$now",
+    "ended_at": "$now",
+    "items": {
+      "object": "list",
+      "has_more": false,
+      "url": "/v1/subscription_items?subscription=sub_$id",
+      "data": [
+        {
+          "id": "si_$id",
+          "object": "subscription_item",
+          "quantity": 1,
+          "subscription": "sub_$id",
+          "current_period_start": "$now",
+          "current_period_end": "$now+30d",
+          "price": {
+            "id": "price_$id",
+            "object": "price",
+            "active": true,
+            "currency": "usd",
+            "type": "recurring",
+            "unit_amount": 4900,
+            "product": "prod_$id",
+            "recurring": {
+              "interval": "month",
+              "interval_count": 1,
+              "usage_type": "licensed"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

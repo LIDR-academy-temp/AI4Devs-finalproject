@@ -1,0 +1,40 @@
+{
+  "id": "sec-invalid",
+  "category": "security",
+  "name": "Forged signature",
+  "milestone": 1,
+  "source": {
+    "type": "fixture",
+    "events": [
+      "payment_intent.succeeded"
+    ],
+    "data": {
+      "amount": 4900,
+      "currency": "usd"
+    }
+  },
+  "delivery": {
+    "signature": "invalid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 5000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "payment_intent.succeeded"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "4xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

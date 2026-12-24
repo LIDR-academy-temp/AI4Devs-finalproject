@@ -1,0 +1,72 @@
+{
+  "type": "invoice.paid",
+  "apiVersion": "2026-12-16.endive",
+  "origin": "handwritten from the API reference",
+  "overrides": {
+    "amount": [
+      "amount_due",
+      "amount_paid",
+      "subtotal",
+      "total",
+      "lines.data.0.amount",
+      "lines.data.0.subtotal"
+    ],
+    "currency": [
+      "currency",
+      "lines.data.0.currency"
+    ],
+    "metadata": [
+      "metadata"
+    ]
+  },
+  "object": {
+    "id": "in_$id",
+    "object": "invoice",
+    "amount_due": 4900,
+    "amount_paid": 4900,
+    "amount_remaining": 0,
+    "attempt_count": 1,
+    "attempted": true,
+    "auto_advance": false,
+    "billing_reason": "subscription_cycle",
+    "collection_method": "charge_automatically",
+    "created": "$now",
+    "currency": "usd",
+    "customer": "cus_$id",
+    "livemode": false,
+    "metadata": {},
+    "parent": {
+      "type": "subscription_details",
+      "quote_details": null,
+      "subscription_details": {
+        "metadata": {},
+        "subscription": "sub_$id"
+      }
+    },
+    "period_start": "$now-30d",
+    "period_end": "$now",
+    "status": "paid",
+    "subtotal": 4900,
+    "total": 4900,
+    "lines": {
+      "object": "list",
+      "has_more": false,
+      "url": "/v1/invoices/in_$id/lines",
+      "data": [
+        {
+          "id": "il_$id",
+          "object": "line_item",
+          "amount": 4900,
+          "subtotal": 4900,
+          "currency": "usd",
+          "description": "1 × Monthly plan",
+          "quantity": 1,
+          "period": {
+            "start": "$now",
+            "end": "$now+30d"
+          }
+        }
+      ]
+    }
+  }
+}

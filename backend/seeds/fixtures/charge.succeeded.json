@@ -1,0 +1,53 @@
+{
+  "type": "charge.succeeded",
+  "apiVersion": "2026-12-16.endive",
+  "origin": "handwritten from the API reference",
+  "overrides": {
+    "amount": [
+      "amount",
+      "amount_captured"
+    ],
+    "currency": [
+      "currency"
+    ],
+    "metadata": [
+      "metadata"
+    ]
+  },
+  "object": {
+    "id": "ch_$id",
+    "object": "charge",
+    "amount": 4900,
+    "amount_captured": 4900,
+    "amount_refunded": 0,
+    "captured": true,
+    "created": "$now",
+    "currency": "usd",
+    "customer": null,
+    "disputed": false,
+    "livemode": false,
+    "metadata": {},
+    "paid": true,
+    "payment_intent": "pi_$id",
+    "payment_method": "pm_$id",
+    "payment_method_details": {
+      "type": "card",
+      "card": {
+        "brand": "visa",
+        "country": "US",
+        "exp_month": 12,
+        "exp_year": 2034,
+        "funding": "credit",
+        "last4": "4242",
+        "network": "visa",
+        "wallet": {
+          "type": "google_pay",
+          "dynamic_last4": "4242",
+          "google_pay": {}
+        }
+      }
+    },
+    "refunded": false,
+    "status": "succeeded"
+  }
+}

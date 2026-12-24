@@ -1,0 +1,45 @@
+{
+  "id": "neg-refused",
+  "category": "negative",
+  "name": "Card refused, insufficient funds",
+  "milestone": 1,
+  "source": {
+    "type": "sandbox",
+    "recipe": "payment",
+    "data": {
+      "amount": 4900,
+      "currency": "usd",
+      "payment_method": "pm_card_visa_chargeDeclinedInsufficientFunds"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 30000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "payment_intent.payment_failed"
+    },
+    {
+      "type": "event_field",
+      "eventType": "payment_intent.payment_failed",
+      "path": "last_payment_error.decline_code",
+      "equals": "insufficient_funds"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

@@ -1,0 +1,46 @@
+{
+  "id": "pos-gpay",
+  "category": "positive",
+  "name": "Google Pay / Android Pay payment",
+  "milestone": 2,
+  "source": {
+    "type": "fixture",
+    "events": [
+      "charge.succeeded"
+    ],
+    "data": {
+      "amount": 4900,
+      "currency": "usd"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 5000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "charge.succeeded"
+    },
+    {
+      "type": "event_field",
+      "eventType": "charge.succeeded",
+      "path": "payment_method_details.card.wallet.type",
+      "equals": "google_pay"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": "The event is built from a sample: Stripe lists no server-side test payment method for Google Pay."
+}

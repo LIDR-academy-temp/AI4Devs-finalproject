@@ -1,0 +1,45 @@
+{
+  "id": "pos-card",
+  "category": "positive",
+  "name": "Card payment succeeds",
+  "milestone": 1,
+  "source": {
+    "type": "sandbox",
+    "recipe": "payment",
+    "data": {
+      "amount": 4900,
+      "currency": "usd",
+      "payment_method": "pm_card_visa"
+    }
+  },
+  "delivery": {
+    "signature": "valid",
+    "copies": 1,
+    "order": "as_received",
+    "delayMs": 0
+  },
+  "timeoutMs": 30000,
+  "expectations": [
+    {
+      "type": "event_received",
+      "eventType": "payment_intent.succeeded"
+    },
+    {
+      "type": "event_field",
+      "eventType": "payment_intent.succeeded",
+      "path": "status",
+      "equals": "succeeded"
+    },
+    {
+      "type": "response_status",
+      "anyOf": [
+        "2xx"
+      ]
+    },
+    {
+      "type": "response_time",
+      "maxMs": 5000
+    }
+  ],
+  "limitation": null
+}

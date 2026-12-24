@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-obsidian: #0a0c10;
+  --color-surface: #12151e;
+  --color-line: #1f2433;
+  --color-blurple: #635bff;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  body { @apply bg-obsidian font-sans text-slate-200 antialiased; color-scheme: dark; }
+  button { @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-50; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-indigo-400; }
+  dialog::backdrop { @apply bg-black/75; }
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-obsidian p-3.5; }
+  .field { @apply w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-slate-200; }
+  .label { @apply mb-1 block text-xs text-slate-400; }
+  .heading { @apply text-xs font-semibold tracking-wider text-slate-300 uppercase; }
+  .btn { @apply rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800; }
+  .btn-primary { @apply rounded-lg bg-blurple px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600; }
+  .code { @apply max-h-64 overflow-auto rounded-lg border border-line bg-black/40 p-2.5 font-mono text-xs break-all whitespace-pre-wrap text-slate-300; }
+}
