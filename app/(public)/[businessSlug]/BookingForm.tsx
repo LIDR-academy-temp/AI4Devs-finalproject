@@ -101,9 +101,12 @@ export function BookingForm({ businessId, services }: Props) {
       const res = await fetch(
         `/api/businesses/${businessId}/slots?serviceId=${nextServiceId}&date=${nextDate}`
       );
-      const data = await res.json();
+      // Un 500 puede llegar sin body: parsear antes de mirar res.ok convertía
+      // ese caso en el literal "Unexpected end of JSON input" en vez del
+      // mensaje genérico de abajo.
+      const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(extractErrorMessage(data, "No se pudo cargar la disponibilidad"));
-      setSlots(data.slots ?? []);
+      setSlots(data?.slots ?? []);
       setStatus("idle");
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Error inesperado");
@@ -123,7 +126,7 @@ export function BookingForm({ businessId, services }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ businessId, serviceId, startAt, clientName, clientPhone }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       if (res.status === 409) {
         setErrorMessage("Ese horario ya no está disponible, elige otro.");
         setStatus("idle");

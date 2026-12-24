@@ -9,8 +9,13 @@ export interface BookedRange {
 }
 
 export interface ComputeAvailableSlotsParams {
-  /** Calendar day being queried; only the date part is used (time-of-day is ignored). */
-  date: Date;
+  /**
+   * Instante UTC que corresponde a la medianoche del día consultado EN LA
+   * ZONA HORARIA DEL NEGOCIO (ver `lib/services/timezone.ts`). No se debe
+   * pasar aquí un `Date` construido con `setHours()`/hora local del
+   * proceso: en Vercel esa hora local es UTC, no la del negocio.
+   */
+  dayStartUtc: Date;
   /** Availability blocks configured for that day of week. */
   availability: TimeRange[];
   durationMinutes: number;
@@ -35,11 +40,8 @@ function formatMinutes(totalMinutes: number): string {
   return `${hours}:${minutes}`;
 }
 
-function minutesToDateOnDay(date: Date, minutes: number): Date {
-  const result = new Date(date);
-  result.setHours(0, 0, 0, 0);
-  result.setMinutes(minutes);
-  return result;
+function minutesToDateOnDay(dayStartUtc: Date, minutes: number): Date {
+  return new Date(dayStartUtc.getTime() + minutes * 60_000);
 }
 
 export function rangesOverlap(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date): boolean {
@@ -47,7 +49,7 @@ export function rangesOverlap(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date
 }
 
 export function computeAvailableSlots(params: ComputeAvailableSlotsParams): string[] {
-  const { date, availability, durationMinutes, existingAppointments, slotStepMinutes, now } = params;
+  const { dayStartUtc, availability, durationMinutes, existingAppointments, slotStepMinutes, now } = params;
   if (durationMinutes <= 0) return [];
 
   const step = slotStepMinutes && slotStepMinutes > 0 ? slotStepMinutes : durationMinutes;
@@ -59,8 +61,8 @@ export function computeAvailableSlots(params: ComputeAvailableSlotsParams): stri
     if (blockEnd <= blockStart) continue;
 
     for (let candidate = blockStart; candidate + durationMinutes <= blockEnd; candidate += step) {
-      const candidateStart = minutesToDateOnDay(date, candidate);
-      const candidateEnd = minutesToDateOnDay(date, candidate + durationMinutes);
+      const candidateStart = minutesToDateOnDay(dayStartUtc, candidate);
+      const candidateEnd = minutesToDateOnDay(dayStartUtc, candidate + durationMinutes);
 
       if (now && candidateStart.getTime() < now.getTime()) continue;
 

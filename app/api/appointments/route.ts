@@ -3,7 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "../../../lib/db";
 import { computeAvailableSlots } from "../../../lib/services/slots";
+import { getZonedParts, zonedTimeToUtc } from "../../../lib/services/timezone";
 import { checkRateLimit, clientIp } from "../../../lib/security/rateLimit";
+
+const OFFSET_SUFFIX = /(?:Z|[+-]\d{2}:\d{2})$/;
 
 const createAppointmentSchema = z.object({
   businessId: z.string().uuid(),
@@ -40,35 +43,39 @@ export async function POST(request: NextRequest) {
   }
   const { businessId, serviceId, startAt, clientName, clientPhone } = parsed.data;
 
-  const service = await prisma.service.findFirst({
-    where: { id: serviceId, businessId, active: true },
-  });
-  if (!service) {
+  const [service, business] = await Promise.all([
+    prisma.service.findFirst({ where: { id: serviceId, businessId, active: true } }),
+    prisma.business.findUnique({ where: { id: businessId }, select: { timezone: true } }),
+  ]);
+  if (!service || !business) {
     return NextResponse.json({ error: "Service not found for this business" }, { status: 404 });
   }
 
-  const start = new Date(startAt);
+  // Un `startAt` con offset explícito (p. ej. "-05:00") ya es un instante
+  // absoluto y se respeta tal cual; sin offset (el formato que manda
+  // BookingForm.tsx) se interpreta como hora de pared DEL NEGOCIO, no del
+  // proceso — en Vercel el proceso corre en UTC, no en la zona del negocio.
+  const start = OFFSET_SUFFIX.test(startAt) ? new Date(startAt) : zonedTimeToUtc(startAt, business.timezone);
   const end = new Date(start.getTime() + service.durationMinutes * 60_000);
 
-  const dayStart = new Date(start);
-  dayStart.setHours(0, 0, 0, 0);
-  const dayEnd = new Date(start);
-  dayEnd.setHours(23, 59, 59, 999);
+  const zoned = getZonedParts(start, business.timezone);
+  const dayStart = zonedTimeToUtc(`${zoned.dateStr}T00:00:00`, business.timezone);
+  const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60_000);
 
   // Revalida contra la disponibilidad real del negocio: sin esto, un cliente
   // podía mandar un `startAt` arbitrario (fuera de horario, en el pasado, o ya
   // tomado) directamente a la API sin pasar por el selector de huecos de la UI.
   const [availability, sameDayAppointments] = await Promise.all([
-    prisma.availability.findMany({ where: { businessId, dayOfWeek: start.getDay() } }),
+    prisma.availability.findMany({ where: { businessId, dayOfWeek: zoned.dayOfWeek } }),
     prisma.appointment.findMany({
-      where: { businessId, status: { not: "cancelled" }, startAt: { gte: dayStart, lte: dayEnd } },
+      where: { businessId, status: { not: "cancelled" }, startAt: { gte: dayStart, lt: dayEnd } },
       select: { startAt: true, endAt: true },
     }),
   ]);
 
-  const requestedSlot = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`;
+  const requestedSlot = `${String(zoned.hours).padStart(2, "0")}:${String(zoned.minutes).padStart(2, "0")}`;
   const validSlots = computeAvailableSlots({
-    date: start,
+    dayStartUtc: dayStart,
     availability: availability.map((a) => ({ startTime: a.startTime, endTime: a.endTime })),
     durationMinutes: service.durationMinutes,
     existingAppointments: sameDayAppointments,
@@ -134,7 +141,11 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
-    throw err;
+    // Cualquier otro error (p. ej. de base de datos) no debe devolver un 500
+    // sin cuerpo: sin un JSON parseable, el cliente solo ve "Unexpected end
+    // of JSON input" en vez de un mensaje útil.
+    console.error("POST /api/appointments", err);
+    return NextResponse.json({ error: "No se pudo crear la reserva, intenta de nuevo" }, { status: 500 });
   }
 }
 

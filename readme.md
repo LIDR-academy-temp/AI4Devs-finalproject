@@ -225,6 +225,14 @@ Suite completa (unitarios + integración + E2E) implementada para la Entrega Fin
 - **E2E (`tests/e2e/booking.spec.ts`, Playwright — `npm run test:e2e`):** flujo principal completo contra la app real corriendo (`npm run dev`): el cliente reserva una cita desde `/barberia-demo` (elige día hábil, horario, nombre y teléfono) hasta ver la confirmación, y luego el dueño del negocio inicia sesión real en `/login` y verifica que esa misma cita aparece en `/agenda`.
 - **Manual (navegador + `npm run build`):** antes de cada commit se corrió `npm run dev` y se probó el flujo tocado a mano, y se corrió `npm run build` (producción) para detectar errores que `npm run dev`/los tests no cubren. Esto encontró y corrigió un bug real: con `cacheComponents`/`partialPrefetching` activados en `next.config.ts`, `next build` fallaba al prerenderizar `/agenda` (acceso a Prisma sin `Suspense`/`"use cache"`); se desactivaron esos flags experimentales (no aportan nada a un MVP sin necesidad de PPR) y se marcó `/agenda` con `export const dynamic = "force-dynamic"` para que nunca sirva una foto fija de las citas tomada en build time.
 
+### **2.7. Limitaciones conocidas**
+
+- **Sin CI:** la validación (`npm run validate`) depende por completo del hook `pre-commit` local (husky); no hay GitHub Actions ni equivalente corriendo en cada push, así que un error solo se detecta si alguien corre los tests a mano antes de desplegar.
+- **Zona horaria:** toda la disponibilidad y los horarios de una cita se interpretan en `Business.timezone` (`lib/services/timezone.ts`, conversión con `Intl`, sin librería externa). Probado contra `America/Lima` (sin horario de verano); un negocio en una zona con DST activo en la fecha de la cita no se probó explícitamente.
+- **Rate limiting en memoria:** por proceso, no compartido entre instancias — suficiente para un único servidor, no para un despliegue multi-instancia (ver § 2.5).
+- **`AUTH_URL` en Vercel:** Auth.js necesita la URL pública real del despliegue como variable de entorno explícita; copiar tal cual el valor de `.env.example` (`http://localhost:3000`) a producción rompe los redirects de login. Ya corregido para `agendaya-delta.vercel.app`, pero es un error fácil de repetir en otro despliegue.
+- **Regenerar el Prisma Client en cada build:** `vercel.json` corre `prisma generate` explícitamente antes de `migrate deploy`; sin ese paso, un build con la caché de `node_modules` de Vercel puede reusar un client generado contra un `schema.prisma` anterior y romper en producción con un `P2022` (columna inexistente) aunque la migración se haya aplicado bien.
+
 ---
 
 ## 3. Modelo de Datos

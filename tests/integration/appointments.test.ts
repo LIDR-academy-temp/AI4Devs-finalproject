@@ -3,10 +3,24 @@ import { afterEach, describe, expect, it } from "vitest";
 import { prisma } from "../../lib/db";
 import { POST as createAppointment } from "../../app/api/appointments/route";
 import { GET as getSlots } from "../../app/api/businesses/[businessId]/slots/route";
+import { getZonedParts } from "../../lib/services/timezone";
 
 interface Fixture {
   businessId: string;
   serviceId: string;
+}
+
+// Los negocios de prueba no cambian el timezone por defecto del schema: toda
+// la hora de pared de estos tests se expresa en esta zona, nunca en la del
+// proceso que corre los tests (que en CI/Vercel es UTC) — así se ejercita de
+// verdad la conversión de lib/services/timezone.ts en vez de depender de que
+// coincida por casualidad con la zona del runner.
+const BUSINESS_TIMEZONE = "America/Lima";
+
+/** "YYYY-MM-DDTHH:mm:00" — hora de pared de `date` vista en `BUSINESS_TIMEZONE`. */
+function businessLocalIso(date: Date): string {
+  const { dateStr, hours, minutes } = getZonedParts(date, BUSINESS_TIMEZONE);
+  return `${dateStr}T${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00`;
 }
 
 let fixtureCounter = 0;
@@ -46,7 +60,7 @@ async function createFixture(forDate: Date, withAvailability = true): Promise<Fi
     await prisma.availability.create({
       data: {
         businessId: business.id,
-        dayOfWeek: forDate.getDay(),
+        dayOfWeek: getZonedParts(forDate, BUSINESS_TIMEZONE).dayOfWeek,
         startTime: "00:00",
         endTime: "23:59",
       },
@@ -54,11 +68,6 @@ async function createFixture(forDate: Date, withAvailability = true): Promise<Fi
   }
 
   return { businessId: business.id, serviceId: service.id };
-}
-
-function toLocalIsoNoOffset(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:00`;
 }
 
 function postAppointment(body: unknown, ip: string) {
@@ -82,7 +91,7 @@ describe("POST /api/appointments", () => {
   it("crea la cita cuando el horario está realmente disponible", async () => {
     const slotDate = nextValidSlotTime();
     const fixture = await createFixture(slotDate);
-    const startAt = toLocalIsoNoOffset(slotDate);
+    const startAt = businessLocalIso(slotDate);
 
     const res = await postAppointment(
       {
@@ -103,10 +112,35 @@ describe("POST /api/appointments", () => {
     expect(stored).not.toBeNull();
   });
 
+  it("acepta un startAt con offset explícito (-05:00) para la misma hora de pared", async () => {
+    // Antes de usar Business.timezone, un `startAt` con offset se comparaba
+    // con getHours()/getDay() del proceso (UTC en Vercel) y siempre daba 409
+    // aunque la hora de pared coincidiera con la disponibilidad real.
+    const slotDate = nextValidSlotTime();
+    const fixture = await createFixture(slotDate);
+    const { dateStr, hours, minutes } = getZonedParts(slotDate, BUSINESS_TIMEZONE);
+    const startAt = `${dateStr}T${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00-05:00`;
+
+    const res = await postAppointment(
+      {
+        businessId: fixture.businessId,
+        serviceId: fixture.serviceId,
+        startAt,
+        clientName: "Cliente con offset",
+        clientPhone: "+51900000009",
+      },
+      "10.1.0.9"
+    );
+
+    expect(res.status).toBe(201);
+    const body = await res.json();
+    expect(new Date(body.startAt).toISOString()).toBe(slotDate.toISOString());
+  });
+
   it("rechaza un horario fuera de la disponibilidad configurada", async () => {
     const slotDate = nextValidSlotTime();
     const fixture = await createFixture(slotDate, /* withAvailability */ false);
-    const startAt = toLocalIsoNoOffset(slotDate);
+    const startAt = businessLocalIso(slotDate);
 
     const res = await postAppointment(
       {
@@ -125,7 +159,7 @@ describe("POST /api/appointments", () => {
   it("bloquea una segunda reserva en el mismo hueco (double booking)", async () => {
     const slotDate = nextValidSlotTime();
     const fixture = await createFixture(slotDate);
-    const startAt = toLocalIsoNoOffset(slotDate);
+    const startAt = businessLocalIso(slotDate);
     const payload = {
       businessId: fixture.businessId,
       serviceId: fixture.serviceId,
@@ -152,7 +186,7 @@ describe("GET /api/businesses/[businessId]/slots", () => {
   it("deja de ofrecer un hueco en cuanto se reserva una cita", async () => {
     const slotDate = nextValidSlotTime();
     const fixture = await createFixture(slotDate);
-    const dateParam = `${slotDate.getFullYear()}-${String(slotDate.getMonth() + 1).padStart(2, "0")}-${String(slotDate.getDate()).padStart(2, "0")}`;
+    const dateParam = getZonedParts(slotDate, BUSINESS_TIMEZONE).dateStr;
 
     async function fetchSlots() {
       const request = new NextRequest(
@@ -164,14 +198,15 @@ describe("GET /api/businesses/[businessId]/slots", () => {
     }
 
     const before = await fetchSlots();
-    const slotLabel = `${String(slotDate.getHours()).padStart(2, "0")}:${String(slotDate.getMinutes()).padStart(2, "0")}`;
+    const slotZoned = getZonedParts(slotDate, BUSINESS_TIMEZONE);
+    const slotLabel = `${String(slotZoned.hours).padStart(2, "0")}:${String(slotZoned.minutes).padStart(2, "0")}`;
     expect(before.slots).toContain(slotLabel);
 
     await postAppointment(
       {
         businessId: fixture.businessId,
         serviceId: fixture.serviceId,
-        startAt: toLocalIsoNoOffset(slotDate),
+        startAt: businessLocalIso(slotDate),
         clientName: "Cliente de prueba",
         clientPhone: "+51900000005",
       },
