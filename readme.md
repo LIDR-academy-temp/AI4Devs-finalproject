@@ -36,12 +36,12 @@ https://github.com/Oriol-Grau/AI4Devs-finalproject
 
 Como buceador necesito una aplicación para registrar mis inmersiones y poder revisarlas cuando quiera.
 
-ScubaLog resuelve esto dando un espacio donde poder registrar sus inmersiones, compartirlas por redes sociales o ver inmersiones de otros usuarios para próximas inmersiones o viajes. Además, integra estas inmersiones en Google Maps para ver posibles destinos.
+ScubaLog resuelve esto dando un espacio donde poder registrar sus inmersiones, compartirlas por redes sociales o ver inmersiones de otros usuarios para próximas inmersiones o viajes. Además, muestra estas inmersiones en un mapa para ver posibles destinos.
 
 - **Para quién:** Buceadores
 - **Qué introduce el usuario:** Registra inmersiones con su localización, centro de buceo (opcional), duración, profundidad máxima y tipo de gas usado. Opcionalmente, puede añadir un enlace a un vídeo de la inmersión en YouTube o Vimeo.
 
-- **Qué le devuelve el sistema:** Un listado de las inmersiones del usuario y un mapa (Google Maps) con las inmersiones realizadas.
+- **Qué le devuelve el sistema:** Un listado de las inmersiones del usuario y un mapa (MapLibre, con datos de OpenStreetMap) con las inmersiones realizadas.
 
 ### **1.2. Características y funcionalidades principales:**
 
@@ -51,7 +51,7 @@ Funcionalidades definidas para el MVP. **Todavía no están implementadas:** el 
 |---|---|
 | **Cuenta y acceso** | Registrarse e iniciar sesión con email y contraseña o con Google, elegir un nombre de usuario único y un nombre visible, recuperar la contraseña y darse de baja borrando los datos. |
 | **Registro de inmersiones** | Crear, editar y eliminar inmersiones. Son obligatorios el título, la ubicación, la fecha, la duración, la profundidad máxima, el tipo de gas (Aire, Nitrox o Trimix) y la visibilidad. Son opcionales la hora, el centro de buceo, el compañero, las notas, hasta 5 imágenes (JPEG, PNG o HEIC, de hasta 5 MB cada una) y un enlace de vídeo de YouTube o Vimeo. |
-| **Ubicación** | Buscar un lugar por su nombre y ajustar el punto en Google Maps. El país se asigna solo. |
+| **Ubicación** | Buscar un lugar por su nombre y ajustar el punto en el mapa. El país se asigna solo. |
 | **Mis inmersiones** | Listado, mapa y ficha detallada de cada inmersión. |
 | **Descubrir** | Feed con las inmersiones públicas de otros, con filtros por país y por título, búsqueda de usuarios y mapa público. |
 | **Interacción social** | Dar «me gusta» y guardar como favoritas las inmersiones de otros. Las favoritas son privadas. |
@@ -109,7 +109,7 @@ flowchart LR
   DISK[("Disco local<br/>UPLOADS_DIR")]
 
   subgraph Ext["Servicios externos"]
-    GMAPS["Google Maps JS · Places"]
+    MAPS["OpenFreeMap (mapas)<br/>Photon (búsqueda de lugares)"]
     GOAUTH["Google OAuth"]
     SMTP["SMTP de Gmail"]
     VIDEO["YouTube · Vimeo"]
@@ -125,7 +125,7 @@ flowchart LR
   MOD --> MAIL --> SMTP
   MOD -->|"Prisma"| DB
   MOD -->|"Passport + PKCE"| GOAUTH
-  UI -->|"mapa y búsqueda de lugares"| GMAPS
+  UI -->|"mapa y búsqueda de lugares"| MAPS
   UI -->|"reproductor al pulsar"| VIDEO
   UI -->|"wa.me · sharer.php"| SOCIAL
   SOCIAL -.->|"leen las etiquetas Open Graph"| SSR
@@ -172,7 +172,7 @@ flowchart LR
 | **País automático** | PostGIS 3.5, Natural Earth | `ST_Covers` sobre los polígonos de países ajustados a ISO 3166-1 y, en el mar, el país más cercano. El nombre se traduce con `Intl.DisplayNames`. |
 | **Búsqueda** | `unaccent`, `pg_trgm` | Filtros por título y búsqueda de usuarios sin mayúsculas ni acentos, con índices de trigramas. |
 | **Imágenes** | sharp, heic-convert, Multer | Convierte JPEG, PNG y HEIC en dos versiones JPEG sin metadatos (2048 y 640 px) y genera la imagen de 1200 × 630 de la vista previa. Se sirven siempre a través de la API, que comprueba los permisos. |
-| **Mapas** | Google Maps JS, Places (New), `@vis.gl/react-google-maps`, `@googlemaps/markerclusterer` | Marcar el punto, buscar lugares, mapas propios y público con puntos agrupados. |
+| **Mapas** | MapLibre GL JS (`maplibre-gl`, `react-map-gl`), OpenFreeMap, Photon, `supercluster` | Marcar el punto, buscar lugares, mapas propios y público con puntos agrupados. Datos de OpenStreetMap, sin clave ni cuenta de pago. |
 | **Vídeo** | YouTube (`youtube-nocookie`) y Vimeo (`dnt`) | Reproductor incrustado que no se carga hasta que se pulsa. |
 | **Correo** | Nodemailer, SMTP de Gmail | Correo de recuperación de contraseña. En desarrollo y pruebas se escribe en el log. |
 | **Compartir** | `wa.me`, `sharer.php`, Open Graph | Compartir sin SDK ni permisos, con vista previa de título, primera foto y país. |

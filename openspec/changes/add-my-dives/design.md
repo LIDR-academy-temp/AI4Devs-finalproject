@@ -6,7 +6,7 @@
   - `Dive` con `date`, `time` opcional, `createdAt`, `countryCode`, `latitude`, `longitude` y `visibility`;
   - `DivePhoto` con `position` y la versión `thumb`;
   - `DiveAccessPolicy`, la ficha básica `/dives/[id]`, `VideoPlayer` y la galería de E2-b;
-  - el proveedor de mapa intercambiable (Google o falso) de E2-a.
+  - el proveedor de mapa intercambiable (MapLibre o falso) de E2-a.
 - La interfaz usa el App Router de Next.js 16. Las pantallas de `(app)` validan la sesión en el servidor (E1-a).
 - Motivación y alcance: ver `proposal.md`. Comportamiento: ver `specs/`.
 
@@ -59,17 +59,17 @@
 - Los estados vacío y error son componentes distintos. El error nunca muestra el mensaje de «sin inmersiones».
 
 ### 5. Mapa de mis inmersiones
-- `/dives/map` usa el mismo proveedor de mapa de E2-a, ampliado con la capacidad de mostrar varios marcadores: Google en la aplicación y el falso en las pruebas.
-- **Agrupación**: `@googlemaps/markerclusterer` con marcadores avanzados. Un grupo muestra su número y, al pulsarlo, amplía hasta separarlos. Si varias inmersiones tienen exactamente el mismo punto, el grupo, en el zoom máximo, abre una lista con todas.
-- **Marcadores**: los públicos son un círculo con un globo y los privados un cuadrado con un candado. Los dos llevan nombre accesible («{título}, {fecha}, privada»). Al pulsarlos se abre una ventana de información con el título, la fecha, la visibilidad y el enlace «Ver la ficha» a `/dives/{id}?from=map`. Los marcadores avanzados con `gmpClickable` son focalizables con el tabulador.
+- `/dives/map` usa el mismo proveedor de mapa de E2-a, ampliado con la capacidad de mostrar varios marcadores: MapLibre en la aplicación y el falso en las pruebas.
+- **Agrupación**: `supercluster` calcula los grupos para la zona y el zoom visibles, y cada grupo o punto se pinta como un `Marker` de MapLibre, que es un elemento del DOM. No se usa la agrupación de MapLibre en el lienzo porque sus círculos no se pueden enfocar ni tienen nombre accesible. Un grupo es un botón con su número («{n} inmersiones») y, al pulsarlo, amplía hasta separarlos. Si varias inmersiones tienen exactamente el mismo punto, el grupo, en el zoom máximo, abre una lista con todas.
+- **Marcadores**: los públicos son un círculo con un globo y los privados un cuadrado con un candado. Los dos llevan nombre accesible («{título}, {fecha}, privada»). Al pulsarlos se abre un `Popup` de MapLibre con el título, la fecha, la visibilidad y el enlace «Ver la ficha» a `/dives/{id}?from=map`. Cada marcador es un `<button>`, así que se enfoca con el tabulador y se activa con `Enter` o la barra espaciadora. Al cerrar la ventana, el foco vuelve al marcador.
 - **Encuadre inicial**: `fitBounds` con todos los puntos y un margen. Con un solo punto, zoom 10.
-- **Volver en la misma zona** (HU-32 CA-10): al terminar cada movimiento (evento `idle`), se escribe el centro y el zoom en la dirección con `router.replace` (`/dives/map?lat=…&lng=…&z=…`). Si la dirección trae esos valores, se usan en lugar del encuadre inicial. El botón atrás vuelve, por tanto, a la misma vista.
+- **Volver en la misma zona** (HU-32 CA-10): al terminar cada movimiento (evento `moveend`), se escribe el centro y el zoom en la dirección con `router.replace` (`/dives/map?lat=…&lng=…&z=…`). Si la dirección trae esos valores, se usan en lugar del encuadre inicial. El botón atrás vuelve, por tanto, a la misma vista.
 - **Alternativa accesible** (HU-32 CA-8): sobre el mapa, un enlace visible «Ver como listado». Lleva a `/dives`, que es la vía equivalente para el teclado y los lectores de pantalla.
 - **Vacío y fallo**: el mapa sin puntos, centrado en el mundo, con una tarjeta superpuesta que invita a registrar la primera. Si no carga, el aviso con «Reintentar» y el enlace al listado.
 
 ### 6. Ficha completa
 - `/dives/[id]` amplía la ficha básica de E2-a:
-  - **Mapa del punto**: un mapa pequeño, no interactivo salvo el zoom (`gestureHandling: 'cooperative'`), con el marcador. Si no carga, muestra un aviso, sin afectar al resto;
+  - **Mapa del punto**: un mapa pequeño, no interactivo salvo el zoom (`cooperativeGestures: true`, para que desplazar la página en el móvil no mueva el mapa), con el marcador. Si no carga, muestra un aviso, sin afectar al resto;
   - **Formatos**: `Intl.DateTimeFormat(locale, { dateStyle: 'long' })` para la fecha, `timeStyle: 'short'` para la hora, e `Intl.NumberFormat(locale, { maximumFractionDigits: 1 })` para la profundidad, con las unidades «m» y «min». La fecha se formatea como fecha civil, sin zona horaria, para que nunca se desplace un día;
   - **Volver**: un enlace «Volver». Con `from=list`, o sin `from`, lleva a `/dives`, y con `from=map` a `/dives/map`. Si la página anterior del historial es de la aplicación, se usa `router.back()` para conservar la posición o la zona (§3 y §5). Si no, se navega a la dirección;
   - **No existe**: un 404 en la página con «Esta inmersión ya no existe» y un enlace al listado.
@@ -109,14 +109,14 @@
   - abrir una eliminada;
   - visor de fotos con el teclado;
   - en todos los motores y tamaños. axe en el listado (con datos, vacío y con error), en el mapa y en la ficha completa.
-- **A mano** con Google Maps real: agrupación de puntos, puntos idénticos, encuadre, navegación con el tabulador por los marcadores y volver a la misma zona. En el móvil, deslizar entre fotos y la pantalla completa del vídeo.
+- **A mano** con el mapa real (OpenFreeMap): agrupación de puntos, puntos idénticos, encuadre, navegación con el tabulador por los marcadores y volver a la misma zona. En el móvil, deslizar entre fotos y la pantalla completa del vídeo.
 
 ## Risks / Trade-offs
 
 - [El almacén en memoria se pierde si se recarga la página] → se vuelve a la primera página. Es aceptable, porque HU-30 CA-8 habla de volver desde una ficha, no de recargar.
 - [`router.back()` puede salir de la aplicación si se llegó directamente a la ficha] → solo se usa si la página anterior es de la aplicación. Si no, se navega a la dirección de origen.
-- [Muchos marcadores avanzados ralentizan el mapa en móviles modestos] → la agrupación limita lo que se pinta. Con los volúmenes del MVP es suficiente.
-- [Los marcadores de Google y su accesibilidad con el teclado dependen de Google] → la alternativa equivalente del listado está siempre a un enlace de distancia.
+- [Muchos marcadores del DOM ralentizan el mapa en móviles modestos] → la agrupación de `supercluster` limita lo que se pinta a los grupos de la zona visible. Con los volúmenes del MVP es suficiente.
+- [La accesibilidad del mapa con el teclado la hacemos nosotros, no la da el servicio de mapas] → marcadores como botones con nombre accesible, pruebas de axe y una prueba a mano con el tabulador. Además, la alternativa equivalente del listado está siempre a un enlace de distancia.
 - [Redirigir `/` a `/dives` es provisional] → E4 lo sustituirá por el feed (RF-29).
 
 ## Migration Plan

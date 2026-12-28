@@ -24,7 +24,7 @@ La interfaz ya está en español e inglés: lo dejan preparado la base técnica,
 - **Primera visita y visitantes** (HU-70): se mantiene lo de E6 (el primer idioma del navegador que sea español o inglés, con sus variantes regionales, e inglés si no hay ninguno, sin preguntar y por cualquier entrada) y se recuerda en el navegador. En modo privado se mantiene mientras dura la visita.
 - **Toda la interfaz en el idioma elegido** (HU-68):
   - textos, avisos, errores, confirmaciones, administración, título de la pestaña, etiquetas accesibles, países, fechas y cifras, y «Aire» (no «Nitrox» ni «Trimix»);
-  - el mapa y la búsqueda de lugares, cuando Google Maps lo ofrece;
+  - el mapa y la búsqueda de lugares, cuando el servicio de mapas lo ofrece;
   - las unidades no cambian;
   - las imágenes propias no llevan texto en un solo idioma;
   - el correo de recuperación sigue en inglés.
@@ -51,7 +51,7 @@ La interfaz ya está en español e inglés: lo dejan preparado la base técnica,
   - `i18n/request.ts` elige el idioma por este orden: cuenta, cookie, navegador e inglés;
   - el selector en la cabecera;
   - la sincronización de la cookie con la cuenta;
-  - el idioma de Google Maps y de Places;
+  - el idioma de los nombres y los controles del mapa (MapLibre) y de la búsqueda (Photon);
   - una revisión de las etiquetas accesibles y los títulos de las pestañas.
 - **Dependencias**: ninguna nueva.
 

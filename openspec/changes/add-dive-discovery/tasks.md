@@ -36,7 +36,7 @@
 - [ ] 5.2 Escribir la prueba de rendimiento de Playwright en Chromium con 1.500 inmersiones, CPU ×4 más lenta y «Fast 4G»; verificar que la primera tarjeta aparece en menos de 3 s
 - [ ] 5.3 Extender axe y las comprobaciones de adaptación a la pantalla al feed (con filtros, vacío y con error), al mapa público, a la búsqueda, a la página de usuario y a la ficha ajena, en los dos idiomas y a 360, 768 y 1280 px; verificar que no hay incumplimientos
 - [ ] 5.4 Ejecutar `pnpm verify` con la base de datos arrancada y `pnpm dev` detenido; verificar que termina sin errores
-- [ ] 5.5 Probar a mano el mapa público con Google Maps real (grupos con varios autores, encuadre al filtrar y volver a la misma zona) y el feed en un móvil real con 4G; verificar que se cumplen los escenarios de `specs/` y que los primeros resultados aparecen en menos de 3 s
+- [ ] 5.5 Probar a mano el mapa público con el mapa real de OpenFreeMap (grupos con varios autores, encuadre al filtrar y volver a la misma zona) y el feed en un móvil real con 4G; verificar que se cumplen los escenarios de `specs/` y que los primeros resultados aparecen en menos de 3 s
 
 ## Workflow follow-up
 

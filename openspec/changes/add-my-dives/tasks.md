@@ -19,8 +19,8 @@
 
 ## 3. Mapa
 
-- [ ] 3.1 Ampliar el proveedor de mapa de E2-a (Google y falso) para mostrar varios marcadores con agrupación, nombre accesible, ventana de información y encuadre; añadir `@googlemaps/markerclusterer`; verificar con Vitest y el proveedor falso los marcadores con su nombre accesible, la ventana con el enlace a la ficha y el encuadre con uno y con varios puntos
-- [ ] 3.2 Crear `/dives/map` con los marcadores públicos y privados distinguibles por su forma, la vista en la dirección con `router.replace` en `idle`, el enlace «Ver como listado», y los estados vacío y de fallo con «Reintentar»; verificar con Vitest que una dirección con vista la respeta, que se escribe la vista al moverse y los dos estados
+- [ ] 3.1 Ampliar el proveedor de mapa de E2-a (MapLibre y falso) para mostrar varios marcadores con agrupación, nombre accesible, ventana de información y encuadre; añadir `supercluster`; verificar con Vitest y el proveedor falso los marcadores con su nombre accesible, la ventana con el enlace a la ficha y el encuadre con uno y con varios puntos
+- [ ] 3.2 Crear `/dives/map` con los marcadores públicos y privados distinguibles por su forma, la vista en la dirección con `router.replace` en `moveend`, el enlace «Ver como listado», y los estados vacío y de fallo con «Reintentar»; verificar con Vitest que una dirección con vista la respeta, que se escribe la vista al moverse y los dos estados
 
 ## 4. Ficha completa
 
@@ -33,7 +33,7 @@
 - [ ] 5.1 Escribir las pruebas de Playwright de E3: recorrer 45 inmersiones hasta la más antigua, abrir la número 30 y volver al mismo punto, crear una y verla en el listado, abrir una ficha desde el mapa falso y volver con la misma vista, recargar una ficha, abrir una eliminada y usar el visor de fotos con el teclado; verificar que pasan en los seis proyectos de navegador
 - [ ] 5.2 Extender axe y las comprobaciones de adaptación a la pantalla al listado (con datos, vacío y con error), al mapa y a la ficha completa con fotos y vídeo, en los dos idiomas y a 360, 768 y 1280 px; verificar que no hay incumplimientos
 - [ ] 5.3 Ejecutar `pnpm verify` con la base de datos arrancada y `pnpm dev` detenido; verificar que termina sin errores
-- [ ] 5.4 Probar a mano con Google Maps real la agrupación, los puntos idénticos, el encuadre, el tabulador por los marcadores y volver a la misma zona, y en el móvil el deslizamiento entre fotos y la pantalla completa del vídeo; verificar que se cumplen los escenarios de `specs/`
+- [ ] 5.4 Probar a mano con el mapa real (OpenFreeMap) la agrupación, los puntos idénticos, el encuadre, el tabulador por los marcadores y volver a la misma zona, y en el móvil el deslizamiento entre fotos y la pantalla completa del vídeo; verificar que se cumplen los escenarios de `specs/`
 
 ## Workflow follow-up
 

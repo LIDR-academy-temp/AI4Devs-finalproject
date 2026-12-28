@@ -90,7 +90,7 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - **Idiomas:** español e inglés. El idioma inicial se elige según el navegador y se puede cambiar, también sin sesión. El de la cuenta se mantiene en todos los dispositivos.
 - **Accesibilidad:** WCAG 2.1 AA.
 - **Privacidad:** una inmersión privada solo la ve su autor; ni siquiera el administrador.
-- **Mapas:** Google Maps.
+- **Mapas:** un mapa abierto basado en OpenStreetMap, también para buscar lugares.
 - **Medición:** se cuentan los registros, las inmersiones creadas, las veces que se pulsa "compartir" y los registros iniciados y completados desde una vista previa. Los totales son semanales, no contienen datos personales y no bajan al darse de baja o eliminar.
 
 ## 5. NO-alcance (fuera del MVP)

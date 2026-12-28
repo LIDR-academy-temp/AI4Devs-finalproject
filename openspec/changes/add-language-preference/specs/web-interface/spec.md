@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Interfaz en español e inglés
-La interfaz web SHALL mostrar todos sus textos en español o en inglés: avisos, errores, confirmaciones, administración, títulos de pestaña y etiquetas accesibles. El idioma SHALL ser el de la cuenta con sesión, si no el guardado en el navegador, si no el del navegador, y si no inglés. La página SHALL declarar su idioma. Los mapas y la búsqueda de lugares SHALL usarlo cuando Google Maps lo ofrezca (RF-55 a RF-57, RNF-12, HU-68).
+La interfaz web SHALL mostrar todos sus textos en español o en inglés: avisos, errores, confirmaciones, administración, títulos de pestaña y etiquetas accesibles. El idioma SHALL ser el de la cuenta con sesión, si no el guardado en el navegador, si no el del navegador, y si no inglés. La página SHALL declarar su idioma. Los mapas y la búsqueda de lugares SHALL usarlo cuando el servicio de mapas lo ofrezca (RF-55 a RF-57, RNF-12, HU-68).
 
 #### Scenario: Preferencia en español
 - **GIVEN** un navegador con la preferencia de idioma guardada en español
@@ -44,7 +44,7 @@ La interfaz web SHALL mostrar todos sus textos en español o en inglés: avisos,
 
 #### Scenario: Mapas
 - **WHEN** un buceador con la interfaz en español abre un mapa y busca un lugar
-- **THEN** los controles, los nombres del mapa y los resultados aparecen en español
+- **THEN** los controles aparecen en español, y los nombres del mapa y los resultados también cuando el servicio de mapas los tiene en español; si no, con su nombre local
 
 #### Scenario: Correo en inglés
 - **WHEN** un buceador con la interfaz en español pide recuperar su contraseña

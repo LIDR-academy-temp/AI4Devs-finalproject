@@ -96,7 +96,7 @@ El frontend y el backend van **separados, cada uno en su carpeta**, como paquete
 | Autenticación | Propia: Passport para Google, contraseñas con argon2 y sesiones guardadas en la base de datos |
 | Correo | SMTP gratuito de Gmail, con contraseña de aplicación, mediante Nodemailer. En desarrollo y en las pruebas, el correo se escribe en el log |
 | Imágenes | **Disco local del backend**, de momento; sharp para procesarlas y una librería aparte para convertir HEIC |
-| Mapas y vídeo | Google Maps (búsqueda y geocodificación); reproductor incrustado de YouTube y Vimeo |
+| Mapas y vídeo | MapLibre GL JS con los mapas de OpenFreeMap y la búsqueda de lugares de Photon, los dos sobre OpenStreetMap y sin clave; reproductor incrustado de YouTube y Vimeo |
 | Pruebas | Jest (backend), Vitest (frontend), Playwright (flujos `C-…`) y axe (accesibilidad) |
 | Herramientas | pnpm, ESLint, Prettier y Docker Compose para la base de datos local |
 

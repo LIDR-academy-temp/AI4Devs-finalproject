@@ -369,7 +369,7 @@ Cada requisito describe *qué* debe hacer el sistema y se redacta de forma que s
 
 | ID | Restricción |
 |---|---|
-| R-1 | El buceador ve sus inmersiones y explora destinos sobre **Google Maps**, según la descripción del producto. |
+| R-1 | El buceador ve sus inmersiones y explora destinos sobre un **mapa abierto basado en OpenStreetMap**, sin cuentas de pago, en lugar del Google Maps de la descripción del producto. |
 | R-2 | La única cuenta externa con la que se puede entrar es **Google**. |
 | R-3 | El buceador **no puede subir vídeos**. Solo puede enlazar vídeos de **YouTube o Vimeo**. |
 | R-4 | Como máximo **5 imágenes por inmersión**, de hasta **5 MB cada una**. |

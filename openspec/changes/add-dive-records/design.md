@@ -101,16 +101,26 @@ enum Visibility { PUBLIC PRIVATE }
 - La conservación de porcentajes al cambiar de gas (HU-20 CA-8) es lógica del formulario, en una función pura probada.
 
 ### 6. Mapa y búsqueda
-- `@vis.gl/react-google-maps` con un `Map` que usa `mapId` (lo exigen los marcadores avanzados) y `gestureHandling: 'greedy'` en el móvil.
-- **Un `AdvancedMarker` arrastrable**:
+- **MapLibre GL JS** (`maplibre-gl`) a través de `react-map-gl` (su entrada `react-map-gl/maplibre`). Es libre y no necesita clave ni cuenta de facturación.
+- **Mapa base**: el estilo vectorial de **OpenFreeMap** (`https://tiles.openfreemap.org/styles/liberty`), con datos de OpenStreetMap. Su dirección se configura con `NEXT_PUBLIC_MAP_STYLE_URL`, así que se puede pasar a otro servidor de mapas (propio con Protomaps, o MapTiler) sin tocar el código.
+- La atribución de OpenStreetMap y de OpenFreeMap queda siempre visible con el control de atribución compacto, como exige la licencia ODbL.
+- En el móvil se desplaza con un dedo y se hace zoom con dos, el comportamiento por defecto de MapLibre.
+- **Controles propios**: los botones de zoom son componentes de `ui/` con textos de `messages/`, y el contenedor del mapa recibe un nombre accesible traducido. No se usa el control de navegación de MapLibre, que trae sus textos en inglés.
+- **Un `Marker` arrastrable**:
   - un clic o un toque en el mapa sitúan el punto;
   - desplazar el mapa o hacer zoom no genera clics, así que el punto no se mueve (HU-16 CA-5);
   - con gestos táctiles de varios dedos se ignoran los toques.
-- **Teclado** (HU-16 CA-7): el mapa de Google ya se desplaza con las flechas cuando tiene el foco. Una cruz fija en el centro y el botón «Marcar el punto en el centro del mapa» sitúan el punto allí, y una región `aria-live` anuncia el país.
-- **Búsqueda**: un campo con `AutocompleteSuggestion` de Places (New) y una lista accesible (`combobox`/`listbox`). Cada resultado muestra el texto principal y el secundario de Google, que incluye región y país (HU-17 CA-9). Al elegir uno, se piden sus coordenadas y se centra el mapa con el punto propuesto. Escribir sin elegir no toca el punto.
-- **Fallos**: si la API no carga (`onError` del cargador o tiempo agotado), se muestra el aviso con «Reintentar» y el resto del formulario sigue funcionando. Al editar, sin mapa, se conserva el punto guardado (HU-16 CA-8).
+- **Teclado** (HU-16 CA-7): el mapa de MapLibre ya se desplaza con las flechas y hace zoom con `+` y `-` cuando tiene el foco.
+- El marcador es un elemento del DOM con nombre accesible («Punto de la inmersión»), no un dibujo en el lienzo. Una cruz fija en el centro y el botón «Marcar el punto en el centro del mapa» sitúan el punto allí, y una región `aria-live` anuncia el país.
+- **Búsqueda**: **Photon**, el buscador de lugares sobre OpenStreetMap, en un campo con una lista accesible (`combobox`/`listbox`).
+  - Petición `GET {NEXT_PUBLIC_GEOCODER_URL}/api?q=…&limit=8&lang=…`. Por defecto, la instancia pública `https://photon.komoot.io`.
+  - Para respetar su uso razonable: desde 3 caracteres, con una espera de 300 ms y cancelando la petición anterior con `AbortController`.
+  - Cada resultado muestra su nombre y, como texto secundario, la región (`state`) y el país (`country`) que devuelve Photon (HU-17 CA-9).
+  - Photon devuelve las coordenadas en el mismo resultado: al elegir uno se centra el mapa con el punto propuesto, sin otra petición. Escribir sin elegir no toca el punto.
+- La búsqueda va detrás de una interfaz `Geocoder`, para poder cambiar Photon por otro servicio (una instancia propia, MapTiler…) sin tocar el formulario.
+- **Fallos**: si el estilo o los mapas no cargan (evento `error` de MapLibre antes de `load`, o 10 s sin cargar), se muestra el aviso con «Reintentar» y el resto del formulario sigue funcionando. Si Photon falla o no responde en 5 s, se avisa en la búsqueda y se puede seguir marcando el punto a mano. Al editar, sin mapa, se conserva el punto guardado (HU-16 CA-8).
 - **Vista previa del país**: cada vez que cambia el punto, `GET /api/geo/country` con una espera de 300 ms para no consultar en cada movimiento. Se muestra el nombre y, si falla, «No se ha podido determinar el país».
-- **Proveedor de mapa intercambiable**: el componente `LocationPicker` recibe un *proveedor*: Google en la aplicación, o uno falso con un lienzo simple y campos de coordenadas, solo para Vitest y Playwright. Lo elige `NEXT_PUBLIC_MAP_PROVIDER` al construir. La construcción de producción rechaza el valor `fake`.
+- **Proveedor de mapa intercambiable**: el componente `LocationPicker` recibe un *proveedor*: MapLibre en la aplicación, o uno falso con un lienzo simple y campos de coordenadas, solo para Vitest y Playwright. Lo elige `NEXT_PUBLIC_MAP_PROVIDER` al construir. La construcción de producción rechaza el valor `fake`.
 
 ### 7. Formulario y pantallas
 - Pantallas en `(app)`: `/dives/new`, `/dives/[id]` (ficha básica) y `/dives/[id]/edit`. La cabecera tiene un botón «Nueva inmersión».
@@ -136,23 +146,25 @@ enum Visibility { PUBLIC PRIVATE }
 - **Jest (e2e)**: crear, idempotencia, leer, editar, eliminar; 404 para ajenas y privadas ajenas; edición de una eliminada; país recalculado ignorando el enviado; 503 con el `GeoService` simulado fallando; y que la baja borra las inmersiones.
 - **Vitest**: `DiveForm` (valores iniciales, todos los errores a la vez con el foco en el primero, conservación de lo escrito, gas y porcentajes, longitudes máximas, confirmación al salir), `LocationPicker` con el proveedor falso (marcar, mover, buscar sin elegir, botón del centro, avisos de fallo) y la ficha (opcionales vacíos y notas).
 - **Playwright y axe** (con el proveedor de mapa falso): crear una inmersión solo con lo obligatorio y llegar a la ficha, crear con todo, errores, doble clic, editar, cancelar con confirmación, eliminar, y otro usuario que no puede abrir la ficha privada ni editar por la dirección. En todos los motores y tamaños. axe en el formulario con y sin errores, en la ficha y en los diálogos.
-- **A mano** con Google Maps real: búsqueda de «Islas Medas», resultados homónimos, arrastrar el punto en el móvil y uso solo con teclado.
+- **Vitest** del `Geocoder` de Photon con `fetch` simulado: la petición con el idioma, la espera y la cancelación, la conversión de los resultados y el fallo.
+- **A mano** con el mapa real (OpenFreeMap y Photon): búsqueda de «Islas Medas», resultados homónimos, arrastrar el punto en el móvil y uso solo con teclado.
 
 ## Risks / Trade-offs
 
 - [Natural Earth puede no separar exactamente todos los territorios ISO, o sus costas a 1:10m pueden asignar mal un punto muy pegado a una frontera] → mapeo revisado a mano, batería de puntos de referencia y, para las zonas que fallen, subunidades. Un punto ambiguo entre dos costas muy próximas puede caer en cualquiera de las dos: es aceptable.
-- [Google Maps exige una cuenta de facturación] → con el volumen del MVP se queda dentro del crédito gratuito mensual. Se recomienda poner un límite de cuota en la consola.
-- [Que la clave de Maps quede expuesta en el navegador] → es inevitable con la API JavaScript. Se restringe por dominio y a las dos API necesarias.
-- [Las pruebas automáticas no usan el mapa real] → el proveedor falso cubre la lógica del formulario, y una tarea manual cubre la integración con Google.
+- [OpenFreeMap y la instancia pública de Photon son gratuitos y no garantizan su disponibilidad] → los avisos de fallo cubren las caídas, y las dos direcciones se configuran. Si hace falta, se cambian por una instancia propia de Photon o por mapas propios (Protomaps) o de pago (MapTiler) sin tocar el resto.
+- [Photon encuentra peor que Google los sitios de buceo con nombre propio] → se encuentran la isla, la cala o el pueblo más cercanos, y el punto siempre se ajusta a mano.
+- [El navegador envía la dirección IP del usuario a OpenFreeMap y a Photon] → se menciona en la información sobre el tratamiento de datos (T-1).
+- [Las pruebas automáticas no usan el mapa real] → el proveedor falso cubre la lógica del formulario, y una tarea manual cubre la integración con MapLibre y Photon.
 - [`clientUtcOffsetMinutes` lo envía el cliente] → solo amplía la ventana de fechas admitidas como mucho un día. Es aceptable por HU-15 CA-3.
-- [Las cookies de Google Maps] → pendiente de T-3 antes de publicar.
+- [Cookies] → ni OpenFreeMap ni Photon necesitan cookies, así que el mapa no requiere consentimiento. T-3 lo comprueba antes de publicar.
 
 ## Migration Plan
 
 1. Cambiar la imagen en `docker-compose.yml` a `postgis/postgis:18-3.5`. Los datos existentes se conservan.
 2. Migración `add-dive-records`: la extensión `postgis`, `country_area`, `Dive` y los enumerados.
 3. `pnpm --filter backend geo:load` para cargar los países.
-4. Crear en Google Cloud la clave de Maps (Maps JavaScript API y Places API (New)), restringida a `http://localhost:3000/*`, y un *Map ID*. Rellenar `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` y `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` en `.env`.
+4. Copiar a `.env` las variables nuevas de `.env.example`: `NEXT_PUBLIC_MAP_PROVIDER=maplibre`, `NEXT_PUBLIC_MAP_STYLE_URL` y `NEXT_PUBLIC_GEOCODER_URL`, con los valores públicos por defecto. No hace falta crear ninguna cuenta ni clave.
 5. Vuelta atrás: revertir la migración borra las inmersiones. En local basta con `prisma migrate reset`.
 
 ## Open Questions

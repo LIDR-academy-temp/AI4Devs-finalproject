@@ -12,7 +12,7 @@
 
 - [ ] 2.1 Ampliar `i18n/request.ts` con el idioma de la cuenta mediante `getMe()` memorizado, y crear `LocaleCookieSync` (design §3); verificar con Vitest cada caso del orden de elección y la copia de la cookie
 - [ ] 2.2 Ampliar `LocaleSwitcher` con el grupo accesible, `lang` en cada opción, el guardado en la cuenta con sesión y el aviso si falla, y ponerlo en todas las cabeceras y en el menú del móvil (design §4); verificar con Vitest las dos variantes, el aviso sin cambio si falla, `aria-pressed` y `lang`
-- [ ] 2.3 Pasar el idioma a `APIProvider` y a las peticiones de Places (design §5); verificar con Vitest que reciben el idioma activo
+- [ ] 2.3 Pasar el idioma a las etiquetas y los controles del mapa de MapLibre y a las peticiones de Photon (design §5); verificar con Vitest que el `text-field` y los textos de los controles cambian al cambiar de idioma sin recrear el mapa, y que Photon recibe `lang=en` en inglés y `lang=default` en español
 - [ ] 2.4 Revisar los títulos de pestaña, las claves de gas y los textos de los códigos de error, y añadir `overflow-wrap: anywhere` a títulos y nombres (design §6 y §7); verificar con Vitest que cada código de error de la API tiene su texto en los dos idiomas y que «Nitrox» y «Trimix» son iguales en ambos
 
 ## 3. Pruebas en navegador y comprobación final

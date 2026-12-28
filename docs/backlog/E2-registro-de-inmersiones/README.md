@@ -35,7 +35,7 @@
 
 | ID | Tarea | Relacionada con |
 |---|---|---|
-| T-3 | Revisar el consentimiento de cookies de los servicios externos (vídeo y Google Maps) antes de publicar. | HU-16, HU-24 |
+| T-3 | Revisar el consentimiento de cookies de los servicios externos (vídeo, mapa y búsqueda de lugares) antes de publicar. | HU-16, HU-24 |
 
 ## Decisiones sobre los criterios
 

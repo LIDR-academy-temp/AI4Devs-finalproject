@@ -8,7 +8,7 @@
 - [ ] 1.2 Elegir y fijar la versión de Natural Earth 1:10m (*map units*, y subunidades donde haga falta) con su suma SHA-256, y escribir `backend/prisma/geo/iso-mapping.json`; verificar que cada unidad tiene un código ISO 3166-1 alfa-2 válido o un país del que depende
 - [ ] 1.3 Crear el script `geo:load` (descarga en caché, comprobación de la suma, mapeo y carga idempotente en una transacción) y ejecutarlo antes de `test:e2e` si la tabla está vacía; verificar que dos ejecuciones seguidas dejan la tabla igual
 - [ ] 1.4 Implementar `GeoService.countryAt` con las dos consultas de design §2 y `GET /api/geo/country`; verificar con pruebas e2e todos los puntos de referencia de design §9, un 400 con coordenadas no válidas y un 503 cuando la consulta falla
-- [ ] 1.5 Añadir a "Puesta en marcha" y "Comandos" de `AGENTS.md` el paso `geo:load` y la creación de la clave de Google Maps; verificar que la puesta en marcha documentada funciona en una base de datos vacía
+- [ ] 1.5 Añadir a "Puesta en marcha" y "Comandos" de `AGENTS.md` el paso `geo:load` y las variables del mapa; verificar que la puesta en marcha documentada funciona en una base de datos vacía
 
 ## 2. Inmersiones en el backend
 
@@ -27,10 +27,11 @@
 
 ## 4. Ubicación en el formulario
 
-- [ ] 4.1 Añadir `@vis.gl/react-google-maps`, las variables `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` y `NEXT_PUBLIC_MAP_PROVIDER` a `.env.example`, y la comprobación que rechaza `fake` en la construcción de producción; verificar que `pnpm --filter frontend build` falla con `NEXT_PUBLIC_MAP_PROVIDER=fake` y `NODE_ENV=production`
+- [ ] 4.1 Añadir `maplibre-gl` y `react-map-gl`, y las variables `NEXT_PUBLIC_MAP_PROVIDER`, `NEXT_PUBLIC_MAP_STYLE_URL` y `NEXT_PUBLIC_GEOCODER_URL` a `.env.example` con los valores públicos por defecto, y la comprobación que rechaza `fake` en la construcción de producción; verificar que `pnpm --filter frontend build` falla con `NEXT_PUBLIC_MAP_PROVIDER=fake` y `NODE_ENV=production`
 - [ ] 4.2 Crear `LocationPicker` con la interfaz de proveedor y el proveedor falso (design §6); verificar con Vitest que marcar y mover dejan un solo punto, que desplazar no lo mueve, que el botón del centro lo sitúa y lo anuncia, y que escribir una búsqueda sin elegir no lo cambia
-- [ ] 4.3 Implementar el proveedor de Google: mapa con `mapId`, marcador avanzado arrastrable, cruz central, búsqueda con `AutocompleteSuggestion` en un `combobox` accesible con región y país, y avisos de mapa o búsqueda no disponibles con «Reintentar»; verificar con Vitest, simulando la API de Google, los resultados, el punto propuesto al elegir, «sin resultados» y los dos avisos de fallo
-- [ ] 4.4 Mostrar la vista previa del país con una espera de 300 ms y el nombre traducido con `Intl.DisplayNames`; verificar con Vitest el nombre en los dos idiomas, «Antártida» para `AQ` y el aviso cuando falla la consulta
+- [ ] 4.3 Implementar el proveedor de MapLibre: mapa con el estilo de OpenFreeMap y su atribución, marcador arrastrable con nombre accesible, cruz central, y aviso de mapa no disponible con «Reintentar»; verificar con Vitest, simulando MapLibre, el marcador, el aviso por error y por tiempo agotado
+- [ ] 4.4 Implementar el `Geocoder` de Photon y la búsqueda en un `combobox` accesible con región y país (design §6); verificar con Vitest, simulando `fetch`, el mínimo de 3 caracteres, la espera y la cancelación, los resultados, el punto propuesto al elegir, «sin resultados» y el aviso de búsqueda no disponible
+- [ ] 4.5 Mostrar la vista previa del país con una espera de 300 ms y el nombre traducido con `Intl.DisplayNames`; verificar con Vitest el nombre en los dos idiomas, «Antártida» para `AQ` y el aviso cuando falla la consulta
 
 ## 5. Pantallas y ficha
 
@@ -45,7 +46,7 @@
 - [ ] 6.2 Escribir las pruebas de Playwright del flujo de inmersiones: crear solo con lo obligatorio y llegar a la ficha, crear con todos los datos y Trimix, errores de varios campos, doble clic, editar, cancelar con confirmación, eliminar, y otro usuario sin acceso a una privada ni a la edición por la dirección; verificar que pasan en los seis proyectos de navegador
 - [ ] 6.3 Extender axe y las comprobaciones de adaptación a la pantalla al formulario con y sin errores, a la ficha y a los diálogos de salir y eliminar, en los dos idiomas; verificar que no hay incumplimientos
 - [ ] 6.4 Ejecutar `pnpm verify` con la base de datos arrancada y `pnpm dev` detenido; verificar que termina sin errores
-- [ ] 6.5 Probar a mano con Google Maps real, en el móvil y en el escritorio: buscar «Islas Medas», distinguir resultados homónimos, arrastrar el punto, desplazar y hacer zoom sin moverlo, marcar el punto solo con el teclado y ver el país antes de guardar; verificar que se cumplen los escenarios de `specs/dive-location/spec.md`
+- [ ] 6.5 Probar a mano con el mapa real (OpenFreeMap y Photon), en el móvil y en el escritorio: buscar «Islas Medas», distinguir resultados homónimos, arrastrar el punto, desplazar y hacer zoom sin moverlo, marcar el punto solo con el teclado y ver el país antes de guardar; verificar que se cumplen los escenarios de `specs/dive-location/spec.md`
 - [ ] 6.6 Registrar con el móvil una inmersión solo con lo obligatorio cronometrando el tiempo; verificar que se tarda menos de 2 minutos, como referencia previa a las pruebas con usuarios de RNF-3
 
 ## Workflow follow-up

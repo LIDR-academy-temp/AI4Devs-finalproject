@@ -42,8 +42,8 @@ Con E2 el buceador ya registra inmersiones, pero solo puede llegar a cada una ju
 ## Impact
 
 - **Backend**: rutas `GET /api/me/dives` (listado por partes) y `GET /api/me/dives/points` (puntos para el mapa), con un índice para el orden.
-- **Frontend**: pantallas `/dives` (listado) y `/dives/map` (mapa), ficha ampliada con mapa del punto y visor de fotos, enlace en la cabecera y textos en los dos idiomas. Dependencia nueva: `@googlemaps/markerclusterer`, la librería de Google para agrupar puntos.
-- **Configuración**: ninguna nueva. Se reutiliza la clave de Google Maps de E2-a.
+- **Frontend**: pantallas `/dives` (listado) y `/dives/map` (mapa), ficha ampliada con mapa del punto y visor de fotos, enlace en la cabecera y textos en los dos idiomas. Dependencia nueva: `supercluster`, para agrupar los puntos.
+- **Configuración**: ninguna nueva. Se reutiliza la configuración del mapa de E2-a.
 
 ## Fuera de este cambio
 

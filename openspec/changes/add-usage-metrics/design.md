@@ -106,7 +106,7 @@ model WeeklyMetric {
 
 ### 6. Sin analítica de terceros
 - No se añade ninguna librería ni ningún script de analítica. Todo se cuenta en el backend propio.
-- Una prueba de Playwright registra las peticiones del navegador durante un recorrido (registro, nueva inmersión y compartir sin seguir la ventana) y falla si alguna va a un dominio fuera de una lista permitida: el propio origen, Google Maps y Places, las fuentes y los recursos de Google que usa el mapa, y el servidor OAuth falso (HU-76 CA-10).
+- Una prueba de Playwright registra las peticiones del navegador durante un recorrido (registro, nueva inmersión y compartir sin seguir la ventana) y falla si alguna va a un dominio fuera de una lista permitida: el propio origen, los dominios de `NEXT_PUBLIC_MAP_STYLE_URL` (OpenFreeMap, que sirve también las fuentes y los iconos del mapa) y de `NEXT_PUBLIC_GEOCODER_URL` (Photon), y el servidor OAuth falso (HU-76 CA-10).
 
 ### 7. Pruebas
 - **Jest (unidad)**:

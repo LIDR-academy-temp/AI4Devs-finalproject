@@ -13,7 +13,7 @@
   - `GET /api/auth/me`;
   - el `/api/*` del mismo origen gracias a `proxy.ts`, así que el backend puede leer y escribir la cookie `NEXT_LOCALE`;
   - el correo de recuperación, en inglés.
-- **E2-a**: el mapa con `@vis.gl/react-google-maps` (`APIProvider`) y Places `AutocompleteSuggestion`. Las notas ya se muestran con `white-space: pre-line`.
+- **E2-a**: el mapa con MapLibre y el estilo de OpenFreeMap, y la búsqueda de lugares con el `Geocoder` de Photon. Las notas ya se muestran con `white-space: pre-line`.
 - **E3**: fechas y cifras con `Intl`.
 - Motivación y alcance: ver `proposal.md`. Comportamiento: ver `specs/`.
 
@@ -72,9 +72,10 @@
 - **Modo privado** (HU-70 CA-11): la cookie dura lo que dura la sesión del navegador, así que se cumple sin hacer nada especial. Si el navegador bloquea las cookies del todo, el idioma vuelve a elegirse por `Accept-Language` en cada carga. La aplicación funciona, pero tampoco podría mantener una sesión: es una limitación aceptada.
 
 ### 5. Mapas
-- `APIProvider` recibe `language={locale}` y `region` sin fijar.
-- Las peticiones de `AutocompleteSuggestion` y del detalle del lugar llevan `language: locale` en cada llamada, así que los resultados de la búsqueda cambian de idioma al momento (HU-68 CA-9).
-- `[SUPUESTO]` **El mapa ya cargado no cambia de idioma hasta la siguiente carga completa de la página.** El script de Google Maps se carga una sola vez por página con un idioma, y recargarlo obligaría a recargar la página, con lo que se perdería lo escrito (HU-69 CA-7). Los controles y los nombres del mapa pasan al nuevo idioma en la siguiente carga completa. RF-55 lo admite («cuando el servicio de mapas lo ofrezca»).
+- **Nombres del mapa**: al cargar el estilo y cada vez que cambia el idioma, el proveedor de MapLibre cambia el `text-field` de cada capa de etiquetas por `["coalesce", ["get", "name:{locale}"], ["get", "name"]]`, con `setLayoutProperty`. Los mapas de OpenFreeMap traen los nombres de OpenStreetMap en cada idioma, y donde falta el del idioma se ve el nombre local. El cambio es inmediato y no recarga el mapa, así que no se pierde el punto ni lo escrito (HU-69 CA-7).
+- **Controles**: los botones de zoom y el nombre accesible del mapa ya salen de `messages/` desde E2-a, así que cambian de idioma como el resto de la interfaz. La atribución de OpenStreetMap es un texto de terceros que no se traduce (HU-68 CA-10).
+- **Búsqueda**: cada petición a Photon lleva `lang` con el idioma activo, así que los resultados cambian de idioma al momento (HU-68 CA-9).
+- Decisión confirmada: **la instancia pública de Photon no tiene los nombres en español** (solo en el idioma local, inglés, alemán y francés). Con la interfaz en español se pide `lang=default` y los resultados salen con su nombre local («Illes Medes», «Mallorca»). RF-55 lo admite («cuando el servicio de mapas lo ofrezca»). Una instancia propia de Photon importada con el español lo resolvería sin tocar el código: basta con cambiar `NEXT_PUBLIC_GEOCODER_URL` y la lista de idiomas admitidos de `Geocoder`.
 
 ### 6. Revisión de lo que ya está traducido
 Casi todo HU-68 ya lo garantizan la regla de lint y las pruebas de la base técnica. Este cambio añade comprobaciones para lo que la regla no ve:
@@ -103,7 +104,7 @@ Casi todo HU-68 ya lo garantizan la regla de lint y las pruebas de la base técn
   - la elección del idioma en `i18n/request.ts`: la cuenta por encima de la cookie, la cookie por encima de la cabecera, `ca,es;q=0.8` → `es`, `fr` → `en`, sin cabecera → `en`, `es-MX` → `es` y `en-GB` → `en`;
   - `LocaleSwitcher` con y sin sesión (llamada, `refresh`, aviso y sin cambio si falla, `aria-pressed`, `lang` de cada opción);
   - `LocaleCookieSync`;
-  - el idioma de `APIProvider` y de las peticiones de Places;
+  - el `text-field` de las etiquetas del mapa y los textos de los controles al cambiar de idioma, y el `lang` de las peticiones a Photon (`en` en inglés y `default` en español);
   - que cada código de error de la API tiene su texto.
 - **Playwright y axe**:
   - primera visita con `locale` de Playwright `es-MX`, `en-GB` y `fr-FR`;

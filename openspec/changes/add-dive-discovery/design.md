@@ -75,7 +75,7 @@
 - `GET /api/feed/points?country&q` → `{ points: { id, latitude, longitude, title, authorDisplayName }[], truncated: boolean }`. Usa el mismo filtro que el feed, sin paginar y con un **máximo de 5.000** puntos, los más recientes. Si se supera, `truncated: true`, y la interfaz avisa de que se muestran los 5.000 más recientes y sugiere filtrar.
 - La pantalla `/map` reutiliza el proveedor de mapa con agrupación de E3:
   - la ventana de un grupo en el zoom máximo, o la de un marcador, lista título y autor de cada inmersión, con su enlace a la ficha (HU-44 CA-7);
-  - **encuadre**: al abrir sin vista en la dirección, y **cada vez que cambian los filtros**, `fitBounds` de los resultados (CA-6 y CA-12). La vista se escribe en la dirección en `idle`, igual que en E3, y si la dirección trae vista al volver, se respeta;
+  - **encuadre**: al abrir sin vista en la dirección, y **cada vez que cambian los filtros**, `fitBounds` de los resultados (CA-6 y CA-12). La vista se escribe en la dirección en `moveend`, igual que en E3, y si la dirección trae vista al volver, se respeta;
   - el enlace «Ver como lista» lleva al feed con los mismos filtros (CA-11);
   - los estados vacío y de fallo siguen la pauta de E3, con el enlace al feed.
 
@@ -113,7 +113,7 @@
   - abrir la ficha de otro sin acciones de autor;
   - abrir por la dirección la ficha y la foto de una privada ajena y ver «no disponible»;
   - en todos los motores y tamaños. axe en el feed (con filtros, vacío y con error), el mapa público, la búsqueda, la página de usuario y la ficha ajena.
-- **A mano**: el mapa público con Google Maps real (agrupación con varios autores, encuadre al filtrar y volver a la misma zona) y el feed en un móvil real con 4G.
+- **A mano**: el mapa público con el mapa real de OpenFreeMap (agrupación con varios autores, encuadre al filtrar y volver a la misma zona) y el feed en un móvil real con 4G.
 
 ## Risks / Trade-offs
 
