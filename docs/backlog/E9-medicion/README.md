@@ -13,11 +13,11 @@
 
 | ID | Historia | PRD |
 |---|---|---|
-| [HU-72](./HU-72-contar-registros.md) | Como **responsable de producto**, quiero que se cuenten los registros por método para saber cómo llegan los usuarios. | RF-59 |
-| [HU-73](./HU-73-contar-inmersiones.md) | Como **responsable de producto**, quiero que se cuenten las inmersiones creadas por visibilidad para saber cuánto contenido público se genera. | RF-59 |
-| [HU-74](./HU-74-contar-compartir.md) | Como **responsable de producto**, quiero que se cuenten las veces que se pulsa compartir en cada red para conocer la intención de compartir. | RF-59 |
-| [HU-75](./HU-75-contar-registros-vista-previa.md) | Como **responsable de producto**, quiero que se cuenten los registros iniciados y completados desde una vista previa para saber si compartir atrae usuarios. | RF-59 |
-| [HU-76](./HU-76-totales-semanales.md) | Como **responsable de producto**, quiero consultar los totales semanales de esos eventos para evaluar el MVP. | RF-60 |
+| [HU-72](./HU-72-contar-registros.md) *(Fase 2)* | Como **responsable de producto**, quiero que se cuenten los registros por método para saber cómo llegan los usuarios. | RF-59 |
+| [HU-73](./HU-73-contar-inmersiones.md) *(Fase 2)* | Como **responsable de producto**, quiero que se cuenten las inmersiones creadas por visibilidad para saber cuánto contenido público se genera. | RF-59 |
+| [HU-74](./HU-74-contar-compartir.md) *(Fase 2)* | Como **responsable de producto**, quiero que se cuenten las veces que se pulsa compartir en cada red para conocer la intención de compartir. | RF-59 |
+| [HU-75](./HU-75-contar-registros-vista-previa.md) *(Fase 2)* | Como **responsable de producto**, quiero que se cuenten los registros iniciados y completados desde una vista previa para saber si compartir atrae usuarios. | RF-59 |
+| [HU-76](./HU-76-totales-semanales.md) *(Fase 2)* | Como **responsable de producto**, quiero consultar los totales semanales de esos eventos para evaluar el MVP. | RF-60 |
 
 ## Decisiones sobre los criterios
 

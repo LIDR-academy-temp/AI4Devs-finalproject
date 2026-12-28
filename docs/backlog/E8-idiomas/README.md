@@ -14,7 +14,7 @@
 | ID | Historia | PRD |
 |---|---|---|
 | [HU-68](./HU-68-interfaz-dos-idiomas.md) | Como **buceador**, quiero usar toda la interfaz en español o en inglés para entender la aplicación. | RF-55 |
-| [HU-69](./HU-69-cambiar-idioma.md) | Como **buceador**, quiero cambiar el idioma y que se recuerde para no elegirlo cada vez. | RF-56 |
+| [HU-69](./HU-69-cambiar-idioma.md) *(Fase 2)* | Como **buceador**, quiero cambiar el idioma y que se recuerde para no elegirlo cada vez. | RF-56 |
 | [HU-70](./HU-70-idioma-primera-visita.md) | Como **visitante**, quiero que la primera visita use el idioma de mi navegador, o inglés si no está disponible, para entenderla desde el principio. | RF-57 |
 | [HU-71](./HU-71-contenido-sin-traducir.md) | Como **buceador**, quiero que los títulos y notas se muestren tal como se escribieron para leer las palabras de su autor. | RF-58 |
 

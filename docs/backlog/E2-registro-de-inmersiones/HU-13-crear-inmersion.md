@@ -8,9 +8,9 @@
 
 ## Criterios de aceptación
 
-### CA-1 · Creación correcta — RF-10
+### CA-1 · Creación correcta — RF-10, RF-64
 - **Given** un buceador con sesión
-- **When** rellena título, ubicación, fecha, duración, profundidad máxima, tipo de gas y visibilidad, y guarda
+- **When** rellena título, ubicación, país, fecha, duración, profundidad máxima, tipo de gas y visibilidad, y guarda
 - **Then** se crea una inmersión suya con esos datos
 
 ### CA-2 · Solo lo obligatorio — RF-10, RF-12

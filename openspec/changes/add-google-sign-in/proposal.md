@@ -1,12 +1,14 @@
 # Proposal
 
+> **Fase 2.** Este cambio está aplazado a después del MVP (§4.3 del PRD). No se implementa hasta que el MVP esté terminado. Los cambios del MVP son `add-email-auth`, `add-dive-records`, `add-dive-photos`, `add-my-dives`, `add-dive-discovery` y `add-dive-sharing`.
+
 ## Why
 
 Muchos buceadores prefieren no crear otra contraseña. Este cambio añade Google como segunda forma de registrarse y de entrar, y garantiza que un mismo email lleve siempre a la misma cuenta, se entre como se entre. Es el segundo bloque de la épica **E1 — Cuenta y acceso** y completa el flujo de éxito **C-1** (registrarse con email y con Google).
 
 **Cubre:** épica E1, historias **HU-02, HU-06 y HU-07**, y el criterio **HU-05 CA-8**. Requisitos **RF-2, RF-3**, **RF-4** en el registro con Google, y **RNF-9** en el registro con Google.
 
-**Depende de** `add-email-auth` (E1-a): usa sus cuentas, sesiones, reglas de nombres, información sobre los datos y protección del contenido. Se implementa después de ese cambio.
+**Depende de** `add-email-auth` (E1-a): usa sus cuentas, sesiones, reglas de nombres, información sobre los datos y protección del contenido. Se implementa en la fase 2, después de los cambios del MVP. Como `add-dive-sharing` ya existe, este cambio debe conservar el destino `next` en el flujo de Google para que quien llega desde una vista previa compartida acabe en su ficha (HU-58 CA-3 y CA-11).
 
 ## What Changes
 

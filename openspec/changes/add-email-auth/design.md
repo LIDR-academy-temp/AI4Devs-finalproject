@@ -16,6 +16,7 @@
 
 **Non-Goals:**
 - Roles y administración. El campo de administrador llegará con E7.
+- Una pantalla para darse de baja: es de la fase 2 (`add-account-management`). Aquí solo hay el borrado manual (§13).
 - Limpieza periódica de sesiones caducadas. Se borran al detectarlas y, con el volumen del MVP, basta.
 - Un paquete compartido de validación entre frontend y backend (ver la decisión 9).
 
@@ -30,7 +31,11 @@
 ### 2. La interfaz reenvía `/api/*` al backend
 - `frontend/src/proxy.ts` (el antiguo *middleware* de Next.js 16) reescribe en tiempo de ejecución cada petición `/api/*` hacia `BACKEND_URL` (por defecto `http://localhost:3001`). El navegador solo habla con el origen de la interfaz, así que la cookie es del mismo origen y no hace falta CORS.
 - Se hace en `proxy.ts` y no en `rewrites()` de `next.config.ts` porque `rewrites()` fija el destino al construir. Con `proxy.ts`, la misma construcción sirve para las pruebas (backend en el puerto 3101) y para cualquier despliegue.
-- Las pantallas que se generan en el servidor llaman directamente a `BACKEND_URL` y reenvían la cookie de la petición.
+- Las pantallas que se generan en el servidor **no** pasan por `proxy.ts`: llaman directamente a `BACKEND_URL` y reenvían la cookie de la petición. Lo hacen siempre con una única función, `serverApi` (`frontend/src/lib/server-api.ts`), que solo se puede importar en el servidor (`server-only`):
+  - lee la cookie `scubalog_session` con `cookies()` de Next.js y la envía en la cabecera `Cookie`;
+  - usa `cache: 'no-store'`, para que nunca se sirva a una persona la respuesta de otra;
+  - devuelve el estado y el cuerpo tal cual (también 401 y 404), y cada pantalla decide si redirige o muestra «no encontrada»;
+  - **no** reenvía al navegador el `Set-Cookie` del backend: un componente del servidor no puede escribir cookies. La renovación de la cookie del navegador llega por otro camino (§5).
 
 ### 3. Protección de pantallas en dos capas
 - **`proxy.ts`**: si una ruta protegida llega sin la cookie, redirige al momento a `/login?next=<ruta>`. Es solo un atajo y no valida nada.
@@ -44,7 +49,8 @@
 - `next` pasa de `/login` a `/register` cuando el visitante elige registrarse.
 
 ### 5. Actividad e inactividad
-- **En el servidor**: cada petición autenticada actualiza `lastActivityAt` y renueva la cookie, como mucho una vez por minuto por sesión para no escribir en cada petición. Navegar por pantallas del grupo `(app)` ya genera esas peticiones con `/me`.
+- **En el servidor**: cada petición autenticada actualiza `lastActivityAt` y renueva la cookie, como mucho una vez por minuto por sesión para no escribir en cada petición.
+- **Dos efectos distintos al navegar**: la llamada a `/me` del layout de `(app)` sale del servidor de Next.js (§2), así que actualiza `lastActivityAt` en la base de datos, pero el `Set-Cookie` con el nuevo `Max-Age` se queda en el servidor y **no** llega al navegador. La cookie del navegador se renueva con las peticiones que hace el propio navegador por `/api/*`, que sí devuelven el `Set-Cookie`: sobre todo `POST /api/auth/activity` del `ActivityTracker`. Navegar implica tocar o pulsar teclas, así que el `ActivityTracker` ya lo envía. Como ese envío se limita a uno cada 5 minutos, la cookie puede caducar hasta 5 minutos antes que la sesión de la base de datos; en ese caso se pide iniciar sesión, que es el lado seguro.
 - **En el cliente**: un componente `ActivityTracker` en el layout de `(app)`:
   - escucha `keydown`, `pointerdown` e `input` y, como mucho cada 5 minutos, envía `POST /api/auth/activity`. Así, escribir un formulario largo cuenta como actividad (HU-79 CA-3). No hay ningún sondeo periódico: con la aplicación abierta y sin tocarla no se envía nada;
   - lleva un temporizador de 2 horas desde la última actividad local. Al vencer, consulta `/me`: si la sesión sigue viva porque se usó otra pestaña, reprograma el temporizador; si no, lleva a `/login?next=<ruta actual>`. Así no queda contenido a la vista en un dispositivo desatendido;
@@ -137,19 +143,32 @@ Todas las rutas van bajo `/api/auth` y usan JSON. Los errores llevan un `code` e
   - muestra la información sobre los datos en un diálogo accesible dentro del propio registro, que no pierde lo escrito (HU-04 CA-1 y CA-4). El mismo contenido se usa en `/privacy`;
   - tras un error del servidor, conserva lo escrito, vacía la contraseña y lleva el foco al primer campo con error (HU-01 CA-5).
 - Componentes de shadcn/ui que se añaden: `input`, `label`, `checkbox`, `dialog` y `alert`. Las propiedades de texto de los componentes nuevos se registran en `eslint-rules/no-untranslated-text.mjs`.
-- Los textos van en `messages/es.json` y `messages/en.json`, en los grupos `auth`, `register`, `login`, `privacy` y `appShell`. El texto de `privacy` es **provisional** (T-1) y lo indica de forma visible.
+- Los textos van en `messages/es.json` y `messages/en.json`, en los grupos `auth`, `register`, `login`, `privacy` y `appShell`. El texto de `privacy` es **provisional** (T-1) y lo indica de forma visible. Incluye cómo pedir el borrado de la cuenta, con la dirección de `SUPPORT_EMAIL` como parámetro del mensaje (`{supportEmail}`).
 
 ### 12. Configuración nueva
 - **Backend**: `APP_ORIGIN` (por defecto `http://localhost:3000`), validada en `env.ts`. La cookie usa `Secure` cuando `NODE_ENV=production`.
-- **Frontend**: `BACKEND_URL` (por defecto `http://localhost:3001`).
-- Las dos van en `.env.example`. Ninguna es un secreto.
+- **Frontend**: `BACKEND_URL` (por defecto `http://localhost:3001`) y `SUPPORT_EMAIL`, la dirección de contacto (T-2). La lee el servidor de Next.js y la pasa al contenido de `privacy`, así que no hace falta exponerla con `NEXT_PUBLIC_`. Es obligatoria cuando `NODE_ENV=production`; en desarrollo, si falta, se usa `support@scubalog.example`.
+- Las tres van en `.env.example`. Ninguna es un secreto.
 - La duración de 2 horas, los 5 intentos y los 15 minutos son constantes del código y no variables: son reglas de producto.
 
-### 13. Pruebas
-- **Jest (unidad)**: reglas de validación, normalización, decisión de caducidad con un reloj inyectado, recuento de intentos y validación de `next`.
-- **Jest (e2e, con base de datos)**: cada endpoint y sus errores, la unicidad con mayúsculas, el registro simultáneo con el mismo nombre de usuario, la caducidad (moviendo `lastActivityAt` hacia atrás en la base de datos), la espera de 15 minutos (moviendo `lockedUntil`), el cierre de un solo dispositivo, el rechazo sin `Origin` y que el hash no salga en ninguna respuesta.
-- **Vitest**: formularios (mostrar la contraseña, errores por campo, conservar lo escrito, paso de confirmación, casilla sin marcar) y `ActivityTracker` con temporizadores falsos (envíos limitados, nada sin interacción, redirección al caducar).
+### 13. Borrado manual de una cuenta
+- **`AccountDeletionService`** en `backend/src/account/`: `deleteAccount(userId)` borra en **una transacción** el `User` (las sesiones se van con `onDelete: Cascade`) y la fila de `LoginThrottle` de su email, que también es un dato personal.
+- **Participantes**: los módulos que guardan datos de un usuario se registran con `registerParticipant({ deleteInTransaction(tx, userId), afterCommit?(userId) })`.
+  - E2 registrará las inmersiones y las fotos (y, en `afterCommit`, los ficheros del disco); E6, lo que necesite de los enlaces compartidos.
+  - Si un participante falla, se deshace todo y la cuenta queda intacta. Un fallo de `afterCommit` (por ejemplo, un fichero que no se puede borrar) se registra para repetirlo a mano, pero no revive la cuenta.
+  - En este cambio no hay participantes. El servicio se prueba con uno falso.
+- **Comando**: `pnpm --filter backend account:delete -- <email>`. Arranca un contexto de Nest sin servidor HTTP (`NestFactory.createApplicationContext`), busca la cuenta por el email normalizado y muestra su nombre de usuario. Pide escribir ese nombre de usuario para confirmar, salvo con `--yes`. Termina con el código 0 si la ha borrado, 1 si no existe ninguna cuenta con ese email (borra igualmente su fila de `LoginThrottle`, si la hay) y 2 si falla, sin haber borrado nada.
+- El comando no escribe en el log ningún dato de la cuenta: solo muestra en la consola de quien lo ejecuta lo que se va a borrar.
+- Se documenta en `AGENTS.md` (sección "Comandos"), junto con cómo responder a una petición de borrado.
+- `add-account-management` (fase 2) reutilizará el mismo servicio para la baja desde la aplicación.
+- **Alternativa descartada:** un procedimiento con SQL a mano. Es fácil olvidarse de una tabla o de los ficheros del disco, y no deshace nada si falla a medias.
+
+### 14. Pruebas
+- **Jest (unidad)**: reglas de validación, normalización, decisión de caducidad con un reloj inyectado, recuento de intentos, validación de `next`, y el `AccountDeletionService` con un participante falso que falla, para comprobar que se deshace todo.
+- **Jest (e2e, con base de datos)**: cada endpoint y sus errores, la unicidad con mayúsculas, el registro simultáneo con el mismo nombre de usuario, la caducidad (moviendo `lastActivityAt` hacia atrás en la base de datos), la espera de 15 minutos (moviendo `lockedUntil`), el cierre de un solo dispositivo, el rechazo sin `Origin`, que el hash no salga en ninguna respuesta, y el comando `account:delete` (borrado con dos sesiones abiertas, la fila de `LoginThrottle`, el email inexistente, la confirmación con el nombre de usuario y el nuevo registro con el mismo email y el mismo nombre de usuario).
+- **Vitest**: `serverApi` (envía la cookie de la petición a `BACKEND_URL` con `no-store`, sin cookie no envía cabecera, y devuelve 401 y 404 sin lanzar errores); formularios (mostrar la contraseña, errores por campo, conservar lo escrito, paso de confirmación, casilla sin marcar) y `ActivityTracker` con temporizadores falsos (envíos limitados, nada sin interacción, redirección al caducar).
 - **Playwright y axe**: Playwright arranca el backend construido en el puerto 3101 y la interfaz en el 3100, con `BACKEND_URL` apuntando a él. Cubre el registro y la entrada directa, el cierre de sesión con el botón atrás, el inicio de sesión, la redirección y vuelta a la pantalla de destino, la acción en otra pestaña tras cerrar sesión y el email repetido, en todos los motores y tamaños. axe y la adaptación a la pantalla se comprueban en las pantallas nuevas.
+- **Renovación de la cookie** (Playwright): con sesión, una pulsación en una pantalla de `(app)` hace que el navegador envíe `POST /api/auth/activity` por `/api` y reciba la cookie con `Max-Age` de 2 horas (§5).
 - Datos de prueba: cada prueba usa emails y nombres únicos (prefijo `e2e-` y un sufijo aleatorio) y borra lo que crea. Se usa la misma base de datos local, como ya hacía `pnpm test:e2e`.
 
 ## Risks / Trade-offs

@@ -5,11 +5,11 @@
 - Parte de E1:
   - `proxy.ts`, que redirige a `/login?next=…` las rutas protegidas sin cookie;
   - el layout de `(app)`, que valida la sesión con `GET /api/auth/me`;
-  - el destino `next` validado, que se conserva al pasar de `/login` a `/register` y en el flujo de Google (`/api/auth/google/start?next=…`);
+  - el destino `next` validado, que se conserva al pasar de `/login` a `/register`;
   - la cookie `NEXT_LOCALE`, y el inglés por defecto sin ella (base técnica);
   - `COOKIE_SECRET` y `APP_ORIGIN`.
 - Parte de E2-b: las rutas de fotos son `@Public()` y `DiveAccessPolicy` decide quién ve cada foto. Hay versiones `display` (2048 px) y `thumb` (640 px) sin metadatos, y la primera foto es la de menor `position`.
-- Parte de E4 y E5: `visibility.ts` (`canViewDive` y `visibleToOthersWhere`), y la ficha en modo autor y en modo ajeno con «Volver» según `from`.
+- Parte de E4: `visibility.ts` (`canViewDive` y `visibleToOthersWhere`), y la ficha en modo autor y en modo ajeno con «Volver» según `from`.
 - Los `id` de las inmersiones son UUID, así que sus direcciones no se pueden adivinar ni recorrer.
 - Motivación y alcance: ver `proposal.md`. Comportamiento: ver `specs/`.
 
@@ -31,7 +31,7 @@
   - `share` es el idioma del autor al compartir (`es` o `en`), y marca que se llega por un enlace compartido. Solo se usa para las etiquetas del mensaje y para «Volver» (§6).
   - `v` es un resumen corto (8 caracteres de SHA-256) del título, el `id` de la primera foto y el país. Si cambia alguno, cambia la dirección, y WhatsApp y Facebook leen la vista previa de nuevo en lugar de usar la que tienen guardada (HU-56 CA-7). La página ignora su valor.
 - La página `/dives/[id]` **sale del grupo `(app)`** a un grupo `(shared)` cuyo layout no redirige sin sesión. La página llama en el servidor a `GET /api/auth/me`:
-  - **con sesión**: pinta la ficha de E3, E4 y E5 dentro de la estructura de la aplicación, con su cabecera (HU-57 CA-8). El autor ve la suya aunque sea privada (HU-59 CA-10);
+  - **con sesión**: pinta la ficha de E3 y E4 dentro de la estructura de la aplicación, con su cabecera (HU-57 CA-8). El autor ve la suya aunque sea privada (HU-59 CA-10);
   - **sin sesión**: pinta la vista previa (§4).
 - `proxy.ts` trata como pública **solo** la ruta `/dives/{uuid}` exacta. `/dives`, `/dives/new`, `/dives/map` y `/dives/{id}/edit` siguen protegidas.
 - **Alternativa descartada:** una dirección aparte (`/s/{id}`) para compartir. Obliga a redirigir según haya o no sesión, y con ella habría dos direcciones de la misma inmersión.
@@ -41,7 +41,7 @@
   - `isPubliclyAvailable(dive)`, que es `dive.visibility === 'PUBLIC'`. E7 añadirá «no oculta» y «autor no bloqueado»;
   - `canShare(viewer, dive)`, que es `dive.authorId === viewer.id && isPubliclyAvailable(dive)`.
 - `DiveAccessPolicy.canView` para alguien **sin sesión**: solo la foto de menor `position` de una inmersión con `isPubliclyAvailable`. El resto da el 404 idéntico de E2-b (HU-57 CA-4, HU-59 CA-8). Las respuestas a quien no tiene sesión llevan `Cache-Control: private, no-cache`, igual que las demás fotos.
-- Una inmersión de un autor que se ha dado de baja ya no existe (E1-c), así que da el 404 de una inexistente.
+- Una inmersión de un autor cuya cuenta se ha borrado ya no existe (`account:delete` de E1-a; en la fase 2, también la baja de E1-c), así que da el 404 de una inexistente.
 
 ### 3. API
 | Ruta | Sesión | Respuesta |
@@ -90,10 +90,9 @@
 ### 6. Volver y llegar desde un enlace
 - **`next`**: los botones de la vista previa y del aviso llevan `next=/dives/{id}`. El mecanismo de E1 ya lo conserva:
   - al pasar de `/login` a `/register` y al revés;
-  - en los errores de los formularios, porque se queda en la dirección;
-  - en el flujo de Google, incluido cancelarlo (vuelve a `/login?next=…`) y el registro a medias de `/register/google?next=…`.
+  - en los errores de los formularios, porque se queda en la dirección.
 
-  No hace falta nada nuevo, solo pruebas (HU-58 CA-1 a CA-4 y CA-11).
+  No hace falta nada nuevo, solo pruebas (HU-58 CA-1, CA-2 y CA-4). El flujo de Google (CA-3 y CA-11) lo añadirá `add-google-sign-in` en la fase 2.
 - **Abandonar** (HU-58 CA-5): `next` solo vive en la dirección, no en una cookie ni en el almacenamiento del navegador. Entrar otro día por `/` lleva al feed.
 - **Volver** (HU-58 CA-9): con `share` en la dirección, y sin `from`, «Volver» lleva a `/`, también en las propias. Esto sustituye, solo en este caso, a lo que hace E3 al llegar directamente («al listado»).
 
@@ -120,7 +119,7 @@
 - No se muestra en las fichas ajenas (HU-53 CA-2), lo que ya cumple la condición de E4 «sin compartir».
 
 ### 9. Pruebas
-- **Jest (unidad)**: `isPubliclyAvailable` y `canShare`; el cálculo de `v`; el texto de WhatsApp; la imagen de la vista previa (dimensiones de 1200 × 630, JPEG, sin EXIF ni XMP, y por debajo de 300 KB) con un HEIC vertical, un PNG con transparencia y un JPEG grande de prueba.
+- **Jest (unidad)**: `isPubliclyAvailable` y `canShare`; el cálculo de `v`; el texto de WhatsApp; la imagen de la vista previa (dimensiones de 1200 × 630, JPEG, sin EXIF ni XMP, y por debajo de 300 KB) con un JPEG vertical, un PNG con transparencia y un JPEG grande de prueba.
 - **Jest (e2e)**:
   - **`share`**: 200 en una propia pública con `url` y `text`, 409 `PRIVATE` en una propia privada, 404 en una ajena pública, en una privada ajena y en una inexistente, y 401 sin sesión;
   - **`public/dives`**: solo las cuatro claves, 404 idéntico para una privada, una eliminada, la de un autor dado de baja y una inexistente, y que vuelve a funcionar al hacerla pública;
@@ -140,7 +139,6 @@
   - compartir tras pasar a privada en otra pestaña;
   - abrir el enlace sin sesión y ver la vista previa;
   - registrarse desde ella con un error por el camino y llegar a la ficha;
-  - entrar con el servidor OAuth falso tras cancelar una vez y llegar a la ficha;
   - el autor inicia sesión desde el aviso de su privada y llega a su ficha;
   - abrir con sesión y ver la ficha, con «Volver» al feed;
   - el aviso con y sin sesión;

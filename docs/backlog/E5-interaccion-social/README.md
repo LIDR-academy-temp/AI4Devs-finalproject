@@ -13,12 +13,12 @@
 
 | ID | Historia | PRD |
 |---|---|---|
-| [HU-47](./HU-47-dar-me-gusta.md) | Como **buceador**, quiero dar "me gusta" a una inmersión de otro para valorarla. | RF-37, RF-38, RF-40 |
-| [HU-48](./HU-48-quitar-me-gusta.md) | Como **buceador**, quiero quitar mi "me gusta" para corregir mi valoración. | RF-37, RF-38 |
-| [HU-49](./HU-49-guardar-favorita.md) | Como **buceador**, quiero guardar como favorita una inmersión de otro para recuperarla cuando planifique un viaje. | RF-39, RF-40 |
-| [HU-50](./HU-50-quitar-favorita.md) | Como **buceador**, quiero quitar una inmersión de favoritas para mantener mi lista al día. | RF-39 |
-| [HU-51](./HU-51-listado-favoritas.md) | Como **buceador**, quiero consultar mi listado de favoritas para volver a las inmersiones que me interesan. | RF-41 |
-| [HU-52](./HU-52-favoritas-no-disponibles.md) | Como **buceador**, quiero que mis favoritas no muestren inmersiones que ya no están disponibles para no encontrar contenido inaccesible. | RF-42 |
+| [HU-47](./HU-47-dar-me-gusta.md) *(Fase 2)* | Como **buceador**, quiero dar "me gusta" a una inmersión de otro para valorarla. | RF-37, RF-38, RF-40 |
+| [HU-48](./HU-48-quitar-me-gusta.md) *(Fase 2)* | Como **buceador**, quiero quitar mi "me gusta" para corregir mi valoración. | RF-37, RF-38 |
+| [HU-49](./HU-49-guardar-favorita.md) *(Fase 2)* | Como **buceador**, quiero guardar como favorita una inmersión de otro para recuperarla cuando planifique un viaje. | RF-39, RF-40 |
+| [HU-50](./HU-50-quitar-favorita.md) *(Fase 2)* | Como **buceador**, quiero quitar una inmersión de favoritas para mantener mi lista al día. | RF-39 |
+| [HU-51](./HU-51-listado-favoritas.md) *(Fase 2)* | Como **buceador**, quiero consultar mi listado de favoritas para volver a las inmersiones que me interesan. | RF-41 |
+| [HU-52](./HU-52-favoritas-no-disponibles.md) *(Fase 2)* | Como **buceador**, quiero que mis favoritas no muestren inmersiones que ya no están disponibles para no encontrar contenido inaccesible. | RF-42 |
 
 ## Decisiones sobre los criterios
 

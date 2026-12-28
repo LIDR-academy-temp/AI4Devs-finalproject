@@ -18,9 +18,9 @@
 | [HU-32](./HU-32-mapa.md) | Como **buceador**, quiero ver mis inmersiones en un mapa para saber dónde he buceado. | RF-25 |
 | [HU-33](./HU-33-ficha.md) | Como **buceador**, quiero abrir la ficha de una inmersión desde el listado o el mapa para consultar todos sus datos y el país. | RF-26, RF-27 |
 | [HU-34](./HU-34-fotos-en-ficha.md) | Como **buceador**, quiero ver las fotos en la ficha para revivir la inmersión. | RF-27 |
-| [HU-35](./HU-35-video-en-ficha.md) | Como **buceador**, quiero reproducir el vídeo dentro de la ficha para verlo sin salir de la aplicación. | RF-17, RF-27 |
-| [HU-36](./HU-36-me-gusta-en-ficha.md) | Como **buceador**, quiero ver cuántos "me gusta" tiene una inmersión para saber cómo se valora. | RF-27 |
-| [HU-37](./HU-37-inmersion-oculta.md) | Como **buceador**, quiero seguir viendo una inmersión mía que ha sido ocultada, marcada como tal, para saber que los demás ya no la ven. | RF-28 |
+| [HU-35](./HU-35-video-en-ficha.md) *(Fase 2)* | Como **buceador**, quiero reproducir el vídeo dentro de la ficha para verlo sin salir de la aplicación. | RF-17, RF-27 |
+| [HU-36](./HU-36-me-gusta-en-ficha.md) *(Fase 2)* | Como **buceador**, quiero ver cuántos "me gusta" tiene una inmersión para saber cómo se valora. | RF-27 |
+| [HU-37](./HU-37-inmersion-oculta.md) *(Fase 2)* | Como **buceador**, quiero seguir viendo una inmersión mía que ha sido ocultada, marcada como tal, para saber que los demás ya no la ven. | RF-28 |
 
 ## Decisiones sobre los criterios
 

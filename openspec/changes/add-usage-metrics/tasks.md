@@ -1,6 +1,6 @@
 # Tasks
 
-> Requiere `add-language-preference` implementado.
+> **Fase 2.** Requiere los cambios del MVP y `add-language-preference` implementado.
 
 ## 1. Contadores
 

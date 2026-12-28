@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define la ficha completa de una inmersión: todos sus datos, el país y su punto en un mapa, sus fotos y su vídeo, con una dirección propia y una vuelta natural al sitio desde el que se abrió.
+Define la ficha completa de una inmersión: todos sus datos, el país y su punto en un mapa, y sus fotos, con una dirección propia y una vuelta natural al sitio desde el que se abrió.
 
 ## ADDED Requirements
 
@@ -26,9 +26,9 @@ La ficha SHALL mostrar el título, la fecha, la duración, la profundidad máxim
 - **THEN** ve el título, la fecha, la hora, la duración, la profundidad, el gas con sus porcentajes, la visibilidad, el país, el centro, el compañero, las notas y el punto en un mapa
 
 #### Scenario: Sin huecos
-- **GIVEN** una inmersión sin datos opcionales, sin fotos y sin vídeo
+- **GIVEN** una inmersión sin datos opcionales y sin fotos
 - **WHEN** se abre la ficha
-- **THEN** no aparecen apartados vacíos, imágenes de relleno ni reproductor
+- **THEN** no aparecen apartados vacíos ni imágenes de relleno
 
 #### Scenario: Mapa del punto no disponible
 - **WHEN** el mapa del punto no carga
@@ -89,19 +89,3 @@ La ficha SHALL mostrar las fotos en el orden en que se añadieron. Al pulsar una
 - **GIVEN** un buceador con mala conexión
 - **WHEN** abre una ficha con fotos
 - **THEN** puede leer los datos mientras las fotos se cargan, sin que la página salte al aparecer
-
-### Requirement: Vídeo en la ficha
-El reproductor de la ficha SHALL ajustarse al ancho de la pantalla, también a 360 px, permitir la pantalla completa y dejar de sonar al salir de la ficha (RF-27, HU-35 CA-4 a CA-6).
-
-#### Scenario: En el móvil
-- **WHEN** se ve el vídeo en una pantalla de 360 px de ancho
-- **THEN** se ajusta al ancho sin desplazamiento horizontal
-
-#### Scenario: Pantalla completa
-- **WHEN** el buceador pide la pantalla completa con un vídeo reproduciéndose
-- **THEN** lo ve a pantalla completa
-
-#### Scenario: Salir de la ficha
-- **GIVEN** un vídeo reproduciéndose
-- **WHEN** el buceador sale de la ficha a otra pantalla de la aplicación
-- **THEN** el vídeo deja de sonar

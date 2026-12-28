@@ -1,12 +1,14 @@
 # Proposal
 
+> **Fase 2.** Este cambio está aplazado a después del MVP (§4.3 del PRD). No se implementa hasta que el MVP esté terminado. Los cambios del MVP son `add-email-auth`, `add-dive-records`, `add-dive-photos`, `add-my-dives`, `add-dive-discovery` y `add-dive-sharing`.
+
 ## Why
 
 Con E1-a y E1-b un buceador puede crear su cuenta y entrar, pero no puede volver si olvida la contraseña, ni crear una si entró con Google, ni corregir su nombre, ni irse llevándose sus datos. Este cambio cierra la épica **E1 — Cuenta y acceso** con la recuperación de la contraseña, el cambio del nombre visible y la baja que exige el RGPD.
 
 **Cubre:** épica E1, historias **HU-09, HU-77 y HU-12**, y la parte de **HU-05 CA-4** y **HU-01 CA-4** que dependía de la recuperación. Requisitos **RF-6, RF-61, RF-9** y **RNF-9** (la baja).
 
-**Depende de** `add-email-auth` (E1-a) y `add-google-sign-in` (E1-b).
+**Depende de** `add-email-auth` (E1-a) y `add-google-sign-in` (E1-b), y se implementa después de los cambios del MVP. El borrado de la cuenta ya existe en `add-email-auth` (`AccountDeletionService` y el comando `account:delete`), con los participantes de E2: este cambio añade la baja desde la aplicación sobre ese servicio.
 
 ## What Changes
 

@@ -1,12 +1,14 @@
 # Proposal
 
+> **Fase 2.** Este cambio está aplazado a después del MVP (§4.3 del PRD). No se implementa hasta que el MVP esté terminado.
+
 ## Why
 
 Muchos buceadores graban sus inmersiones y las suben a YouTube o Vimeo. Este cambio permite enlazar ese vídeo y verlo dentro de la ficha, sin que ScubaLog tenga que almacenar vídeos y sin conectar con la plataforma hasta que la persona decide reproducirlo. Es el tercer y último bloque de la épica **E2 — Registro de inmersiones**.
 
-**Cubre:** épica E2, historia **HU-24** y requisito **RF-17**. Completa el flujo de éxito **C-2** (crear una inmersión con un enlace de vídeo y verla en la ficha).
+**Cubre:** épica E2, historias **HU-24** y **HU-35**, y requisito **RF-17**, con la parte del vídeo de **RF-27**. Completa el flujo de éxito **C-2** (crear una inmersión con un enlace de vídeo y verla en la ficha).
 
-**Depende de** `add-dive-records` (inmersiones, formulario y ficha).
+**Depende de** `add-dive-records` (inmersiones y formulario) y `add-my-dives` (ficha completa), y se implementa después de los cambios del MVP. La ficha de una inmersión ajena (`add-dive-discovery`) también muestra el vídeo.
 
 ## What Changes
 
@@ -17,7 +19,8 @@ Muchos buceadores graban sus inmersiones y las suben a YouTube o Vimeo. Este cam
   - se comprueba también en el servidor.
 - **Reproductor dentro de la ficha que no se carga hasta pulsarlo**:
   - antes de pulsar se muestra un marcador propio, sin imágenes ni código de la plataforma, con un aviso de que al reproducir se conectará con YouTube o Vimeo;
-  - al pulsar se carga el reproductor y empieza el vídeo. No hay reproducción automática al abrir la ficha.
+  - al pulsar se carga el reproductor y empieza el vídeo. No hay reproducción automática al abrir la ficha;
+  - se ajusta al ancho del móvil, permite la pantalla completa y deja de sonar al salir de la ficha (HU-35).
 - **Vídeo no disponible**: si al reproducir el vídeo resulta borrado, privado o sin permiso para verse fuera de su plataforma, se avisa y el resto de la ficha se ve con normalidad.
 - **Al eliminar la inmersión**, el enlace desaparece con ella. El vídeo sigue en su plataforma.
 
@@ -27,7 +30,7 @@ Muchos buceadores graban sus inmersiones y las suben a YouTube o Vimeo. Este cam
 - `dive-video`: el enlace de vídeo de una inmersión, qué enlaces se admiten y el reproductor diferido de la ficha.
 
 ### Modified Capabilities
-- Ninguna en `openspec/specs/`. El campo en el formulario y el reproductor en la ficha amplían `dive-records`, aún sin archivar: se especifican en `dive-video`.
+- Ninguna en `openspec/specs/`. El campo en el formulario y el reproductor en la ficha amplían `dive-records`, aún sin archivar: se especifican en `dive-video`. El vídeo en la ficha completa amplía `dive-detail` (`add-my-dives`).
 
 ## Impact
 
@@ -38,6 +41,6 @@ Muchos buceadores graban sus inmersiones y las suben a YouTube o Vimeo. Este cam
 ## Fuera de este cambio
 
 - **Empezar el vídeo en el momento que indica el enlace** (FA-70): fuera del MVP. Si el enlace lo indica, se ignora.
-- **Ver el vídeo en inmersiones de otros** (E4) y en la **vista previa compartida** (E6, que no muestra vídeo).
+- La **vista previa compartida** (E6) no muestra vídeo.
 - **Subir vídeos a ScubaLog**: fuera del MVP.
 - **Consentimiento de cookies** de YouTube y Vimeo (T-3): antes de publicar. El reproductor diferido ya evita conectar sin una acción de la persona.

@@ -7,7 +7,7 @@ Permite al buceador registrar sus inmersiones con sus datos, consultarlas, corre
 ## ADDED Requirements
 
 ### Requirement: Crear una inmersión
-Un buceador con sesión SHALL poder crear una inmersión suya con título, ubicación, fecha, duración, profundidad máxima, tipo de gas y visibilidad, y opcionalmente hora, centro de buceo, compañero y notas (RF-10, RF-12, HU-13). Tras guardarla SHALL ver su ficha. Dos inmersiones con los mismos datos MUST admitirse.
+Un buceador con sesión SHALL poder crear una inmersión suya con título, ubicación, país, fecha, duración, profundidad máxima, tipo de gas y visibilidad, y opcionalmente hora, centro de buceo, compañero y notas (RF-10, RF-12, HU-13). Tras guardarla SHALL ver su ficha. Dos inmersiones con los mismos datos MUST admitirse.
 
 #### Scenario: Creación correcta
 - **GIVEN** un buceador con sesión
@@ -301,10 +301,10 @@ Solo el autor MUST poder editar o eliminar una inmersión. Un intento de otro us
 - **WHEN** una persona sin sesión intenta crear, editar o eliminar una inmersión
 - **THEN** se le lleva a iniciar sesión o registrarse y nada cambia
 
-### Requirement: Las inmersiones se borran con la baja
-Cuando un usuario se da de baja, todas sus inmersiones MUST borrarse dentro del mismo borrado de la cuenta, de forma que, si la baja falla, no quede ninguna borrada (RF-9).
+### Requirement: Las inmersiones se borran con la cuenta
+Cuando se borra la cuenta de un usuario, todas sus inmersiones MUST borrarse dentro del mismo borrado, de forma que, si el borrado falla, no quede ninguna borrada (RF-65).
 
-#### Scenario: Baja con inmersiones
+#### Scenario: Borrado con inmersiones
 - **GIVEN** un buceador con inmersiones públicas y privadas
-- **WHEN** completa la baja
+- **WHEN** el equipo borra su cuenta
 - **THEN** ninguna de sus inmersiones existe ya

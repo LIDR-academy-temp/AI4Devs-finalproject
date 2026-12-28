@@ -1,5 +1,7 @@
 # Proposal
 
+> **Fase 2.** Este cambio está aplazado a después del MVP (§4.3 del PRD). No se implementa hasta que el MVP esté terminado. Los cambios del MVP son `add-email-auth`, `add-dive-records`, `add-dive-photos`, `add-my-dives`, `add-dive-discovery` y `add-dive-sharing`.
+
 ## Why
 
 La interfaz ya está en español e inglés: lo dejan preparado la base técnica, la regla de lint de textos sin traducir y cada cambio anterior. E6 añadió además el idioma según el navegador y el selector en las pantallas sin sesión. Falta que el idioma **se recuerde en la cuenta y en todos los dispositivos**, que se pueda cambiar **desde cualquier pantalla con sesión**, y fijar en un solo sitio las reglas de traducción que hasta ahora estaban repartidas. Es la épica **E8 — Idiomas**.

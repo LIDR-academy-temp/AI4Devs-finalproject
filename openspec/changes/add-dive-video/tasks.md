@@ -1,6 +1,6 @@
 # Tasks
 
-> Requiere `add-dive-records` implementado.
+> **Fase 2.** Requiere los cambios del MVP implementados, en especial `add-dive-records` y `add-my-dives`.
 
 ## 1. Datos y análisis de enlaces
 
@@ -17,7 +17,7 @@
 - [ ] 3.1 Añadir a `messages/es.json` y `messages/en.json` los textos de `video` (campo, ayuda, errores, aviso de conexión, nombre del botón, título del reproductor y aviso de no disponible, por plataforma); verificar que las pruebas de traducciones pasan
 - [ ] 3.2 Implementar `parseVideoUrl` en el frontend y el campo del enlace en «Más datos» de `DiveForm`, con validación al salir del campo y al guardar; verificar con Vitest todos los casos de la tabla compartida y los errores del campo en los dos idiomas
 - [ ] 3.3 Crear `VideoPlayer` con el marcador propio, la carga de la API de YouTube o Vimeo solo al pulsar, el foco en el reproductor, y el aviso de no disponible por error de la plataforma o por tiempo agotado (design §3 y §4); verificar con Vitest que antes de pulsar no hay `iframe`, `script` ni `img` externos, que al pulsar se carga la API de la plataforma correcta, y que cada error muestra el aviso sin afectar al resto de la ficha
-- [ ] 3.4 Mostrar `VideoPlayer` en la ficha cuando la inmersión tiene vídeo; verificar con Vitest que no aparece sin vídeo y que aparece con la plataforma correcta
+- [ ] 3.4 Mostrar `VideoPlayer` en la ficha propia y en la ajena cuando la inmersión tiene vídeo, con el ancho adaptable, el permiso de pantalla completa y `destroy()` al desmontar (design §3); verificar con Vitest que no aparece sin vídeo, que aparece con la plataforma correcta, que el `iframe` tiene `allow="fullscreen"` y que al desmontar se llama a `destroy()`
 
 ## 4. Pruebas en navegador y comprobación final
 

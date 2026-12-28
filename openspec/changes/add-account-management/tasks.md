@@ -1,6 +1,6 @@
 # Tasks
 
-> Requiere `add-email-auth` y `add-google-sign-in` implementados.
+> **Fase 2.** Requiere los cambios del MVP y `add-email-auth` y `add-google-sign-in` implementados.
 
 ## 1. Modelo de datos y configuración
 

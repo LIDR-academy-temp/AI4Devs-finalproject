@@ -6,23 +6,19 @@ Aplicación web para que los buceadores registren sus inmersiones, las compartan
 
 - La **base técnica** está implementada y archivada (cambio `add-technical-foundation`): `frontend/` con una página provisional y `backend/` con la comprobación de estado. Sus especificaciones están en `openspec/specs/`.
 - **Todavía no hay funcionalidad de negocio implementada** ni modelo de datos.
-- **Todas las épicas del MVP están especificadas** en 13 cambios de OpenSpec, propuestos y aprobados, en `openspec/changes/`. No están implementados ni archivados. Se implementan en este orden, porque cada uno depende de los anteriores:
+- El producto se construye en **dos fases** (§4.3 del PRD): el **MVP** y la **fase 2**, que recoge lo aplazado para ganar tiempo.
+- **Todo está especificado** en 16 cambios de OpenSpec, en `openspec/changes/`. No están implementados ni archivados. Se implementan en este orden, porque cada uno depende de los anteriores:
 
-  | Épica | Cambios |
+  | Fase | Cambios, por orden |
   |---|---|
-  | E1 | `add-email-auth`, `add-google-sign-in`, `add-account-management` |
-  | E2 | `add-dive-records`, `add-dive-photos`, `add-dive-video` |
-  | E3 | `add-my-dives` |
-  | E4 | `add-dive-discovery` |
-  | E5 | `add-social-interactions` |
-  | E6 | `add-dive-sharing` |
-  | E7 | `add-administration` |
-  | E8 | `add-language-preference` |
-  | E9 | `add-usage-metrics` |
+  | MVP | `add-email-auth`, `add-dive-records`, `add-dive-photos`, `add-my-dives`, `add-dive-discovery`, `add-dive-sharing` |
+  | Fase 2 | `add-google-sign-in`, `add-account-management`, `add-precise-country`, `add-heic-photos`, `add-dive-video`, `add-discovery-search`, `add-social-interactions`, `add-administration`, `add-language-preference`, `add-usage-metrics` |
+
+- Los cambios de la fase 2 llevan la marca **Fase 2** en su propuesta y en sus tareas. No se implementan hasta terminar el MVP.
 
 - Como ninguno está archivado, cada cambio añade sus requisitos en capacidades nuevas y deja dicho en su `proposal.md` qué amplía de los anteriores. Lo que una épica deja para otra está en la sección «Fuera de este cambio» de su propuesta.
 - El stack está elegido (ver "Stack"). El despliegue está sin decidir.
-- Falta decidir la dirección de contacto que ve un usuario bloqueado (`SUPPORT_EMAIL`, cambio `add-administration`).
+- Falta decidir la dirección de contacto para pedir el borrado de una cuenta (`SUPPORT_EMAIL`, cambio `add-email-auth`), antes de publicar el MVP.
 
 Actualiza esta sección cuando cambie.
 
@@ -92,11 +88,11 @@ El frontend y el backend van **separados, cada uno en su carpeta**, como paquete
 | Lenguaje | TypeScript en frontend y backend |
 | Frontend | Next.js (React), solo como frontend; Tailwind CSS, shadcn/ui y next-intl |
 | Backend | NestJS, API REST |
-| Datos | PostgreSQL con Prisma. PostGIS para asignar el país a cada inmersión (RF-14), con los países de Natural Earth ajustados a ISO 3166-1 |
-| Autenticación | Propia: Passport para Google, contraseñas con argon2 y sesiones guardadas en la base de datos |
-| Correo | SMTP gratuito de Gmail, con contraseña de aplicación, mediante Nodemailer. En desarrollo y en las pruebas, el correo se escribe en el log |
-| Imágenes | **Disco local del backend**, de momento; sharp para procesarlas y una librería aparte para convertir HEIC |
-| Mapas y vídeo | MapLibre GL JS con los mapas de OpenFreeMap y la búsqueda de lugares de Photon, los dos sobre OpenStreetMap y sin clave; reproductor incrustado de YouTube y Vimeo |
+| Datos | PostgreSQL con Prisma. En el MVP, el país de cada inmersión lo propone Photon y lo puede elegir el buceador (RF-64). En la fase 2, PostGIS lo calcula (RF-14), con los países de Natural Earth ajustados a ISO 3166-1 |
+| Autenticación | Propia: contraseñas con argon2 y sesiones guardadas en la base de datos. En la fase 2, Passport para Google |
+| Correo | Fase 2, para recuperar la contraseña: SMTP gratuito de Gmail, con contraseña de aplicación, mediante Nodemailer. En desarrollo y en las pruebas, el correo se escribe en el log |
+| Imágenes | **Disco local del backend**, de momento; sharp para procesarlas. En la fase 2, una librería aparte para convertir HEIC |
+| Mapas y vídeo | MapLibre GL JS con los mapas de OpenFreeMap y la búsqueda de lugares de Photon, los dos sobre OpenStreetMap y sin clave. En la fase 2, reproductor incrustado de YouTube y Vimeo |
 | Pruebas | Jest (backend), Vitest (frontend), Playwright (flujos `C-…`) y axe (accesibilidad) |
 | Herramientas | pnpm, ESLint, Prettier y Docker Compose para la base de datos local |
 
@@ -117,7 +113,7 @@ El frontend y el backend van **separados, cada uno en su carpeta**, como paquete
 | NestJS | 12 | Aplicación en CommonJS. Jest necesita `--experimental-vm-modules` (ya está en los comandos) |
 | Prisma | 7.10 | El cliente se genera en `backend/src/generated/`, que no se versiona |
 | ESLint | 9 | Ya sin soporte; la 10 aún no la admiten los complementos de React |
-| PostgreSQL | 18 | Con PostGIS 3.5 (imagen `postgis/postgis:18-3.5`) desde el cambio `add-dive-records` |
+| PostgreSQL | 18 | Con PostGIS 3.5 (imagen `postgis/postgis:18-3.5`) desde el cambio `add-precise-country`, en la fase 2 |
 
 ## Requisitos previos
 
@@ -165,7 +161,8 @@ La base de datos se detiene con `docker compose down`, que conserva los datos.
 
 - Una inmersión **privada** solo la ve su autor. **Tampoco el administrador.**
 - Sin sesión solo se ve la **vista previa pública** de una inmersión compartida: título, primera imagen y país.
-- Las inmersiones ocultas por moderación y las de usuarios bloqueados no se muestran a los demás, salvo al administrador desde las pantallas de administración, y nunca las privadas.
+- Las inmersiones ocultas por moderación y las de usuarios bloqueados (fase 2) no se muestran a los demás, salvo al administrador desde las pantallas de administración, y nunca las privadas.
+- Siempre tiene que haber una forma de borrar una cuenta y todos sus datos. En el MVP es el comando `account:delete`, a petición del usuario.
 - La interfaz es **mobile first**, está en **español e inglés** (sin textos sin traducir) y cumple **WCAG 2.1 AA**.
 
 El detalle y el resto de requisitos están en el PRD.

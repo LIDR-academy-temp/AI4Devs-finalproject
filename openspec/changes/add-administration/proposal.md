@@ -1,5 +1,7 @@
 # Proposal
 
+> **Fase 2.** Este cambio está aplazado a después del MVP (§4.3 del PRD). No se implementa hasta que el MVP esté terminado. Los cambios del MVP son `add-email-auth`, `add-dive-records`, `add-dive-photos`, `add-my-dives`, `add-dive-discovery` y `add-dive-sharing`.
+
 ## Why
 
 Con contenido público y compartible hace falta alguien que pueda retirar lo inapropiado y apartar a quien abusa, sin tocar nunca lo privado. Este cambio añade el rol de administrador, la moderación de inmersiones (ocultar, volver a mostrar y eliminar), el listado de inmersiones ocultas, la gestión de usuarios con bloqueo y desbloqueo, y lo que ve un usuario bloqueado. Es la épica **E7 — Administración**.
@@ -75,7 +77,7 @@ Con contenido público y compartible hace falta alguien que pueda retirar lo ina
   - estado «oculta por moderación» en el listado, el mapa y la ficha propios;
   - pantalla `/account-blocked`;
   - textos en los dos idiomas.
-- **Configuración**: `SUPPORT_EMAIL`, la dirección de contacto que ve un usuario bloqueado. No es un secreto.
+- **Configuración**: ninguna nueva. Se reutiliza `SUPPORT_EMAIL` de `add-email-auth`, la dirección de contacto que verá también un usuario bloqueado.
 - **Dependencias**: ninguna nueva.
 
 ## Fuera de este cambio

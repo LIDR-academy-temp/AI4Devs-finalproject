@@ -1,12 +1,12 @@
 # Tasks
 
-> Requiere `add-social-interactions` implementado.
+> Requiere `add-dive-discovery` implementado. Forma parte del **MVP**.
 
 ## 1. Backend
 
 - [ ] 1.1 Añadir `isPubliclyAvailable` y `canShare` a `visibility.ts`, y ampliar `DiveAccessPolicy` para dejar ver sin sesión solo la primera foto de una inmersión disponible (design §2); verificar con Jest las dos funciones y con pruebas e2e que sin sesión se obtiene la primera foto, no la segunda, y no la primera de una que ha pasado a privada, con el 404 idéntico
 - [ ] 1.2 Implementar `GET /api/public/dives/:id` con exactamente cuatro campos y `ogVersion` (design §3); verificar con pruebas e2e las claves de la respuesta, el 404 idéntico para una privada, una eliminada, la de un autor dado de baja y una inexistente, y que vuelve a funcionar al hacerla pública
-- [ ] 1.3 Implementar `GET /api/public/dives/:id/og-image` con `sharp`; verificar con Jest las dimensiones de 1200 × 630, el JPEG sin EXIF ni XMP y por debajo de 300 KB con un HEIC vertical, un PNG con transparencia y un JPEG grande, y con pruebas e2e el 302 a la genérica sin fotos y el 404 si no está disponible
+- [ ] 1.3 Implementar `GET /api/public/dives/:id/og-image` con `sharp`; verificar con Jest las dimensiones de 1200 × 630, el JPEG sin EXIF ni XMP y por debajo de 300 KB con un JPEG vertical, un PNG con transparencia y un JPEG grande, y con pruebas e2e el 302 a la genérica sin fotos y el 404 si no está disponible
 - [ ] 1.4 Implementar `POST /api/dives/:id/share` con la comprobación en el momento, la `url` con `share` y `v`, y el texto de WhatsApp; verificar con pruebas e2e el 200 en una propia pública, el 409 `PRIVATE`, el 404 en una ajena pública, en una privada ajena y en una inexistente, y el 401 sin sesión
 
 ## 2. Idioma y ruta pública
@@ -35,4 +35,4 @@
 ## Workflow follow-up
 
 - Revisar el cambio con `openspec-verify-change`.
-- Archivar el cambio con `openspec-archive-change` después de `add-social-interactions`.
+- Archivar el cambio con `openspec-archive-change` después de `add-dive-discovery`.

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Permite indicar dónde fue una inmersión marcando un punto en un mapa o buscando un lugar por su nombre, y le asigna automáticamente el país o territorio de ese punto.
+Permite indicar dónde fue una inmersión marcando un punto en un mapa o buscando un lugar por su nombre, y le asigna un país o territorio: el que propone el servicio de mapas o el que elige el buceador.
 
 ## ADDED Requirements
 
@@ -88,61 +88,62 @@ Si el mapa no carga o la búsqueda falla, el sistema SHALL avisar y permitir rei
 - **WHEN** el buceador cambia otros datos y guarda
 - **THEN** los cambios se guardan y la ubicación se mantiene
 
-### Requirement: País asignado automáticamente
-El sistema SHALL asignar a cada inmersión el país o territorio de su punto según ISO 3166-1, calculado en el servidor. En el mar, el de la costa más cercana. Los territorios alejados de su país, como Bonaire o la Polinesia Francesa, SHALL asignarse con su propio código, y las regiones integradas, como Canarias, al país. Un punto en la Antártida o junto a ella SHALL asignarse a la Antártida (RF-14, HU-18).
+### Requirement: País propuesto
+Al elegir un lugar buscado, o al marcar o mover el punto, el sistema SHALL proponer el país o territorio de ISO 3166-1 que indique el servicio de mapas para ese lugar. Si no puede proponer ninguno, el país MUST NOT cambiar, y si estaba vacío SHALL pedirse al buceador que lo elija. Un fallo del servicio SHALL avisarse sin impedir elegir el país a mano ni perder lo escrito (RF-64, HU-80 CA-1 a CA-3, CA-6, CA-8).
 
 #### Scenario: Punto en tierra
-- **WHEN** se guarda una inmersión con un punto en Cadaqués
-- **THEN** queda asignada a España
+- **WHEN** un buceador marca un punto en Cadaqués
+- **THEN** se le propone España antes de guardar
 
-#### Scenario: Punto en el mar
-- **WHEN** se guarda una inmersión con un punto en el Mediterráneo a 20 km de la costa de Mallorca y a más de la de cualquier otro país
-- **THEN** queda asignada a España
+#### Scenario: Lugar buscado
+- **WHEN** un buceador busca «Islas Medas» y elige el resultado
+- **THEN** se le propone el país de ese lugar
 
-#### Scenario: Territorio alejado
-- **WHEN** se guarda una inmersión con un punto en Bonaire o en la Polinesia Francesa
-- **THEN** queda asignada a ese territorio, no a los Países Bajos ni a Francia
+#### Scenario: Sin propuesta
+- **GIVEN** un formulario sin país
+- **WHEN** el buceador marca un punto para el que el servicio de mapas no da ningún país, como mar adentro
+- **THEN** no se propone ninguno y se le pide que lo elija
 
-#### Scenario: Región integrada
-- **WHEN** se guarda una inmersión con un punto en Tenerife
-- **THEN** queda asignada a España
+#### Scenario: Mover el punto a un lugar sin propuesta
+- **GIVEN** una inmersión con un país ya elegido
+- **WHEN** el buceador mueve el punto a un lugar para el que no hay propuesta
+- **THEN** se mantiene el país que tenía
 
-#### Scenario: Antártida
-- **WHEN** se guarda una inmersión con un punto en la Antártida o en el mar junto a ella
-- **THEN** se admite y la zona que se muestra es «Antártida»
+#### Scenario: Servicio no disponible
+- **WHEN** falla el servicio que propone el país
+- **THEN** se avisa, se puede elegir el país a mano y no se pierde lo escrito
 
-### Requirement: El país no se elige
-El buceador MUST NOT poder elegir ni cambiar el país: solo SHALL cambiar cuando cambia el punto. El servidor MUST ignorar cualquier país enviado y calcularlo siempre a partir del punto (RF-14, HU-18 CA-3, CA-6).
+### Requirement: El buceador elige o corrige el país
+El buceador SHALL poder elegir el país de una lista con todos los países y territorios de ISO 3166-1, incluida la Antártida, en el idioma de la interfaz y en orden alfabético, y SHALL poder cambiar el propuesto. Se SHALL guardar el que figure al guardar (RF-64, HU-80 CA-4, CA-7).
 
-#### Scenario: Intento de cambiarlo
-- **WHEN** un buceador registrando o editando quiere cambiar el país
-- **THEN** no puede: no hay opción para ello
+#### Scenario: Corregir la propuesta
+- **GIVEN** un punto cerca de una frontera para el que se propone Francia
+- **WHEN** el buceador elige España en la lista y guarda
+- **THEN** la inmersión queda en España
 
-#### Scenario: País enviado al servidor
-- **WHEN** llega al servidor una inmersión con un país distinto del de su punto
-- **THEN** se guarda con el país que corresponde al punto
+#### Scenario: Territorios y Antártida
+- **WHEN** el buceador abre la lista de países
+- **THEN** encuentra territorios como Bonaire o la Polinesia Francesa por su nombre, y la Antártida
 
-#### Scenario: Cambio de punto
-- **GIVEN** una inmersión guardada en España
-- **WHEN** su punto se mueve a Portugal y se guarda
-- **THEN** el país pasa a ser Portugal
+#### Scenario: Lista en su idioma
+- **WHEN** un buceador con la interfaz en inglés abre la lista
+- **THEN** ve los países en inglés y en orden alfabético inglés
 
-### Requirement: País visible antes de guardar y en la ficha
-Al marcar o mover el punto, el buceador SHALL ver qué país se asignará antes de guardar. La ficha SHALL mostrar el país. El nombre del país SHALL mostrarse en el idioma de la interfaz (HU-18 CA-4, CA-5, CA-7).
+### Requirement: País obligatorio y válido
+El sistema MUST NOT guardar una inmersión sin país ni con un código que no sea de ISO 3166-1. Sin país SHALL indicarse como cualquier otro campo obligatorio que falta (RF-10, RF-11, RF-64, HU-80 CA-5).
 
-#### Scenario: Antes de guardar
-- **WHEN** un buceador marca o mueve el punto
-- **THEN** ve qué país se asignará, sin haber guardado
+#### Scenario: Sin país
+- **WHEN** el buceador intenta guardar una inmersión sin país
+- **THEN** no se guarda y se indica que falta el país, junto a los demás campos que falten
+
+#### Scenario: Código no válido
+- **WHEN** llega al servidor una inmersión con un país que no es un código de ISO 3166-1
+- **THEN** se rechaza y no se guarda
+
+### Requirement: País visible en la ficha y en su idioma
+La ficha SHALL mostrar el país. El nombre del país SHALL mostrarse en el idioma de la interfaz (RF-64, HU-80 CA-7).
 
 #### Scenario: En la ficha y en su idioma
-- **GIVEN** una inmersión asignada a Alemania
+- **GIVEN** una inmersión en Alemania
 - **WHEN** se abre la ficha con la interfaz en español y después en inglés
 - **THEN** se ve «Alemania» y después «Germany»
-
-### Requirement: Sin país no se guarda
-Si no se puede determinar el país, el sistema MUST NOT guardar la inmersión. SHALL avisar y permitir reintentarlo sin perder lo escrito (HU-18 CA-9).
-
-#### Scenario: Fallo al averiguar el país
-- **GIVEN** un fallo al calcular el país
-- **WHEN** el buceador intenta guardar
-- **THEN** no se guarda, se le avisa y puede reintentarlo sin perder lo escrito

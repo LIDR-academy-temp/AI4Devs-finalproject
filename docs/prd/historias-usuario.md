@@ -2,11 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-12-03 |
-| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.76 |
+| Fecha | 2026-12-28 |
+| Base | [`scubalog-mvp.md`](./scubalog-mvp.md), versión 1.77 |
 | Estado | Criterios de aceptación revisados en todas las épicas (E1 a E9). Están en [`../backlog/`](../backlog/) |
 
 - **HU-xx:** historia dentro del MVP, con los requisitos del PRD que la respaldan.
+- **HU-xx *(Fase 2)*:** historia aplazada a la fase 2 (§4.3 del PRD). Se mantiene con sus criterios para implementarla después.
 - **FA-xx:** historia **fuera de alcance MVP**. No se implementa.
 - Los requisitos no funcionales son transversales y no se convierten en historias, salvo cuando implican algo que el usuario ve o hace.
 - El rol **responsable de producto** (E9) no es un usuario de la aplicación del §2.1 del PRD: representa a quien evalúa el MVP.
@@ -18,19 +19,20 @@
 | ID | Historia | PRD |
 |---|---|---|
 | HU-01 | Como **visitante**, quiero registrarme con email y contraseña para tener una cuenta sin depender de un servicio externo. | RF-1 |
-| HU-02 | Como **visitante**, quiero registrarme con Google para crear mi cuenta sin tener que recordar otra contraseña. | RF-2 |
+| HU-02 *(Fase 2)* | Como **visitante**, quiero registrarme con Google para crear mi cuenta sin tener que recordar otra contraseña. | RF-2 |
 | HU-03 | Como **visitante**, quiero elegir un nombre de usuario único y un nombre visible al registrarme para que otros me encuentren y me distingan. | RF-4 |
 | HU-04 | Como **visitante**, quiero que se me informe del tratamiento de mis datos al registrarme para decidir si acepto. | RNF-9 |
 | HU-05 | Como **buceador**, quiero iniciar sesión con mi email y contraseña para acceder a mis inmersiones. | RF-5 |
-| HU-06 | Como **buceador**, quiero iniciar sesión con Google para entrar más rápido. | RF-2, RF-5 |
-| HU-07 | Como **buceador**, quiero llegar a la misma cuenta entre con email o con Google para no tener mi historial repartido. | RF-3, RF-6 |
+| HU-06 *(Fase 2)* | Como **buceador**, quiero iniciar sesión con Google para entrar más rápido. | RF-2, RF-5 |
+| HU-07 *(Fase 2)* | Como **buceador**, quiero llegar a la misma cuenta entre con email o con Google para no tener mi historial repartido. | RF-3, RF-6 |
 | HU-08 | Como **buceador**, quiero cerrar sesión para que nadie más use mi cuenta en ese dispositivo. | RF-5 |
 | HU-79 | Como **buceador**, quiero que mi sesión caduque tras 2 horas de inactividad para que nadie use mi cuenta si dejo el dispositivo desatendido. | RF-5 |
-| HU-09 | Como **buceador** registrado con email, quiero recuperar mi contraseña con un enlace en mi correo para volver a entrar si la olvido. | RF-6 |
+| HU-09 *(Fase 2)* | Como **buceador** registrado con email, quiero recuperar mi contraseña con un enlace en mi correo para volver a entrar si la olvido. | RF-6 |
 | HU-10 | Como **buceador**, quiero que el contenido solo se vea con sesión iniciada para que mis inmersiones no estén abiertas a cualquiera. | RF-7 |
-| HU-11 | Como **usuario bloqueado**, quiero ver un mensaje que me indique que mi cuenta está bloqueada para entender por qué no puedo entrar. | RF-8 |
-| HU-12 | Como **buceador**, quiero darme de baja, con una confirmación previa, para que se borren mi cuenta y mis datos. | RF-9 |
-| HU-77 | Como **buceador**, quiero cambiar mi nombre visible para corregirlo o actualizarlo. | RF-61 |
+| HU-11 *(Fase 2)* | Como **usuario bloqueado**, quiero ver un mensaje que me indique que mi cuenta está bloqueada para entender por qué no puedo entrar. | RF-8 |
+| HU-12 *(Fase 2)* | Como **buceador**, quiero darme de baja, con una confirmación previa, para que se borren mi cuenta y mis datos. | RF-9 |
+| HU-81 | Como **buceador**, quiero pedir que se borren mi cuenta y mis datos escribiendo a la dirección de contacto para ejercer mi derecho al borrado mientras no exista la baja en la aplicación. | RF-65, RNF-9 |
+| HU-77 *(Fase 2)* | Como **buceador**, quiero cambiar mi nombre visible para corregirlo o actualizarlo. | RF-61 |
 
 ## E2 — Registro de inmersiones
 
@@ -41,18 +43,19 @@
 | HU-15 | Como **buceador**, quiero que se me avise si la fecha, la duración o la profundidad no son válidas para no guardar datos erróneos. | RF-22 |
 | HU-16 | Como **buceador**, quiero marcar un punto en el mapa para indicar dónde buceé. | RF-13 |
 | HU-17 | Como **buceador**, quiero buscar un lugar por su nombre para situar el punto sin recorrer todo el mapa. | RF-13 |
-| HU-18 | Como **buceador**, quiero que el país se asigne solo, también si buceé mar adentro, para no tener que indicarlo. | RF-14 |
+| HU-18 *(Fase 2)* | Como **buceador**, quiero que el país se asigne solo, también si buceé mar adentro, para no tener que indicarlo. | RF-14 |
 | HU-19 | Como **buceador**, quiero elegir el tipo de gas (Aire, Nitrox o Trimix) para dejar constancia de con qué buceé. | RF-15 |
 | HU-20 | Como **buceador**, quiero poder indicar los porcentajes de la mezcla en Nitrox o Trimix para registrarla con detalle cuando lo sé. | RF-15, RF-22 |
 | HU-21 | Como **buceador**, quiero añadir la hora, el centro de buceo, el compañero y notas para recordar mejor la inmersión. | RF-12 |
-| HU-22 | Como **buceador**, quiero adjuntar hasta 5 fotos tal como salen de mi móvil o cámara para ilustrar la inmersión sin convertirlas. | RF-16 |
+| HU-22 | Como **buceador**, quiero adjuntar hasta 5 fotos tal como salen de mi móvil o cámara para ilustrar la inmersión sin convertirlas. En el MVP, en JPEG o PNG; las HEIC, en la fase 2. | RF-16 |
 | HU-23 | Como **buceador**, quiero saber por qué se rechaza una foto para poder corregirlo. | RF-16 |
-| HU-24 | Como **buceador**, quiero añadir un enlace de YouTube o Vimeo para incluir el vídeo de la inmersión. | RF-17 |
+| HU-24 *(Fase 2)* | Como **buceador**, quiero añadir un enlace de YouTube o Vimeo para incluir el vídeo de la inmersión. | RF-17 |
 | HU-25 | Como **buceador**, quiero elegir si una inmersión nueva es pública o privada, con pública por defecto, para controlar quién la ve. | RF-18 |
 | HU-26 | Como **buceador**, quiero editar los datos de mis inmersiones para corregir errores o completarlas. | RF-19 |
 | HU-27 | Como **buceador**, quiero cambiar la visibilidad de una inmersión ya guardada para mostrarla u ocultarla cuando quiera. | RF-19 |
 | HU-28 | Como **buceador**, quiero eliminar una inmersión mía, con una confirmación previa, para quitarla sin borrarla por error. | RF-20 |
 | HU-29 | Como **buceador**, quiero que nadie más pueda editar ni eliminar mis inmersiones para que mi historial sea fiable. | RF-21 |
+| HU-80 | Como **buceador**, quiero que se me proponga el país del lugar y poder elegirlo o corregirlo para que la inmersión quede en el país correcto aunque el mapa no lo sepa. | RF-64 |
 
 ## E3 — Mis inmersiones
 
@@ -63,9 +66,9 @@
 | HU-32 | Como **buceador**, quiero ver mis inmersiones en un mapa para saber dónde he buceado. | RF-25 |
 | HU-33 | Como **buceador**, quiero abrir la ficha de una inmersión desde el listado o el mapa para consultar todos sus datos y el país. | RF-26, RF-27 |
 | HU-34 | Como **buceador**, quiero ver las fotos en la ficha para revivir la inmersión. | RF-27 |
-| HU-35 | Como **buceador**, quiero reproducir el vídeo dentro de la ficha para verlo sin salir de la aplicación. | RF-17, RF-27 |
-| HU-36 | Como **buceador**, quiero ver cuántos "me gusta" tiene una inmersión para saber cómo se valora. | RF-27 |
-| HU-37 | Como **buceador**, quiero seguir viendo una inmersión mía que ha sido ocultada, marcada como tal, para saber que los demás ya no la ven. | RF-28 |
+| HU-35 *(Fase 2)* | Como **buceador**, quiero reproducir el vídeo dentro de la ficha para verlo sin salir de la aplicación. | RF-17, RF-27 |
+| HU-36 *(Fase 2)* | Como **buceador**, quiero ver cuántos "me gusta" tiene una inmersión para saber cómo se valora. | RF-27 |
+| HU-37 *(Fase 2)* | Como **buceador**, quiero seguir viendo una inmersión mía que ha sido ocultada, marcada como tal, para saber que los demás ya no la ven. | RF-28 |
 
 ## E4 — Descubrir inmersiones
 
@@ -73,10 +76,10 @@
 |---|---|---|
 | HU-38 | Como **buceador**, quiero ver un feed con las inmersiones públicas de otros, ordenadas por fecha de inmersión, para inspirarme. | RF-29, RF-30 |
 | HU-39 | Como **buceador**, quiero filtrar el feed por país para explorar un destino. | RF-31 |
-| HU-40 | Como **buceador**, quiero filtrar el feed por texto del título, sin preocuparme de mayúsculas ni acentos, para encontrar un sitio concreto. | RF-32 |
-| HU-41 | Como **buceador**, quiero combinar los filtros de país y título para afinar los resultados. | RF-33 |
-| HU-42 | Como **buceador**, quiero buscar usuarios por una parte de su nombre de usuario o nombre visible para encontrar a alguien. | RF-34 |
-| HU-43 | Como **buceador**, quiero ver las inmersiones públicas de un usuario concreto para saber dónde ha buceado. | RF-34 |
+| HU-40 *(Fase 2)* | Como **buceador**, quiero filtrar el feed por texto del título, sin preocuparme de mayúsculas ni acentos, para encontrar un sitio concreto. | RF-32 |
+| HU-41 *(Fase 2)* | Como **buceador**, quiero combinar los filtros de país y título para afinar los resultados. | RF-33 |
+| HU-42 *(Fase 2)* | Como **buceador**, quiero buscar usuarios por una parte de su nombre de usuario o nombre visible para encontrar a alguien. | RF-34 |
+| HU-43 *(Fase 2)* | Como **buceador**, quiero ver las inmersiones públicas de un usuario concreto para saber dónde ha buceado. | RF-34 |
 | HU-44 | Como **buceador**, quiero explorar en un mapa las inmersiones públicas de otros para descubrir destinos. | RF-35 |
 | HU-45 | Como **buceador**, quiero abrir la ficha de una inmersión de otro desde el feed, la búsqueda o el mapa para ver sus detalles. | RF-27, RF-34, RF-35 |
 | HU-46 | Como **buceador**, quiero que mis inmersiones privadas no aparezcan ni se puedan abrir desde otras cuentas para proteger mi privacidad. | RF-36 |
@@ -85,12 +88,12 @@
 
 | ID | Historia | PRD |
 |---|---|---|
-| HU-47 | Como **buceador**, quiero dar "me gusta" a una inmersión de otro para valorarla. | RF-37, RF-38, RF-40 |
-| HU-48 | Como **buceador**, quiero quitar mi "me gusta" para corregir mi valoración. | RF-37, RF-38 |
-| HU-49 | Como **buceador**, quiero guardar como favorita una inmersión de otro para recuperarla cuando planifique un viaje. | RF-39, RF-40 |
-| HU-50 | Como **buceador**, quiero quitar una inmersión de favoritas para mantener mi lista al día. | RF-39 |
-| HU-51 | Como **buceador**, quiero consultar mi listado de favoritas para volver a las inmersiones que me interesan. | RF-41 |
-| HU-52 | Como **buceador**, quiero que mis favoritas no muestren inmersiones que ya no están disponibles para no encontrar contenido inaccesible. | RF-42 |
+| HU-47 *(Fase 2)* | Como **buceador**, quiero dar "me gusta" a una inmersión de otro para valorarla. | RF-37, RF-38, RF-40 |
+| HU-48 *(Fase 2)* | Como **buceador**, quiero quitar mi "me gusta" para corregir mi valoración. | RF-37, RF-38 |
+| HU-49 *(Fase 2)* | Como **buceador**, quiero guardar como favorita una inmersión de otro para recuperarla cuando planifique un viaje. | RF-39, RF-40 |
+| HU-50 *(Fase 2)* | Como **buceador**, quiero quitar una inmersión de favoritas para mantener mi lista al día. | RF-39 |
+| HU-51 *(Fase 2)* | Como **buceador**, quiero consultar mi listado de favoritas para volver a las inmersiones que me interesan. | RF-41 |
+| HU-52 *(Fase 2)* | Como **buceador**, quiero que mis favoritas no muestren inmersiones que ya no están disponibles para no encontrar contenido inaccesible. | RF-42 |
 
 ## E6 — Compartir
 
@@ -108,22 +111,22 @@
 
 | ID | Historia | PRD |
 |---|---|---|
-| HU-60 | Como **administrador**, quiero que solo mi rol acceda a la administración para que nadie más modere ni gestione usuarios. | RF-48, RF-62 |
-| HU-61 | Como **administrador**, quiero ocultar una inmersión pública para retirar contenido inapropiado de la vista de los demás, aunque su autor la edite o cambie su visibilidad. | RF-49 |
-| HU-62 | Como **administrador**, quiero volver a mostrar una inmersión que oculté para deshacer una moderación. | RF-50 |
-| HU-78 | Como **administrador**, quiero consultar el listado de inmersiones ocultas para revisarlas y volver a mostrarlas o eliminarlas. | RF-63 |
-| HU-63 | Como **administrador**, quiero eliminar definitivamente una inmersión pública para suprimir contenido inaceptable. | RF-51 |
-| HU-64 | Como **buceador**, quiero que el administrador no pueda ver ni moderar mis inmersiones privadas para confiar en que son solo mías. | RF-52 |
-| HU-65 | Como **administrador**, quiero consultar el listado de usuarios para localizar a quien necesito gestionar. | RF-53 |
-| HU-66 | Como **administrador**, quiero bloquear a un usuario para cerrar su sesión, impedirle volver a entrar y dejar de mostrar sus inmersiones. | RF-8, RF-53, RF-54 |
-| HU-67 | Como **administrador**, quiero desbloquear a un usuario para devolverle el acceso y la visibilidad de sus inmersiones. | RF-53, RF-54 |
+| HU-60 *(Fase 2)* | Como **administrador**, quiero que solo mi rol acceda a la administración para que nadie más modere ni gestione usuarios. | RF-48, RF-62 |
+| HU-61 *(Fase 2)* | Como **administrador**, quiero ocultar una inmersión pública para retirar contenido inapropiado de la vista de los demás, aunque su autor la edite o cambie su visibilidad. | RF-49 |
+| HU-62 *(Fase 2)* | Como **administrador**, quiero volver a mostrar una inmersión que oculté para deshacer una moderación. | RF-50 |
+| HU-78 *(Fase 2)* | Como **administrador**, quiero consultar el listado de inmersiones ocultas para revisarlas y volver a mostrarlas o eliminarlas. | RF-63 |
+| HU-63 *(Fase 2)* | Como **administrador**, quiero eliminar definitivamente una inmersión pública para suprimir contenido inaceptable. | RF-51 |
+| HU-64 *(Fase 2)* | Como **buceador**, quiero que el administrador no pueda ver ni moderar mis inmersiones privadas para confiar en que son solo mías. | RF-52 |
+| HU-65 *(Fase 2)* | Como **administrador**, quiero consultar el listado de usuarios para localizar a quien necesito gestionar. | RF-53 |
+| HU-66 *(Fase 2)* | Como **administrador**, quiero bloquear a un usuario para cerrar su sesión, impedirle volver a entrar y dejar de mostrar sus inmersiones. | RF-8, RF-53, RF-54 |
+| HU-67 *(Fase 2)* | Como **administrador**, quiero desbloquear a un usuario para devolverle el acceso y la visibilidad de sus inmersiones. | RF-53, RF-54 |
 
 ## E8 — Idiomas
 
 | ID | Historia | PRD |
 |---|---|---|
 | HU-68 | Como **buceador**, quiero usar toda la interfaz en español o en inglés para entender la aplicación. | RF-55 |
-| HU-69 | Como **buceador**, quiero cambiar el idioma y que se recuerde para no elegirlo cada vez. | RF-56 |
+| HU-69 *(Fase 2)* | Como **buceador**, quiero cambiar el idioma y que se recuerde para no elegirlo cada vez. | RF-56 |
 | HU-70 | Como **visitante**, quiero que la primera visita use el idioma de mi navegador, o inglés si no está disponible, para entenderla desde el principio. | RF-57 |
 | HU-71 | Como **buceador**, quiero que los títulos y notas se muestren tal como se escribieron para leer las palabras de su autor. | RF-58 |
 
@@ -131,17 +134,17 @@
 
 | ID | Historia | PRD |
 |---|---|---|
-| HU-72 | Como **responsable de producto**, quiero que se cuenten los registros por método para saber cómo llegan los usuarios. | RF-59 |
-| HU-73 | Como **responsable de producto**, quiero que se cuenten las inmersiones creadas por visibilidad para saber cuánto contenido público se genera. | RF-59 |
-| HU-74 | Como **responsable de producto**, quiero que se cuenten las veces que se pulsa compartir en cada red para conocer la intención de compartir. | RF-59 |
-| HU-75 | Como **responsable de producto**, quiero que se cuenten los registros iniciados y completados desde una vista previa para saber si compartir atrae usuarios. | RF-59 |
-| HU-76 | Como **responsable de producto**, quiero consultar los totales semanales de esos eventos para evaluar el MVP. | RF-60 |
+| HU-72 *(Fase 2)* | Como **responsable de producto**, quiero que se cuenten los registros por método para saber cómo llegan los usuarios. | RF-59 |
+| HU-73 *(Fase 2)* | Como **responsable de producto**, quiero que se cuenten las inmersiones creadas por visibilidad para saber cuánto contenido público se genera. | RF-59 |
+| HU-74 *(Fase 2)* | Como **responsable de producto**, quiero que se cuenten las veces que se pulsa compartir en cada red para conocer la intención de compartir. | RF-59 |
+| HU-75 *(Fase 2)* | Como **responsable de producto**, quiero que se cuenten los registros iniciados y completados desde una vista previa para saber si compartir atrae usuarios. | RF-59 |
+| HU-76 *(Fase 2)* | Como **responsable de producto**, quiero consultar los totales semanales de esos eventos para evaluar el MVP. | RF-60 |
 
 ---
 
 ## Fuera de alcance MVP
 
-Todas están excluidas de forma explícita en el §4.2 del PRD.
+Todas están excluidas de forma explícita en el §4.2 del PRD, salvo FA-44, que ahora cubre HU-80.
 
 | ID | Historia | Épica relacionada | Marca |
 |---|---|---|---|
@@ -188,7 +191,7 @@ Todas están excluidas de forma explícita en el §4.2 del PRD.
 | FA-41 | Como **buceador**, quiero usar mi ubicación actual para situar el punto sin buscarlo. | E2 | **Fuera de alcance MVP** |
 | FA-42 | Como **buceador**, quiero escribir las coordenadas para situar el punto que anoté con un GPS. | E2 | **Fuera de alcance MVP** |
 | FA-43 | Como **buceador**, quiero elegir un lugar que ya usé para no tener que volver a buscarlo. | E2 | **Fuera de alcance MVP** |
-| FA-44 | Como **buceador**, quiero corregir el país asignado para arreglar un error cerca de una frontera. | E2 | **Fuera de alcance MVP** |
+| FA-44 | Como **buceador**, quiero corregir el país asignado para arreglar un error cerca de una frontera. | E2 | **Incluida en el MVP** con HU-80 |
 | FA-45 | Como **buceador**, quiero registrar varios gases o botellas, u otros gases, para reflejar inmersiones más complejas. | E2 | **Fuera de alcance MVP** |
 | FA-46 | Como **buceador**, quiero anotar la capacidad y las presiones de la botella para conocer mi consumo. | E2 | **Fuera de alcance MVP** |
 | FA-47 | Como **buceador**, quiero ver cálculos a partir de la mezcla, como la profundidad máxima operativa, para planificar mejor. | E2 | **Fuera de alcance MVP** |

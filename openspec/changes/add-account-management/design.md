@@ -84,10 +84,8 @@
 - `DELETE /api/account` → 204 y borra la cookie · 403 `REAUTH_REQUIRED` · 500 si falla.
 - Se ejecuta en una **transacción**: borra el `User`, y las relaciones con `onDelete: Cascade` se llevan las sesiones y el enlace de recuperación. Los registros de Google a medias no están ligados al usuario y caducan solos.
 - `LoginThrottle` está indexada por email y no por usuario: se borra también su fila, porque contiene el email (RGPD).
-- **Extensión para las épicas siguientes**: un `AccountDeletionService` recibe *participantes* registrados por otros módulos (`registerParticipant({ deleteInTransaction(tx, userId), afterCommit?(userId) })`).
-  - E2 registrará uno que borra en la transacción las filas de inmersiones e imágenes y, en `afterCommit`, los ficheros del disco. Un fallo al borrar ficheros se registra para reintentarlo, pero no revive la cuenta;
-  - E5 y E6 harán lo mismo con sus datos.
-  - En este cambio no hay participantes. El servicio se prueba con uno falso.
+- **Reutiliza el `AccountDeletionService` de `add-email-auth`**, que ya borra el `User` y su fila de `LoginThrottle` y tiene los participantes del MVP (inmersiones y fotos de E2). `DELETE /api/account` lo llama con el usuario de la sesión. E5 añadirá su participante en la fase 2.
+- Lo que añade este cambio al borrado: el enlace de recuperación (con `onDelete: Cascade`) y la nueva identificación previa.
 - Como no hay administradores ni bloqueo, CA-11 y la restricción de RF-8 se añadirán en E7. El servicio no hace ninguna excepción por rol.
 
 ### 7. Accesos a la recuperación en las pantallas existentes

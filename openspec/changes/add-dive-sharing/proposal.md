@@ -11,7 +11,7 @@ Compartir es la forma de enseñar una inmersión fuera de ScubaLog y la principa
 
 Es la base del flujo de éxito de compartir.
 
-**Depende de** `add-social-interactions` y, a través de él, de los cambios de E1 a E5.
+**Depende de** `add-dive-discovery` y, a través de él, de los cambios de E1 a E4 del MVP. Forma parte del **MVP** y es su último cambio.
 
 ## What Changes
 
@@ -40,7 +40,7 @@ Es la base del flujo de éxito de compartir.
   - adaptada a 360 px, y con un aviso con «Reintentar» si no carga;
   - con sesión, el mismo enlace abre directamente la ficha.
 - **Llegar a la ficha tras identificarse** (HU-58):
-  - tras iniciar sesión, registrarse con email o con Google (también tras errores, cancelaciones o pasar de un formulario a otro), se llega a esa ficha;
+  - tras iniciar sesión o registrarse con email (también tras errores o pasar de un formulario a otro), se llega a esa ficha;
   - si se abandona, otro día se entra en el feed;
   - si la inmersión ha dejado de estar disponible, se crea la cuenta y se ve el aviso;
   - el autor llega a su ficha con sus opciones;
@@ -79,7 +79,8 @@ Es la base del flujo de éxito de compartir.
 
 ## Fuera de este cambio
 
-- **Inmersiones ocultas por moderación y autores bloqueados** (HU-55 CA-2, CA-5 en lo que toca a las ocultas y CA-6, HU-58 CA-8, HU-59 CA-3, CA-4 en lo que toca al bloqueo y CA-11 en lo que toca a las ocultas y al bloqueo): llegan con **E7**. Las dos comprobaciones de este cambio («¿se puede compartir?» y «¿está disponible sin sesión?») viven en `visibility.ts`, así que E7 solo tiene que ampliarlas allí.
-- **Contar las veces que se pulsa compartir y los registros que empiezan o terminan desde una vista previa** (HU-53 CA-8, HU-54 CA-7 y HU-58 CA-10, RF-59): **E9**. Este cambio deja el punto donde contarlos: `POST /api/dives/:id/share` y el destino `next` de la vista previa.
-- **El idioma guardado en la cuenta** (RF-55 a RF-58): **E8**.
+- **Inmersiones ocultas por moderación y autores bloqueados** (HU-55 CA-2, CA-5 en lo que toca a las ocultas y CA-6, HU-58 CA-8, HU-59 CA-3, CA-4 en lo que toca al bloqueo y CA-11 en lo que toca a las ocultas y al bloqueo): llegan con **E7**, en la **fase 2**. Las dos comprobaciones de este cambio («¿se puede compartir?» y «¿está disponible sin sesión?») viven en `visibility.ts`, así que E7 solo tiene que ampliarlas allí.
+- **Contar las veces que se pulsa compartir y los registros que empiezan o terminan desde una vista previa** (HU-53 CA-8, HU-54 CA-7 y HU-58 CA-10, RF-59): **E9**, en la **fase 2**. Este cambio deja el punto donde contarlos: `POST /api/dives/:id/share` y el destino `next` de la vista previa.
+- **El idioma guardado en la cuenta** (RF-56): **E8**, en la **fase 2**.
+- **Llegar a la ficha tras entrar con Google** (HU-58 CA-3 y CA-11): lo añade `add-google-sign-in`, en la **fase 2**, conservando `next` en su flujo.
 - Copiar el enlace, compartir con otras aplicaciones o desde el listado, y elegir la imagen de la vista previa: fuera del MVP.

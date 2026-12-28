@@ -48,6 +48,7 @@ Es una función pura `parseVideoUrl(text) → { provider, id, hash? } | { error 
   - **YouTube**: se carga `https://www.youtube.com/iframe_api` y se crea un `YT.Player` sobre `youtube-nocookie.com` con `autoplay: 1`, `rel: 0` y `playsinline: 1`;
   - **Vimeo**: se carga `https://player.vimeo.com/api/player.js` y se crea un `Vimeo.Player` con `id`, `h` (el código) si lo hay, `autoplay: true` y `dnt: true`;
   - el `iframe` resultante tiene un `title` traducido y el foco pasa a él.
+- **En la ficha completa de E3** (HU-35): la caja con proporción 16:9 y `width: 100%`; el `iframe` con `allow="fullscreen; autoplay; picture-in-picture"` (y `fs: 1` en YouTube); y `destroy()` del reproductor al desmontar el componente, para que deje de sonar al navegar a otra pantalla (HU-35 CA-6). Se muestra igual en la ficha propia y en la ajena (E4).
 - **Alternativa descartada:** el `iframe` directo sin las API de JavaScript. Funciona, pero no permite detectar que el vídeo no está disponible y mostrar el aviso propio que pide HU-24 CA-8.
 
 ### 4. Vídeo no disponible

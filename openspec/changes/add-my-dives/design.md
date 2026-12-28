@@ -5,7 +5,7 @@
 - Parte de E2:
   - `Dive` con `date`, `time` opcional, `createdAt`, `countryCode`, `latitude`, `longitude` y `visibility`;
   - `DivePhoto` con `position` y la versión `thumb`;
-  - `DiveAccessPolicy`, la ficha básica `/dives/[id]`, `VideoPlayer` y la galería de E2-b;
+  - `DiveAccessPolicy`, la ficha básica `/dives/[id]` y la galería de E2-b;
   - el proveedor de mapa intercambiable (MapLibre o falso) de E2-a.
 - La interfaz usa el App Router de Next.js 16. Las pantallas de `(app)` validan la sesión en el servidor (E1-a).
 - Motivación y alcance: ver `proposal.md`. Comportamiento: ver `specs/`.
@@ -78,7 +78,6 @@
   - la imagen ampliada con `object-fit: contain` dentro de la pantalla;
   - si una imagen falla (`onError`), se sustituye por el aviso «No se ha podido cargar esta foto»;
   - las miniaturas llevan `loading="lazy"`, `width` y `height` (de `DivePhoto`) para que la página no salte, y los datos se pintan en el servidor antes que las fotos.
-- **Vídeo** (amplía `VideoPlayer` de E2-c): la caja con proporción 16:9 y `width: 100%`; el `iframe` con `allow="fullscreen; autoplay; picture-in-picture"` (y `fs: 1` en YouTube); y `destroy()` del reproductor al desmontar el componente, para que deje de sonar al navegar a otra pantalla (HU-35 CA-6).
 
 ### 7. Navegación provisional
 - La cabecera de `(app)` muestra «Mis inmersiones» → `/dives`.
@@ -99,7 +98,7 @@
   - el listado (vacío, error con reintento, «Cargar más» con el teclado y el anuncio de cuántas se han cargado);
   - `VisibilityBadge` (texto e icono en los dos idiomas);
   - el mapa con el proveedor falso (marcadores con nombre accesible, ventana con enlace, encuadre y escritura de la vista en la dirección);
-  - la ficha (formatos en los dos idiomas, «Volver» según `from`, 404, visor con flechas, deslizamiento y `Escape`, foto que falla, `destroy()` del vídeo al desmontar).
+  - la ficha (formatos en los dos idiomas, «Volver» según `from`, 404, visor con flechas, deslizamiento y `Escape`, foto que falla).
 - **Playwright y axe**:
   - recorrer un listado de 45 inmersiones hasta el final;
   - abrir la ficha número 30 y volver al mismo punto;
@@ -109,7 +108,7 @@
   - abrir una eliminada;
   - visor de fotos con el teclado;
   - en todos los motores y tamaños. axe en el listado (con datos, vacío y con error), en el mapa y en la ficha completa.
-- **A mano** con el mapa real (OpenFreeMap): agrupación de puntos, puntos idénticos, encuadre, navegación con el tabulador por los marcadores y volver a la misma zona. En el móvil, deslizar entre fotos y la pantalla completa del vídeo.
+- **A mano** con el mapa real (OpenFreeMap): agrupación de puntos, puntos idénticos, encuadre, navegación con el tabulador por los marcadores y volver a la misma zona. En el móvil, deslizar entre fotos.
 
 ## Risks / Trade-offs
 

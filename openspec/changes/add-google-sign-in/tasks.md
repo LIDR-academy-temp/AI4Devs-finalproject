@@ -1,6 +1,6 @@
 # Tasks
 
-> Requiere `add-email-auth` implementado.
+> **Fase 2.** Requiere los cambios del MVP y `add-email-auth` implementado.
 
 ## 1. Modelo de datos, configuración y dependencias
 

@@ -2,8 +2,8 @@
 
 ## Context
 
-- Parte de `add-dive-records`: modelo `Dive`, `DiveForm`, ficha, `DELETE /api/dives/:id` y el participante de inmersiones en el `AccountDeletionService` de `add-account-management`.
-- El stack fija: imágenes en el **disco local del backend**, tras una capa propia; `sharp` para procesarlas y una librería aparte para HEIC; nunca desde una carpeta pública; y sin sesión solo la primera imagen de una inmersión disponible (E6).
+- Parte de `add-dive-records`: modelo `Dive`, `DiveForm`, ficha, `DELETE /api/dives/:id` y el participante de inmersiones en el `AccountDeletionService` de `add-email-auth`.
+- El stack fija: imágenes en el **disco local del backend**, tras una capa propia; `sharp` para procesarlas (HEIC queda para la fase 2, `add-heic-photos`); nunca desde una carpeta pública; y sin sesión solo la primera imagen de una inmersión disponible (E6).
 - `backend/uploads/` ya está en `.gitignore`.
 - Motivación y alcance: ver `proposal.md`. Comportamiento: ver `specs/dive-photos/spec.md`.
 
@@ -29,23 +29,21 @@
   4. si alguna falla, el formulario pasa a modo edición de esa inmersión, ya guardada, y muestra el estado de cada foto: subida, falló con su motivo, o falló por conexión con «Reintentar». También ofrece «Ir a la ficha». Lo escrito y las fotos pendientes no se pierden (HU-22 CA-11 a CA-13).
 - **Flujo al editar**: `PUT /api/dives/:id`, después `DELETE` de las fotos quitadas (para liberar sitio) y por último las subidas nuevas, con el mismo tratamiento de fallos.
 - Cada subida lleva `Idempotency-Key`, que el cliente genera al añadir la foto. Así un reintento no la duplica.
-- **Alternativa descartada:** subir cada foto al elegirla, a una zona provisional, y vincularlas al guardar. Daría vista previa de las HEIC en cualquier navegador y detectaría antes los archivos dañados, pero obliga a gestionar subidas huérfanas, su caducidad y su borrado con la baja. Además, RF-16 describe explícitamente el fallo «al guardar».
-- **Consecuencia aceptada:** un HEIC dañado solo se detecta en el servidor, al guardar, porque la mayoría de navegadores no saben leer HEIC. Lo cubre el escenario «Archivo dañado».
+- **Alternativa descartada:** subir cada foto al elegirla, a una zona provisional, y vincularlas al guardar. Detectaría antes los archivos dañados, pero obliga a gestionar subidas huérfanas, su caducidad y su borrado con la baja. Además, RF-16 describe explícitamente el fallo «al guardar».
 
 ### 2. Comprobaciones en el cliente
-- `<input type="file" multiple accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif">`: en el móvil ofrece la galería, con selección múltiple, y la cámara (HU-22 CA-5).
+- `<input type="file" multiple accept="image/jpeg,image/png">`: en el móvil ofrece la galería, con selección múltiple, y la cámara (HU-22 CA-5).
 - Al seleccionar, por cada archivo y en orden:
-  1. formato por tipo MIME o extensión (algunos navegadores no informan del tipo de los HEIC);
+  1. formato por tipo MIME o extensión;
   2. tamaño ≤ 5 × 1024 × 1024 bytes;
   3. espacio libre en la inmersión;
   4. para JPEG y PNG, `createImageBitmap` para detectar archivos dañados.
-- Las aceptadas se añaden con una miniatura: un `URL.createObjectURL` para JPEG y PNG, y un icono con el nombre del archivo para HEIC si el navegador no la puede mostrar. Las rechazadas aparecen en un aviso `role="alert"` con el nombre y el motivo (HU-23 CA-5 y CA-6).
+- Las aceptadas se añaden con una miniatura: un `URL.createObjectURL`. Las rechazadas aparecen en un aviso `role="alert"` con el nombre y el motivo (HU-23 CA-5 y CA-6).
 - `[SUPUESTO]` «5 MB» se interpreta como 5 × 1024 × 1024 = 5.242.880 bytes, el criterio más favorable para el usuario.
 
 ### 3. Recepción y procesado en el servidor
 - `POST /api/dives/:id/photos` (`multipart/form-data`, un campo `file`): Multer, ya incluido en `@nestjs/platform-express`, guarda el archivo en memoria con `limits.fileSize = 5 MiB` → 413 `PHOTO_TOO_LARGE`.
-- **Formato por contenido**, no por nombre: firma de JPEG (`FF D8 FF`), de PNG (`89 50 4E 47`) o caja `ftyp` de HEIF con marca `heic`, `heix`, `heim`, `heis`, `mif1` o `msf1`. Otro formato → 415 `PHOTO_UNSUPPORTED`.
-- **HEIC → JPEG** con `heic-convert`, que usa libheif en WebAssembly. Hace falta porque las versiones precompiladas de `sharp` no decodifican HEVC por las patentes. La conversión se hace en un *worker thread* para no bloquear el servidor.
+- **Formato por contenido**, no por nombre: firma de JPEG (`FF D8 FF`) o de PNG (`89 50 4E 47`). Otro formato, también HEIC, → 415 `PHOTO_UNSUPPORTED`. La detección deja un punto de extensión para que `add-heic-photos` añada HEIF.
 - **`sharp`**:
   1. `rotate()` sin argumentos aplica la orientación EXIF y la descarta;
   2. `flatten({ background: '#ffffff' })` para los PNG con transparencia;
@@ -95,7 +93,7 @@ model DivePhoto {
 ### 7. Borrado
 - `DELETE /api/dives/:id/photos/:photoId` → 204 · 404: borra la fila en una transacción y, tras confirmar, los ficheros.
 - `DELETE /api/dives/:id` (E2-a): las filas se borran por cascada y, en `afterCommit`, se borran los ficheros de todas sus fotos (se leen sus claves antes de borrar).
-- **Baja**: el participante de inmersiones de E2-a recoge las claves de las fotos del usuario en la transacción y las borra en `afterCommit`.
+- **Borrado de la cuenta**: el participante de inmersiones de E2-a recoge las claves de las fotos del usuario en la transacción y las borra en `afterCommit`.
 - Si el borrado de un fichero falla, se registra en el log y la operación no falla: la fila ya no existe, así que la foto **ya no es accesible**.
 - El script `pnpm --filter backend storage:sweep` borra los ficheros que no tienen fila. Se puede ejecutar a mano o de forma periódica cuando haya despliegue.
 
@@ -110,18 +108,18 @@ model DivePhoto {
 
 ### 9. Configuración y dependencias
 - `UPLOADS_DIR` en `env.ts` y en `.env.example`.
-- `sharp` y `heic-convert` en el backend.
+- `sharp` en el backend.
 - `frontend/next.config.ts` no necesita cambios: las fotos llegan por el mismo reenvío de `/api` de E1-a.
 
 ### 10. Pruebas
 - **Juego de imágenes de prueba** en `backend/test/fixtures/photos/` (pequeñas, solo para las pruebas):
   - JPEG con EXIF de GPS y modelo de cámara, y orientación 6 (girada);
-  - PNG con transparencia; HEIC de iPhone;
+  - PNG con transparencia; un HEIC de iPhone, que se rechaza;
   - un JPEG de exactamente 5 MiB y otro de 5 MiB + 1 byte, generados en la prueba para no guardarlos;
   - GIF, PDF y un JPEG truncado.
 - **Jest (unidad)**:
   - detección de formato por firma;
-  - procesado: orientación correcta (ancho y alto intercambiados), **ausencia de EXIF, XMP, IPTC y GPS** comprobada leyendo la salida con `sharp().metadata()`, PNG aplanado, HEIC convertido y tamaños máximos;
+  - procesado: orientación correcta (ancho y alto intercambiados), **ausencia de EXIF, XMP, IPTC y GPS** comprobada leyendo la salida con `sharp().metadata()`, PNG aplanado y tamaños máximos;
   - `LocalDiskPhotoStorage` (escritura atómica y borrado por prefijo);
   - `DiveAccessPolicy`.
 - **Jest (e2e)**:
@@ -131,20 +129,20 @@ model DivePhoto {
   - orden tras quitar y añadir;
   - 404 idéntico para una foto inexistente y para una privada ajena, con y sin sesión;
   - cabeceras de la respuesta;
-  - borrado de ficheros al quitar, al eliminar la inmersión y con la baja;
+  - borrado de ficheros al quitar, al eliminar la inmersión y con `account:delete`;
   - `storage:sweep`.
 - **Vitest**: selector (aceptadas y rechazadas con su motivo, más de las que caben, contador, quitar), estados de subida y reintento, y galería con su `alt`.
-- **Playwright y axe**: crear una inmersión con 2 fotos (JPEG y HEIC) y verlas en la ficha; rechazos con motivo; una subida que falla (simulada con una foto dañada) y la inmersión guardada; quitar una al editar; y otro usuario que no puede abrir la foto de una privada por su dirección. En todos los motores y tamaños. axe en el formulario con fotos y avisos, y en la galería.
-- **A mano**: fotos reales de un iPhone (HEIC, en vertical) y de un Android, comprobando la orientación y que, al descargar la foto desde la aplicación, no lleva GPS (con un visor de EXIF).
+- **Playwright y axe**: crear una inmersión con 2 fotos (JPEG y PNG) y verlas en la ficha; rechazos con motivo; una subida que falla (simulada con una foto dañada) y la inmersión guardada; quitar una al editar; y otro usuario que no puede abrir la foto de una privada por su dirección. En todos los motores y tamaños. axe en el formulario con fotos y avisos, y en la galería.
+- **A mano**: fotos reales de un iPhone (en JPEG, en vertical) y de un Android, comprobando la orientación y que, al descargar la foto desde la aplicación, no lleva GPS (con un visor de EXIF).
 
 ## Risks / Trade-offs
 
-- [Convertir HEIC con WebAssembly es lento: 1 o 2 segundos por foto de 12 MP] → se hace en un *worker thread*, una foto por petición, y la interfaz muestra el progreso. Aceptable con el volumen del MVP.
+- [Los iPhone guardan por defecto en HEIC, que el MVP rechaza] → Safari en iOS suele entregar las fotos de la galería en JPEG cuando el campo solo acepta JPEG y PNG; se comprueba en la prueba manual. Si llega un HEIC, el aviso de rechazo explica que hay que usar JPEG o PNG (en el iPhone, el formato «Más compatible» de la cámara). La fase 2 lo resuelve (`add-heic-photos`).
 - [Que una versión futura de `sharp` copie metadatos por defecto] → la prueba de ausencia de EXIF lo detectaría.
 - [Disco local en el despliegue] → hará falta disco persistente (ya anotado en "Pendiente de definir"). La capa de almacenamiento permite migrar sin tocar el resto.
 - [Ficheros huérfanos si falla un borrado] → nunca son accesibles porque no tienen fila, y `storage:sweep` los limpia.
 - [Las fotos se sirven a través del backend y del reenvío de Next.js, no desde una CDN] → coherente con la regla de comprobar permisos. Con el volumen del MVP es suficiente.
-- [Que un archivo malicioso aproveche un fallo de los decodificadores] → límite de tamaño previo, formato comprobado por firma, `sharp` y libheif actualizados, y el original nunca se sirve.
+- [Que un archivo malicioso aproveche un fallo de los decodificadores] → límite de tamaño previo, formato comprobado por firma, `sharp` actualizado, y el original nunca se sirve.
 
 ## Migration Plan
 

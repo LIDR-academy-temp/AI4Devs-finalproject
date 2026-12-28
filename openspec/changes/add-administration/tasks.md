@@ -1,6 +1,6 @@
 # Tasks
 
-> Requiere `add-dive-sharing` implementado.
+> **Fase 2.** Requiere los cambios del MVP y `add-dive-sharing` implementado.
 
 ## 1. Base de datos, rol y visibilidad
 
@@ -13,7 +13,7 @@
 
 - [ ] 2.1 Comprobar el bloqueo en el `SessionGuard`, borrando las sesiones y la cookie con 403 `ACCOUNT_BLOCKED`, en el inicio de sesión con email y con Google, y en la baja (design §7); verificar con pruebas e2e las dos sesiones cerradas en la siguiente petición, la contraseña correcta frente a la incorrecta, Google con el servidor OAuth falso, la recuperación seguida de un inicio de sesión bloqueado, el registro con el mismo email y la baja rechazada
 - [ ] 2.2 Implementar `PUT` y `DELETE /api/admin/users/:id/block`; verificar con pruebas e2e bloquear y desbloquear también repetidos, el 403 a uno mismo y a otro administrador, el 404 de una cuenta borrada, que no se borra nada, que los «me gusta» del bloqueado siguen contando y que al desbloquear vuelve todo salvo las ocultas
-- [ ] 2.3 Añadir `SUPPORT_EMAIL` a la validación del entorno (obligatoria en producción) y a `.env.example` con el valor de ejemplo; verificar con Jest la validación en desarrollo y en producción
+- [ ] 2.3 Reutilizar `SUPPORT_EMAIL` de `add-email-auth` (ya está en `.env.example` y es obligatoria en producción) para la pantalla `/account-blocked`; verificar con Vitest que la pantalla recibe el valor configurado
 
 ## 3. Moderación y listados
 

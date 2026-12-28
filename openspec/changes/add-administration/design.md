@@ -171,7 +171,7 @@ model Dive {
   - «Tu cuenta está bloqueada»;
   - «Si crees que es un error o quieres que borremos tus datos, escríbenos a {SUPPORT_EMAIL}», con un enlace `mailto:`;
   - un enlace a la página de acceso.
-- `[SUPUESTO]` **Dirección de contacto** (T-2 de E1): se configura con la variable `SUPPORT_EMAIL`, que no es un secreto y es obligatoria en producción. Su valor lo decide el equipo al desplegar. En `.env.example` va un valor de ejemplo, `support@scubalog.example`.
+- **Dirección de contacto** (T-2 de E1): la variable `SUPPORT_EMAIL` ya existe desde `add-email-auth`, que la muestra en la información sobre los datos. Este cambio la usa también en `/account-blocked`. Su valor lo decide el equipo al desplegar.
 - **Vista previa** (HU-11 CA-8, HU-58 CA-8): sin sesión, un bloqueado es un visitante más. Al iniciar sesión recibe `ACCOUNT_BLOCKED` y va a `/account-blocked`, sin seguir a `next`.
 
 ### 8. Pruebas

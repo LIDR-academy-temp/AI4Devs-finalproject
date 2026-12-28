@@ -19,7 +19,7 @@
 - **Then** se rechaza y se indica que el máximo son 5
 
 ### CA-3 · Formato no admitido — ✅ Aprobado
-- **Given** un archivo que no es JPEG, PNG ni HEIC, como un GIF, un PDF, un RAW o un vídeo
+- **Given** un archivo que no es JPEG ni PNG (ni HEIC, a partir de la fase 2), como un GIF, un PDF, un RAW o un vídeo
 - **When** el buceador intenta adjuntarlo
 - **Then** se rechaza y se indican los formatos admitidos
 

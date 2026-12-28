@@ -1,6 +1,6 @@
 # Tasks
 
-> Requiere `add-administration` implementado.
+> **Fase 2.** Requiere los cambios del MVP y `add-administration` implementado.
 
 ## 1. Backend
 

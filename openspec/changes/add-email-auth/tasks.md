@@ -27,9 +27,10 @@
 ## 4. Base del frontend: reenvío, protección y estructura
 
 - [ ] 4.1 Crear `frontend/src/proxy.ts` para reenviar `/api/*` a `BACKEND_URL` y redirigir a `/login?next=…` las rutas protegidas sin cookie (design §2 y §3); verificar con Vitest la decisión de qué rutas son públicas y la construcción de `next`
-- [ ] 4.2 Implementar la validación del destino `next` (design §4); verificar con Vitest que acepta `/`, `/privacy` y rutas con parámetros, y rechaza `//evil.com`, `/\evil.com`, `https://evil.com`, `/login` y `/register`
-- [ ] 4.3 Crear los grupos de rutas `(auth)` y `(app)`, mover la página provisional a `(app)` y crear su layout con la comprobación de `/me` en el servidor, `Cache-Control: no-store` y una cabecera con el botón de cerrar sesión y el enlace a la información sobre los datos; verificar con Vitest que el layout redirige con un 401 y muestra la cabecera con sesión
-- [ ] 4.4 Añadir los componentes `input`, `label`, `checkbox`, `dialog` y `alert` de shadcn/ui y registrar sus propiedades de texto en `eslint-rules/no-untranslated-text.mjs`; verificar que `pnpm --filter frontend lint` detecta un texto sin traducir en una de esas propiedades
+- [ ] 4.2 Crear `frontend/src/lib/server-api.ts` con `serverApi`, que solo se importa en el servidor, llama a `BACKEND_URL` con la cookie de la petición y `cache: 'no-store'`, y devuelve el estado tal cual (design §2); verificar con Vitest la cabecera `Cookie` con y sin sesión, el `no-store` y que un 401 y un 404 se devuelven sin lanzar errores
+- [ ] 4.3 Implementar la validación del destino `next` (design §4); verificar con Vitest que acepta `/`, `/privacy` y rutas con parámetros, y rechaza `//evil.com`, `/\evil.com`, `https://evil.com`, `/login` y `/register`
+- [ ] 4.4 Crear los grupos de rutas `(auth)` y `(app)`, mover la página provisional a `(app)` y crear su layout con la comprobación de `/me` en el servidor mediante `serverApi`, `Cache-Control: no-store` y una cabecera con el botón de cerrar sesión y el enlace a la información sobre los datos; verificar con Vitest que el layout redirige con un 401 y muestra la cabecera con sesión
+- [ ] 4.5 Añadir los componentes `input`, `label`, `checkbox`, `dialog` y `alert` de shadcn/ui y registrar sus propiedades de texto en `eslint-rules/no-untranslated-text.mjs`; verificar que `pnpm --filter frontend lint` detecta un texto sin traducir en una de esas propiedades
 
 ## 5. Pantallas de registro, acceso e información sobre los datos
 
@@ -47,13 +48,20 @@
 - [ ] 6.2 Hacer que cualquier 401 de una llamada a la API desde el cliente lleve a `/login?next=<ruta actual>`; verificar con Vitest, simulando un 401
 - [ ] 6.3 Implementar el cierre de sesión en la cabecera: llamar a `logout`, borrar el estado del cliente y llevar a `/login`; verificar con Vitest que llega a `/login` también cuando `logout` falla
 
-## 7. Pruebas en navegador y comprobación final
+## 7. Borrado manual de una cuenta
 
-- [ ] 7.1 Configurar Playwright para arrancar también el backend construido en el puerto 3101 y la interfaz con `BACKEND_URL` hacia él, con ayudas para crear y borrar usuarios `e2e-…`; adaptar las pruebas existentes de idioma, adaptación a la pantalla y accesibilidad a la página de inicio protegida; verificar que las pruebas existentes pasan
-- [ ] 7.2 Escribir las pruebas de Playwright del flujo de registro y acceso (C-1, parte email): registro con entrada directa, email repetido, inicio de sesión, cierre con el botón atrás, redirección y vuelta a la pantalla de destino, también pasando por el registro, y acción en otra pestaña tras cerrar sesión; verificar que pasan en los seis proyectos de navegador
-- [ ] 7.3 Extender las comprobaciones de axe y de adaptación a la pantalla al inicio de sesión, al registro, con y sin errores mostrados, y a la información sobre los datos, en los dos idiomas y a 360, 768 y 1280 px; verificar que no hay incumplimientos
-- [ ] 7.4 Ejecutar `pnpm verify` con la base de datos arrancada y `pnpm dev` detenido; verificar que termina sin errores
-- [ ] 7.5 Comprobar a mano en el navegador el registro, el inicio y el cierre de sesión y la vuelta a la pantalla de destino en los dos idiomas; verificar que se cumplen los escenarios de `specs/`
+- [ ] 7.1 Crear el `AccountDeletionService` con `registerParticipant` y la transacción que borra el `User` y su fila de `LoginThrottle` (design §13); verificar con Jest que un participante falso que falla deshace todo y que un fallo de `afterCommit` se registra sin revivir la cuenta
+- [ ] 7.2 Crear el comando `account:delete` con la confirmación por nombre de usuario, `--yes` y los códigos de salida; verificar con pruebas e2e el borrado con dos sesiones abiertas (cerradas las dos), el email inexistente, que no se borra nada sin confirmar, y que después se puede registrar otra cuenta con el mismo email y el mismo nombre de usuario
+- [ ] 7.3 Añadir `SUPPORT_EMAIL` a `.env.example` y al servidor de Next.js, obligatoria en producción, y mostrarla en el texto de `privacy`; verificar con Vitest que la dirección aparece en el diálogo del registro y en `/privacy`, y que la construcción de producción falla sin ella
+- [ ] 7.4 Documentar en "Comandos" de `AGENTS.md` el comando `account:delete` y cómo responder a una petición de borrado; verificar que el comando funciona tal como está escrito
+
+## 8. Pruebas en navegador y comprobación final
+
+- [ ] 8.1 Configurar Playwright para arrancar también el backend construido en el puerto 3101 y la interfaz con `BACKEND_URL` hacia él, con ayudas para crear y borrar usuarios `e2e-…`; adaptar las pruebas existentes de idioma, adaptación a la pantalla y accesibilidad a la página de inicio protegida; verificar que las pruebas existentes pasan
+- [ ] 8.2 Escribir las pruebas de Playwright del flujo de registro y acceso (C-1): registro con entrada directa, email repetido, inicio de sesión, cierre con el botón atrás, redirección y vuelta a la pantalla de destino, también pasando por el registro, acción en otra pestaña tras cerrar sesión, y que una pulsación en una pantalla de `(app)` envía `POST /api/auth/activity` por `/api` y renueva la cookie con `Max-Age` de 2 horas; verificar que pasan en los seis proyectos de navegador
+- [ ] 8.3 Extender las comprobaciones de axe y de adaptación a la pantalla al inicio de sesión, al registro, con y sin errores mostrados, y a la información sobre los datos, en los dos idiomas y a 360, 768 y 1280 px; verificar que no hay incumplimientos
+- [ ] 8.4 Ejecutar `pnpm verify` con la base de datos arrancada y `pnpm dev` detenido; verificar que termina sin errores
+- [ ] 8.5 Comprobar a mano en el navegador el registro, el inicio y el cierre de sesión y la vuelta a la pantalla de destino en los dos idiomas; verificar que se cumplen los escenarios de `specs/`
 
 ## Workflow follow-up
 

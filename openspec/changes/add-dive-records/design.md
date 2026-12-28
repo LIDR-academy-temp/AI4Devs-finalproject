@@ -2,16 +2,16 @@
 
 ## Context
 
-- Parte de `add-email-auth` (sesión, `SessionGuard`, interceptor de `Origin`, grupos `(auth)` y `(app)`, `ActivityTracker`) y de `add-account-management` (`AccountDeletionService` con participantes).
-- Prisma 7.10 con PostgreSQL 18. Prisma no tiene tipos geográficos propios: las columnas de PostGIS se declaran como `Unsupported(...)` y se consultan con SQL en bruto (`$queryRaw`).
-- Decisiones confirmadas: E2 se divide en tres cambios, y el país se calcula con **PostGIS**.
+- Parte de `add-email-auth`: sesión, `SessionGuard`, interceptor de `Origin`, grupos `(auth)` y `(app)`, `ActivityTracker` y el `AccountDeletionService` con participantes.
+- Prisma 7.10 con PostgreSQL 18, sin PostGIS.
+- Decisiones confirmadas: E2 se divide en tres cambios. En el MVP, el país lo propone el buscador de lugares y el buceador lo puede elegir o corregir; el cálculo con PostGIS queda para la fase 2 (`add-precise-country`).
 - Motivación y alcance: ver `proposal.md`. Comportamiento: ver `specs/`.
 
 ## Goals / Non-Goals
 
 **Goals:**
 - Un modelo de inmersión al que E2-b (fotos), E2-c (vídeo), E5 («me gusta» y favoritas) y E7 (moderación) puedan añadir piezas sin rehacerlo.
-- Un cálculo de país determinista, rápido y probado con puntos de referencia.
+- Que toda inmersión tenga un país válido de ISO 3166-1, propuesto cuando el servicio de mapas lo conoce y elegido por el buceador cuando no.
 - Un formulario que se pueda rellenar en menos de 2 minutos en el móvil (RNF-3).
 
 **Non-Goals:**
@@ -21,31 +21,21 @@
 
 ## Decisions
 
-### 1. PostGIS y los datos de países
-- La imagen de Docker pasa a `postgis/postgis:18-3.5`. Es compatible con el volumen de datos existente, porque la versión mayor de PostgreSQL es la misma. La migración ejecuta `CREATE EXTENSION IF NOT EXISTS postgis`.
-- Tabla `country_area`: `id`, `iso_code char(2)` y `geom geography(MultiPolygon, 4326)` con índice GiST. Hay una o varias filas por código.
-- **Origen**: Natural Earth 1:10m, de dominio público, en su capa de unidades del mapa (*map units*), que separa territorios de ultramar como la Polinesia Francesa.
-  - Un fichero versionado `backend/prisma/geo/iso-mapping.json` asigna a cada unidad su código ISO 3166-1 alfa-2, revisado a mano: Canarias → `ES`, Bonaire → `BQ`, la Antártida → `AQ`, etc.
-  - Las unidades sin código propio se asignan al país del que dependen.
-  - Si una unidad agrupa territorios que en ISO van por separado (como pasa con el Caribe neerlandés en algunas versiones), se usa la capa de subunidades para esa zona.
-  - La primera tarea del cambio comprueba la versión exacta de Natural Earth y el resultado con la batería de puntos de referencia (§9).
-- **Carga**: el script `pnpm --filter backend geo:load` descarga la versión fijada de Natural Earth, comprueba su suma SHA-256, aplica el mapeo y rellena la tabla en una transacción, sustituyendo lo que hubiera. Es idempotente. El fichero descargado se guarda en caché fuera del repositorio. Se ejecuta en la puesta en marcha y antes de las pruebas e2e, si la tabla está vacía.
-- **Alternativa descartada:** versionar los polígonos procesados en el repositorio. Son decenas de MB que cambian poco, pero la descarga con la suma fijada da el mismo resultado reproducible sin cargar el repositorio.
+### 1. País propuesto y elegible
+- En el MVP, el país **no se calcula en el servidor**. El formulario lo propone a partir del buscador de lugares (Photon) y el buceador lo puede elegir o corregir (HU-80). El cálculo con PostGIS, más preciso mar adentro, queda para la fase 2 (`add-precise-country`).
+- **Al elegir un resultado de la búsqueda**, se propone su `countrycode`, que Photon devuelve en el mismo resultado.
+- **Al marcar o mover el punto**, con una espera de 300 ms, la interfaz pide a Photon la geocodificación inversa (`GET {NEXT_PUBLIC_GEOCODER_URL}/reverse?lat=…&lon=…&lang=…`) a través del `Geocoder` (§6), y propone el `countrycode` del primer resultado.
+- **Sin propuesta** (mar adentro, sin resultado o si Photon falla o no responde en 5 s): el campo queda como estaba. Si estaba vacío, se pide elegirlo («Elige el país de la inmersión»). Si falla, se avisa de que no se ha podido proponer, sin bloquear nada (HU-80 CA-3, CA-6).
+- **Corregir** (HU-80 CA-4): el buceador elige otro país en el selector. Si después mueve el punto, se propone el del nuevo punto si lo hay y, si no, se mantiene el que tenía (CA-8).
+- El país propuesto se anuncia en una región `aria-live` («País: España»), sin mover el foco.
+- El servidor **no** consulta Photon: recibe el `countryCode` en el cuerpo y solo comprueba que es un código ISO 3166-1 alfa-2 válido.
+- **Alternativa descartada:** que el servidor pida el país a Photon. Añade una dependencia externa a cada guardado sin ganar precisión, y el buceador tiene que poder corregirlo igualmente.
 
-### 2. Cálculo del país
-```sql
--- 1) ¿Dentro de algún polígono?
-SELECT iso_code FROM country_area WHERE ST_Covers(geom, :p) LIMIT 1;
--- 2) Si no: el más cercano (prefiltro con el índice y distancia exacta)
-SELECT iso_code FROM (
-  SELECT iso_code, geom FROM country_area ORDER BY geom <-> :p LIMIT 16
-) c ORDER BY ST_Distance(c.geom, :p) LIMIT 1;
-```
-- `:p` es `ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography`.
-- Un `GeoService.countryAt(lat, lng)` devuelve el código o lanza un error si no hay resultado o falla la consulta.
-- Lo usa `GET /api/geo/country?lat=…&lng=…` → `{ countryCode }`, para la vista previa, y también la creación y la edición, que **siempre recalculan** el país e ignoran cualquier `countryCode` del cuerpo.
-- Si falla → 503 `COUNTRY_UNAVAILABLE` y no se guarda nada (HU-18 CA-9).
-- **Nombres**: el servidor guarda y devuelve el código. La interfaz lo traduce con `Intl.DisplayNames(locale, { type: 'region' })`: `AQ` da «Antártida» / «Antarctica», y `BQ` da el nombre ISO del territorio. No hace falta ninguna tabla de nombres propia.
+### 2. Lista de países
+- Un fichero versionado `backend/src/dives/iso-3166-1.ts` con los 249 códigos alfa-2 de ISO 3166-1, incluidos territorios como `BQ` o `PF` y la Antártida (`AQ`).
+- `GET /api/countries` → `{ countries: string[] }` lo sirve a la interfaz, para no duplicar la lista.
+- **Nombres**: el servidor guarda y devuelve el código. La interfaz lo traduce con `Intl.DisplayNames(locale, { type: 'region' })` y ordena con `Intl.Collator(locale)`: `AQ` da «Antártida» / «Antarctica». No hace falta ninguna tabla de nombres propia.
+- El selector es un `combobox` accesible que permite escribir para encontrar el país. E4 reutilizará el componente para su filtro.
 
 ### 3. Modelo de datos
 ```prisma
@@ -77,18 +67,22 @@ model Dive {
 enum GasType    { AIR NITROX TRIMIX }
 enum Visibility { PUBLIC PRIVATE }
 ```
-- El punto se guarda como `latitude` y `longitude` en lugar de un `geography`. Es lo único que necesitan este cambio y E3. Si E4 necesita búsquedas espaciales, podrá añadir una columna generada sin migrar datos.
+- El punto se guarda como `latitude` y `longitude`. Es lo único que necesitan el MVP y el cálculo de la fase 2, que lo convierte a `geography` en la consulta.
 - Restricciones `CHECK` en la migración (duración de 1 a 1.440, profundidad de más de 0 a 350, porcentajes y suma, latitud y longitud válidas), como segunda barrera tras la validación.
 
 ### 4. API
 | Método y ruta | Respuestas |
 |---|---|
-| `POST /api/dives` con la cabecera `Idempotency-Key: <uuid>` | 201 `{ dive }` · 200 `{ dive }` si la clave ya se usó (HU-13 CA-6) · 400 `VALIDATION` con `fields` · 503 `COUNTRY_UNAVAILABLE` |
+| `POST /api/dives` con la cabecera `Idempotency-Key: <uuid>` | 201 `{ dive }` · 200 `{ dive }` si la clave ya se usó (HU-13 CA-6) · 400 `VALIDATION` con `fields` · 400 `INVALID_IDEMPOTENCY_KEY` si falta la cabecera o no es un UUID |
 | `GET /api/dives/:id` | 200 si es del autor · 404 en cualquier otro caso |
-| `PUT /api/dives/:id` | 200 · 400 · 404 si no existe o no es suya (HU-26 CA-11, HU-29) · 503 |
+| `PUT /api/dives/:id` | 200 · 400 · 404 si no existe o no es suya (HU-26 CA-11, HU-29) |
 | `DELETE /api/dives/:id` | 204 · 404 |
-| `GET /api/geo/country?lat&lng` | 200 `{ countryCode }` · 400 · 503 |
+| `GET /api/countries` | 200 `{ countries }` |
 
+- **La inmersión que devuelve la API** (`{ dive }` en `POST`, `GET` y `PUT`) se construye con una función `toDiveResponse` y lleva solo lo que se guarda: `id`, `title`, `latitude`, `longitude`, `countryCode`, `date` (`AAAA-MM-DD`), `time` (`HH:MM` o `null`), `durationMin`, `maxDepthM` (cadena con un decimal), `gas`, `oxygenPct`, `heliumPct`, `diveCenter`, `buddy`, `notes`, `visibility`, `createdAt` y `updatedAt`. Los opcionales sin valor van como `null`.
+  - **Nunca** lleva `clientUtcOffsetMinutes`, que solo sirve para validar y no se guarda, ni `idempotencyKey` ni `authorId`. Por eso no se devuelve la fila de Prisma tal cual.
+  - Los cambios siguientes añaden campos explícitamente: E2-b las fotos, y E4 `author` e `isAuthor`.
+- **Clave de idempotencia obligatoria**: sin `Idempotency-Key`, o con un valor que no es un UUID, `POST /api/dives` responde 400 `INVALID_IDEMPOTENCY_KEY` antes de validar el cuerpo y no crea nada. No se genera una clave en el servidor, porque así un reintento sin clave crearía un duplicado. La interfaz siempre la envía, así que este error solo indica un cliente mal hecho y no tiene texto traducido propio: se muestra el aviso genérico de error al guardar.
 - **No se distingue «ajena» de «no existe»**: 404 en los dos casos (HU-29 CA-4). E4 abrirá la lectura de las públicas ajenas.
 - **Edición**: `PUT` sustituye todos los campos editables. El último en guardar gana (HU-26 CA-10): no hay control de versiones, como pide la historia.
 - **Fecha relativa al dispositivo** (HU-15 CA-3 y CA-4): el cuerpo lleva `clientUtcOffsetMinutes`, aceptado entre −720 y +840. El servidor calcula «ahora» en ese desfase y valida que la fecha no sea posterior y que, si es hoy, la hora tampoco. Fuera de ese rango → 400. El peor caso de un desfase falso es aceptar una inmersión de «mañana» en UTC+14, que es inofensivo.
@@ -96,7 +90,7 @@ enum Visibility { PUBLIC PRIVATE }
 - Los textos se recortan por los extremos antes de validar: un título solo con espacios está vacío. Los opcionales vacíos se guardan como `null`.
 
 ### 5. Validación
-- Funciones propias en `backend/src/dives/validation/` que devuelven todos los errores a la vez con un código por campo (`REQUIRED`, `TOO_LONG`, `OUT_OF_RANGE`, `NOT_INTEGER`, `TOO_MANY_DECIMALS`, `FUTURE_DATE`, `TOO_OLD`, `FUTURE_TIME`, `NITROX_MIN`, `MIX_SUM`, `NOT_ALLOWED_FOR_GAS`). Siguen la pauta de E1-a, que valida igual en frontend y backend.
+- Funciones propias en `backend/src/dives/validation/` que devuelven todos los errores a la vez con un código por campo (`REQUIRED`, `TOO_LONG`, `OUT_OF_RANGE`, `NOT_INTEGER`, `TOO_MANY_DECIMALS`, `FUTURE_DATE`, `TOO_OLD`, `FUTURE_TIME`, `NITROX_MIN`, `MIX_SUM`, `NOT_ALLOWED_FOR_GAS`, `INVALID_COUNTRY`). Siguen la pauta de E1-a, que valida igual en frontend y backend.
 - Reglas del gas: con `AIR`, ningún porcentaje; con `NITROX`, solo oxígeno de 22 a 100; con `TRIMIX`, oxígeno y helio de 1 a 100 con una suma de 100 como máximo. Un porcentaje no permitido para el gas → `NOT_ALLOWED_FOR_GAS`.
 - La conservación de porcentajes al cambiar de gas (HU-20 CA-8) es lógica del formulario, en una función pura probada.
 
@@ -117,9 +111,9 @@ enum Visibility { PUBLIC PRIVATE }
   - Para respetar su uso razonable: desde 3 caracteres, con una espera de 300 ms y cancelando la petición anterior con `AbortController`.
   - Cada resultado muestra su nombre y, como texto secundario, la región (`state`) y el país (`country`) que devuelve Photon (HU-17 CA-9).
   - Photon devuelve las coordenadas en el mismo resultado: al elegir uno se centra el mapa con el punto propuesto, sin otra petición. Escribir sin elegir no toca el punto.
-- La búsqueda va detrás de una interfaz `Geocoder`, para poder cambiar Photon por otro servicio (una instancia propia, MapTiler…) sin tocar el formulario.
+- La búsqueda y la geocodificación inversa del país (§1) van detrás de una interfaz `Geocoder` (`search` y `reverse`), para poder cambiar Photon por otro servicio (una instancia propia, MapTiler…) sin tocar el formulario.
 - **Fallos**: si el estilo o los mapas no cargan (evento `error` de MapLibre antes de `load`, o 10 s sin cargar), se muestra el aviso con «Reintentar» y el resto del formulario sigue funcionando. Si Photon falla o no responde en 5 s, se avisa en la búsqueda y se puede seguir marcando el punto a mano. Al editar, sin mapa, se conserva el punto guardado (HU-16 CA-8).
-- **Vista previa del país**: cada vez que cambia el punto, `GET /api/geo/country` con una espera de 300 ms para no consultar en cada movimiento. Se muestra el nombre y, si falla, «No se ha podido determinar el país».
+- **País**: el selector va justo debajo del mapa, con el país propuesto (§1).
 - **Proveedor de mapa intercambiable**: el componente `LocationPicker` recibe un *proveedor*: MapLibre en la aplicación, o uno falso con un lienzo simple y campos de coordenadas, solo para Vitest y Playwright. Lo elige `NEXT_PUBLIC_MAP_PROVIDER` al construir. La construcción de producción rechaza el valor `fake`.
 
 ### 7. Formulario y pantallas
@@ -131,27 +125,21 @@ enum Visibility { PUBLIC PRIVATE }
 - **Ficha**: los datos, sin huecos, con las unidades, el país traducido, las notas con `white-space: pre-line` como texto (React ya escapa el contenido), y «Editar» y «Eliminar».
 - **Eliminar**: diálogo con el título y «no se puede deshacer». Tras eliminar → `/` (hasta que E3 tenga el listado). Con un 404 se avisa de que ya no existía y también se va a `/`.
 
-### 8. La baja
-- El módulo `dives` registra un participante en el `AccountDeletionService` que borra en la transacción las inmersiones del usuario (`deleteMany({ where: { authorId } })`). La relación también tiene `onDelete: Cascade`, como red de seguridad.
+### 8. El borrado de la cuenta
+- El módulo `dives` registra un participante en el `AccountDeletionService` de `add-email-auth` que borra en la transacción las inmersiones del usuario (`deleteMany({ where: { authorId } })`). La relación también tiene `onDelete: Cascade`, como red de seguridad.
 - E2-b añadirá a su participante el borrado de ficheros en `afterCommit`.
 
 ### 9. Pruebas
-- **Puntos de referencia del país** (Jest e2e contra PostGIS, con la tabla cargada):
-  - Cadaqués → ES; Tenerife → ES; mar a 20 km de Mallorca → ES; Islas Medas → ES;
-  - Bonaire → BQ; Tahití → PF; Lisboa → PT;
-  - Mar Rojo frente a Hurghada → EG; Gran Barrera de Coral → AU;
-  - la Antártida y su mar → AQ; un lago de interior (Banyoles) → ES;
-  - un punto en el océano abierto lejos de toda costa → el país más cercano, sin error.
 - **Jest (unidad)**: todas las reglas de validación con sus límites (1899-12-31, 1900-01-01, hoy y mañana con distintos desfases, hora futura, 0/1/1.440/1.441, 350/350,1, «18,55», porcentajes 0/1/21/22/100/101 y la suma 100/101), y la conservación de porcentajes al cambiar de gas.
-- **Jest (e2e)**: crear, idempotencia, leer, editar, eliminar; 404 para ajenas y privadas ajenas; edición de una eliminada; país recalculado ignorando el enviado; 503 con el `GeoService` simulado fallando; y que la baja borra las inmersiones.
-- **Vitest**: `DiveForm` (valores iniciales, todos los errores a la vez con el foco en el primero, conservación de lo escrito, gas y porcentajes, longitudes máximas, confirmación al salir), `LocationPicker` con el proveedor falso (marcar, mover, buscar sin elegir, botón del centro, avisos de fallo) y la ficha (opcionales vacíos y notas).
+- **Jest (e2e)**: crear, idempotencia, leer, editar, eliminar; 404 para ajenas y privadas ajenas; edición de una eliminada; país vacío (`REQUIRED`) y no válido (`INVALID_COUNTRY`); sin `Idempotency-Key` y con una que no es un UUID (`INVALID_IDEMPOTENCY_KEY`, sin crear nada); las claves exactas de la inmersión devuelta en `POST`, `GET` y `PUT`; y `AQ` y `BQ` aceptados; `GET /api/countries`; y que el borrado manual de la cuenta borra las inmersiones.
+- **Vitest**: `DiveForm` (valores iniciales, todos los errores a la vez con el foco en el primero, conservación de lo escrito, gas y porcentajes, longitudes máximas, confirmación al salir), `LocationPicker` con el proveedor falso (marcar, mover, buscar sin elegir, botón del centro, avisos de fallo), el país propuesto con el `Geocoder` simulado (al buscar, al marcar, sin propuesta, al fallar, corregido y mantenido al mover el punto a un lugar sin propuesta), el selector de países ordenado en los dos idiomas y la ficha (opcionales vacíos y notas).
 - **Playwright y axe** (con el proveedor de mapa falso): crear una inmersión solo con lo obligatorio y llegar a la ficha, crear con todo, errores, doble clic, editar, cancelar con confirmación, eliminar, y otro usuario que no puede abrir la ficha privada ni editar por la dirección. En todos los motores y tamaños. axe en el formulario con y sin errores, en la ficha y en los diálogos.
 - **Vitest** del `Geocoder` de Photon con `fetch` simulado: la petición con el idioma, la espera y la cancelación, la conversión de los resultados y el fallo.
 - **A mano** con el mapa real (OpenFreeMap y Photon): búsqueda de «Islas Medas», resultados homónimos, arrastrar el punto en el móvil y uso solo con teclado.
 
 ## Risks / Trade-offs
 
-- [Natural Earth puede no separar exactamente todos los territorios ISO, o sus costas a 1:10m pueden asignar mal un punto muy pegado a una frontera] → mapeo revisado a mano, batería de puntos de referencia y, para las zonas que fallen, subunidades. Un punto ambiguo entre dos costas muy próximas puede caer en cualquiera de las dos: es aceptable.
+- [Photon no propone país mar adentro y puede proponer el de al lado cerca de una frontera o en un territorio alejado] → el buceador lo elige o lo corrige, y la fase 2 lo calcula con PostGIS (`add-precise-country`). Es la precisión que se pierde a cambio de tiempo.
 - [OpenFreeMap y la instancia pública de Photon son gratuitos y no garantizan su disponibilidad] → los avisos de fallo cubren las caídas, y las dos direcciones se configuran. Si hace falta, se cambian por una instancia propia de Photon o por mapas propios (Protomaps) o de pago (MapTiler) sin tocar el resto.
 - [Photon encuentra peor que Google los sitios de buceo con nombre propio] → se encuentran la isla, la cala o el pueblo más cercanos, y el punto siempre se ajusta a mano.
 - [El navegador envía la dirección IP del usuario a OpenFreeMap y a Photon] → se menciona en la información sobre el tratamiento de datos (T-1).
@@ -161,12 +149,10 @@ enum Visibility { PUBLIC PRIVATE }
 
 ## Migration Plan
 
-1. Cambiar la imagen en `docker-compose.yml` a `postgis/postgis:18-3.5`. Los datos existentes se conservan.
-2. Migración `add-dive-records`: la extensión `postgis`, `country_area`, `Dive` y los enumerados.
-3. `pnpm --filter backend geo:load` para cargar los países.
-4. Copiar a `.env` las variables nuevas de `.env.example`: `NEXT_PUBLIC_MAP_PROVIDER=maplibre`, `NEXT_PUBLIC_MAP_STYLE_URL` y `NEXT_PUBLIC_GEOCODER_URL`, con los valores públicos por defecto. No hace falta crear ninguna cuenta ni clave.
-5. Vuelta atrás: revertir la migración borra las inmersiones. En local basta con `prisma migrate reset`.
+1. Migración `add-dive-records`: `Dive` y los enumerados.
+2. Copiar a `.env` las variables nuevas de `.env.example`: `NEXT_PUBLIC_MAP_PROVIDER=maplibre`, `NEXT_PUBLIC_MAP_STYLE_URL` y `NEXT_PUBLIC_GEOCODER_URL`, con los valores públicos por defecto. No hace falta crear ninguna cuenta ni clave.
+3. Vuelta atrás: revertir la migración borra las inmersiones. En local basta con `prisma migrate reset`.
 
 ## Open Questions
 
-- Versión exacta de Natural Earth y unidades que necesiten subunidades. Se fija en la primera tarea con la batería de puntos, sin cambiar las especificaciones.
+- Ninguna.

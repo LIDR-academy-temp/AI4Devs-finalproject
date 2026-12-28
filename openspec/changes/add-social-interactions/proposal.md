@@ -1,5 +1,7 @@
 # Proposal
 
+> **Fase 2.** Este cambio está aplazado a después del MVP (§4.3 del PRD). No se implementa hasta que el MVP esté terminado. Los cambios del MVP son `add-email-auth`, `add-dive-records`, `add-dive-photos`, `add-my-dives`, `add-dive-discovery` y `add-dive-sharing`.
+
 ## Why
 
 Descubrir inmersiones de otros (E4) solo es la mitad de la parte social: el buceador también necesita valorar lo que ve y guardar lo que le interesa para planificar un viaje. Este cambio añade los «me gusta» y las favoritas. Es la épica **E5 — Interacción social**.

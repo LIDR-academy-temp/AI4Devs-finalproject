@@ -1,6 +1,6 @@
 # Tasks
 
-> Requiere `add-dive-discovery` implementado.
+> **Fase 2.** Requiere los cambios del MVP y `add-dive-discovery` implementado.
 
 ## 1. Base de datos
 

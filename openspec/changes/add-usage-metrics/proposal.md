@@ -1,5 +1,7 @@
 # Proposal
 
+> **Fase 2.** Este cambio está aplazado a después del MVP (§4.3 del PRD). No se implementa hasta que el MVP esté terminado. Los cambios del MVP son `add-email-auth`, `add-dive-records`, `add-dive-photos`, `add-my-dives`, `add-dive-discovery` y `add-dive-sharing`.
+
 ## Why
 
 El éxito del MVP se mide por demostración, pero el PRD pide además unas métricas básicas de referencia (M-1 a M-4): cuántos se registran y cómo, cuánto contenido público se crea, cuántas veces se pulsa compartir y si compartir atrae registros. Este cambio cuenta esos eventos sin guardar datos personales y deja consultar los totales por semana. Es la épica **E9 — Medición**, la última del MVP.

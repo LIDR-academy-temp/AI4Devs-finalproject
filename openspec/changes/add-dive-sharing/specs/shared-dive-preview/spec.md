@@ -36,7 +36,7 @@ La vista previa del mensaje MUST NOT incluir notas, compañero, centro, punto de
 - **THEN** no contiene esos datos
 
 #### Scenario: Cualquier foto admitida
-- **GIVEN** inmersiones cuya primera foto es un HEIC vertical, un PNG con transparencia y un JPEG de 5 MB
+- **GIVEN** inmersiones cuya primera foto es un JPEG vertical, un PNG con transparencia y un JPEG de 5 MB
 - **WHEN** se pide la imagen de la vista previa de cada una
 - **THEN** se obtiene una imagen válida para WhatsApp y Facebook en los tres casos
 
@@ -100,7 +100,7 @@ Quien abre el enlace con la sesión iniciada SHALL ver directamente la ficha, co
 - **THEN** va al feed
 
 ### Requirement: Llegar a la ficha tras identificarse
-Quien llega desde una vista previa y se identifica SHALL llegar directamente a la ficha de esa inmersión, tanto si inicia sesión como si se registra con email o con Google, aunque por el camino se equivoque en un formulario, pase del registro al inicio de sesión o cancele el acceso con Google. Si la inmersión es suya, SHALL llegar a su ficha con sus opciones (RF-2, RF-46, HU-58 CA-1 a CA-4, CA-7, CA-11).
+Quien llega desde una vista previa y se identifica SHALL llegar directamente a la ficha de esa inmersión, tanto si inicia sesión como si se registra con email, aunque por el camino se equivoque en un formulario o pase del registro al inicio de sesión. Si la inmersión es suya, SHALL llegar a su ficha con sus opciones (RF-46, HU-58 CA-1, CA-2, CA-4, CA-7).
 
 #### Scenario: Tras iniciar sesión
 - **GIVEN** un visitante con cuenta en la vista previa
@@ -110,11 +110,6 @@ Quien llega desde una vista previa y se identifica SHALL llegar directamente a l
 #### Scenario: Tras registrarse con errores por el camino
 - **GIVEN** un visitante sin cuenta en la vista previa
 - **WHEN** pulsa «Crear cuenta», se equivoca en un campo, lo corrige y completa el registro
-- **THEN** llega a la ficha
-
-#### Scenario: Con Google tras cancelar
-- **GIVEN** un visitante en la vista previa que empieza a entrar con Google
-- **WHEN** lo cancela, vuelve a ScubaLog y después entra con Google
 - **THEN** llega a la ficha
 
 #### Scenario: Es el autor

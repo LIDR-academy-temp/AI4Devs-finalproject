@@ -13,7 +13,7 @@
 - **When** adjunta entre 1 y 5 fotos de hasta 5 MB cada una
 - **Then** se guardan y se ven en la ficha
 
-### CA-2 · Foto de iPhone — RF-16, RNF-11
+### CA-2 · Foto de iPhone — RF-16, RNF-11 · *Fase 2*
 - **Given** una foto en formato HEIC
 - **When** el buceador la adjunta sin convertirla
 - **Then** se admite y se ve en cualquiera de los navegadores soportados

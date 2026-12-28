@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Producto | ScubaLog |
-| Fecha | 2026-12-02 |
-| Estado | Consensuado (actualizado tras la revisión adversarial del PRD) |
+| Fecha | 2026-12-28 |
+| Estado | Consensuado (actualizado con el MVP en dos fases) |
 | Documento relacionado | [`scubalog-mvp.md`](./scubalog-mvp.md) |
 
 Este documento recoge el alcance acordado del MVP y sirve de base para el PRD. Se queda a nivel de producto: no define stack ni arquitectura.
@@ -20,7 +20,7 @@ Los buceadores no tienen un lugar sencillo y centralizado donde **guardar el his
 | Rol | Qué puede hacer |
 |---|---|
 | **Buceador** (usuario registrado) | Registra sus inmersiones y decide en cada una si es pública o privada. Explora las inmersiones públicas de otros, les da "me gusta", las guarda como favoritas y comparte sus inmersiones públicas. |
-| **Administrador** | Oculta, vuelve a mostrar o elimina inmersiones **públicas**; no puede ver las privadas de otros. Consulta usuarios y los bloquea o desbloquea. El rol lo asigna el equipo fuera de la aplicación. Además puede usar la aplicación como cualquier buceador. |
+| **Administrador** (fase 2) | Oculta, vuelve a mostrar o elimina inmersiones **públicas**; no puede ver las privadas de otros. Consulta usuarios y los bloquea o desbloquea. El rol lo asigna el equipo fuera de la aplicación. Además puede usar la aplicación como cualquier buceador. |
 | **Visitante** (no registrado) | Se registra o inicia sesión. Solo puede ver la **vista previa pública** (título, primera imagen y país) de una inmersión que le han compartido. |
 
 **Buceador objetivo del MVP:** quien quiere registrar sus inmersiones a partir de ahora. Sin importar logs, un historial largo tendría que introducirse a mano.
@@ -33,12 +33,13 @@ Los buceadores no tienen un lugar sencillo y centralizado donde **guardar el his
 
 ## 4. Alcance (incluido en el MVP)
 
+El producto se construye en dos fases. Esta sección es el **MVP** (primera versión). Lo aplazado está en §4.7 **Fase 2**, sin descartarlo.
+
 ### 4.1 Cuenta y acceso
-- Registro e inicio de sesión con **email y contraseña** o con **Google**. Un email corresponde a una sola cuenta, aunque se entre con los dos métodos. La primera vez que se entra con Google en una cuenta creada con contraseña, esa contraseña se anula y se cierran las demás sesiones.
-- **Nombre de usuario único**, que no se puede cambiar, y nombre visible, que sí.
+- Registro e inicio de sesión con **email y contraseña**. Un email corresponde a una sola cuenta.
+- **Nombre de usuario único**, que no se puede cambiar, y nombre visible.
 - La sesión caduca tras 2 horas de inactividad.
-- Recuperar la contraseña por email, o crearla si el registro fue con Google. El correo se envía en inglés.
-- Darse de baja y borrar los datos (RGPD), también siendo administrador, aunque sea el único.
+- Borrar la cuenta y todos sus datos (RGPD) a petición del usuario, escribiendo a la dirección de contacto. Lo hace el equipo, sin pantalla en la aplicación.
 - Todo el contenido requiere sesión, salvo la vista previa pública de una inmersión compartida.
 
 ### 4.2 Registro de inmersiones
@@ -46,51 +47,51 @@ El buceador puede crear, ver, editar y eliminar sus propias inmersiones.
 
 | Campo | Obligatorio | Notas |
 |---|---|---|
-| Título | Sí | Se usa para buscar en el feed. |
-| Ubicación | Sí | Se busca un lugar por nombre y se ajusta el punto en el mapa. |
-| País | Automático | El del punto. Si está en el mar, el de la costa más cercana. Los territorios alejados, como Bonaire, con su propio nombre. |
+| Título | Sí | |
+| Ubicación | Sí | Se busca un lugar por nombre, o se marca el punto directamente, y se ajusta en el mapa. |
+| País | Sí | Se propone el del lugar según el servicio de mapas. Si no se conoce, por ejemplo mar adentro, el buceador lo elige de una lista. Siempre lo puede corregir. |
 | Fecha | Sí | No puede ser futura ni anterior a 1900. |
 | Hora | No | |
 | Duración | Sí | En minutos. Máximo 1.440. |
 | Profundidad máxima | Sí | En metros. Máximo 350. |
 | Tipo de gas | Sí | Aire, Nitrox o Trimix. Los porcentajes (oxígeno en Nitrox; oxígeno y helio en Trimix) son opcionales. En Nitrox, el oxígeno va de 22 a 100. |
-| Visibilidad | Sí | **Pública por defecto**. Se puede cambiar a privada. Al volver a pública recupera "me gusta", favoritas y enlaces. |
+| Visibilidad | Sí | **Pública por defecto**. Se puede cambiar a privada. Al volver a pública recupera sus enlaces compartidos. |
 | Centro de buceo | No | |
 | Compañero de buceo | No | |
 | Notas | No | Texto libre. |
-| Imágenes | No | Máximo 5, de hasta 5 MB cada una. Se aceptan las fotos tal como salen del móvil, incluido HEIC (formatos JPEG, PNG y HEIC). Van en el orden en que se añaden y la primera es la de la vista previa. Si una falla, se guarda la inmersión con las demás. Se ocultan a los demás sus datos incrustados (ubicación y aparato). |
-| Vídeo | No | Enlace de YouTube o Vimeo, que se reproduce dentro de la ficha. El reproductor no se carga hasta que se pulsa. |
+| Imágenes | No | Máximo 5, de hasta 5 MB cada una, en JPEG o PNG. Van en el orden en que se añaden y la primera es la de la vista previa. Si una falla, se guarda la inmersión con las demás. Se ocultan a los demás sus datos incrustados (ubicación y aparato). |
 
 ### 4.3 Mis inmersiones
-- Listado de las inmersiones propias. Cada una indica si es pública, privada u oculta por moderación (y las dos cosas si está oculta y es privada).
+- Listado de las inmersiones propias. Cada una indica si es pública o privada.
 - Mapa con todas las inmersiones propias.
-- Ficha detallada con datos, país, imágenes, reproductor de vídeo y número de "me gusta", sin indicar quién los ha dado.
+- Ficha detallada con datos, país, punto en el mapa e imágenes.
 
 ### 4.4 Descubrir inmersiones de otros
 Solo se muestran inmersiones **públicas de otros usuarios**.
-- **Feed:** es la pantalla de entrada. Ordenado por fecha de la inmersión, de la más reciente a la más antigua. Se puede filtrar por **país** (solo los que tienen inmersiones visibles) y por **texto del título**.
-- **Búsqueda por usuario:** por nombre de usuario o nombre visible. Incluye a quien no tiene inmersiones públicas y excluye a los bloqueados.
-- **Mapa:** con las inmersiones públicas de otros, con los mismos filtros que el feed.
+- **Feed:** es la pantalla de entrada. Ordenado por fecha de la inmersión, de la más reciente a la más antigua. Se puede filtrar por **país** (solo los que tienen inmersiones visibles).
+- **Mapa:** con las inmersiones públicas de otros, con el mismo filtro que el feed.
+- **Ficha** de una inmersión de otro, con su autor, sin poder editarla ni compartirla.
 
-### 4.5 Interacción social
-- Dar o quitar **"me gusta"** a inmersiones de otros.
-- Guardar inmersiones de otros como **favoritas** y consultar el listado, con la guardada más recientemente primero. Son privadas. Una inmersión que vuelve a estar disponible reaparece en ellas.
-
-### 4.6 Compartir
-- Se comparte en **WhatsApp** y **Facebook**. **Solo se comparten las inmersiones propias** que sean públicas y no estén ocultas.
+### 4.5 Compartir
+- Se comparte en **WhatsApp** y **Facebook**. **Solo se comparten las inmersiones propias** que sean públicas.
 - El enlace muestra una **vista previa pública** con el título, la primera imagen (o una genérica si no tiene) y el país, sin indicar el autor. Para ver la ficha completa hay que registrarse o iniciar sesión.
 
-### 4.7 Administración
-- Ocultar, volver a mostrar o eliminar inmersiones públicas. Eliminar y bloquear piden confirmación. El autor ve su inmersión marcada como "oculta por moderación". Sigue oculta aunque la edite o cambie su visibilidad.
-- Consultar un listado de las inmersiones ocultas y abrir su ficha para revisarlas.
-- Consultar usuarios (nombre de usuario, nombre visible, email y estado), ver sus inmersiones públicas y bloquearlos o desbloquearlos. Un administrador no puede bloquearse ni bloquear a otro. Mientras un usuario está bloqueado, sus inmersiones públicas no se muestran. Al bloquearlo se cierra su sesión. Sus "me gusta" siguen contando.
-
-### 4.8 Requisitos generales
+### 4.6 Requisitos generales
 - **Mobile first y responsive.** Funciona en Chrome, Safari, Firefox y Edge.
-- **Idiomas:** español e inglés. El idioma inicial se elige según el navegador y se puede cambiar, también sin sesión. El de la cuenta se mantiene en todos los dispositivos.
+- **Idiomas:** español e inglés, con la infraestructura de idiomas existente. El idioma inicial se elige según el navegador y se puede cambiar en las pantallas sin sesión.
 - **Accesibilidad:** WCAG 2.1 AA.
 - **Privacidad:** una inmersión privada solo la ve su autor; ni siquiera el administrador.
 - **Mapas:** un mapa abierto basado en OpenStreetMap, también para buscar lugares.
+
+### 4.7 Fase 2 (después del MVP)
+- **Cuenta:** registro e inicio de sesión con **Google** (un email sigue siendo una sola cuenta; la primera vez que se entra con Google en una cuenta creada con contraseña, esa contraseña se anula y se cierran las demás sesiones). Recuperar la contraseña por email, o crearla si el registro fue con Google; el correo se envía en inglés. Cambiar el nombre visible. Darse de baja desde la aplicación, también siendo administrador, aunque sea el único.
+- **Inmersiones:** fotos **HEIC** tal como salen del iPhone. **Vídeo:** enlace de YouTube o Vimeo, que se reproduce dentro de la ficha; el reproductor no se carga hasta que se pulsa.
+- **País preciso:** el del punto, también mar adentro, con el de la costa más cercana, y los territorios alejados, como Bonaire, con su propio nombre.
+- **Mis inmersiones:** reproductor de vídeo y número de «me gusta» en la ficha, y la marca «oculta por moderación».
+- **Descubrir:** filtro por **texto del título**, combinable con el de país. **Búsqueda por usuario**, por nombre de usuario o nombre visible, que incluye a quien no tiene inmersiones públicas y excluye a los bloqueados, y página con las inmersiones públicas de un usuario.
+- **Interacción social:** dar o quitar **«me gusta»** a inmersiones de otros; guardarlas como **favoritas** y consultar el listado, con la guardada más recientemente primero. Son privadas. Una inmersión que vuelve a estar disponible reaparece en ellas.
+- **Administración:** ocultar, volver a mostrar o eliminar inmersiones públicas (eliminar y bloquear piden confirmación); el autor ve su inmersión marcada como «oculta por moderación», que sigue oculta aunque la edite o cambie su visibilidad. Consultar un listado de las inmersiones ocultas. Consultar usuarios (nombre de usuario, nombre visible, email y estado), ver sus inmersiones públicas y bloquearlos o desbloquearlos; un administrador no puede bloquearse ni bloquear a otro; mientras un usuario está bloqueado, sus inmersiones públicas no se muestran y al bloquearlo se cierra su sesión.
+- **Idiomas:** el idioma de la cuenta se mantiene en todos los dispositivos y se puede cambiar con sesión iniciada.
 - **Medición:** se cuentan los registros, las inmersiones creadas, las veces que se pulsa "compartir" y los registros iniciados y completados desde una vista previa. Los totales son semanales, no contienen datos personales y no bajan al darse de baja o eliminar.
 
 ## 5. NO-alcance (fuera del MVP)
@@ -137,7 +138,6 @@ Solo se muestran inmersiones **públicas de otros usuarios**.
 - Usar la ubicación actual del dispositivo para situar el punto.
 - Escribir a mano las coordenadas de una inmersión.
 - Recordar los lugares usados antes para elegirlos sin buscar.
-- Corregir a mano el país asignado a una inmersión.
 - Registrar varios gases o botellas en una inmersión, o gases distintos de Aire, Nitrox y Trimix.
 - Registrar los datos de la botella, como su capacidad y las presiones inicial y final.
 - Calcular datos a partir de la mezcla, como la profundidad máxima operativa.

@@ -2,20 +2,16 @@
 
 ## Purpose
 
-Permite ilustrar una inmersión con hasta cinco fotos tal como salen del móvil o de la cámara, mostrándolas en cualquier navegador, sin exponer los datos que llevan incrustados y solo a quien tiene permiso para verlas.
+Permite ilustrar una inmersión con hasta cinco fotos JPEG o PNG, mostrándolas en cualquier navegador, sin exponer los datos que llevan incrustados y solo a quien tiene permiso para verlas.
 
 ## ADDED Requirements
 
 ### Requirement: Adjuntar fotos
-Al crear o editar una inmersión, el buceador SHALL poder adjuntar hasta 5 fotos JPEG, PNG o HEIC de hasta 5 MB cada una, sin convertirlas antes, eligiendo varias a la vez de su galería o haciendo una con la cámara. Las fotos MUST ser opcionales (RF-16, HU-22 CA-1 a CA-5).
+Al crear o editar una inmersión, el buceador SHALL poder adjuntar hasta 5 fotos JPEG o PNG de hasta 5 MB cada una, eligiendo varias a la vez de su galería o haciendo una con la cámara. Las fotos MUST ser opcionales (RF-16, HU-22 CA-1, CA-3 a CA-5).
 
 #### Scenario: Hasta cinco
 - **WHEN** un buceador adjunta 5 fotos de hasta 5 MB y guarda
 - **THEN** se guardan y se ven en la ficha
-
-#### Scenario: Foto de iPhone
-- **WHEN** un buceador adjunta una foto HEIC sin convertirla y guarda
-- **THEN** se admite y se ve en cualquiera de los navegadores soportados
 
 #### Scenario: Justo en el límite
 - **WHEN** se adjunta una foto de exactamente 5 MB
@@ -31,7 +27,7 @@ Al crear o editar una inmersión, el buceador SHALL poder adjuntar hasta 5 fotos
 - **THEN** puede elegir varias de su galería a la vez o hacer una en ese momento
 
 ### Requirement: Rechazo de fotos con motivo
-El sistema MUST rechazar una foto de más de 5 MB, una que supere el máximo de 5 por inmersión, un archivo que no sea JPEG, PNG ni HEIC y una foto que no se pueda abrir, indicando de cada una cuál es y por qué, en el idioma de la interfaz. De una selección SHALL entrar las válidas que quepan, por orden. MUST conservarse lo escrito y las fotos ya añadidas (RF-16, HU-23).
+El sistema MUST rechazar una foto de más de 5 MB, una que supere el máximo de 5 por inmersión, un archivo que no sea JPEG ni PNG y una foto que no se pueda abrir, indicando de cada una cuál es y por qué, en el idioma de la interfaz. De una selección SHALL entrar las válidas que quepan, por orden. MUST conservarse lo escrito y las fotos ya añadidas (RF-16, HU-23).
 
 #### Scenario: Demasiado grande
 - **WHEN** un buceador intenta adjuntar una foto de más de 5 MB
@@ -43,7 +39,7 @@ El sistema MUST rechazar una foto de más de 5 MB, una que supere el máximo de 
 - **THEN** se rechaza y se indica que el máximo son 5
 
 #### Scenario: Formato no admitido
-- **WHEN** un buceador intenta adjuntar un GIF, un PDF, un RAW o un vídeo
+- **WHEN** un buceador intenta adjuntar un GIF, un PDF, un RAW, un HEIC o un vídeo
 - **THEN** se rechaza y se indican los formatos admitidos
 
 #### Scenario: Archivo dañado
@@ -156,14 +152,14 @@ El formulario SHALL mostrar las fotos actuales y las añadidas, con la opción d
 - **THEN** anuncia «Foto 2 de Medas norte»
 
 ### Requirement: Borrado de las fotos
-Al eliminar una inmersión o al darse de baja su autor, sus fotos MUST dejar de ser accesibles en el mismo momento y sus archivos MUST borrarse del almacenamiento (RF-9, RF-20, HU-28 CA-6).
+Al eliminar una inmersión o al borrarse la cuenta de su autor, sus fotos MUST dejar de ser accesibles en el mismo momento y sus archivos MUST borrarse del almacenamiento (RF-20, RF-65, HU-28 CA-6).
 
 #### Scenario: Eliminar la inmersión
 - **GIVEN** una inmersión con fotos
 - **WHEN** su autor la elimina
 - **THEN** sus fotos dejan de ser accesibles y sus archivos se borran
 
-#### Scenario: Baja
+#### Scenario: Borrado de la cuenta
 - **GIVEN** un buceador con inmersiones con fotos
-- **WHEN** completa la baja
+- **WHEN** el equipo borra su cuenta
 - **THEN** ninguna de sus fotos es accesible y sus archivos se borran
