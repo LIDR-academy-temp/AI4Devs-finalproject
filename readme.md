@@ -1121,7 +1121,7 @@ Vitest + Testing Library + MSW: armado del link; estado vacío; error con reinte
 
 ## 7. Pull Requests
 
-En la entrega 1 no hubo pull requests: todavía no hay código y la documentación se subió con dos commits directos a la rama de la entrega:
+La entrega 1 se presentó en el [pull request #42](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/42) hacia el repositorio del curso. Todavía no hay código; la documentación se subió con dos commits directos a la rama de la entrega:
 
 - `e9d6bed` · *docs: documentación técnica de la entrega 1*: PRD, historias, tickets, arquitectura, modelo de datos, ADR, contrato OpenAPI, README y prompts.
 - `fb96790` · *docs: techo del efecto y corte del máster (≈30 h)*: cierre de los hallazgos de la revisión y recorte del alcance.
