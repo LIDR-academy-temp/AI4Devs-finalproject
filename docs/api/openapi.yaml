@@ -1,0 +1,1604 @@
+openapi: 3.1.0
+info:
+  title: Reponé a tiempo · API
+  version: 0.6.0
+  description: |
+    API del MVP de Reponé a tiempo. Contrato de **diseño** de la entrega 1: describe **todas** las rutas de
+    `docs/arquitectura.md` §3 antes de implementarlas. Desde la entrega 2, CI verifica que coincida con las rutas reales.
+
+    - Todos los endpoints, salvo `POST /api/v1/auth/login` y `GET /healthz`, exigen la cookie de sesión `session`,
+      que se obtiene en `POST /api/v1/auth/login`.
+      No hay registro: las cuentas se crean desde la consola del servidor (ADR-0009).
+    - Los pedidos que modifican exigen `Content-Type: application/json` y un `Origin` del mismo sitio. Las dos rutas
+      que reciben archivos (`multipart/form-data`: importar y leer la foto) se protegen con el `Origin` y con la cookie
+      `SameSite=Lax`.
+    - Ningún dato personal viaja en la URL: la búsqueda y el teléfono van en el cuerpo.
+    - Montos en **centavos de peso argentino** y alimento en **gramos** (enteros). Fechas `date` en formato
+      `YYYY-MM-DD`, calculadas en la zona `America/Argentina/Buenos_Aires`.
+    - Un id inexistente en la URL da `404`; en el cuerpo, `422`.
+    - Las respuestas nunca dicen qué clientes están en el grupo de control ni exponen la fecha de medición (ADR-0008).
+    - Las rutas "solo dueño" responden `403` a una cuenta de empleado.
+servers:
+  - url: http://localhost:8080
+    description: Desarrollo local
+security:
+  - sessionCookie: []
+
+paths:
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      summary: Entrar
+      description: HU-01 · RF-01. Crea la sesión y devuelve la cookie `session` (HttpOnly, Secure, SameSite=Lax).
+      tags: [Acceso]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '204':
+          description: Sesión creada.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: '`session=<token>; HttpOnly; Secure; SameSite=Lax; Path=/`'
+        '401':
+          description: Email o contraseña incorrectos (el mensaje no dice cuál), o cuenta desactivada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Demasiados intentos fallidos; probá de nuevo en unos minutos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/v1/customers/{id}/erase:
+    post:
+      operationId: eraseCustomer
+      summary: Borrar los datos de un cliente a su pedido
+      description: |
+        HU-13 · RF-22 · ADR-0010. Seudonimiza: borra nombre, teléfono, nombres de mascotas, ajustes e historial
+        de consentimiento; las ventas quedan como números para que los reportes no cambien. No se puede deshacer.
+        Solo dueño. La respuesta recuerda borrar el chat del cliente en el WhatsApp del local.
+      tags: [Privacidad]
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Datos borrados.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reminder]
+                properties:
+                  reminder: { type: string }
+              example: { reminder: Borrá también el chat de este cliente en el WhatsApp del local. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Los datos del cliente ya estaban borrados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/v1/sales:
+    post:
+      operationId: createSale
+      summary: Registrar una venta y calcular su fecha de reposición
+      description: |
+        HU-05, HU-03 · RF-06, RF-07, RF-19, RF-20. Registra la venta de una o más bolsas para una o varias
+        mascotas del cliente (bolsa compartida). Calcula
+        `replenish_on = sold_on + ⌊(bags × bag_grams + carried_grams) ÷ daily_grams_total⌋` y actualiza las
+        bolsas anteriores de esas mascotas (cobertura por mascota, ADR-0011), todo en una transacción. Guarda además
+        la fecha de medición (`target_on`), que no se expone. Antes, la pantalla llama a `POST /api/v1/sales/preview`
+        con el mismo cuerpo para saber si tiene que preguntar por el arrastre o pedir gramos.
+        Con un `client_request_id` ya usado y los mismos datos devuelve `200` con la venta existente; con otros datos, `409`.
+      tags: [Ventas]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaleCreate' }
+            example:
+              client_request_id: 6f1c2a7e-3b0d-4c1e-9a55-0c2f4b8e9d10
+              customer_id: 12
+              product_id: 4
+              bags: 1
+              pet_ids: [31, 32]
+              pet_grams: { '32': 150 }
+      responses:
+        '201':
+          description: Venta registrada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sale' }
+              example:
+                id: 87
+                customer_id: 12
+                product_id: 4
+                bags: 1
+                pet_ids: [31, 32]
+                sold_on: '2026-12-05'
+                unit_price_cents: 4590000
+                total_cents: 4590000
+                carried_grams: 0
+                daily_grams_total: 400
+                days: 37
+                replenish_on: '2027-01-11'
+                updated_sales:
+                  - { id: 61, replenish_on: '2027-02-02', active: true }
+        '200':
+          description: Reintento con el mismo `client_request_id`; se devuelve la venta ya creada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sale' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: El `client_request_id` ya se usó con otros datos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: |
+            Datos inválidos. Con `code: grams_required`, `pets` indica qué mascotas no tienen gramos para ese
+            producto: la pantalla los pide y reenvía el pedido con `pet_grams`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+              examples:
+                especie:
+                  value:
+                    message: Hay datos inválidos.
+                    fields: { pet_ids: la especie no coincide con el producto }
+                orden:
+                  value:
+                    message: Hay datos inválidos.
+                    fields: { sold_on: primero corregí la venta del 2026-12-03 de Toby }
+                gramos:
+                  value:
+                    message: Faltan los gramos diarios de una mascota para este producto.
+                    code: grams_required
+                    fields: { pet_grams: falta para Luna }
+                    pets: [32]
+
+  /api/v1/sales/preview:
+    post:
+      operationId: previewSale
+      summary: Calcular una venta sin guardarla
+      description: |
+        HU-05, HU-12 · RF-07. Mismo cuerpo que `POST /api/v1/sales`, más `replaces_sale_id` cuando se está corrigiendo
+        una venta (el cálculo se hace como si esa venta no existiera); no guarda nada. Devuelve el cálculo, si hay que
+        preguntar por el arrastre (remanente > 20 % de una bolsa anterior del mismo producto) y qué mascotas
+        necesitan gramos. La pantalla la llama antes de registrar.
+      tags: [Ventas]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/SaleCreate'
+                - type: object
+                  properties:
+                    replaces_sale_id: { type: integer, format: int64, description: La venta que se está corrigiendo. }
+      responses:
+        '200':
+          description: Cálculo propuesto.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [daily_grams_total, days, replenish_on, total_cents, grams_required, carry_question]
+                properties:
+                  daily_grams_total: { type: [integer, 'null'] }
+                  days: { type: [integer, 'null'] }
+                  replenish_on: { type: [string, 'null'], format: date }
+                  total_cents: { type: integer, format: int64 }
+                  grams_required:
+                    type: array
+                    description: Mascotas sin ajuste ni rango para este producto.
+                    items: { type: integer, format: int64 }
+                  carry_question:
+                    type: [object, 'null']
+                    required: [remaining_grams, observed_daily_grams]
+                    properties:
+                      remaining_grams: { type: integer, description: Lo que según el cálculo quedaba de la bolsa anterior. }
+                      observed_daily_grams: { type: integer, description: Consumo observado si se le terminó (gramos ÷ días que duró). }
+              example:
+                daily_grams_total: 300
+                days: 50
+                replenish_on: '2027-01-24'
+                total_cents: 4590000
+                grams_required: []
+                carry_question: { remaining_grams: 4500, observed_daily_grams: 428 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/notices/pending:
+    get:
+      operationId: listPendingNotices
+      summary: Avisos del día
+      description: |
+        HU-07 · RF-09, RF-10. Bolsas activas de clientes con consentimiento vigente y fuera del grupo de control,
+        con fecha de reposición entre hoy − 7 y hoy + 3 y sin aviso registrado para su cobertura actual.
+        Ordenadas por `replenish_on` (primero las vencidas). Cada ítem trae el mensaje ya armado.
+      tags: [Avisos]
+      responses:
+        '200':
+          description: Lista de avisos pendientes (puede estar vacía).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, holdout_customers]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/PendingNotice' }
+                  holdout_customers:
+                    type: integer
+                    description: Clientes en el grupo de control (no se dice cuáles).
+              example:
+                holdout_customers: 48
+                data:
+                  - sale_id: 87
+                    coverage_version: 1
+                    customer: { id: 12, name: Ana, phone: '+5491100000000' }
+                    pets: [{ id: 31, name: Toby }, { id: 32, name: Luna }]
+                    product: { id: 4, brand: Marca Ejemplo, name: Adulto 15 kg }
+                    replenish_on: '2027-01-11'
+                    days_left: -2
+                    message: Hola Ana, ¿cómo vienen Toby y Luna con el alimento? Si se les terminó el Adulto 15 kg, te reservo una bolsa. Si no querés recibir más avisos, respondé BAJA.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/notices:
+    post:
+      operationId: resolveNotice
+      summary: Marcar una bolsa como avisada o descartada
+      description: |
+        HU-07 · RF-11. Registra que se avisó al cliente (`sent`) o que se descartó el aviso (`dismissed`).
+        Una resolución por bolsa y versión de cobertura (si después una mascota deja la bolsa, se puede volver a avisar por la que queda),
+        y solo para bolsas que están en Avisos del día.
+      tags: [Avisos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sale_id, coverage_version, outcome]
+              properties:
+                sale_id: { type: integer, format: int64 }
+                coverage_version: { type: integer, description: La versión de cobertura de la fila que se está resolviendo. }
+                outcome: { type: string, enum: [sent, dismissed] }
+                dismiss_reason:
+                  type: string
+                  enum: [no_longer_comes, buys_elsewhere, other]
+                  description: Obligatorio con `dismissed`. Lista fija, sin texto libre.
+            example: { sale_id: 87, coverage_version: 1, outcome: sent }
+      responses:
+        '201':
+          description: Resolución registrada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Notice' }
+              example: { id: 5, sale_id: 87, coverage_version: 1, outcome: sent, created_at: '2027-01-09T14:32:00Z', created_on: '2027-01-09' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: La bolsa ya tiene un aviso o un descarte registrado para esa versión de cobertura.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: La bolsa no está en los avisos del día, o los datos son inválidos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+
+  /api/v1/reports/effect:
+    get:
+      operationId: getEffectReport
+      summary: Efecto de los avisos
+      description: |
+        HU-08 · RF-12, RF-13 · ADR-0008. Cohorte: bolsas no iniciales de clientes que tenían consentimiento cuando la
+        bolsa entró en la ventana de aviso, con fecha de medición en el período y ventana de 30 días ya cerrada.
+        Compara las bolsas de clientes avisables (avisadas o no) contra las del grupo de control, con intervalo del
+        95 % por bootstrap remuestreando clientes. Los montos solo vienen con efecto `confirmed`; si no, son `null`.
+      tags: [Reportes]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: Primer mes (`YYYY-MM`). Sin `from` ni `to`, todo el piloto.
+          schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
+        - name: to
+          in: query
+          required: false
+          description: Último mes (`YYYY-MM`), inclusive.
+          schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
+      responses:
+        '200':
+          description: Resumen del período. El ejemplo corresponde a un pedido hecho el 2027-04-01 (las 41 bolsas de marzo todavía no cerraron su ventana).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EffectReport' }
+              example:
+                from: 2026-12
+                to: 2027-03
+                pending_window: 41
+                notifiable: { customers: 52, bags: 120, not_lost: 90, not_lost_rate: 0.75, on_time_rate: 0.58 }
+                control: { customers: 48, bags: 90, not_lost: 54, not_lost_rate: 0.6, on_time_rate: 0.47 }
+                status: confirmed
+                effect: { points: 0.15, ci95_low: 0.01, ci95_high: 0.29 }
+                break_even_points: 0.02
+                attributable_total_cents: { estimate: 81000000, low: 5400000, high: 156600000 }
+                attributable_profit_cents: { estimate: 20250000, low: 1350000, high: 39150000 }
+                notices_sent: 97
+                notices_dismissed: 8
+                consent_coverage: 0.86
+                at_risk:
+                  - customer: { id: 20, name: Carlos, phone: '+5491100000001' }
+                    pets: [{ id: 44, name: Michi }]
+                    replenish_on: '2027-03-20'
+                    days_overdue: 12
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/settings:
+    get:
+      operationId: getSettings
+      summary: Ver la configuración del local
+      description: HU-15 · RF-25. Solo dueño.
+      tags: [Configuración]
+      responses:
+        '200':
+          description: Configuración vigente.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      operationId: updateSettings
+      summary: Cambiar la configuración del local
+      description: |
+        HU-15 · RF-25 · ADR-0008. Solo dueño. Un texto de consentimiento distinto crea una versión nueva.
+        `pilot_ends_on` no se puede adelantar una vez que empezó la medición (`422`).
+      tags: [Configuración]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Settings' }
+      responses:
+        '200':
+          description: Configuración guardada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      summary: Salir
+      description: HU-01. Borra la sesión en la base y la cookie.
+      tags: [Acceso]
+      responses:
+        '204': { description: Sesión cerrada. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/phones/normalize:
+    post:
+      operationId: normalizePhone
+      summary: Ver cómo va a quedar un teléfono antes de guardarlo
+      description: |
+        HU-02 · ADR-0012. No guarda nada. El número viaja en el cuerpo (nunca en la URL) y no se registra en los logs.
+        Si el número no dice si es celular, `needs_mobile_confirmation` es `true` y la pantalla pregunta "¿Es celular?".
+      tags: [Clientes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { type: string, example: 11 15-1234-5678 }
+                confirm_mobile: { type: boolean, description: 'Respuesta a "¿Es celular?".' }
+      responses:
+        '200':
+          description: Número normalizado, o la pregunta pendiente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [needs_mobile_confirmation, e164, display, existing_customer_id]
+                properties:
+                  needs_mobile_confirmation: { type: boolean }
+                  e164: { type: [string, 'null'], example: '+5491112345678' }
+                  display: { type: [string, 'null'], example: +54 9 11 1234-5678 }
+                  existing_customer_id: { type: [integer, 'null'], format: int64, description: Si el número ya es de otro cliente, para ofrecer abrirlo. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/customers/search:
+    post:
+      operationId: searchCustomers
+      summary: Buscar clientes
+      description: |
+        HU-02. Busca por nombre o por teléfono (cualquier formato). Es un `POST` para que lo buscado viaje en el
+        cuerpo y no quede en la URL ni en ningún log intermedio. No devuelve clientes con los datos borrados y no
+        modifica nada.
+      tags: [Clientes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [q]
+              properties:
+                q: { type: string, minLength: 2 }
+            example: { q: ana }
+      responses:
+        '200':
+          description: Hasta 20 resultados.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CustomerSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/customers:
+    post:
+      operationId: createCustomer
+      summary: Dar de alta un cliente
+      description: |
+        HU-02 · RF-02, RF-17, RF-20 · ADR-0010. Exige `data_accepted: true`: sin esa aceptación no se registra.
+        Registra los eventos de aceptación con el medio y la versión vigente del texto. Si acepta avisos, en ese
+        momento se sortea el grupo de control (la respuesta no dice el resultado).
+      tags: [Clientes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerCreate' }
+            example: { name: Ana, phone: 11 15-1234-5678, data_accepted: true, notices_granted: true, consent_method: counter }
+      responses:
+        '201':
+          description: Cliente creado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Customer' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: El teléfono ya es de otro cliente; `fields.phone` lo indica y `existing_customer_id` permite abrirlo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/customers/{id}:
+    parameters:
+      - $ref: '#/components/parameters/CustomerId'
+    get:
+      operationId: getCustomer
+      summary: Ver la ficha de un cliente
+      description: HU-02, HU-13. Datos, mascotas, bolsas activas e historial de consentimiento. No dice si está en el grupo de control.
+      tags: [Clientes]
+      responses:
+        '200':
+          description: Ficha del cliente.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Customer' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: updateCustomer
+      summary: Editar nombre o teléfono
+      description: HU-02. El consentimiento no se edita acá sino con `POST /customers/{id}/consent-events`.
+      tags: [Clientes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                name: { type: string, minLength: 1 }
+                phone: { type: string }
+                confirm_mobile: { type: boolean }
+      responses:
+        '200':
+          description: Cliente actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Customer' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: El teléfono ya es de otro cliente, o los datos del cliente están borrados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/customers/{id}/consent-events:
+    parameters:
+      - $ref: '#/components/parameters/CustomerId'
+    post:
+      operationId: createConsentEvent
+      summary: Registrar alta o baja de avisos
+      description: |
+        HU-02, HU-13 · RF-17, RF-21 · ADR-0008, ADR-0010. `notices_granted` registra el consentimiento con el medio y
+        la versión vigente del texto; el primero de la vida del cliente sortea el grupo de control. `notices_revoked`
+        registra la baja ("BAJA"): el cliente deja de aparecer en Avisos del día y en clientes en riesgo.
+      tags: [Privacidad]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, method]
+              properties:
+                kind: { type: string, enum: [notices_granted, notices_revoked] }
+                method: { $ref: '#/components/schemas/ConsentMethod' }
+            example: { kind: notices_revoked, method: whatsapp }
+      responses:
+        '201':
+          description: Evento registrado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConsentEvent' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: El estado ya era ese (alta sobre alta o baja sin alta), o los datos del cliente están borrados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/customers/{id}/export:
+    parameters:
+      - $ref: '#/components/parameters/CustomerId'
+    get:
+      operationId: exportCustomer
+      summary: Exportar los datos de un cliente a su pedido
+      description: |
+        HU-13 · RF-23 · ADR-0010. Solo dueño. Descarga un JSON con sus datos, mascotas, compras, avisos e historial
+        de consentimiento. No incluye la fecha de medición ni el grupo de control.
+      tags: [Privacidad]
+      responses:
+        '200':
+          description: Archivo para entregarle al cliente.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+              description: '`attachment; filename="cliente-<id>.json"` (sin el nombre del cliente).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerExport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: 'Los datos del cliente están borrados: no hay datos personales para exportar.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/v1/customers/import:
+    post:
+      operationId: importCustomers
+      summary: Importar clientes y mascotas desde un CSV
+      description: |
+        HU-14 · RF-18. Solo dueño. Con `dry_run=true` devuelve la vista previa sin guardar. Las filas sin
+        `acepto_datos = sí` se excluyen siempre. Las aceptaciones importadas solo se registran con
+        `has_consent_backup = true`, con medio `imported`. El archivo se procesa en memoria y no queda guardado.
+        Con `dry_run=false` es todo o nada: si queda alguna fila con error fuera de `exclude_rows`, responde `422` con
+        los errores y no guarda nada. Reimportar no duplica: un teléfono existente no crea otro cliente, y una mascota
+        con el mismo nombre y especie de ese cliente no se vuelve a crear.
+      tags: [Clientes]
+      parameters:
+        - name: dry_run
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: 'CSV `nombre, telefono, acepto_datos, acepto_avisos, mascota, especie, peso_kg`, hasta 1 MB.' }
+                exclude_rows: { type: array, items: { type: integer }, description: Filas con error que el dueño decidió excluir. }
+                has_consent_backup: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Vista previa (`dry_run=true`) o resultado de la importación.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413':
+          description: El archivo supera el tamaño máximo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/customers/{id}/pets:
+    parameters:
+      - $ref: '#/components/parameters/CustomerId'
+    post:
+      operationId: createPet
+      summary: Agregar una mascota
+      description: HU-02 · RF-03.
+      tags: [Clientes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, species, weight_kg]
+              properties:
+                name: { type: string, minLength: 1 }
+                species: { $ref: '#/components/schemas/Species' }
+                weight_kg: { type: number, exclusiveMinimum: 0, maximum: 999.99, multipleOf: 0.01 }
+            example: { name: Toby, species: dog, weight_kg: 20 }
+      responses:
+        '201':
+          description: Mascota creada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Los datos del cliente están borrados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/pets/{id}:
+    parameters:
+      - $ref: '#/components/parameters/PetId'
+    patch:
+      operationId: updatePet
+      summary: Editar una mascota o darla de baja
+      description: |
+        HU-02, HU-06 · RF-03, RF-08 · ADR-0011. Cambiar el peso o dar de baja recalcula desde hoy la bolsa activa de la
+        mascota en la misma transacción (y guarda el estado anterior en `sale_recalcs`). Al cambiar el peso, los
+        ajustes de gramos de la mascota se borran salvo `keep_overrides: true`; si el peso nuevo no tiene rango en la
+        tabla del producto de su bolsa activa y no queda ajuste, responde `422` con `code: grams_required` y la pantalla
+        reenvía con `daily_grams`, que queda como ajuste para ese producto. Una baja saca a la mascota de su bolsa (sube
+        la versión de cobertura). Una baja cargada por error se revierte con `reactivate: true`: la mascota vuelve a
+        poder comprarse, y la bolsa que compartía no se vuelve a tocar (la cubre la próxima venta).
+      tags: [Clientes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                name: { type: string, minLength: 1 }
+                weight_kg: { type: number, exclusiveMinimum: 0, maximum: 999.99, multipleOf: 0.01 }
+                keep_overrides: { type: boolean, default: false }
+                daily_grams: { type: integer, minimum: 1, description: Gramos diarios para el producto de su bolsa activa, si el peso nuevo no tiene rango. }
+                inactive_reason: { type: string, enum: [deceased, stopped_buying], description: Da de baja la mascota desde hoy. }
+                reactivate: { type: boolean, description: '`true` revierte una baja. No se combina con `inactive_reason`.' }
+            example: { weight_kg: 9 }
+      responses:
+        '200':
+          description: Mascota actualizada, con las bolsas que cambiaron.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [pet, updated_sales]
+                properties:
+                  pet: { $ref: '#/components/schemas/Pet' }
+                  updated_sales: { $ref: '#/components/schemas/UpdatedSales' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: La mascota ya estaba dada de baja (o ya estaba activa, con `reactivate`), o los datos del cliente están borrados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/pets/{id}/overrides/{product_id}:
+    parameters:
+      - $ref: '#/components/parameters/PetId'
+      - name: product_id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    put:
+      operationId: setPetOverride
+      summary: Fijar los gramos diarios de una mascota para un producto
+      description: HU-06 · RF-08 · ADR-0011. Gana sobre la tabla. Recalcula desde hoy la bolsa activa si es de ese producto. `422` si la mascota está dada de baja o no es de la especie del producto.
+      tags: [Clientes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [daily_grams]
+              properties:
+                daily_grams: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Ajuste guardado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [daily_grams, updated_sales]
+                properties:
+                  daily_grams: { type: integer }
+                  updated_sales: { $ref: '#/components/schemas/UpdatedSales' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Los datos del cliente están borrados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      operationId: deletePetOverride
+      summary: Volver a usar la tabla del producto
+      description: HU-06. Recalcula desde hoy la bolsa activa si es de ese producto. Si la mascota no tiene rango en la tabla, `422` con `grams_required`.
+      tags: [Clientes]
+      responses:
+        '200':
+          description: Ajuste borrado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updated_sales]
+                properties:
+                  updated_sales: { $ref: '#/components/schemas/UpdatedSales' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Los datos del cliente están borrados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/products:
+    get:
+      operationId: listProducts
+      summary: Ver el catálogo
+      description: HU-04.
+      tags: [Productos]
+      parameters:
+        - name: species
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/Species' }
+      responses:
+        '200':
+          description: Productos con su tabla de gramos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Product' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: createProduct
+      summary: Cargar un producto con su tabla
+      description: HU-04, HU-10 · RF-04, RF-05 · ADR-0013. La tabla se valida completa (sin superposiciones ni huecos).
+      tags: [Productos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductCreate' }
+            example:
+              brand: Marca Ejemplo
+              name: Adulto raza mediana
+              species: dog
+              bag_grams: 15000
+              price_cents: 4590000
+              feeding_source: manual
+              feeding_ranges:
+                - { from_kg: 1, to_kg: 5, daily_grams: 90 }
+                - { from_kg: 5, to_kg: 10, daily_grams: 150 }
+                - { from_kg: 10, to_kg: null, daily_grams: 220 }
+      responses:
+        '201':
+          description: Producto creado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/products/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    patch:
+      operationId: updateProduct
+      summary: Editar un producto
+      description: HU-04. Cambiar el precio no cambia ventas pasadas (ADR-0005); cambiar `bag_grams` solo afecta ventas nuevas.
+      tags: [Productos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                brand: { type: string, minLength: 1 }
+                name: { type: string, minLength: 1 }
+                bag_grams: { type: integer, minimum: 1 }
+                price_cents: { type: integer, format: int64, minimum: 0 }
+      responses:
+        '200':
+          description: Producto actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/products/{id}/feeding-ranges:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    put:
+      operationId: replaceFeedingRanges
+      summary: Reemplazar la tabla de gramos completa
+      description: |
+        HU-04, HU-10 · RF-05 · ADR-0011, ADR-0013. Reemplaza todos los rangos en una transacción. Se rechaza con `422`
+        si hay superposiciones o huecos (`fields` dice cuáles). No recalcula bolsas activas: las mascotas con ajuste lo conservan.
+      tags: [Productos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [feeding_ranges, feeding_source]
+              properties:
+                feeding_ranges: { type: array, minItems: 1, items: { $ref: '#/components/schemas/FeedingRange' } }
+                feeding_source: { type: string, enum: [manual, ai] }
+      responses:
+        '200':
+          description: Tabla guardada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/feeding-tables/extract:
+    post:
+      operationId: extractFeedingTable
+      summary: Leer la tabla de gramos desde una foto de la bolsa
+      description: |
+        HU-10 · RF-16 · ADR-0006, ADR-0013. No guarda nada. Recibe **solo la imagen**: ningún dato de clientes llega al
+        servicio de IA. La pantalla ya la manda redimensionada y sin EXIF, y el servidor la **vuelve a codificar** antes
+        de enviarla, así que los metadatos (ubicación incluida) se pierden aunque el pedido no venga de la pantalla.
+        Si la tabla tiene varias columnas (edad, actividad), devuelve todas y sugiere una. Timeout de 30 s. La imagen
+        no se guarda ni se registra en los logs.
+      tags: [Productos]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, format: binary, description: JPEG, lado mayor ≤ 1568 px, hasta 2 MB. }
+      responses:
+        '200':
+          description: Tabla propuesta, con los valores que hay que revisar marcados, o el motivo del rechazo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtractedTable' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413':
+          description: El archivo supera el tamaño máximo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '503':
+          description: El servicio de IA no está configurado, no respondió en 30 s o la función está apagada por no pasar el eval. La carga manual sigue disponible.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/v1/sales/{id}:
+    parameters:
+      - $ref: '#/components/parameters/SaleId'
+    patch:
+      operationId: updateSale
+      summary: Corregir la última venta de sus mascotas
+      description: |
+        HU-12 · ADR-0008 (10c), ADR-0011. Solo si es la última venta de todas sus mascotas, sin eventos
+        posteriores sobre ellas y con la ventana de medición abierta. Deshace la venta (restaurando `sale_recalcs`) y
+        la vuelve a aplicar con los datos nuevos en una transacción. La fecha de medición solo se recalcula si la bolsa
+        todavía no entró en la ventana de aviso. Antes, la pantalla llama a `POST /api/v1/sales/preview` con
+        `replaces_sale_id` para ver el cálculo nuevo y si hay que volver a preguntar por el arrastre.
+      tags: [Ventas]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                product_id: { type: integer, format: int64 }
+                bags: { type: integer, minimum: 1 }
+                pet_ids: { type: array, minItems: 1, uniqueItems: true, items: { type: integer, format: int64 } }
+                sold_on: { type: string, format: date, description: No anterior al último evento previo de sus mascotas ni futura. }
+                total_cents: { type: integer, format: int64, minimum: 0 }
+                pet_weights_kg: { type: object, additionalProperties: { type: number, exclusiveMinimum: 0, maximum: 999.99, multipleOf: 0.01 } }
+                pet_grams: { type: object, additionalProperties: { type: integer, minimum: 1 } }
+                carry_confirmed: { type: boolean, description: Respuesta a la pregunta de arrastre de la vista previa de la corrección. }
+      responses:
+        '200':
+          description: Venta corregida.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sale' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/SaleLocked' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      operationId: deleteSale
+      summary: Borrar la última venta de sus mascotas
+      description: |
+        HU-12 · ADR-0011. Mismas condiciones que corregir. Restaura exactamente el estado anterior de las
+        bolsas que había tocado (incluida su versión de cobertura) y borra la venta.
+      tags: [Ventas]
+      responses:
+        '200':
+          description: Venta borrada, con las bolsas que volvieron a su estado anterior.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updated_sales]
+                properties:
+                  updated_sales: { $ref: '#/components/schemas/UpdatedSales' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/SaleLocked' }
+
+  /api/v1/reports/demand:
+    get:
+      operationId: getDemandReport
+      summary: Demanda prevista
+      description: |
+        HU-09 · RF-14. Bolsas activas con fecha de reposición entre hoy − 7 y hoy + 14, agrupadas por producto.
+        Incluye a todos los clientes registrados (también los del grupo de control y los sin consentimiento), sin
+        decir quiénes son: solo cantidades. No descuenta el stock.
+      tags: [Reportes]
+      responses:
+        '200':
+          description: Demanda por producto.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, items]
+                properties:
+                  from: { type: string, format: date }
+                  to: { type: string, format: date }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [product, bags]
+                      properties:
+                        product: { $ref: '#/components/schemas/ProductRef' }
+                        bags: { type: integer }
+              example:
+                from: '2026-11-28'
+                to: '2026-12-19'
+                items:
+                  - product: { id: 4, brand: Marca Ejemplo, name: Adulto raza mediana }
+                    bags: 3
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/settings/release-holdout:
+    post:
+      operationId: releaseHoldout
+      summary: Liberar el grupo de control al terminar el piloto
+      description: |
+        HU-15 · RF-25 · ADR-0008 (10d). Solo dueño. Guarda la fecha de liberación (`holdout_released_on`) y pone
+        `holdout_percent` en 0. Desde esa fecha, los clientes que estaban en el grupo de control pasan a ser avisables;
+        su asignación original **no se borra**, para que el reporte del piloto no cambie. La medición queda cerrada con
+        las bolsas cuya ventana de 30 días ya había cerrado ese día. No se puede deshacer. La respuesta no dice quiénes
+        estaban en el grupo de control.
+      tags: [Configuración]
+      responses:
+        '204': { description: Grupo de control liberado. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: '`code: already_released` si ya estaba liberado; `code: pilot_not_ended` si todavía no llegó la fecha de cierre del piloto (o no está cargada).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+
+  /healthz:
+    get:
+      operationId: health
+      summary: Estado del proceso y de la base
+      description: Lo usa Fly.io. No devuelve datos.
+      tags: [Operación]
+      security: []
+      responses:
+        '200':
+          description: El proceso responde y la base también.
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { type: string, enum: [ok] } } }
+        '503': { description: La base no responde. }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+
+  parameters:
+    CustomerId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+
+    PetId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    ProductId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    SaleId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+
+  schemas:
+    SaleCreate:
+      type: object
+      required: [client_request_id, customer_id, product_id, bags, pet_ids]
+      properties:
+        client_request_id:
+          type: string
+          format: uuid
+          description: Lo genera la pantalla por cada intento; un reintento no duplica la venta.
+        customer_id: { type: integer, format: int64 }
+        product_id: { type: integer, format: int64 }
+        bags: { type: integer, minimum: 1 }
+        pet_ids:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          description: Mascotas activas del cliente que comen de esta bolsa; todas de la especie del producto.
+          items: { type: integer, format: int64 }
+        pet_weights_kg:
+          type: object
+          description: Pesos corregidos en el mostrador, por id de mascota. Se guardan antes de calcular.
+          additionalProperties: { type: number, exclusiveMinimum: 0, maximum: 999.99, multipleOf: 0.01 }
+        pet_grams:
+          type: object
+          description: Gramos diarios para mascotas sin rango ni ajuste; se guardan como ajuste para este producto.
+          additionalProperties: { type: integer, minimum: 1 }
+        sold_on:
+          type: string
+          format: date
+          description: Por defecto, hoy. No puede ser futura.
+        total_cents:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Por defecto, `bags × precio actual del producto`. Se corrige para registrar un descuento.
+        carry_confirmed:
+          type: boolean
+          default: false
+          description: '`true` solo si el dueño respondió "Sí, le queda" a la pregunta de arrastre de la vista previa.'
+        is_initial:
+          type: boolean
+          default: false
+          description: '`true` para la última compra cargada al dar de alta una mascota (HU-03): no suma montos.'
+
+    Sale:
+      type: object
+      required: [id, customer_id, product_id, bags, pet_ids, sold_on, unit_price_cents, total_cents, carried_grams, daily_grams_total, days, replenish_on, updated_sales]
+      properties:
+        id: { type: integer, format: int64 }
+        customer_id: { type: integer, format: int64 }
+        product_id: { type: integer, format: int64 }
+        bags: { type: integer }
+        pet_ids: { type: array, items: { type: integer, format: int64 } }
+        sold_on: { type: string, format: date }
+        unit_price_cents: { type: integer, format: int64, description: Precio por bolsa copiado del producto al vender. }
+        total_cents: { type: integer, format: int64, description: Total cobrado. }
+        carried_grams: { type: integer, description: Gramos arrastrados de la bolsa anterior del mismo producto. }
+        daily_grams_total: { type: integer, description: Suma del consumo diario de las mascotas. }
+        days: { type: integer, description: Días que dura la compra, redondeado hacia abajo. }
+        replenish_on: { type: string, format: date }
+        updated_sales: { $ref: '#/components/schemas/UpdatedSales' }
+
+    PendingNotice:
+      type: object
+      required: [sale_id, coverage_version, customer, pets, product, replenish_on, days_left, message]
+      properties:
+        sale_id: { type: integer, format: int64 }
+        coverage_version: { type: integer }
+        customer: { $ref: '#/components/schemas/CustomerRef' }
+        pets:
+          type: array
+          description: Solo las mascotas que siguen comiendo de esta bolsa.
+          items: { $ref: '#/components/schemas/PetRef' }
+        product:
+          type: object
+          required: [id, brand, name]
+          properties:
+            id: { type: integer, format: int64 }
+            brand: { type: string }
+            name: { type: string }
+        replenish_on: { type: string, format: date }
+        days_left:
+          type: integer
+          description: Días hasta la fecha de reposición; negativo si ya pasó (como mínimo −7).
+        message:
+          type: string
+          description: Mensaje armado con la plantilla que corresponde (por vencer o vencida), con el pie de baja.
+
+    Notice:
+      type: object
+      required: [id, sale_id, coverage_version, outcome, created_at, created_on]
+      properties:
+        id: { type: integer, format: int64 }
+        sale_id: { type: integer, format: int64 }
+        coverage_version: { type: integer }
+        outcome: { type: string, enum: [sent, dismissed] }
+        dismiss_reason: { type: string, enum: [no_longer_comes, buys_elsewhere, other] }
+        created_at: { type: string, format: date-time }
+        created_on: { type: string, format: date, description: El mismo momento como fecha argentina. }
+
+    GroupStats:
+      type: object
+      required: [customers, bags, not_lost, not_lost_rate, on_time_rate]
+      properties:
+        customers: { type: integer, description: Clientes con bolsas en la cohorte. }
+        bags: { type: integer }
+        not_lost: { type: integer, description: Bolsas con compra posterior hasta 30 días después de la fecha de medición. }
+        not_lost_rate: { type: number, minimum: 0, maximum: 1 }
+        on_time_rate: { type: number, minimum: 0, maximum: 1, description: Lo mismo hasta 7 días (secundario). }
+
+    MoneyRange:
+      type: [object, 'null']
+      required: [estimate, low, high]
+      properties:
+        estimate: { type: integer, format: int64 }
+        low: { type: integer, format: int64 }
+        high: { type: integer, format: int64 }
+
+    EffectReport:
+      type: object
+      required: [from, to, pending_window, notifiable, control, status, effect, break_even_points, attributable_total_cents, attributable_profit_cents, notices_sent, notices_dismissed, consent_coverage, at_risk]
+      properties:
+        from: { type: string, example: 2026-12 }
+        to: { type: string, example: 2027-02 }
+        pending_window: { type: integer, description: Bolsas del período cuya ventana de 30 días todavía no cerró (no se cuentan). }
+        notifiable: { $ref: '#/components/schemas/GroupStats' }
+        control: { $ref: '#/components/schemas/GroupStats' }
+        status:
+          type: string
+          enum: [provisional, insufficient_data, inconclusive, confirmed, ruled_out]
+          description: '`provisional` antes de la fecha de cierre del piloto (sin plata). Después: `insufficient_data` con menos de 30 clientes en alguno de los grupos; `confirmed` si el límite inferior > 0; `ruled_out` si el superior < `break_even_points`; si no, `inconclusive`.'
+        effect:
+          type: [object, 'null']
+          required: [points, ci95_low, ci95_high]
+          properties:
+            points: { type: number, description: Tasa de avisables − tasa de control (0,15 = +15 puntos). }
+            ci95_low: { type: number }
+            ci95_high: { type: number }
+        break_even_points: { type: [number, 'null'], description: 'Efecto mínimo que paga el producto: precio de referencia ÷ (bolsas avisables por mes × precio por bolsa × margen). Las bolsas por mes son las bolsas avisables de la cohorte ÷ meses del período, para que la comparación no dependa de cuánto dure el período.' }
+        attributable_total_cents: { $ref: '#/components/schemas/MoneyRange' }
+        attributable_profit_cents: { $ref: '#/components/schemas/MoneyRange' }
+        notices_sent: { type: integer }
+        notices_dismissed: { type: integer }
+        consent_coverage: { type: number, minimum: 0, maximum: 1 }
+        at_risk:
+          type: array
+          description: Solo clientes con consentimiento vigente, sin baja y fuera del grupo de control.
+          items:
+            type: object
+            required: [customer, pets, replenish_on, days_overdue]
+            properties:
+              customer: { $ref: '#/components/schemas/CustomerRef' }
+              pets: { type: array, items: { $ref: '#/components/schemas/PetRef' } }
+              replenish_on: { type: string, format: date }
+              days_overdue: { type: integer }
+
+    Settings:
+      type: object
+      required: [notice_template, overdue_template, consent_text, holdout_percent, margin_percent, reference_price_cents, pilot_ends_on]
+      properties:
+        notice_template: { type: string, description: 'Plantilla del aviso. Variables: {cliente}, {mascotas}, {producto}, {fecha}.' }
+        overdue_template: { type: string, description: Plantilla para quien ya pasó la fecha. }
+        consent_text: { type: string }
+        consent_text_version: { type: string, readOnly: true }
+        holdout_percent: { type: integer, minimum: 0, maximum: 50, description: Probabilidad de quedar en el grupo de control al primer consentimiento. }
+        margin_percent: { type: integer, minimum: 0, maximum: 100 }
+        reference_price_cents: { type: [integer, 'null'], format: int64, description: Precio mensual de referencia del producto; define el efecto mínimo que paga. }
+        pilot_ends_on: { type: [string, 'null'], format: date, description: Fecha de cierre de la fase; antes de esa fecha el panel es provisorio. }
+        holdout_released_on: { type: [string, 'null'], format: date, readOnly: true, description: Cuándo se liberó el grupo de control. }
+        live_since: { type: [string, 'null'], format: date, readOnly: true, description: '`null` = modo demo (solo datos inventados, con un cartel fijo). Se activa por consola con `server go-live`.' }
+        retention_last_run_on: { type: [string, 'null'], format: date, readOnly: true, description: Última corrida del proceso de retención; la pantalla avisa si pasaron más de 2 días. }
+      example:
+        notice_template: 'Hola {cliente}, a {mascotas} se le termina el {producto} alrededor del {fecha}. ¿Te lo separamos?'
+        overdue_template: 'Hola {cliente}, ¿cómo andan con el alimento de {mascotas}? Si querés te separamos una bolsa.'
+        consent_text: Acepto recibir por WhatsApp avisos de reposición del alimento de mis mascotas. Puedo darme de baja cuando quiera.
+        consent_text_version: '2026-12-05'
+        holdout_percent: 50
+        margin_percent: 25
+        reference_price_cents: 2000000
+        pilot_ends_on: '2027-05-21'
+        holdout_released_on: null
+        live_since: null
+        retention_last_run_on: null
+    Species:
+      type: string
+      enum: [dog, cat]
+
+    ConsentMethod:
+      type: string
+      enum: [counter, whatsapp, form]
+      description: '`imported` solo lo usa la importación.'
+
+    CustomerCreate:
+      type: object
+      required: [name, phone, data_accepted, consent_method]
+      properties:
+        name: { type: string, minLength: 1 }
+        phone: { type: string, description: En cualquier formato; se normaliza (ADR-0012). }
+        confirm_mobile: { type: boolean, description: 'Respuesta a "¿Es celular?" para números sin 15 ni 9.' }
+        data_accepted:
+          type: boolean
+          const: true
+          description: Aceptó el tratamiento de sus datos, con la transferencia informada. Obligatorio.
+        notices_granted: { type: boolean, default: false, description: Aceptó recibir avisos. Desmarcado por defecto. }
+        consent_method: { $ref: '#/components/schemas/ConsentMethod' }
+
+    CustomerSummary:
+      type: object
+      required: [id, name, phone, notices_status]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        phone: { type: string }
+        notices_status: { $ref: '#/components/schemas/NoticesStatus' }
+
+    NoticesStatus:
+      type: string
+      enum: [granted, not_granted, revoked]
+      description: Estado del consentimiento de avisos. No dice si el cliente está en el grupo de control.
+
+    Customer:
+      type: object
+      required: [id, name, phone, notices_status, pets, active_sales, consent_events, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        phone: { type: [string, 'null'] }
+        notices_status: { $ref: '#/components/schemas/NoticesStatus' }
+        pets: { type: array, items: { $ref: '#/components/schemas/Pet' } }
+        active_sales:
+          type: array
+          items:
+            type: object
+            required: [sale_id, product, pet_ids, replenish_on]
+            properties:
+              sale_id: { type: integer, format: int64 }
+              product: { $ref: '#/components/schemas/ProductRef' }
+              pet_ids: { type: array, items: { type: integer, format: int64 } }
+              replenish_on: { type: string, format: date }
+        consent_events: { type: array, items: { $ref: '#/components/schemas/ConsentEvent' } }
+        created_at: { type: string, format: date-time }
+
+    ConsentEvent:
+      type: object
+      required: [id, kind, method, text_version, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        kind: { type: string, enum: [data_accepted, notices_granted, notices_revoked] }
+        method: { type: string, enum: [counter, whatsapp, form, imported] }
+        text_version: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+
+    Pet:
+      type: object
+      required: [id, name, species, weight_kg, inactive_on, inactive_reason, overrides]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        species: { $ref: '#/components/schemas/Species' }
+        weight_kg: { type: number }
+        inactive_on: { type: [string, 'null'], format: date }
+        inactive_reason: { type: [string, 'null'], enum: [deceased, stopped_buying, null] }
+        overrides:
+          type: array
+          items:
+            type: object
+            required: [product_id, daily_grams]
+            properties:
+              product_id: { type: integer, format: int64 }
+              daily_grams: { type: integer }
+
+    CustomerExport:
+      type: object
+      description: Copia de los datos del cliente para entregarle (derecho de acceso). Sin fecha de medición ni grupo de control.
+      required: [exported_at, customer, pets, sales, notices, consent_events]
+      properties:
+        exported_at: { type: string, format: date-time }
+        customer:
+          type: object
+          required: [name, phone, created_at]
+          properties:
+            name: { type: string }
+            phone: { type: string }
+            created_at: { type: string, format: date-time }
+        pets: { type: array, items: { $ref: '#/components/schemas/Pet' } }
+        sales:
+          type: array
+          items:
+            type: object
+            required: [sold_on, product, bags, total_cents, pet_names, replenish_on]
+            properties:
+              sold_on: { type: string, format: date }
+              product: { type: string }
+              bags: { type: integer }
+              total_cents: { type: integer, format: int64 }
+              pet_names: { type: array, items: { type: string } }
+              replenish_on: { type: string, format: date }
+        notices:
+          type: array
+          items:
+            type: object
+            required: [created_on, outcome]
+            properties:
+              created_on: { type: string, format: date }
+              outcome: { type: string, enum: [sent, dismissed] }
+        consent_events: { type: array, items: { $ref: '#/components/schemas/ConsentEvent' } }
+
+    ImportResult:
+      type: object
+      required: [dry_run, customers_new, customers_existing, pets_new, excluded_no_data_consent, consents_registered, row_errors]
+      properties:
+        dry_run: { type: boolean }
+        customers_new: { type: integer }
+        customers_existing: { type: integer, description: Teléfonos que ya existían; se les agregan las mascotas nuevas. }
+        pets_new: { type: integer }
+        excluded_no_data_consent: { type: integer, description: Filas sin `acepto_datos = sí`; no se importan. }
+        consents_registered: { type: boolean, description: '`false` si no se marcó el respaldo: los clientes quedan sin consentimiento de avisos.' }
+        row_errors:
+          type: array
+          description: Errores por fila. Nunca repiten el nombre ni el teléfono de la fila.
+          items:
+            type: object
+            required: [row, field, message]
+            properties:
+              row: { type: integer }
+              field: { type: string }
+              message: { type: string }
+      example:
+        dry_run: true
+        customers_new: 48
+        customers_existing: 2
+        pets_new: 61
+        excluded_no_data_consent: 3
+        consents_registered: false
+        row_errors:
+          - { row: 17, field: telefono, message: Cargá el celular con código de área. }
+          - { row: 23, field: peso_kg, message: El peso tiene que ser mayor que cero. }
+
+    FeedingRange:
+      type: object
+      required: [from_kg, to_kg, daily_grams]
+      properties:
+        from_kg: { type: number, minimum: 0 }
+        to_kg: { type: [number, 'null'], description: Excluido. `null` para el último rango abierto ("40 kg o más"). }
+        daily_grams: { type: integer, minimum: 1 }
+
+    ProductCreate:
+      type: object
+      required: [brand, name, species, bag_grams, price_cents, feeding_ranges, feeding_source]
+      properties:
+        brand: { type: string, minLength: 1 }
+        name: { type: string, minLength: 1 }
+        species: { $ref: '#/components/schemas/Species' }
+        bag_grams: { type: integer, minimum: 1, description: 15 kg → 15000. }
+        price_cents: { type: integer, format: int64, minimum: 0 }
+        feeding_ranges: { type: array, minItems: 1, items: { $ref: '#/components/schemas/FeedingRange' } }
+        feeding_source: { type: string, enum: [manual, ai] }
+
+    Product:
+      allOf:
+        - $ref: '#/components/schemas/ProductCreate'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer, format: int64 }
+
+    ProductRef:
+      type: object
+      required: [id, brand, name]
+      properties:
+        id: { type: integer, format: int64 }
+        brand: { type: string }
+        name: { type: string }
+
+    ExtractedTable:
+      type: object
+      required: [accepted, rejected_reason, unit, suggested_table, tables]
+      properties:
+        accepted: { type: boolean, description: '`false` si la tabla no se puede usar; la pantalla ofrece la carga manual.' }
+        rejected_reason: { type: [string, 'null'], enum: [not_grams, no_weight_ranges, no_valid_rows, null] }
+        unit: { type: [string, 'null'], example: g }
+        suggested_table: { type: [integer, 'null'], description: Posición en `tables` de la columna sugerida (adulto, actividad normal). El dueño puede elegir otra. }
+        tables:
+          type: array
+          description: Una por columna de la bolsa (por edad o actividad); una sola si la tabla no tiene columnas.
+          items:
+            type: object
+            required: [column, rows]
+            properties:
+              column: { type: [string, 'null'], example: 'adulto, actividad normal' }
+              rows:
+                type: array
+                items:
+                  type: object
+                  required: [from_kg, to_kg, daily_grams, flags]
+                  properties:
+                    from_kg: { type: number }
+                    to_kg: { type: [number, 'null'] }
+                    daily_grams: { type: integer, description: Si la bolsa da un rango de gramos, el mayor. }
+                    flags:
+                      type: array
+                      description: Motivos para revisar la fila; "Confirmar" se habilita cuando el dueño revisó todas las marcadas.
+                      items: { type: string, enum: [grams_range, low_confidence, gap_before, implausible] }
+      example:
+        accepted: true
+        rejected_reason: null
+        unit: g
+        suggested_table: 0
+        tables:
+          - column: 'adulto, actividad normal'
+            rows:
+              - { from_kg: 1, to_kg: 5, daily_grams: 110, flags: [grams_range] }
+              - { from_kg: 5, to_kg: 10, daily_grams: 150, flags: [] }
+              - { from_kg: 10, to_kg: null, daily_grams: 220, flags: [] }
+
+    UpdatedSales:
+      type: array
+      description: Otras bolsas que cambiaron por esta operación.
+      items:
+        type: object
+        required: [id, replenish_on, active]
+        properties:
+          id: { type: integer, format: int64 }
+          replenish_on: { type: string, format: date }
+          active: { type: boolean }
+
+    CustomerRef:
+      type: object
+      required: [id, name, phone]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        phone: { type: string, description: 'Formato E.164 móvil, por ejemplo +5491100000000.' }
+
+    PetRef:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, description: Mensaje en español para mostrar al usuario. }
+
+    ValidationError:
+      type: object
+      required: [message, fields]
+      properties:
+        message: { type: string, example: Hay datos inválidos. }
+        code: { type: string, description: 'Código para que la pantalla reaccione, por ejemplo `grams_required`.' }
+        fields:
+          type: object
+          additionalProperties: { type: string }
+          example:
+            pet_ids: la especie no coincide con el producto
+        existing_customer_id: { type: integer, format: int64, description: Con un teléfono repetido, el cliente que ya lo tiene. }
+        pets:
+          type: array
+          description: Con `grams_required`, ids de las mascotas sin gramos.
+          items: { type: integer, format: int64 }
+
+  responses:
+    Unauthorized:
+      description: No hay una sesión válida.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: La cuenta es de empleado y la acción es solo del dueño.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: El recurso de la URL no existe.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Datos inválidos; `fields` indica qué campo falla y por qué.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ValidationError' }
+    SaleLocked:
+      description: |
+        La venta no se puede corregir ni borrar. `code`: `not_last_sale` (hay una venta o un cambio posterior sobre sus
+        mascotas; `message` dice cuál deshacer primero) o `measurement_closed` (su ventana de medición ya cerró).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ValidationError' }
