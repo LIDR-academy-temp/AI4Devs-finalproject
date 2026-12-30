@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "title": "ScubaLog — Under construction",
+    "description": "Log your dives and discover where others have been diving."
+  },
+  "home": {
+    "appName": "ScubaLog",
+    "heading": "Under construction",
+    "message": "Soon you will be able to log your dives and discover where others have been diving."
+  },
+  "notFound": {
+    "title": "ScubaLog — Page not found",
+    "heading": "Page not found",
+    "message": "The page you are looking for does not exist.",
+    "backHome": "Back to home"
+  },
+  "error": {
+    "title": "ScubaLog — Something went wrong",
+    "heading": "Something went wrong",
+    "message": "The page could not be displayed.",
+    "retry": "Try again"
+  }
+}

@@ -1,0 +1,21 @@
+# Documentación y entregable: no se formatean automáticamente
+docs/
+openspec/
+.claude/
+readme.md
+prompts.md
+AGENTS.md
+CLAUDE.md
+
+# Generado
+pnpm-lock.yaml
+node_modules/
+dist/
+.next/
+out/
+coverage/
+backend/src/generated/
+frontend/next-env.d.ts
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/

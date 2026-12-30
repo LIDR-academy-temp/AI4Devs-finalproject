@@ -1,0 +1,28 @@
+# Dependencias
+node_modules/
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Resultados generados
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+*.log
+frontend/next-env.d.ts
+backend/src/generated/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+
+# Imágenes subidas
+backend/uploads/
+
+# Sistema
+.DS_Store
+Thumbs.db

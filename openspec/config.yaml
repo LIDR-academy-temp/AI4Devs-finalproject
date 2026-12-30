@@ -1,0 +1,46 @@
+schema: spec-driven
+
+context: |
+  Escribe los artefactos en español; mantén en inglés los encabezados y palabras clave que exige OpenSpec.
+  Producto y alcance: docs/prd/scubalog-mvp.md, alcance-mvp.md e historias-usuario.md. Nada fuera del PRD sin confirmación.
+  Stack: TypeScript. frontend/ con Next.js, Tailwind CSS, shadcn/ui y next-intl. backend/ con NestJS (REST), PostgreSQL y Prisma.
+  Autenticación propia (Passport para Google, argon2, sesiones en base de datos).
+  Imágenes en el disco local del backend, tras una capa propia y con comprobación de permisos.
+  Pruebas: Jest, Vitest, Playwright y axe. Herramientas: pnpm y Docker Compose.
+  Despliegue sin decidir.
+
+rules:
+  proposal:
+    - Cita la épica, las historias HU y los requisitos RF que cubre el cambio
+    - Indica qué queda fuera del cambio
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

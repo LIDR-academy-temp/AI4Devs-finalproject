@@ -1,0 +1,13 @@
+packages:
+  - frontend
+  - backend
+
+# Dependencias a las que se permite (true) o no (false) ejecutar scripts al instalarse.
+allowBuilds:
+  # Trae binarios ya compilados; no necesita compilar.
+  '@parcel/watcher': false
+  # Descargan los motores que usa Prisma.
+  '@prisma/engines': true
+  prisma: true
+  # Solo comprueba su binario nativo, que ya llega compilado.
+  '@swc/core': false

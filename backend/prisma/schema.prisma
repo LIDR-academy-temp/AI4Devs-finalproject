@@ -1,0 +1,13 @@
+// Sin modelos todavía: el modelo de datos llega con las épicas.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  // Sin extensión en los import: así los resuelven igual TypeScript y Jest.
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
