@@ -288,7 +288,7 @@ El precio de la venta es por la venta pero deberia verse que incluye el total/ve
 
 ### 7. Pull Requests
 
-*En la entrega 1 todavía no hubo pull requests: no hay código y la documentación se subió en dos commits directos a la rama de la entrega. Los prompts de esta sección se documentan a partir de la entrega 2, con los primeros PR de código.*
+*En la entrega 1 hubo un solo pull request, el [#42](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/42) hacia el repositorio del curso, con la documentación; todavía no hay PR de código. Los prompts de esta sección se documentan a partir de la entrega 2, con los primeros PR de código.*
 
 ---
 

@@ -1121,9 +1121,14 @@ Vitest + Testing Library + MSW: armado del link; estado vacío; error con reinte
 
 ## 7. Pull Requests
 
-La entrega 1 se presentó en el [pull request #42](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/42) hacia el repositorio del curso. Todavía no hay código; la documentación se subió con dos commits directos a la rama de la entrega:
+La entrega 1 se presentó en el [pull request #42](https://github.com/LIDR-academy-temp/AI4Devs-finalproject/pull/42) hacia el repositorio del curso, desde la rama `feature/entrega-1-IAZ` del fork público. Todavía no hay código, así que es el único pull request de esta entrega; la documentación se subió con commits directos a esa rama. Los principales:
 
 - `e9d6bed` · *docs: documentación técnica de la entrega 1*: PRD, historias, tickets, arquitectura, modelo de datos, ADR, contrato OpenAPI, README y prompts.
 - `fb96790` · *docs: techo del efecto y corte del máster (≈30 h)*: cierre de los hallazgos de la revisión y recorte del alcance.
+- `13c4344` · *docs: completar prompts vacíos y sección de pull requests*.
+- `ca8b177` y `e6d8dc0` · *docs: quitar las entrevistas previas del plan de validación*: el supuesto H0 pasa a validarse al elegir el local del piloto.
+- `5367f59` · *docs: registrar el pull request de la entrega 1 (#42)*.
+
+Después hubo ajustes menores de consistencia (enlaces al repositorio y esta sección).
 
 A partir de la entrega 2, cada ticket se trabaja en su rama (`feat/<ticket>-<slug>`) y entra por pull request; los tres más relevantes se documentan acá.
