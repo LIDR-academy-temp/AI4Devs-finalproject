@@ -34,7 +34,7 @@ Pendiente: se publica en Fly.io en la entrega final.
 
 ### 0.5. URL o archivo comprimido del repositorio
 
-https://github.com/IsraelZeromski/AI4Devs-finalproject
+https://github.com/IsraelZeromski/AI4Devs-finalproject-IAZ (rama `feature/entrega-1-IAZ`)
 
 ---
 
@@ -83,8 +83,8 @@ El código se escribe en la entrega 2; estos son los pasos previstos, que se con
 Requisitos: Go 1.24, Node 24, Docker y `make`.
 
 ```bash
-git clone git@github.com:IsraelZeromski/AI4Devs-finalproject.git
-cd AI4Devs-finalproject
+git clone -b feature/entrega-1-IAZ https://github.com/IsraelZeromski/AI4Devs-finalproject-IAZ.git
+cd AI4Devs-finalproject-IAZ
 cp .env.example .env      # DATABASE_URL y, opcional, ANTHROPIC_API_KEY
 make setup                # dependencias de Go y npm, PostgreSQL en Docker, migraciones y datos de ejemplo inventados
 go run ./backend/cmd/server user create dueno@ejemplo.com --role owner   # primera cuenta (no hay registro público)
